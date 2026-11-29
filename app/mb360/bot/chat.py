@@ -154,7 +154,7 @@ def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None,
     if conversation_id and kind["category"] in ("general", "out_of_scope", "small_talk") and kind.get("reply") != "help":   # D-95
         prev = conn.execute("""SELECT parsed_intent FROM CHAT_MESSAGE WHERE conversation_id = ? AND sender = 'Mother'
                                ORDER BY sent_at DESC, rowid DESC LIMIT 1""", (conversation_id,)).fetchone()
-        kind = classify.follow_up(text, json.loads(prev[0]) if prev and prev[0] else None) or kind
+        kind = classify.follow_up(text, json.loads(prev[0]) if prev and prev[0] else None, kind) or kind
     if kind["category"] == "out_of_scope" and classify.unclear_follow_up(text):
         kind = {"category": "small_talk", "danger": False, "reply": "unclear"}
     week = _week(conn, user_id, now)

@@ -1278,3 +1278,22 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - CSS in `tci.css`. Two labels.
   - Local and hosted demo only: a phone never shows the panel, and nothing is stored on the server.
 - **Tests**: `tests/integration/test_server_restart.py::test_demo_panel_can_be_hidden`. Checked in a browser at 1440 px.
+
+## 29/11/2026: chatbot — nurse requests, "ko", follow-ups (Sang, branch `sang/bot-intent-fixes`)
+
+- **User report** (screenshots of the demo):
+  - "tôi cần y tá" got the out-of-scope decline;
+  - "thế cua thì sao" after "ăn thịt gà" got "Mẹ hỏi lại đầy đủ giúp mình nhé?";
+  - "ko chảy máu là tốt hay xấu" got the medical-attention notice.
+- **Cause**:
+  - "cần y tá" was not in `nurse_requests`;
+  - the D-95 follow-up rule handled "thì sao" only after a data lookup;
+  - "ko" was not a negator, and "ko đạp" did not match the danger phrase "không đạp" either.
+- **Change** (D-112, proposed):
+  - `keywords.json`: 19 nurse-request phrases; `negation.short_forms`.
+  - `classify.py`: `expand_short_no` reads the short forms as "không" before matching ("vitamin k" kept); `follow_up` takes the current classification and turns an unrecognised "… thì sao" after a general answer into a general question.
+  - `chat.py`: passes the classification to `follow_up`.
+  - spec-BOT v1.18.0 FR-003, FR-006; `docs/decisions.md` D-112.
+  - The "ăn thịt gà" answer itself was not changed: it is a general LLM answer with the gestational week, as BR-001 allows.
+- **Tests**: `tests/unit/test_bot_chat_fixes.py` (23), 3 rows in `bot_eval_set.json`. Full suite: 917 passed, 3 xfailed, 1 failed (`test_acc_profile_pages.py::test_profile_page`, already failing on main).
+- **Not refreshed**: the `specs/008-bot-chat/` snapshot (already behind spec-BOT).
