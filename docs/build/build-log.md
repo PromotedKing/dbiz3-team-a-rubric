@@ -1231,3 +1231,13 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Change**: `bot/routes.py` SUGGESTED gets a first entry "What can the chatbot do?" ("Chatbot giúp được gì?", classified as help); `chat.html` outlines it in green (`.chip-help`).
 - **Chain**: D-111 text; `specs/spec-BOT.md` v1.17.1 (S-031 suggested questions row); `screens/screen-spec-S-031.md` v1.0.0 note; 1 label. S-031 owners (Ánh, Chi) to review: it adds one chip to the D-81 set.
 - **Tests**: `test_bot_help.py::test_help_chip_opens_the_guide`; `test_bot_pages.py::test_welcome_screen` lists the new chip.
+
+## 26/11/2026: help guide example held by the output check (Sang, branch `sang/bot-help-example`)
+
+- **User report**: tapping the help-guide chip "Bà bầu nên ăn gì để đủ sắt?" showed "Câu này mình chưa thể trả lời an toàn ở đây". An iron answer from the live LLM names liver or rau ngót, which are on the watch list (`keywords.json` → `answer_checks`), so `guard.py` held the whole answer back. The guard worked as built, but the example chip should not lead there.
+- **Change**:
+  - `chat.HELP_GUIDE`: the example is now "Mẹ bầu nên uống bao nhiêu nước mỗi ngày?" (1 label replaced).
+  - `SYSTEM_PROMPT` in `bot/llm.py`: never even name such a food as an option. The examples are widened to liver and other organ meats, rau ngót, unripe papaya and pineapple. This is the same rule as on 15/11/2026, still Pending SME.
+  - No change to the guard, its lists or the spec.
+- **Tests**: `test_bot_help.py::test_examples_do_not_lead_to_a_held_answer`.
+- **Open**: should a held answer also offer the nurse hand-off? This stays open in spec-BOT §10 Q16.

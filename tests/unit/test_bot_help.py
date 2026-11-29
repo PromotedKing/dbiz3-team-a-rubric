@@ -95,3 +95,12 @@ def test_help_chip_opens_the_guide(client, user_id):
     r = client.post(f"/m/{uid}/chat", data={"text": "Bà bầu nên ăn gì?"})
     page = html.unescape(client.get(r.headers["location"]).text)
     assert f'data-suggest="{ui.t("What can the chatbot do?")}"' in page
+
+
+def test_examples_do_not_lead_to_a_held_answer():
+    """26/11/2026: the chip "Bà bầu nên ăn gì để đủ sắt?" was held by the output check (iron answers name liver or rau ngót,
+    on the watch list). The examples avoid food lists that lead there, and the prompt names those foods."""
+    from mb360.bot import llm
+    examples = [q for _, _, qs in chat.HELP_GUIDE for q in qs]
+    assert not any(w in " ".join(examples + [ui.t(q) for q in examples]).lower() for w in ("iron", "sắt", "eat", "ăn gì"))
+    assert "liver" in llm.SYSTEM_PROMPT and "rau ngót" in llm.SYSTEM_PROMPT
