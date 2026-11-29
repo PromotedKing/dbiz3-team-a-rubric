@@ -578,7 +578,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | BOT help guide (D-111, proposed) | Here is what I can help with, Mom: | Mẹ có thể hỏi mình những việc sau: |
 | BOT help guide (D-111, proposed) | Pregnancy questions | Hỏi đáp về thai kỳ |
 | BOT help guide (D-111, proposed) | General knowledge on pregnancy, nutrition, exercise, sleep, breastfeeding and postpartum care. | Kiến thức chung về thai kỳ, dinh dưỡng, vận động, giấc ngủ, cho con bú và chăm sóc sau sinh. |
-| BOT help guide (D-111, proposed) | What should I eat to get enough iron during pregnancy? | Bà bầu nên ăn gì để đủ sắt? |
+| BOT help guide (D-111, proposed) | How much water should I drink each day during pregnancy? | Mẹ bầu nên uống bao nhiêu nước mỗi ngày? |
 | BOT help guide (D-111, proposed) | Your data in this app | Dữ liệu của mẹ trong app |
 | BOT help guide (D-111, proposed) | I repeat what the app holds and do not assess it: readings, visits, appointments, gestational week, diary and messages from your doctor and nurse. | Mình nhắc lại đúng dữ liệu đang có trong app và không đánh giá: chỉ số, lần khám, lịch hẹn, tuần thai, nhật ký và tin nhắn của bác sĩ, y tá. |
 | BOT help guide (D-111, proposed) | What was my last blood pressure? | Huyết áp lần gần nhất của tôi là bao nhiêu? |

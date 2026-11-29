@@ -38,7 +38,7 @@ HELP_TEXT = SMALL_TALK["help"]
 # Every example is classified as its group says (tests/unit/test_bot_help.py); none of them opens a nurse case.
 HELP_GUIDE = (
     ("Pregnancy questions", "General knowledge on pregnancy, nutrition, exercise, sleep, breastfeeding and postpartum care.",
-     ("What should I eat to get enough iron during pregnancy?", "Should I exercise?", "Trouble sleeping during pregnancy")),
+     ("How much water should I drink each day during pregnancy?", "Should I exercise?", "Trouble sleeping during pregnancy")),
     ("Your data in this app", "I repeat what the app holds and do not assess it: readings, visits, appointments, gestational week, "
      "diary and messages from your doctor and nurse.",
      ("What was my last blood pressure?", "How has my weight changed this week?", "When is my next appointment?",
