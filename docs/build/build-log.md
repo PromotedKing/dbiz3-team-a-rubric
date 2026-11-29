@@ -1267,3 +1267,14 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - No template structure, route, spec or data change. Screens keep the mobile layout from the wireframes.
 - **Docs**: `docs/build/mother-app-v1.md` (how it looks on a computer).
 - **Tests**: full suite. Screenshots at 390, 768 and 1440 px.
+
+## 29/11/2026: option to hide the demo side panel (Sang, branch `sang/hide-demo-panel`)
+
+- **User request**: add an option to see only the app, without the text panel on the left.
+- **Change**: `_showcase.html`:
+  - "Ẩn bảng này" hides the panel.
+  - A small "Hiện bảng demo ›" button at the top left brings the panel back.
+  - The choice is kept in that browser (`localStorage`, key `mb360-panel`) and is read before the page draws, so the panel does not flash.
+  - CSS in `tci.css`. Two labels.
+  - Local and hosted demo only: a phone never shows the panel, and nothing is stored on the server.
+- **Tests**: `tests/integration/test_server_restart.py::test_demo_panel_can_be_hidden`. Checked in a browser at 1440 px.
