@@ -1255,3 +1255,15 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - No change to the guard, its lists or the spec.
 - **Tests**: `test_bot_help.py::test_examples_do_not_lead_to_a_held_answer`.
 - **Open**: should a held answer also offer the nurse hand-off? This stays open in spec-BOT §10 Q16.
+
+## 29/11/2026: responsive web view without the phone frame (Sang, branch `sang/web-responsive`)
+
+- **User request**: remove the phone frame from the web app view and make it a responsive mobile view.
+- **Change** (`static/tci.css` only, plus one label):
+  - The mother's app and the simulated TCI app fill the window height at every width.
+  - On a phone the app is full screen, as before.
+  - From 600 px wide the app is one centred column up to 600 px. It has a soft edge instead of the 390 × 844 phone bezel.
+  - The demo side panel (`_showcase.html`) shows beside the column from 1000 px. Its sentence no longer says to open the address on a phone.
+  - No template structure, route, spec or data change. Screens keep the mobile layout from the wireframes.
+- **Docs**: `docs/build/mother-app-v1.md` (how it looks on a computer).
+- **Tests**: full suite. Screenshots at 390, 768 and 1440 px.

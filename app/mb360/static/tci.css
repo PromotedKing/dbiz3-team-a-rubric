@@ -197,11 +197,12 @@ textarea.inp{height:120px;padding:12px;line-height:20px;resize:none}
 .me{align-self:flex-end;max-width:84%;background:var(--p);color:#fff;border-radius:16px 16px 4px 16px;padding:12px 14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* ---------- App additions (the prototype above is a fixed 390x844 picture; the app is a real phone screen) ---------- */
+/* ---------- App additions (the prototype above is a fixed 390x844 picture; the app is a real web page) ---------- */
+/* Responsive web view (29/11/2026): no phone frame. The screen fills the window height at every width; on a phone it is
+   full screen, on a tablet or computer it is one centred column up to 600 px wide, so the mobile layout is kept. */
 html,body{height:100%}
 body.app{background:#E9E9E9;display:flex;justify-content:center}
-.scr{width:100%;max-width:390px;height:100dvh}
-@media (min-width:500px){body.app{padding:24px 0;height:auto}.scr{height:844px}}
+.scr{width:100%;max-width:600px;height:100dvh}
 .fw{flex:1;min-height:0;display:flex;flex-direction:column}
 .tile .val{font-size:18px;line-height:24px}
 .card .list-end:last-child{border-bottom:0}
@@ -274,14 +275,15 @@ html[data-nav=pop]::view-transition-new(screen){animation-name:vt-in-l}
 html[data-nav=pop]::view-transition-old(screen){animation-name:vt-out-r}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.sheet,.toast,.body>*{animation:none!important}}
 
-/* Phone frame beside the showcase panel */
-@media (min-width:500px){
-  body.app{min-height:100%;height:auto;padding:24px 0;align-items:flex-start;gap:40px;background:radial-gradient(1200px 700px at 30% 10%,#E6F6EC,#E9EFEB 60%)}
-  .scr{height:min(844px,max(480px,calc(100dvh - 64px)));border-radius:32px;box-shadow:0 0 0 8px #1E2422,0 24px 60px rgba(0,60,30,.25);flex:none;max-width:390px;margin:8px 0}
+/* Wider than a phone: the column gets a soft edge; the demo panel sits beside it from 1000 px (local and hosted demo only) */
+@media (min-width:600px){
+  body.app{background:radial-gradient(1200px 700px at 30% 10%,#E6F6EC,#E9EFEB 60%)}
+  .scr{box-shadow:0 0 0 1px var(--bd),0 8px 40px rgba(0,60,30,.08)}
 }
 .showcase{display:none}
-@media (min-width:900px){
-  .showcase{display:flex;flex-direction:column;gap:12px;width:300px;align-items:flex-start;padding-top:96px;order:-1}
+@media (min-width:1000px){
+  body.app{gap:40px}
+  .showcase{display:flex;flex-direction:column;gap:12px;width:300px;flex:none;align-items:flex-start;padding-top:96px;order:-1;align-self:flex-start;max-height:100dvh;overflow-y:auto}
   .showcase img{border-radius:14px}
   .showcase .t-title{display:flex;gap:8px;align-items:center}
   .showcase .t-body{color:var(--t2)}
