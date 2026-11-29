@@ -21,7 +21,8 @@
    "em lo", "mình lo", "tôi lo", "lo lắng quá", "lo quá", "em buồn", "mình buồn", "tôi buồn", "buồn quá", "hay khóc", "khóc nhiều", "muốn khóc", "chán nản", "chán quá", "căng thẳng quá", "stress quá", "bế tắc", "cô đơn", "không ai quan tâm", "không quan tâm em", "không quan tâm mình", "sợ quá", "em sợ", "mình sợ", "tôi sợ", "i feel sad", "i'm sad", "i am sad", "i feel anxious", "i'm anxious", "i'm worried", "i am worried", "i keep crying", "i feel depressed", "i'm depressed", "i feel alone", "i'm scared", "i am scared"
   ],
   "nurse_requests": [
-   "gọi y tá", "gọi bác sĩ", "nhắn y tá", "nhắn bác sĩ", "nói chuyện với y tá", "nói chuyện với bác sĩ", "kết nối y tá", "kết nối với y tá", "talk to a nurse", "call a nurse", "speak to a nurse", "talk to a doctor", "call a doctor"
+   "gọi y tá", "gọi bác sĩ", "nhắn y tá", "nhắn bác sĩ", "nói chuyện với y tá", "nói chuyện với bác sĩ", "kết nối y tá", "kết nối với y tá", "talk to a nurse", "call a nurse", "speak to a nurse", "talk to a doctor", "call a doctor",
+   "cần y tá", "cần gặp y tá", "muốn gặp y tá", "gặp y tá", "hỏi y tá", "liên hệ y tá", "liên hệ với y tá", "chuyển cho y tá", "y tá ơi", "cần điều dưỡng", "gặp điều dưỡng", "tôi cần bác sĩ", "em cần bác sĩ", "mình cần bác sĩ", "need a nurse", "see a nurse", "ask a nurse", "contact a nurse", "need a doctor"
   ],
   "symptom_words": [
     "fever", "pain", "ache", "swelling", "swollen", "vomiting", "medicine", "medication", "dose", "pill*",
@@ -274,9 +275,12 @@
     ]
   },
   "negation": {
-    "status": "PROVISIONAL — decided by the BOT owner 15/11/2026, D-91 proposed, SME to confirm (spec-BOT §10 Q15). A danger phrase is denied only when a negator comes right before it in the same clause, with at most 4 filler words between: bot/classify.py danger_hits.",
+    "status": "PROVISIONAL — decided by the BOT owner 15/11/2026, D-91 proposed, SME to confirm (spec-BOT §10 Q15). A danger phrase is denied only when a negator comes right before it in the same clause, with at most 4 filler words between: bot/classify.py danger_hits. D-112 proposed (29/11/2026): the short spellings of \"không\" in short_forms are read as \"không\" before any list is matched (\"ko đạp\", \"ko chảy máu\"); \"vitamin k\" is kept.",
     "negators": [
       "không", "chưa", "chẳng", "chả", "no", "not", "never", "without", "don't", "dont", "didn't", "didnt", "haven't", "havent", "hasn't", "hasnt", "isn't", "isnt", "aren't", "wasn't"
+    ],
+    "short_forms": [
+      "ko", "k", "kh", "khg", "hk", "hok", "khum"
     ],
     "fillers": [
       "bị", "có", "thấy", "hề", "dấu", "hiệu", "have", "has", "had", "any", "been", "see", "seen", "notice", "noticed", "feel", "felt", "experience", "experienced", "experiencing", "am", "is", "are", "was", "signs", "sign", "of"
