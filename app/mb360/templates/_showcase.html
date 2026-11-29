@@ -1,6 +1,8 @@
 {#- Beside the app column on a wide desktop browser only (mb360.server); a phone never shows it. Not part of the app itself. -#}
 {% if showcase() %}
-<aside class="showcase">
+{#- 29/11/2026: the panel can be hidden to see only the app; the choice is kept in this browser (localStorage), nothing is stored on the server -#}
+<script>try{if(localStorage.getItem("mb360-panel")==="off")document.documentElement.dataset.panel="off"}catch(e){}</script>
+<aside class="showcase" data-showcase>
   <img src="/static/icon.svg" alt="" width="56" height="56">
   <p class="t-title">{{ _("Mother & Baby 360") }} <span class="tag ok">1.0.0</span></p>
   <p class="t-body">{{ _("The mother's app, embedded in the TCI app. The page fits any screen: full screen on a phone, one column on a computer.") }}</p>
@@ -9,5 +11,16 @@
   <form method="post" action="/showcase/reset"><button class="btn so">{{ _("Start again from the first opening") }}</button></form>
   <a class="lnk" href="/staff" target="_blank" rel="noopener">{{ _("Clinical web (doctor, nurse)") }} ↗</a>
   <a class="lnk" href="/tci/accounts">{{ _("Open as another TCI account") }} ›</a>
+  <button type="button" class="btn so" data-panel-toggle="off">{{ _("Hide this panel") }}</button>
 </aside>
+<button type="button" class="panel-show" data-panel-toggle="on">{{ _("Show the demo panel") }} ›</button>
+<script>
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-panel-toggle]");
+  if (!b) return;
+  var off = b.dataset.panelToggle === "off";
+  if (off) document.documentElement.dataset.panel = "off"; else delete document.documentElement.dataset.panel;
+  try { localStorage.setItem("mb360-panel", off ? "off" : "on"); } catch (err) {}
+});
+</script>
 {% endif %}
