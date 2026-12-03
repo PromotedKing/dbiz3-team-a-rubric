@@ -7,9 +7,9 @@
     <label>{{ _("Staff member") }}
       <select name="staff_id" required>
         {% for s in staff_rows %}
-        {# Hide generated length-test padding in the demo picker. #}
-        {% set display_name = s.full_name.split(" sample text", 1)[0] %}
-        <option value="{{ s.staff_id }}">{{ _("Nurse: {name}", name=display_name) if s.role == "Nurse" else _("Dr. {name}", name=display_name) }}</option>
+        {# display_name(): hide the generated length-test padding of the boundary nurse (T-06). #}
+        {% set name = display_name(s.full_name) %}
+        <option value="{{ s.staff_id }}">{{ _("Nurse: {name}", name=name) if s.role == "Nurse" else _("Dr. {name}", name=name) }}</option>
         {% endfor %}
       </select>
     </label>

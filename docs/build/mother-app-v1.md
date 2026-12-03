@@ -9,7 +9,7 @@ uv sync
 uv run python -m uvicorn mb360.server:app --app-dir app --port 8000
 ```
 
-Open http://127.0.0.1:8000/ . On a computer it shows a phone frame; on a phone (same Wi-Fi, add `--host 0.0.0.0`) it fills the screen and can be added to the home screen. "Chạy lại từ lần mở đầu tiên" beside the frame restores the sample data. Data stays in `.local/` between restarts.
+Open http://127.0.0.1:8000/ . It is a responsive web page (29/11/2026: the phone frame was removed): on a computer it shows the app as one column up to 600 px wide, filling the window height; on a phone (same Wi-Fi, add `--host 0.0.0.0`) it fills the screen and can be added to the home screen. "Chạy lại từ lần mở đầu tiên" in the side panel (window 1000 px or wider; "Ẩn bảng này" hides the panel to see only the app, "Hiện bảng demo" at the top left brings it back, remembered in that browser) restores the sample data. Data stays in `.local/` between restarts.
 
 Tests: `uv run python -m pytest` → `470 passed, 2 xfailed` (09/11/2026; one warning from Starlette about `httpx`, harmless).
 

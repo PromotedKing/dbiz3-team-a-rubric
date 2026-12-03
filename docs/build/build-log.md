@@ -1,5 +1,24 @@
 # Build Log
 
+## 25/11/2026: proposed Vietnamese / English language preference (Hải Anh)
+
+- **Decision / scope**: proposed D-110 extends D-79 with a browser language preference for the mother's app and the shared clinical web. Vietnamese remains the default. User-authored and clinical free text stays as written; no automatic translation of patient or staff content.
+- **Mother app**: add the language setting to Profile (S-103). **Clinical web**: add a compact language button in the shared header for nurses and doctors. A first-party cookie carries the preference across pages; the HTML `lang` attribute follows it. No account, schema or seed changes.
+- **Source chain**: proposed D-110 → ACC FR-029 / CLI FR-028 → S-103, S-061, S-061D and screen list → `docs/ui-label-reference.md` → shared locale handling, Profile and clinical header templates, and theme CSS.
+- **Spec Kit**: refreshed `specs/009-acc-profile/spec.md` and `specs/002-cli-core/spec.md` through `tools/start_feature.py`; each snapshot check passed. Restored active feature `specs/012-apt-appointments-screen`; its check passed. The script notes existing plans and tasks for ACC / CLI were written for their prior specs and need owner review before further Spec Kit planning.
+- **Validation**: no test suite run in this task. No real-user text is machine translated.
+
+## 24/11/2026: two-column case page for the nurse and the doctor (Ánh and Chi, with Claude)
+
+- **Scope**: look of `S-064` / `S-064D` only (D-103, one page for both roles). The case and what to do with it are on the left (report, "Mark as viewed" / "Escalate to doctor" / "Close case", guidance, the doctor's instruction form); the mother's context is on the right (latest visit, doctor's instructions, medical history, metric history, visit history). Header: mother's name, record code, week, due date, responsible doctor. A case above threshold or with an alarm symptom gets the existing alert colour on the report card; a mother's other open cases are counted with a link (new label "Other open cases of this mother: {n}"). The case board card no longer breaks a tag or a name in the middle (CSS only).
+- **Colour by stage (23/11 review, tab "MỚI NHẤT")**: overview, board, list and case page share one colour family — red for above threshold / alarm symptoms, amber for a case waiting for the nurse, blue for the doctor, green for done (tokens in `docs/ui-label-reference.md` §2.3, note in §6; the mother's app is unchanged, still 3 labels, colour never replaces the text). Overview: KPI strips and numbers, a stacked status bar, a colour key, cards with an "Open case" button. Board: coloured column heads and cards. List: coloured first cell and status tag. Case page (nurse): the one latest value is in the report card, the metric history is collapsed (the doctor keeps it open).
+- **Overview layout (24/11)**: four KPI cards; then "Handle next" (a list, one case per row with the Open case button) beside "Needs attention"; then "Where cases stand" beside "By source". Only the order and shape of the blocks changed, not their numbers.
+- **Not in this change (needs the team or Trung)**: the doctor's queue and detail (tab 2 and the "what is different per screen" table: "waiting for me → assigned → done", reason and nurse's note on top, trend, "return to nurse", "transfer to another doctor", "close with a conclusion", a response deadline for the doctor) — these need new data and rules (PRD → spec → data model first); the English / Vietnamese switch (Hải Anh); the WebApp view (Sang).
+- **Replaces PR #59** (`anh-chi/nurse-screen-redesign`), which conflicted with the merged T-01 (PR #56) in 9 files and was rebuilt from `main`. Taken from it: the layout idea only. **Left out on purpose**: any overdue / SLA minutes and red-on-overdue (S-061 #13A, D-85: waiting time is shown, never judged), a three-level urgency of its own (the label reference allows 3 labels, a critical level only if the team decides), `reopen_case` (would UPDATE `CASE_STATUS_HISTORY`, which is append-only), "remind the doctor", the escalation reason and note written into `STAFF_RESPONSE` (the mother reads that table; a reason needs PRD → spec → data model first), the nurse list as cards (S-061 defines the columns), hiding the bell again (D-105 already done by T-01; the D-109 / T-04 conflict stays open for the team).
+- **Not changed**: routes, actions, rules (BR-010, BR-011, BR-012, BR-013), schema, seed, specs. No hard-coded text: every label is in `docs/ui-label-reference.md`.
+- **Chain**: `screens/screen-spec-S-064.md` / `S-064D.md` (layout of the mockup to be redrawn by the owners) → `templates/case.html`, `cli/case_detail.py` (reads `alarm` and the mother's other open cases, nothing stored), `static/staff.css`.
+- **Tests**: new `tests/integration/test_cli_case_layout.py` (7 tests). Full suite 854 passed, 3 existing xfails.
+
 ## 21/11/2026: split the nurse and doctor views of the clinical web (Ánh, with Claude Code)
 
 - **Scope**: builds the screens merged in PR #47 — `S-061` / `S-061D` and `S-064` / `S-064D` as role views of the same two pages (D-103, D-107): one template each, the role read from `STAFF.role`, routes `/staff/{id}/...` unchanged.
@@ -1203,6 +1222,86 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - **T-06**: the seed keeps the 100-character nurse (S06) for the length tests; the demo picker at `/staff` leaves her out when `ui.SHOWCASE` is set, so that a tester never reads the "sample text" padding. One new test covers both builds.
 - **Chain**: `data/seed/seed-report.md` (S06, boundary) → `app/mb360/cli/routes.py` and `tests/integration/test_cli_queue_page.py`.
+
+## 26/11/2026: chatbot help guide, D-111 proposed (Sang, branch `sang/bot-help-guide`)
+
+- **User request**: the chatbot should answer "/help" or "what can I do here?" with what it can do and what the mother can ask, in more detail, so the chatbot is easier to use.
+- **Change**: `classify.help_command` (the whole message is "/help", "help", "?", "trợ giúp" …) runs first; `small_talk.help_about_bot` ("bạn giúp được gì cho mẹ bầu?") is checked after the nurse, lookup and hospital checks; `small_talk.help` is checked first among the small-talk fallbacks. "bạn làm được gì" / "what can you do" move from identity to help. The fixed reply `chat.HELP_TEXT` (339 characters, stored like other small talk, no LLM, no AI_RESPONSE_LOG); `chat.HELP_GUIDE` drives the S-034 guide: 3 groups, 9 tappable example questions, what the chatbot does not do, the hotline. S-031 gets a caption pointing to /help. A help question inside a conversation is not read as a follow-up (D-95).
+- **Chain**: `docs/decisions.md` D-111; `specs/spec-BOT.md` v1.17.0 FR-010; `screens/screen-spec-S-034.md` §4 (Help guide state); `screens/screen-spec-S-031.md` §4 Default; 18 labels in `docs/ui-label-reference.md`; `static/tci.css` (`.help-guide`). The snapshot `specs/008-bot-chat/spec.md` already drifted from spec-BOT before this change; not refreshed here.
+- **Tests**: `tests/unit/test_bot_help.py` (30): help questions in Vietnamese, without accents and in English; a danger sign, her own health or a real question still wins; other small talk unchanged; every example chip (English and Vietnamese) answered as its group says; no LLM call; the guide on the page. Full suite: 883 passed, 3 xfailed, 1 failure that is already on `main` (`test_acc_profile_pages.py::test_profile_page`, the language form from #61).
+
+## 26/11/2026: "Chatbot giúp được gì?" suggestion chip, D-111 (Sang, branch `sang/bot-help-chip`)
+
+- **User request**: add the chip proposed after #62, because the /help caption is only on the welcome screen and the Chatbot tab opens the latest conversation.
+- **Change**: `bot/routes.py` SUGGESTED gets a first entry "What can the chatbot do?" ("Chatbot giúp được gì?", classified as help); `chat.html` outlines it in green (`.chip-help`).
+- **Chain**: D-111 text; `specs/spec-BOT.md` v1.17.1 (S-031 suggested questions row); `screens/screen-spec-S-031.md` v1.0.0 note; 1 label. S-031 owners (Ánh, Chi) to review: it adds one chip to the D-81 set.
+- **Tests**: `test_bot_help.py::test_help_chip_opens_the_guide`; `test_bot_pages.py::test_welcome_screen` lists the new chip.
+
+## 26/11/2026: first-visit report hint on Home (Tâm, branch `tam/home-report-tooltip`)
+
+- **Change**: S-008 points to the existing report action on the first Home visit. “Got it” hides the hint, saves dismissal per mother in the browser or WebView, and moves focus to the report action.
+- **Layout review**: reduced the hint height by placing the 44 px dismissal control beside the copy. Matched the width of the report button and adjacent cards. Adjusted spacing and type to fit the Vietnamese copy on one line at the demo width. Used a green fill that stands out against the page background, with a smaller pointer in the same color.
+- **Chain**: `screens/screen-spec-S-008.md` and `docs/ui-label-reference.md` → `app/mb360/templates/home.html` and `app/mb360/static/tci.css`.
+- **Verification**: JavaScript checks covered first visit, dismissal, keyboard focus, reload, account separation, and blocked storage. Pytest reported 884 passed, 3 xfailed, and 1 failure in `test_profile_page`, reproduced on the base commit.
+- **Spacing**: balanced the horizontal insets and separated the hint copy from its dismissal control. Removed vertical padding so the hint is 44 px tall at the demo width, matching the minimum tap target.
+
+## 28/11/2026: hide sample padding in staff names (branch `anh-va-chi/fix-staff-display-name`)
+
+- **User request**: the S06 nurse name showed its "sample text" padding on the report status page (S-026) and in the clinical web header.
+- **Change**: `ui.display_name` trims the padding at display time, used wherever the nurse name is shown. Seed, schema and CSV files unchanged.
+- **Tests**: `tests/integration/test_display_name_s06.py`. `test_profile_page` already fails on `main` (language form from #61).
+
+## 26/11/2026: help guide example held by the output check (Sang, branch `sang/bot-help-example`)
+
+- **User report**: tapping the help-guide chip "Bà bầu nên ăn gì để đủ sắt?" showed "Câu này mình chưa thể trả lời an toàn ở đây". An iron answer from the live LLM names liver or rau ngót, which are on the watch list (`keywords.json` → `answer_checks`), so `guard.py` held the whole answer back. The guard worked as built, but the example chip should not lead there.
+- **Change**:
+  - `chat.HELP_GUIDE`: the example is now "Mẹ bầu nên uống bao nhiêu nước mỗi ngày?" (1 label replaced).
+  - `SYSTEM_PROMPT` in `bot/llm.py`: never even name such a food as an option. The examples are widened to liver and other organ meats, rau ngót, unripe papaya and pineapple. This is the same rule as on 15/11/2026, still Pending SME.
+  - No change to the guard, its lists or the spec.
+- **Tests**: `test_bot_help.py::test_examples_do_not_lead_to_a_held_answer`.
+- **Open**: should a held answer also offer the nurse hand-off? This stays open in spec-BOT §10 Q16.
+
+## 29/11/2026: responsive web view without the phone frame (Sang, branch `sang/web-responsive`)
+
+- **User request**: remove the phone frame from the web app view and make it a responsive mobile view.
+- **Change** (`static/tci.css` only, plus one label):
+  - The mother's app and the simulated TCI app fill the window height at every width.
+  - On a phone the app is full screen, as before.
+  - From 600 px wide the app is one centred column up to 600 px. It has a soft edge instead of the 390 × 844 phone bezel.
+  - The demo side panel (`_showcase.html`) shows beside the column from 1000 px. Its sentence no longer says to open the address on a phone.
+  - No template structure, route, spec or data change. Screens keep the mobile layout from the wireframes.
+- **Docs**: `docs/build/mother-app-v1.md` (how it looks on a computer).
+- **Tests**: full suite. Screenshots at 390, 768 and 1440 px.
+
+## 29/11/2026: option to hide the demo side panel (Sang, branch `sang/hide-demo-panel`)
+
+- **User request**: add an option to see only the app, without the text panel on the left.
+- **Change**: `_showcase.html`:
+  - "Ẩn bảng này" hides the panel.
+  - A small "Hiện bảng demo ›" button at the top left brings the panel back.
+  - The choice is kept in that browser (`localStorage`, key `mb360-panel`) and is read before the page draws, so the panel does not flash.
+  - CSS in `tci.css`. Two labels.
+  - Local and hosted demo only: a phone never shows the panel, and nothing is stored on the server.
+- **Tests**: `tests/integration/test_server_restart.py::test_demo_panel_can_be_hidden`. Checked in a browser at 1440 px.
+
+## 29/11/2026: chatbot — nurse requests, "ko", follow-ups (Sang, branch `sang/bot-intent-fixes`)
+
+- **User report** (screenshots of the demo):
+  - "tôi cần y tá" got the out-of-scope decline;
+  - "thế cua thì sao" after "ăn thịt gà" got "Mẹ hỏi lại đầy đủ giúp mình nhé?";
+  - "ko chảy máu là tốt hay xấu" got the medical-attention notice.
+- **Cause**:
+  - "cần y tá" was not in `nurse_requests`;
+  - the D-95 follow-up rule handled "thì sao" only after a data lookup;
+  - "ko" was not a negator, and "ko đạp" did not match the danger phrase "không đạp" either.
+- **Change** (D-112, proposed):
+  - `keywords.json`: 19 nurse-request phrases; `negation.short_forms`.
+  - `classify.py`: `expand_short_no` reads the short forms as "không" before matching ("vitamin k" kept); `follow_up` takes the current classification and turns an unrecognised "… thì sao" after a general answer into a general question.
+  - `chat.py`: passes the classification to `follow_up`.
+  - spec-BOT v1.18.0 FR-003, FR-006; `docs/decisions.md` D-112.
+  - The "ăn thịt gà" answer itself was not changed: it is a general LLM answer with the gestational week, as BR-001 allows.
+- **Tests**: `tests/unit/test_bot_chat_fixes.py` (23), 3 rows in `bot_eval_set.json`. Full suite: 917 passed, 3 xfailed, 1 failed (`test_acc_profile_pages.py::test_profile_page`, already failing on main).
+- **Not refreshed**: the `specs/008-bot-chat/` snapshot (already behind spec-BOT).
 
 ## 03/12/2026: one sign-in screen for the clinical web (Trung)
 

@@ -10,7 +10,7 @@
 | Mockup image | `img/S-031.png` |
 | Status | Draft |
 
-> **v1.0.0 app (07/11/2026, D-80 – D-85):** Opens the latest conversation (BOT Q14); suggestions "Mất ngủ khi mang thai", "Có nên tập thể dục?", "Chuột rút chân".
+> **v1.0.0 app (07/11/2026, D-80 – D-85):** Opens the latest conversation (BOT Q14); suggestions "Mất ngủ khi mang thai", "Có nên tập thể dục?", "Chuột rút chân". *(D-111, proposed, 26/11/2026:)* a first chip "Chatbot giúp được gì?" (outlined in green) sends that question and opens the help guide on `S-034`.
 
 ## 1. Purpose
 
@@ -45,7 +45,7 @@
 
 | State | What the user sees | Trigger |
 |---|---|---|
-| Default | Greeting, disclaimer, 4 suggested questions, empty input field | Opening the Chatbot tab |
+| Default | Greeting, disclaimer, 4 suggested questions, empty input field; *(D-111, proposed)* a caption under the greeting: "Type /help or ask “What can you do?” to see what you can ask." | Opening the Chatbot tab |
 | Empty (no data) | Not applicable | — |
 | Loading | No separate loading state on this screen | — |
 | Error | An error when sending a question is shown on the conversation screen | The chatbot service does not respond |

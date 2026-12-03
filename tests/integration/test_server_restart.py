@@ -156,3 +156,11 @@ def test_reset_restores_foreign_keys_when_deletion_fails(start):
     assert not server.conn.in_transaction
     assert _demo_counts(server.conn) == before
     assert not server.conn.execute("PRAGMA foreign_key_check").fetchall()
+
+
+def test_demo_panel_can_be_hidden(start):
+    """29/11/2026: the demo panel beside the app has "Ẩn bảng này", and "Hiện bảng demo" brings it back (kept in the browser)."""
+    server, client = start()
+    page = client.get("/tci").text
+    assert 'data-panel-toggle="off"' in page and 'data-panel-toggle="on"' in page and "mb360-panel" in page
+    assert ui.t("Hide this panel") in page and ui.t("Show the demo panel") in page

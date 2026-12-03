@@ -80,6 +80,18 @@ def danger_hits(text: str, phrases: list[str], negation: dict | None) -> tuple[b
     return affirmed, denied
 
 
+def expand_short_no(text: str, k: dict | None = None) -> str:
+    """D-112 (proposed): "ko", "k", "kh" … typed for "không" are read as "không" (or "khong" in a question without accents),
+    so that "ko đạp" matches the danger phrase "không đạp" and "ko chảy máu" is denied like "không chảy máu" (D-91).
+    Only for classifying: the LLM gets the question as typed. "vitamin k" stays."""
+    forms = ((k or _lists()).get("negation") or {}).get("short_forms", [])
+    if not forms or not text:
+        return text
+    word = "khong" if text.lower() == plain(text) else "không"
+    alts = "|".join(re.escape(f) for f in sorted(forms, key=len, reverse=True))
+    return re.sub(rf"(?<!\w)(?<!vitamin )(?:{alts})(?!\w)", word, text, flags=re.IGNORECASE)
+
+
 def lookup(text: str, k: dict | None = None) -> dict | None:
     """FR-012: the data-lookup topic of a question ({"topic": …, "metric": …}), or None. A topic matches when the question
     has one of its words and every cue group of one of its "needs" lines (keywords.json → app_lookups)."""
@@ -123,11 +135,22 @@ def general_framing(text: str, k: dict | None = None) -> bool:
 def danger_topic(text: str) -> bool:
     """The question names a danger sign, affirmed or not (S-034 adds the hotline line under a general answer, D-92)."""
     k = _lists()
-    return any(danger_hits(text, k["danger_phrases"], k.get("negation")))
+    return any(danger_hits(expand_short_no(text, k), k["danger_phrases"], k.get("negation")))
+
+
+def help_command(text: str, k: dict | None = None) -> bool:
+    """D-111 (proposed): the whole message is a request for the guide ("/help", "help?", "trợ giúp", "?")."""
+    commands = ((k or _lists()).get("small_talk") or {}).get("help_commands", [])
+    msg = re.sub(r"\s+", " ", (text or "").strip().lower()).rstrip(".!")
+    msg = msg if msg == "?" else msg.rstrip("?").strip()
+    return any(msg in (c.lower(), plain(c)) for c in commands)
 
 
 def classify(text: str) -> dict:
     k = _lists()
+    if help_command(text, k):                        # D-111: "/help" and the like, before anything else
+        return {"category": "small_talk", "danger": False, "reply": "help"}
+    text = expand_short_no(text, k)                  # "ko" → "không" (D-112)
     affirmed, denied = danger_hits(text, k["danger_phrases"], k.get("negation"))
     general = (affirmed or denied) and general_framing(text, k)
     if affirmed and not general:
@@ -145,22 +168,27 @@ def classify(text: str) -> dict:
         return {"category": "lookup", "danger": False, "lookup": found}
     if has_any(text, k.get("hospital_info", [])):    # prices, packages, address, hours: not in the app, never guessed (D-95)
         return {"category": "hospital_info", "danger": False}
+    if has_any(text, k.get("small_talk", {}).get("help_about_bot", [])):   # "bạn giúp được gì cho mẹ bầu?" (D-111)
+        return {"category": "small_talk", "danger": False, "reply": "help"}
     if not (denied or general) and not has_any(text, k["pregnancy_topics"]):    # a named danger sign is a pregnancy topic
         talk = k.get("small_talk", {})
-        for reply in ("identity", "thanks", "bye", "greeting"):   # only when nothing else is recognised (D-95)
+        for reply in ("help", "identity", "thanks", "bye", "greeting"):   # only when nothing else is recognised (D-95, D-111)
             if has_any(text, talk.get(reply, [])):
                 return {"category": "small_talk", "danger": False, "reply": reply}
         return {"category": "out_of_scope", "danger": False}
     return {"category": "general", "danger": False}
 
 
-def follow_up(text: str, previous: dict | None) -> dict | None:
+def follow_up(text: str, previous: dict | None, current: dict | None = None) -> dict | None:
     """D-95 (proposed): a question that only makes sense after the previous one in the same conversation. `previous` is
     that question's parsed_intent. Returns the classification to use instead, or None.
     - "Còn lần trước nữa?" after a metric → her latest readings of that metric;
     - "Còn cân nặng thì sao?" after a metric or a trend → the same question for the other metric;
     - "Giải thích rõ hơn" after a general answer → a general question (the LLM gets the earlier turns, FR-003); after a
-      lookup → the nurse offer, because explaining her own values is the nurse's job (BR-002, BR-006)."""
+      lookup → the nurse offer, because explaining her own values is the nurse's job (BR-002, BR-006);
+    - D-112 (proposed): "Thế cua thì sao?" after a general answer ("Ăn thịt gà") → a general question, the LLM reads it
+      with the earlier turns (FR-003). Only when the message alone is not recognised (`current` out of scope), so a
+      greeting or a new topic keeps its own route."""
     k = _lists()
     f = k.get("follow_up")
     if not f or not previous:
@@ -173,6 +201,9 @@ def follow_up(text: str, previous: dict | None) -> dict | None:
         if other:
             return {"category": "lookup", "danger": False,
                     "lookup": {"topic": topic, "metric": other, **({"when": previous["when"]} if "when" in previous else {})}}
+    if (intent == "general" and has_any(text, f["switch"])
+            and (current or {}).get("category", "out_of_scope") == "out_of_scope"):
+        return {"category": "general", "danger": False}
     if has_any(text, f["explain"]):
         if intent == "general":
             return {"category": "general", "danger": False}

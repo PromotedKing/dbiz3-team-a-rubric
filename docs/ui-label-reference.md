@@ -1,6 +1,6 @@
 # UI conventions and label reference: Mother & Baby 360
 
-Shared UI conventions of the wireframes and the mapping from the English labels used in every document to the Vietnamese text drawn on the wireframes. This is the only file with Vietnamese UI text; the app reads its on-screen text from the tables below (`app/mb360/ui.py`, D-79).
+Shared UI conventions of the wireframes and the mapping from English source labels to the Vietnamese text drawn on the wireframes. The app uses these translations when Vietnamese is selected; English uses the source labels (`app/mb360/ui.py`, D-79, proposed D-110). User-authored and clinical free text remains in the language in which it was written.
 
 ## UI conventions
 
@@ -56,6 +56,10 @@ The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `
 | `color-status-unrated` | `#EEEEEE` / `#6F6F6F` | threshold label "Not assessed" |
 | `color-error` | `#D64545` | network error, input error |
 | `color-info` | `#3B7DD8` | neutral information |
+| `color-status-urgent` | `#FDECEC` / `#B3261E` (strip `#D32F2F`) | clinical web only (23/11 review): "Above threshold" and alarm symptoms on the overview, board, list and case page — a case that needs a look first |
+| `color-stage-nurse` | `#FFF4DB` / `#8A5300` (strip `#E3A008`) | clinical web only: case waiting for the nurse ("Not viewed", "Viewed") |
+| `color-stage-doctor` | `#E7F0FB` / `#1F5FBF` (strip `#3B7DD8`) | clinical web only: case waiting for the doctor ("Escalated to doctor") |
+| `color-stage-done` | `#E6F6EC` / `#00873F` (strip `#00A651`) | clinical web only: case done ("Resolved") |
 
 Do not use `color-accent` as a solid background for "Above threshold", so that it is not confused with the hotline / promotion buttons. Colour only supplements the text of a label, never replaces it.
 
@@ -106,7 +110,7 @@ Two card styles: **floating card** (white, `shadow-card`, no border) on a `color
 
 ### 6. Threshold labels
 
-Only 3 labels: **Normal** · **Above threshold** · **Not assessed** (D-17), Caption 12/700, `radius-tag`, colours of §2.3. Red only if the team decides to add a critical level.
+Only 3 labels: **Normal** · **Above threshold** · **Not assessed** (D-17), Caption 12/700, `radius-tag`, colours of §2.3. Red only if the team decides to add a critical level. **Decided 23/11 (review of the clinical web): on the clinical web (nurse and doctor) "Above threshold" and alarm symptoms are red (`color-status-urgent`), and each stage of a case has its own colour (§2.3); the mother's app is unchanged. Still 3 labels, no new level, and the colour never replaces the text.**
 
 ### 7. Data source labels
 
@@ -179,7 +183,7 @@ Valid ranges per metric are not set yet (**D-16, Pending SME**).
 
 ## UI label reference
 
-The wireframe images show on-screen text in Vietnamese. This table maps the English labels used in every document to the text drawn on the wireframes. It is the only place in the package with Vietnamese text.
+The wireframe images show on-screen text in Vietnamese. This table maps English source labels to the Vietnamese text used when Vietnamese is selected; English mode displays the source labels. Free text remains as authored (D-79; bilingual preference proposed by D-110).
 
 | Group | English (used in documents) | On-screen text (wireframe) |
 |---|---|---|
@@ -570,6 +574,25 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | BOT chat (D-95) | Goodbye, Mom! Take care of yourself and the baby. | Tạm biệt mẹ! Mẹ giữ gìn sức khỏe cho mình và bé nhé. |
 | BOT chat (D-95) | Could you ask the whole question again, Mom? For example: “What was my last blood pressure?” | Mẹ hỏi lại đầy đủ giúp mình nhé? Ví dụ: “Huyết áp lần trước của em là bao nhiêu?” |
 | BOT chat (D-95) | For prices, packages, insurance, addresses and opening hours of Thu Cuc Hospital, please see the TCI app or call {hotline}. | Giá khám, gói dịch vụ, bảo hiểm, địa chỉ và giờ làm việc của Bệnh viện Thu Cúc: mẹ xem trong app TCI hoặc gọi {hotline} nhé. |
+| BOT help guide (D-111, proposed) | I can help in 3 ways: 1) answer general questions about pregnancy, nutrition, exercise, sleep and postpartum care; 2) read your data in this app: readings, visits, appointments, gestational week, diary and messages from your care team; 3) send a question about your own health to a nurse. I do not diagnose, prescribe or book appointments. | Mình giúp được mẹ 3 việc: 1) trả lời câu hỏi chung về thai kỳ, dinh dưỡng, vận động, giấc ngủ và chăm sóc sau sinh; 2) đọc dữ liệu của mẹ trong app: chỉ số, lần khám, lịch hẹn, tuần thai, nhật ký và tin nhắn của bác sĩ, y tá; 3) gửi câu hỏi về sức khỏe của chính mẹ cho y tá. Mình không chẩn đoán, không kê thuốc và không đặt lịch khám. |
+| BOT help guide (D-111, proposed) | Here is what I can help with, Mom: | Mẹ có thể hỏi mình những việc sau: |
+| BOT help guide (D-111, proposed) | Pregnancy questions | Hỏi đáp về thai kỳ |
+| BOT help guide (D-111, proposed) | General knowledge on pregnancy, nutrition, exercise, sleep, breastfeeding and postpartum care. | Kiến thức chung về thai kỳ, dinh dưỡng, vận động, giấc ngủ, cho con bú và chăm sóc sau sinh. |
+| BOT help guide (D-111, proposed) | How much water should I drink each day during pregnancy? | Mẹ bầu nên uống bao nhiêu nước mỗi ngày? |
+| BOT help guide (D-111, proposed) | Your data in this app | Dữ liệu của mẹ trong app |
+| BOT help guide (D-111, proposed) | I repeat what the app holds and do not assess it: readings, visits, appointments, gestational week, diary and messages from your doctor and nurse. | Mình nhắc lại đúng dữ liệu đang có trong app và không đánh giá: chỉ số, lần khám, lịch hẹn, tuần thai, nhật ký và tin nhắn của bác sĩ, y tá. |
+| BOT help guide (D-111, proposed) | What was my last blood pressure? | Huyết áp lần gần nhất của tôi là bao nhiêu? |
+| BOT help guide (D-111, proposed) | How has my weight changed this week? | Cân nặng của tôi tuần này thay đổi thế nào? |
+| BOT help guide (D-111, proposed) | When is my next appointment? | Lịch khám tới của tôi là khi nào? |
+| BOT help guide (D-111, proposed) | What is my due date? | Ngày dự sinh của tôi là khi nào? |
+| BOT help guide (D-111, proposed) | What were the results of my last visit? | Kết quả lần khám gần nhất của tôi thế nào? |
+| BOT help guide (D-111, proposed) | What instructions did my doctor give me? | Bác sĩ dặn tôi theo dõi gì? |
+| BOT help guide (D-111, proposed) | Ask a nurse | Hỏi y tá |
+| BOT help guide (D-111, proposed) | What can the chatbot do? | Chatbot giúp được gì? |
+| BOT help guide (D-111, proposed) | When you ask about your own health or a symptom, I do not answer it myself: I offer to send your question to a nurse. | Khi mẹ hỏi về sức khỏe của chính mình hoặc một triệu chứng, mình không tự trả lời mà đề nghị gửi câu hỏi cho y tá. |
+| BOT help guide (D-111, proposed) | I do not diagnose, prescribe medicine or book appointments; to book, use the TCI app. | Mình không chẩn đoán, không kê thuốc và không đặt lịch khám; mẹ đặt lịch trong app TCI nhé. |
+| BOT help guide (D-111, proposed) | Tap a question to ask it, or type /help to see this guide again. | Chạm vào một câu hỏi để hỏi ngay, hoặc gõ /help để xem lại hướng dẫn này. |
+| BOT help guide (D-111, proposed) | Type /help or ask “What can you do?” to see what you can ask. | Gõ /help hoặc hỏi “Bạn giúp được gì?” để xem mẹ có thể hỏi những gì. |
 | CLI screens (D-79) | Nurse: {name} | Y tá: {name} |
 | CLI screens (D-79) | change | đổi |
 | CLI screens (D-79) | Sign in | Đăng nhập |
@@ -623,6 +646,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | UI package (D-80) | days to go | ngày nữa |
 | UI package (D-80) | Week {n} + {d} days | Tuần {n} + {d} ngày |
 | UI package (D-80) | Report metric / symptom | Báo cáo chỉ số / triệu chứng |
+| S-008 first-visit hint | You can submit a metric or report a symptom here. | Mẹ có thể gửi chỉ số hoặc báo triệu chứng tại đây |
+| S-008 first-visit hint | Got it | Đã hiểu |
 | UI package (D-80) | You have {n} new notices | Mẹ có {n} thông báo mới |
 | UI package (D-80) | My metrics | Chỉ số của mẹ |
 | UI package (D-80) | No diary entry today yet | Hôm nay chưa có nhật ký |
@@ -789,7 +814,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Mother app v1.0.0 (D-81) | Take / choose photo | Chụp / chọn ảnh |
 | Mother app v1.0.0 (D-81) | Tell Mother & Baby 360 your pregnancy date so it can work out your week. | Cho Mẹ & Bé 360 biết mốc thai kỳ để tính tuần thai cho mẹ. |
 | Mother app v1.0.0 (D-81) | The hospital will confirm this number before launch: {hotline}. | Số tổng đài chờ bệnh viện xác nhận trước khi phát hành: {hotline}. |
-| Mother app v1.0.0 (D-81) | The mother's app, embedded in the TCI app. Open this address on a phone for the full-screen version. | App dành cho mẹ, nhúng trong app TCI. Mở địa chỉ này trên điện thoại để dùng toàn màn hình. |
+| Responsive web view (29/11/2026) | The mother's app, embedded in the TCI app. The page fits any screen: full screen on a phone, one column on a computer. | App dành cho mẹ, nhúng trong app TCI. Trang tự vừa mọi màn hình: toàn màn hình trên điện thoại, một cột trên máy tính. |
+| Responsive web view (29/11/2026) | Hide this panel | Ẩn bảng này |
+| Responsive web view (29/11/2026) | Show the demo panel | Hiện bảng demo |
 | Mother app v1.0.0 (D-81) | The nurse will view your question and respond under From doctor. If it gets worse, call the emergency hotline, do not wait. | Y tá sẽ xem câu hỏi và phản hồi ở mục Thông báo. Nếu nặng hơn, mẹ gọi cấp cứu ngay, đừng chờ. |
 | Mother app v1.0.0 (D-81) | This needs a medical assessment. Please do not wait. | Dấu hiệu này cần nhân viên y tế đánh giá. Mẹ đừng chờ đợi. |
 | Mother app v1.0.0 (D-81) | Ultrasound image sent by the hospital · tap to enlarge | Ảnh siêu âm do bệnh viện gửi · chạm để phóng to |
@@ -910,6 +937,17 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Nurse / doctor screens (D-103 – D-105) | This case was routed to you as the doctor on duty — the responsible doctor, Dr. {name}, is Away. | Ca này được chuyển cho bạn vì bạn là bác sĩ đang trực — bác sĩ phụ trách, BS. {name}, đang vắng. |
 | Nurse / doctor screens (D-103 – D-105) | This case must be escalated to a doctor | Ca này phải chuyển cho bác sĩ |
 | Nurse / doctor screens (D-103 – D-105) | Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor. | Không tư vấn về thuốc, vitamin hay thảo dược mà bác sĩ chưa kê. Hãy dùng mẫu an toàn và chuyển ca cho bác sĩ. |
+| Nurse / doctor screens (D-103 – D-105) | Other open cases of this mother: {n} | Mẹ này còn {n} ca đang mở khác |
+| Nurse / doctor screens (D-103 – D-105) | Open case | Mở ca |
+| Nurse / doctor screens (D-103 – D-105) | Red: above threshold, alarm symptoms | Đỏ: vượt ngưỡng, có triệu chứng báo động |
+| Nurse / doctor screens (D-103 – D-105) | Amber: waiting for the nurse | Vàng: đang chờ y tá xử lý |
+| Nurse / doctor screens (D-103 – D-105) | Blue: waiting for the doctor | Xanh dương: chờ bác sĩ |
+| Nurse / doctor screens (D-103 – D-105) | Green: done | Xanh lá: đã xong |
+| Language settings (proposed D-110) | Language | Ngôn ngữ |
+| Language settings (proposed D-110) | Display language | Ngôn ngữ hiển thị |
+| Language settings (proposed D-110) | English | Tiếng Anh |
+| Language settings (proposed D-110) | Vietnamese | Tiếng Việt |
+| Language settings (proposed D-110) | Switch language to {language} | Chuyển ngôn ngữ sang {language} |
 
 
 ## Proposed S-106 labels
