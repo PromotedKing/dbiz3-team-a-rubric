@@ -3,7 +3,7 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -36,6 +36,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         if ui.SHOWCASE:
             rows = [row for row in rows if BOUNDARY_FILLER not in row["full_name"]]
         return page(request, "staff_select.html", staff_rows=rows)
+
+    @app.post("/staff/sign-in")
+    def staff_sign_in(staff_id: str = Form(...)):
+        """D-107: one sign-in screen for both roles; the staff member picked leads to her own view (Nurse / Doctor)."""
+        staff(staff_id)
+        return RedirectResponse(f"/staff/{staff_id}/dashboard", status_code=303)
 
     def filters(source: str, start: str, end: str) -> dict:
         def day(text):

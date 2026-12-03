@@ -1,16 +1,20 @@
 {% extends "staff_base.html" %}
 {% block content %}
-<h1>{{ _("Choose a staff member (demo)") }}</h1>
-<p class="caption">{{ _("Staff come from the sample data; there is no staff sign-in yet.") }}</p>
-<div class="card">
-  <table>
-    {% for s in staff_rows %}
-    {# Hide generated length-test padding in the demo picker. #}
-    {% set display_name = s.full_name.split(" sample text", 1)[0] %}
-    <tr><td><span class="row"><span class="avatar" style="width:32px;height:32px;font-size:12px">{{ initials(display_name) }}</span>
-      <a href="/staff/{{ s.staff_id }}/dashboard">{{ display_name }}</a></span></td><td>{{ s.role | t }}</td></tr>
-    {% endfor %}
-  </table>
+<div class="signin">
+  <h1>{{ _("Sign in") }}</h1>
+  <p class="caption">{{ _("Staff come from the sample data; there is no staff sign-in yet.") }}</p>
+  <form class="card" method="post" action="/staff/sign-in">
+    <label>{{ _("Staff member") }}
+      <select name="staff_id" required>
+        {% for s in staff_rows %}
+        {# Hide generated length-test padding in the demo picker. #}
+        {% set display_name = s.full_name.split(" sample text", 1)[0] %}
+        <option value="{{ s.staff_id }}">{{ _("Nurse: {name}", name=display_name) if s.role == "Nurse" else _("Dr. {name}", name=display_name) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn block">{{ _("Sign in") }}</button>
+  </form>
+  <p><a class="link" href="/">{{ _("Demo start page") }} ›</a></p>
 </div>
-<p><a class="link" href="/">{{ _("Demo start page") }} ›</a></p>
 {% endblock %}

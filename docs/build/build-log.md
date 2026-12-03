@@ -1203,3 +1203,8 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - **T-06**: the seed keeps the 100-character nurse (S06) for the length tests; the demo picker at `/staff` leaves her out when `ui.SHOWCASE` is set, so that a tester never reads the "sample text" padding. One new test covers both builds.
 - **Chain**: `data/seed/seed-report.md` (S06, boundary) → `app/mb360/cli/routes.py` and `tests/integration/test_cli_queue_page.py`.
+
+## 03/12/2026: one sign-in screen for the clinical web (Trung)
+
+- **S-054 / S-060, D-107**: `/staff` was a table of every staff member; it is now a sign-in screen with one dropdown and a "Sign in" button, so the two roles share one screen (no separate nurse and doctor sign-in). The option shows the role ("Y tá: …" / "BS. …"); the new `POST /staff/sign-in` looks the staff member up and redirects to her own dashboard, 404 on an unknown id. No password field: the shared team password of D-82 still guards the page, and real staff accounts stay open (`spec-CLI.md` §10 Q11).
+- **Chain**: `docs/decisions.md` D-107 → `app/mb360/templates/staff_select.html`, `app/mb360/cli/routes.py`, `app/mb360/static/staff.css`, `docs/ui-label-reference.md` (labels "Sign in", "Staff member"; "Choose a staff member (demo)" dropped). Still to update if the team accepts: `specs/002-cli-core/contracts/http-routes.md` (line "no sign-in until Session 11") and `specs/spec-CLI.md` §10 Q11.

@@ -280,6 +280,12 @@ tr.above-row td:first-child { box-shadow: inset 3px 0 0 var(--status-alert-fg); 
 .msg.marked { background: var(--status-alert-bg); }
 form.inline { display: inline; }
 .staff textarea, .staff select { max-width: 720px; }
+/* Sign-in of the clinical web (D-107): one screen for both roles, the staff member picked leads to her own view. */
+.signin { max-width: 420px; margin: 32px auto; }
+.signin h1 { margin-bottom: 4px; }
+.signin form.card { display: grid; gap: 16px; margin-top: 16px; }
+.signin label { display: grid; gap: 6px; font-weight: 600; }
+.signin select { max-width: none; }
 
 @media (max-width: 760px) {
   .staff .grid2 { grid-template-columns: 1fr; }

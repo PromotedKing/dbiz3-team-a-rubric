@@ -572,7 +572,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | BOT chat (D-95) | For prices, packages, insurance, addresses and opening hours of Thu Cuc Hospital, please see the TCI app or call {hotline}. | Giá khám, gói dịch vụ, bảo hiểm, địa chỉ và giờ làm việc của Bệnh viện Thu Cúc: mẹ xem trong app TCI hoặc gọi {hotline} nhé. |
 | CLI screens (D-79) | Nurse: {name} | Y tá: {name} |
 | CLI screens (D-79) | change | đổi |
-| CLI screens (D-79) | Choose a staff member (demo) | Chọn nhân viên y tế (demo) |
+| CLI screens (D-79) | Sign in | Đăng nhập |
+| CLI screens (D-79) | Staff member | Nhân viên y tế |
 | CLI screens (D-79) | Staff come from the sample data; there is no staff sign-in yet. | Nhân viên lấy từ dữ liệu mẫu; chưa có đăng nhập cho nhân viên. |
 | CLI screens (D-79) | Sort: Newest | Sắp xếp: Mới nhất |
 | CLI screens (D-79) | Gestational age | Tuổi thai |

@@ -9,7 +9,12 @@ def test_staff_page_opens_the_dashboard(client, staff_id):
     nurse = staff_id("Trần Thị B")
     r = client.get(f"/staff/{nurse}")
     assert r.status_code == 303 and r.headers["location"] == f"/staff/{nurse}/dashboard"
-    assert f'href="/staff/{nurse}/dashboard"' in client.get("/staff").text
+    # D-107: one sign-in screen for both roles — the picker is a dropdown posted to /staff/sign-in, not a list of links.
+    page = client.get("/staff").text
+    assert 'action="/staff/sign-in"' in page and f'value="{nurse}"' in page
+    signed_in = client.post("/staff/sign-in", data={"staff_id": nurse}, follow_redirects=False)
+    assert signed_in.status_code == 303 and signed_in.headers["location"] == f"/staff/{nurse}/dashboard"
+    assert client.post("/staff/sign-in", data={"staff_id": "no-such-staff"}).status_code == 404
 
 
 def test_dashboard_counts_match_the_cases(client, db, staff_id):
