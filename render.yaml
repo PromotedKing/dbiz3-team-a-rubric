@@ -7,8 +7,8 @@ services:
     region: singapore
     branch: main                        # every merge into main deploys again (and brings back the sample data)
     buildCommand: pip install uv && uv sync --frozen --no-dev
-    startCommand: uv run --no-sync python -m uvicorn mb360.server:app --app-dir app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /tci
+    startCommand: uv run --no-sync python -m uvicorn mb360.server:app --app-dir app --host 0.0.0.0 --port $PORT --no-access-log   # D-113: mb360 writes its own JSON access line (route template, no ids)
+    healthCheckPath: /readyz            # D-113: 503 when the database does not answer
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.3

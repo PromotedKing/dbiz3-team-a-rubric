@@ -1307,3 +1307,33 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - **S-054 / S-060, D-107**: `/staff` was a table of every staff member; it is now a sign-in screen with one dropdown and a "Sign in" button, so the two roles share one screen (no separate nurse and doctor sign-in). The option shows the role ("Y tá: …" / "BS. …"); the new `POST /staff/sign-in` looks the staff member up and redirects to her own dashboard, 404 on an unknown id. No password field: the shared team password of D-82 still guards the page, and real staff accounts stay open (`spec-CLI.md` §10 Q11).
 - **Chain**: `docs/decisions.md` D-107 → `app/mb360/templates/staff_select.html`, `app/mb360/cli/routes.py`, `app/mb360/static/staff.css`, `docs/ui-label-reference.md` (labels "Sign in", "Staff member"; "Choose a staff member (demo)" dropped). Still to update if the team accepts: `specs/002-cli-core/contracts/http-routes.md` (line "no sign-in until Session 11") and `specs/spec-CLI.md` §10 Q11.
+
+## 07/12/2026: measurement plan and monitoring (Sang, branch `sang/monitoring`)
+
+- **User request**: add ways to measure how well the project and the app work, using the DBIZ3 deck "Monitoring and Logging Standards" (Part 1, 25/11/2026). The BOT owner chose all three parts: service monitoring, product measures, a project measurement plan.
+- **Before**: 1 of the deck's 10 checklist items. Logs were plain text, written only for unexpected errors. Uvicorn's access log printed full paths with the mother's id. There was no request id, no metrics and no health endpoint, and Render checked `/tci`.
+- **Change** (D-113, proposed):
+  - `observe.py`: JSON-line logs, `X-Request-Id`, RED metrics by route template, `/livez`, `/readyz`. It is the outermost middleware in `server.py`, so the session redirects and 401s are counted too.
+  - `kpi.py`: product measures, also on `/metrics`.
+  - A new clinical-web page **Chỉ số** (`/staff/{staff_id}/metrics`), with a nav link and 41 labels.
+  - `gate.py`: `/metrics` needs the team password on the hosted app.
+  - `render.yaml`: `--no-access-log`, `healthCheckPath: /readyz`.
+  - `ops/prometheus-rules.yml`; `tools/project_metrics.py`; `docs/build/measurement-plan.md`.
+  - No new dependency, no schema or seed change.
+- **Tests**:
+  - New: `tests/integration/test_observe.py` (10), `tests/integration/test_kpi.py` (8), `tests/unit/test_project_metrics.py` (3).
+  - Full suite: 943 passed, 3 xfailed, 1 failed (`test_acc_profile_pages.py::test_profile_page`, already failing on main).
+  - Checked against a local server: JSON lines, `/metrics`, `/readyz`.
+- **Follow-up, same day: references** (user request: research the measures of successful hospital apps in Viet Nam and abroad):
+  - Added §7 of the plan, 16 references with sources: remote BP monitoring in pregnancy (Penn Heart Safe Motherhood, WellSpan / Babyscripts, an RPM trial), NHS App and NHS maternity apps, Epic MyChart, health-app retention benchmarks, CHAI / Think FAST / Ada for chatbots, WHO, QĐ 6858 / 3652 / 5969 of the Bộ Y tế, and Vietnamese pregnancy and booking apps.
+  - Adopted two measures in `kpi.py` and on **Chỉ số**: adherence (mothers with an active doctor's instruction who reported it) and the share of metric reports above threshold. 2 labels, 1 test.
+  - The rest is proposed (out-of-hours split, 30-day return, monthly expert review of chatbot answers, satisfaction survey in the Ministry's style), with open questions Q-M5 and Q-M6.
+- **Follow-up, same day: satisfaction survey** (user request: add the survey):
+  - `docs/build/pilot-survey.md`: two anonymous questionnaires in Vietnamese, one for mothers (M0–M16) and one for nurses and doctors (S0–S13). Each rated item is tied to a success criterion. They use the Ministry's style (QĐ 3652/QĐ-BYT): a 5-level scale, a met-expectations %, and would-continue.
+  - The survey is run on paper or in a form tool outside the app. Nothing is stored in the app, because storing answers would need a new entity, which goes through the spec first.
+  - `tools/survey_score.py` scores a CSV export: satisfied share per item and overall, met expectations, would continue, and the median minutes per case. It shows no scores below 5 answers.
+  - Tests: `tests/unit/test_survey_score.py` (4).
+- **Findings for the team**:
+  - APT has no test that names one of its FRs.
+  - TML's 15 open questions are all still open.
+  - The new staff page has no screen spec yet.

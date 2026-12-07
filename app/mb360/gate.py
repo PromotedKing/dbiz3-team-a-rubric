@@ -4,7 +4,7 @@ team machine and closed on the hosting platform, so a forgotten setting never ex
 import base64
 import secrets
 
-PROTECTED = ("/staff", "/showcase", "/tci/accounts")
+PROTECTED = ("/staff", "/showcase", "/tci/accounts", "/metrics")     # /metrics: D-113, the scraper sends the team password
 
 
 def is_protected(path: str) -> bool:

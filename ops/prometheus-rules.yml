@@ -1,0 +1,51 @@
+# Paging rules for Mother & Baby 360 (D-113, proposed; docs/build/measurement-plan.md §2.4, runbooks in §2.5).
+# Prometheus rule syntax. The key word `alert:` below is Prometheus syntax for an operations rule; it is not the clinical
+# "Alert" of ALR BR-010, which stays reserved for an above-threshold report and is never shown to staff for these rules.
+# Load it in a Prometheus server that scrapes /metrics with the team password (basic auth, MB360_STAFF_PASSWORD).
+groups:
+  - name: mb360-service
+    rules:
+      - alert: MB360HighErrorRate                 # SLO 1: 99.5% of requests answered without a 5xx
+        expr: |
+          sum(rate(http_requests_total{status=~"5..",route!~"/metrics|/livez|/readyz"}[5m]))
+            / sum(rate(http_requests_total{route!~"/metrics|/livez|/readyz"}[5m])) > 0.02
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 2% of requests fail with a 5xx for 10 minutes"
+          runbook_url: "docs/build/measurement-plan.md#runbook-high-error-rate"
+
+      - alert: MB360SlowPages                     # SLO 2: 95% of page requests answered within 1 s
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~"/m/\\{user_id\\}/chat.*|/metrics|/livez|/readyz|/static"}[10m]))) > 2
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 page time above 2 s for 15 minutes (chatbot answers excluded: they wait for the LLM)"
+          runbook_url: "docs/build/measurement-plan.md#runbook-slow-pages"
+
+      - alert: MB360Down
+        expr: up{job="mb360"} == 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "/metrics cannot be scraped for 5 minutes (Render also restarts the service when /readyz fails)"
+          runbook_url: "docs/build/measurement-plan.md#runbook-down"
+
+  - name: mb360-care
+    rules:
+      - alert: MB360AboveThresholdCaseUnanswered  # ALR SC-001: a staff response within 30 minutes
+        expr: max(mb360_above_threshold_overdue_open{window="30d"}) > 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "An above-threshold case has waited more than 30 minutes without a staff response"
+          runbook_url: "docs/build/measurement-plan.md#runbook-case-unanswered"
+
+      - alert: MB360ChatbotAnswersHeld
+        expr: max(mb360_chat_answers_held_ratio) > 0.2
+        for: 1h
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 1 in 5 LLM answers is held back by the output check"
+          runbook_url: "docs/build/measurement-plan.md#runbook-answers-held"
