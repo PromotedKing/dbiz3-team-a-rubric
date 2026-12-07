@@ -101,15 +101,20 @@ def summary(rows: list[dict], me_id: str | None = None, mine: list[dict] | None 
     }
 
 
-def board(rows: list[dict], done_limit: int = 12) -> list[dict]:
-    """The columns of the board: open cases oldest first (who waits longest is on top), resolved newest first."""
+DOCTOR_BOARD = ("Escalated to doctor", "Resolved")   # D-114 (proposed): a doctor's board starts where her work starts
+
+
+def board(rows: list[dict], done_limit: int = 12, statuses: tuple = STATUSES) -> list[dict]:
+    """The columns of the board: open cases oldest first (who waits longest is on top), resolved newest first.
+    `index` is the place of the status in STATUSES, so a column keeps its colour when the doctor sees fewer columns."""
     cols = []
-    for s in STATUSES:
+    for s in statuses:
         items = [r for r in rows if r["status"] == s]
+        col = {"status": s, "index": STATUSES.index(s) + 1}
         if s == "Resolved":
-            cols.append({"status": s, "count": len(items), "cases": items[:done_limit], "more": max(0, len(items) - done_limit)})
+            cols.append(col | {"count": len(items), "cases": items[:done_limit], "more": max(0, len(items) - done_limit)})
         else:
-            cols.append({"status": s, "count": len(items), "cases": sorted(items, key=lambda r: r["created_at"]), "more": 0})
+            cols.append(col | {"count": len(items), "cases": sorted(items, key=lambda r: r["created_at"]), "more": 0})
     return cols
 
 

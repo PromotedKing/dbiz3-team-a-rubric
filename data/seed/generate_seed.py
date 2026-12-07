@@ -200,7 +200,7 @@ for k, doc, kind, note, f, t in [
 ]:
     add('PATIENT_ASSIGNMENT', kind, note, user_id=U[k], doctor_id=S[doc], valid_from=f, valid_to=t)
 
-# ---- GUIDANCE_TEMPLATE (content is a placeholder; the hospital supplies the real text — D-24)
+# ---- GUIDANCE_TEMPLATE (content is the template title only, not clinical text; the hospital supplies the real text — D-24)
 G = {k: uid('tpl-' + k) for k in ['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08']}
 for k, kind, note, title, metric, dflt, by in [
     ('G01', 'ordinary', 'hospital default template (BR-013), loaded from seed', 'Default above-threshold guidance', None, True, None),
@@ -212,7 +212,7 @@ for k, kind, note, title, metric, dflt, by in [
     ('G06', 'empty', 'no metric, no author', 'Contact the hospital', None, False, None),
     ('G07', 'boundary', 'content exactly 1000 characters (D-46); title exactly 100', text_of_len('Please submit the report again', 100), None, False, 'S04'),
 ]:
-    content = text_of_len('[Placeholder — to be supplied by the hospital]', 1000) if kind == 'boundary' else f'[Placeholder — to be supplied by the hospital] {title}'
+    content = text_of_len('Please submit the report again', 1000) if kind == 'boundary' else title   # Session 8 review: no "[Placeholder …]" prefix on screen
     add('GUIDANCE_TEMPLATE', kind, note, template_id=G[k], title=title, content=content, is_default=dflt, metric=metric,
         created_by=S[by] if by else None)
 

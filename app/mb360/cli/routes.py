@@ -93,10 +93,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/staff/{staff_id}/board", response_class=HTMLResponse)
     def staff_board(request: Request, staff_id: str, source: str = "", start: str = Query("", alias="from"), end: str = Query("", alias="to")):
-        """D-85: the cases in columns by status; a card opens its case."""
+        """D-85: the cases in columns by status; a card opens its case. D-114 (proposed): a doctor sees only the columns
+        from "Escalated to doctor" on; "Not viewed" and "Viewed" are the nurse's work."""
         me = staff(staff_id)
         f = filters(source, start, end)
-        return page(request, "staff_board.html", me=me, columns=dashboard.board(dashboard.cases(conn, clock.now(), viewer=staff_id, **f)), f=f,
+        statuses = dashboard.DOCTOR_BOARD if me["role"] == "Doctor" else dashboard.STATUSES
+        return page(request, "staff_board.html", me=me, columns=dashboard.board(dashboard.cases(conn, clock.now(), viewer=staff_id, **f), statuses=statuses), f=f,
                     sources=dashboard.SOURCES, badge=notices.count(conn, staff_id, me["role"]), nav="board")
 
     @app.get("/staff/{staff_id}/cases", response_class=HTMLResponse)

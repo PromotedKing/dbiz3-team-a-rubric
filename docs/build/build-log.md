@@ -1363,3 +1363,13 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Chain**: `data/seed/seed-report.md` (tpl-G07, boundary) → `app/mb360/cli/routes.py` and `tests/integration/test_cli_queue_page.py`. No spec, schema, seed or label change.
 - **Tests**: 1 new test (fails without the change). Full suite: 944 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
 - **Not changed**: the `[Placeholder — to be supplied by the hospital]` guidance texts (the hospital supplies the content), the doctor's board columns (spec-CLI "one column per status", D-85), the missing-case page after a reset, the PARA and allergy display — each needs a decision of its owner.
+
+## 07/12/2026: doctor's case board and guidance templates without placeholder prefix, D-114 proposed (branch `trung/board-and-templates`)
+
+- **User request** (team decision on the Session 8 alpha review): drop the "[Placeholder — to be supplied by the hospital]" prefix from the guidance texts; the doctor's board should not show the nurse's "Not viewed" and "Viewed" columns; no special page for a case that disappeared after a demo reset.
+- **Change**:
+  - `data/seed/generate_seed.py`: a guidance template's content is its title (the boundary template stays 1000 characters, now padded from "Please submit the report again"); seed command run, only `09_GUIDANCE_TEMPLATE.csv` changed.
+  - `cli/dashboard.py`, `cli/routes.py`, `staff_board.html`, `staff.css`: the doctor's board has two columns, "Escalated to doctor" and "Resolved"; each column keeps its colour; the nurse keeps four.
+- **Chain (rule 4)**: `docs/decisions.md` D-114 (proposed); `specs/spec-CLI.md` v1.10.2 (Case board row); `specs/002-cli-core/spec.md` refreshed with `tools/start_feature.py --refresh` (`--check` OK; `004-cli-instructions` was already out of date before this change and is left as it was); `data/seed/` (owner Hải Anh). No schema, data model or label change.
+- **Tests**: `test_doctor_board_starts_at_escalated_to_doctor` (fails without the change). Full suite: 945 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main). Seed `--check` OK, `check_data_model.py` OK. Checked on a local `mb360.server`: the doctor's board shows two columns, the nurse's four; no "Placeholder" or "sample text" on the case page.
+- **Not changed**: a "viewed by the doctor" column (it would need a new case status); the PARA and allergy display.

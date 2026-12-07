@@ -618,3 +618,5 @@ form.inline { display: inline; }
 .clinical-overview .next-grid .kcard>*{grid-column:1}
 .clinical-overview .next-grid .kcard>.kfoot{margin-top:4px;padding-top:6px}
 .clinical-overview .next-grid .kcard>.kbtn{grid-column:2;grid-row:1/span 6;align-self:center}
+/* D-114: the doctor's board has two columns (Escalated to doctor, Resolved) */
+.board.cols-2,.board-page .board.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
