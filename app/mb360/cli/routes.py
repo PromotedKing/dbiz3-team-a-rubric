@@ -19,6 +19,8 @@ FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
 # T-06: the boundary nurse of the seed (S06 in data/seed/seed-report.md) carries this filler so that her name and her
 # login account are exactly 100 characters. The row stays in the seed for the tests; the demo build (ui.SHOWCASE, that
 # is mb360.server and the hosted app) leaves her out of the picker, so that a tester never meets the padding.
+# The boundary guidance template (seed tpl-G07, title and content at their maximum length) carries the same filler and
+# leaves the template picker of the case page on the demo build in the same way.
 BOUNDARY_FILLER = " sample text"
 
 
@@ -132,6 +134,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
         templates = conn.execute("SELECT template_id, title FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
         editing = next((f for f in data["flags"] if f["flag_id"] == edit), None) if me["role"] == "Doctor" else None
+        if ui.SHOWCASE:     # as T-06: the 100-character boundary template (seed tpl-G07) stays for the tests, not in the demo picker
+            templates = [t for t in templates if BOUNDARY_FILLER not in t["title"] or (editing and editing["template_id"] == t["template_id"])]
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id), templates=templates,
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012

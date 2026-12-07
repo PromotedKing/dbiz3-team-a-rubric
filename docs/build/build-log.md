@@ -1354,3 +1354,12 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - Every value comes from `data/seed/` and `app/mb360/persona.py`, checked against a local server.
 - **Not included**: the team password (`MB360_STAFF_PASSWORD`) and any API key. The repository is public, so they stay out of it (AGENTS.md rule 3). The guide says where to read the password (Render → Environment) and how to change it if it was ever written down somewhere public.
 - **Tests**: no code change. Full suite: 943 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+
+## 07/12/2026: hide the boundary guidance template on the demo build (branch `trung/hide-boundary-template`)
+
+- **User request**: the Session 8 alpha review found a long "sample text" guidance in "Responses sent" on the nurse and doctor case pages.
+- **Cause**: the seed keeps the boundary template tpl-G07 (title and content at their maximum length, `data/seed/seed-report.md`) for the length tests; on the demo build it was listed in the template picker of S-064 / S-064D, so a tester could send it.
+- **Change**: as T-06 did for the boundary nurse, the case page leaves this template out of its pickers when `ui.SHOWCASE` is set (mb360.server and the hosted app). The seed, the tests' build and the stored data are unchanged.
+- **Chain**: `data/seed/seed-report.md` (tpl-G07, boundary) → `app/mb360/cli/routes.py` and `tests/integration/test_cli_queue_page.py`. No spec, schema, seed or label change.
+- **Tests**: 1 new test (fails without the change). Full suite: 944 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+- **Not changed**: the `[Placeholder — to be supplied by the hospital]` guidance texts (the hospital supplies the content), the doctor's board columns (spec-CLI "one column per status", D-85), the missing-case page after a reset, the PARA and allergy display — each needs a decision of its owner.
