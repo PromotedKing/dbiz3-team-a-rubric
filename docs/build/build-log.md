@@ -1363,5 +1363,5 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - `templates/case.html` (nurse view): a template still waiting for the hospital's wording is shown as "Mẫu: {title} · nội dung do bệnh viện cung cấp", then the nurse's own text; `cli/case_detail.py` also reads the template title.
   - `cli/routes.py`: the demo build (`ui.SHOWCASE`) leaves the boundary template out of the nurse's template list, as it already does with the boundary nurse.
   - `docs/ui-label-reference.md`: 2 labels.
-- **Tests**: `tests/integration/test_nurse_screen_0712.py` (7). Full suite to be run by the reviewer before merge (the agent's workspace had no network to install the packages).
+- **Tests**: `tests/integration/test_nurse_screen_0712.py` (6). Full suite to be run by the reviewer before merge (the agent's workspace had no network to install the packages).
 - **Still open (not nurse screen)**: the mother's S-026 shows the same placeholder wording; the real template wording waits for the hospital.

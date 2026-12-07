@@ -59,9 +59,12 @@ def test_a_real_chatbot_case_still_gets_a_new_random_id(db, user_id):
     """Bug 1 fix is for the demo data only: the app's own "Connect to nurse" cases keep random ids."""
     from mb360.alr import cases
     user = user_id("tci-000133")
-    msg = db.execute("SELECT message_id FROM CHAT_MESSAGE LIMIT 1").fetchone()[0]
-    a = cases.open_chatbot_case(db, user, msg, datetime(2026, 9, 27, 9, 0))
-    b = cases.open_chatbot_case(db, user, msg, datetime(2026, 9, 27, 9, 5))
+    # two messages with no case yet: a message opens at most one case (CARE_CASE.chat_message_id is UNIQUE)
+    first, second = [r[0] for r in db.execute("""SELECT message_id FROM CHAT_MESSAGE WHERE message_id NOT IN
+                                                 (SELECT chat_message_id FROM CARE_CASE WHERE chat_message_id IS NOT NULL)
+                                                 LIMIT 2""")]
+    a = cases.open_chatbot_case(db, user, first, datetime(2026, 9, 27, 9, 0))
+    b = cases.open_chatbot_case(db, user, second, datetime(2026, 9, 27, 9, 5))
     assert a != b
 
 
