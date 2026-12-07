@@ -131,6 +131,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 case_row["assigned_doctor_id"] is None and case_row["status"] == "Escalated to doctor"):   # BR-011 step 4
             raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
         templates = conn.execute("SELECT template_id, title FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
+        if ui.SHOWCASE and me["role"] == "Nurse":
+            # 7/12 nurse-screen bug: the seed's 1000-character boundary template ("… sample text …", T-06) stays for the
+            # tests, but the demo leaves it out of the nurse's list, as it does with the boundary nurse above
+            templates = [tpl for tpl in templates if BOUNDARY_FILLER not in tpl["title"]]
         editing = next((f for f in data["flags"] if f["flag_id"] == edit), None) if me["role"] == "Doctor" else None
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id), templates=templates,
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,

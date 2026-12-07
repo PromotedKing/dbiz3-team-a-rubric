@@ -1354,3 +1354,14 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - Every value comes from `data/seed/` and `app/mb360/persona.py`, checked against a local server.
 - **Not included**: the team password (`MB360_STAFF_PASSWORD`) and any API key. The repository is public, so they stay out of it (AGENTS.md rule 3). The guide says where to read the password (Render → Environment) and how to change it if it was ever written down somewhere public.
 - **Tests**: no code change. Full suite: 943 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+
+## 07/12/2026: nurse screen bugs of the 7/12 test round (Chi, branch `chi/nurse-screen-fixes-0712`)
+
+- **User request**: fix the nurse-screen (S-061 / S-064) bugs listed in the team's "LỖI MỚI 7/12" test notes. Nurse view only: the doctor's pages (S-061D / S-064D) are not changed.
+- **Bug 1**: opening mother An Nhiên (tci-000133) from the board sometimes showed "no longer available" (404). Cause: her demo chatbot case was created with a random id, and the hosted demo rebuilds its database after every sleep, deploy or `/showcase/reset`, so a board opened before the rebuild kept a dead link. Fix: `alr/cases.py` `open_chatbot_case` takes an optional `case_id` (the app itself still gets a random one); `demo_clinical.py` passes a fixed uuid5 for this demo case.
+- **Bug 2**: "Responses sent" on the nurse's case page showed the seed's `[Placeholder — to be supplied by the hospital] …` template wording and the 1000-character boundary template (T-06, "… sample text …"). Fix, display only (no seed or schema change, no clinical wording invented):
+  - `templates/case.html` (nurse view): a template still waiting for the hospital's wording is shown as "Mẫu: {title} · nội dung do bệnh viện cung cấp", then the nurse's own text; `cli/case_detail.py` also reads the template title.
+  - `cli/routes.py`: the demo build (`ui.SHOWCASE`) leaves the boundary template out of the nurse's template list, as it already does with the boundary nurse.
+  - `docs/ui-label-reference.md`: 2 labels.
+- **Tests**: `tests/integration/test_nurse_screen_0712.py` (7). Full suite to be run by the reviewer before merge (the agent's workspace had no network to install the packages).
+- **Still open (not nurse screen)**: the mother's S-026 shows the same placeholder wording; the real template wording waits for the hospital.

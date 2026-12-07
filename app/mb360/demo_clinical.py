@@ -88,7 +88,9 @@ def install_case(conn, user, kind, lmp, now):
                      (question, conv, "Em thấy ra máu và muốn hỏi y tá.", at, json.dumps({"intent": "needs_nurse"}), _id(user, "answer"), conv, HANDOFF_TEXT, at))
         conn.execute("INSERT INTO AI_RESPONSE_LOG VALUES (?,?,?,?)",
                      (_id(user, "log"), conv, HANDOFF_TEXT, json.dumps({"client": "demo"})))
-        cases.open_chatbot_case(conn, user, question, now)
+        # Fixed case id (7/12 nurse-screen bug): the hosted demo rebuilds its database after every sleep, deploy or reset;
+        # a random id made the board's old "Open case" link for this mother end on "no longer available" (404).
+        cases.open_chatbot_case(conn, user, question, now, case_id=_id(user, "case/chatbot"))
     elif kind == "escalated_bp":
         measured = datetime.combine(lmp + timedelta(weeks=38), datetime.min.time()).replace(hour=18)
         doctor = conn.execute("SELECT staff_id FROM STAFF WHERE full_name='Phạm Quốc Dũng'").fetchone()[0]

@@ -24,9 +24,13 @@ def open_case(conn: sqlite3.Connection, user_id: str, report_id: str, case_sourc
     return case_id
 
 
-def open_chatbot_case(conn: sqlite3.Connection, user_id: str, chat_message_id: str, now: datetime) -> str:
-    """ALR FR-021 (c): the mother tapped "Connect to nurse" (BOT FR-008, D-34). The caller commits."""
-    case_id = str(uuid.uuid4())
+def open_chatbot_case(conn: sqlite3.Connection, user_id: str, chat_message_id: str, now: datetime,
+                      case_id: str | None = None) -> str:
+    """ALR FR-021 (c): the mother tapped "Connect to nurse" (BOT FR-008, D-34). The caller commits.
+
+    case_id: only the demo data passes one (a fixed id, so a link to the case survives a rebuild of the demo database);
+    the app itself leaves it empty and gets a new random id as before."""
+    case_id = case_id or str(uuid.uuid4())
     at = now.strftime(DB_TIME)
     conn.execute(
         """INSERT INTO CARE_CASE (case_id, user_id, case_source, status, metric_report_id, chat_message_id,
