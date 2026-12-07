@@ -1373,3 +1373,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Chain (rule 4)**: `docs/decisions.md` D-114 (proposed); `specs/spec-CLI.md` v1.10.2 (Case board row); `specs/002-cli-core/spec.md` refreshed with `tools/start_feature.py --refresh` (`--check` OK; `004-cli-instructions` was already out of date before this change and is left as it was); `data/seed/` (owner Hải Anh). No schema, data model or label change.
 - **Tests**: `test_doctor_board_starts_at_escalated_to_doctor` (fails without the change). Full suite: 945 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main). Seed `--check` OK, `check_data_model.py` OK. Checked on a local `mb360.server`: the doctor's board shows two columns, the nurse's four; no "Placeholder" or "sample text" on the case page.
 - **Not changed**: a "viewed by the doctor" column (it would need a new case status); the PARA and allergy display.
+
+## 07/12/2026: nurse screen, An Nhiên's demo case keeps its id (Chi, branch `chi/nurse-screen-fixes-0712`)
+
+- **User request**: fix the nurse-screen (S-061 / S-064) bugs listed in the team's "LỖI MỚI 7/12" test notes. Nurse view only: the doctor's pages are not changed.
+- **Bug**: opening mother An Nhiên (tci-000133) from the board sometimes showed "no longer available" (404). Cause: her demo chatbot case was created with a random id, and the hosted demo rebuilds its database after every sleep, deploy or `/showcase/reset`, so a board opened before the rebuild kept a dead link.
+- **Change**: `alr/cases.py` `open_chatbot_case` takes an optional `case_id` (the app itself still gets a random one); `demo_clinical.py` passes a fixed uuid5 for this demo case. No spec, schema, seed or label change.
+- **Tests**: `tests/integration/test_nurse_screen_0712.py` (2). Checked on a local `mb360.server`: board open, database deleted, server restarted, the old link still opens the case.
+- **Dropped after merging main**: this branch also hid the boundary "sample text" template and the `[Placeholder …]` wording in the nurse's "Responses sent"; main now does both (the boundary-template entry above, and D-114), so those parts were removed.

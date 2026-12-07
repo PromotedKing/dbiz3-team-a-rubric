@@ -95,15 +95,7 @@
 <section class="card">
   {% if responses %}
   <h2>{{ _("Responses sent") }}</h2>
-  {% for r in responses %}
-  {%- if nurse and r.template_text and r.template_text.startswith("[Placeholder") %}
-  {#- 7/12 nurse-screen bug: the hospital has not supplied the template wording yet; the nurse sees the template's name,
-      not the seed's "[Placeholder …]" text (display_name also cuts the " sample text" filler of the boundary template) -#}
-  <p data-template-pending><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br>{{ _("Template: {title}", title=r.template_title | display_name | t_known) }} <span class="caption">· {{ _("wording to be supplied by the hospital") }}</span>{% if r.custom_text %}<br>{{ r.custom_text }}{% endif %}</p>
-  {%- else %}
-  <p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br>{{ r.template_text or "" }} {{ r.custom_text or "" }}</p>
-  {%- endif %}
-  {% endfor %}
+  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br>{{ r.template_text or "" }} {{ r.custom_text or "" }}</p>{% endfor %}
   {% endif %}
 
   {% if "guidance" in can %}

@@ -627,8 +627,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI screens (D-79) | Chatbot question | Câu hỏi chatbot |
 | CLI screens (D-79) | Source: Chatbot · whole conversation | Nguồn: Chatbot · toàn bộ hội thoại |
 | CLI screens (D-79) | Responses sent | Phản hồi đã gửi |
-| CLI screens (D-79) | Template: {title} | Mẫu: {title} |
-| CLI screens (D-79) | wording to be supplied by the hospital | nội dung do bệnh viện cung cấp |
 | CLI screens (D-79) | Send guidance to the mother | Gửi hướng dẫn cho mẹ |
 | CLI screens (D-79) | Or write / edit the text… | Hoặc viết / sửa nội dung… |
 | CLI screens (D-79) | The mother sees the guidance on S-026. Sending guidance does not change the status. | Mẹ xem hướng dẫn trên S-026. Gửi hướng dẫn không làm đổi trạng thái. |

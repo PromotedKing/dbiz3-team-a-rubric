@@ -48,7 +48,7 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
     threshold = thresholds.card_text(conn, metric, record["glucose_context"] if record else None) if metric != "Fetal heart rate" else None
 
     responses = conn.execute(
-        """SELECT s.*, st.full_name, t.content AS template_text, t.title AS template_title FROM STAFF_RESPONSE s
+        """SELECT s.*, st.full_name, t.content AS template_text FROM STAFF_RESPONSE s
            JOIN STAFF st ON st.staff_id = s.responder_id LEFT JOIN GUIDANCE_TEMPLATE t ON t.template_id = s.template_id
            WHERE s.case_id = ? ORDER BY s.sent_at""", (case_id,)).fetchall()
     latest_visit = visits[0] if visits else None
