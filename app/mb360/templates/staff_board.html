@@ -1,13 +1,13 @@
-{#- D-85 case board: one column per status, a card opens its case -#}
+{#- D-85 case board: one column per status, a card opens its case; D-114: the doctor sees two of them -#}
 {% extends "staff_base.html" %}
 {% block content %}
 <div class="clinical-overview">
 <div class="dash-head"><div><h1>{{ _("Case board") }}</h1><p class="caption">{{ _("Open cases: oldest on top. Tap a card to open the case.") }}</p></div></div>
 {% include "_staff_filters.html" %}
 {% set notes = {"Not viewed": "A nurse checks the report first", "Viewed": "A nurse is handling it", "Escalated to doctor": "Waiting for the doctor", "Resolved": "Closed by a nurse or a doctor"} %}
-<div class="board">
+<div class="board cols-{{ columns | length }}">
   {% for c in columns %}
-  <section class="col st-col-{{ loop.index }}" data-column="{{ c.status }}">
+  <section class="col st-col-{{ c.index }}" data-column="{{ c.status }}">
     <header><span class="caption">{{ _("CASE STATUS") }}</span>
       <div class="col-title"><h2>{{ c.status | t }}</h2><span class="count">{{ c.count }}</span></div>
       <p class="caption">{{ _(notes[c.status]) }}</p></header>

@@ -20,6 +20,17 @@ def test_staff_selector_hides_the_boundary_nurse_on_the_demo_build(client, monke
     assert "Hoàng Thị Yến" in demo                                        # the ordinary nurses stay
 
 
+def test_case_page_hides_the_boundary_template_on_the_demo_build(client, monkeypatch, staff_id, boundary_case):
+    """Like T-06: the boundary guidance template (seed tpl-G07, title padded with "sample text") stays in the test
+    build and leaves the template picker of the case page on the demo build."""
+    url = f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}"
+    assert "sample text" in client.get(url).text
+    monkeypatch.setattr(ui, "SHOWCASE", True)
+    demo = client.get(url).text
+    assert "sample text" not in demo
+    assert "Follow-up visit" in demo                                      # the ordinary templates stay
+
+
 def test_nurse_queue_header_and_default_filter(client, db, staff_id):
     """D-102 (spec-CLI §10 Q5): the nurse's list opens on "Not viewed", the cases waiting for her; "All" is one click away."""
     nurse = staff_id("Trần Thị B")

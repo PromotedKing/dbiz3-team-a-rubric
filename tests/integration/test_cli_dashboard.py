@@ -48,6 +48,21 @@ def test_board_columns_and_cards_open_cases(client, db, staff_id):
     assert f'href="/staff/{nurse}/cases/{case_id}"' in page
 
 
+def test_doctor_board_starts_at_escalated_to_doctor(client, db, staff_id):
+    """D-114 (proposed): "Not viewed" and "Viewed" are the nurse's work, so the doctor's board shows only
+    "Escalated to doctor" and "Resolved"; the nurse keeps all four columns."""
+    doctor = staff_id("Nguyễn Văn A")
+    page = client.get(f"/staff/{doctor}/board").text
+    for status in ("Not viewed", "Viewed"):
+        assert f'data-column="{status}"' not in page
+    for status in dashboard.DOCTOR_BOARD:
+        assert f'data-column="{status}"' in page
+    assert 'class="board cols-2"' in page
+    assert 'class="col st-col-3" data-column="Escalated to doctor"' in page      # the column keeps its colour
+    nurse_page = client.get(f"/staff/{staff_id('Trần Thị B')}/board").text
+    assert all(f'data-column="{status}"' in nurse_page for status in dashboard.STATUSES)
+
+
 def test_filters_by_source_and_date(client, db, staff_id):
     nurse = staff_id("Trần Thị B")
     chat = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE case_source = 'Chatbot'").fetchone()[0]

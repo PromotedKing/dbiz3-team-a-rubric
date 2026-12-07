@@ -1355,13 +1355,21 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Not included**: the team password (`MB360_STAFF_PASSWORD`) and any API key. The repository is public, so they stay out of it (AGENTS.md rule 3). The guide says where to read the password (Render → Environment) and how to change it if it was ever written down somewhere public.
 - **Tests**: no code change. Full suite: 943 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
 
-## 07/12/2026: nurse screen bugs of the 7/12 test round (Chi, branch `chi/nurse-screen-fixes-0712`)
+## 07/12/2026: hide the boundary guidance template on the demo build (branch `trung/hide-boundary-template`)
 
-- **User request**: fix the nurse-screen (S-061 / S-064) bugs listed in the team's "LỖI MỚI 7/12" test notes. Nurse view only: the doctor's pages (S-061D / S-064D) are not changed.
-- **Bug 1**: opening mother An Nhiên (tci-000133) from the board sometimes showed "no longer available" (404). Cause: her demo chatbot case was created with a random id, and the hosted demo rebuilds its database after every sleep, deploy or `/showcase/reset`, so a board opened before the rebuild kept a dead link. Fix: `alr/cases.py` `open_chatbot_case` takes an optional `case_id` (the app itself still gets a random one); `demo_clinical.py` passes a fixed uuid5 for this demo case.
-- **Bug 2**: "Responses sent" on the nurse's case page showed the seed's `[Placeholder — to be supplied by the hospital] …` template wording and the 1000-character boundary template (T-06, "… sample text …"). Fix, display only (no seed or schema change, no clinical wording invented):
-  - `templates/case.html` (nurse view): a template still waiting for the hospital's wording is shown as "Mẫu: {title} · nội dung do bệnh viện cung cấp", then the nurse's own text; `cli/case_detail.py` also reads the template title.
-  - `cli/routes.py`: the demo build (`ui.SHOWCASE`) leaves the boundary template out of the nurse's template list, as it already does with the boundary nurse.
-  - `docs/ui-label-reference.md`: 2 labels.
-- **Tests**: `tests/integration/test_nurse_screen_0712.py` (6). Full suite to be run by the reviewer before merge (the agent's workspace had no network to install the packages).
-- **Still open (not nurse screen)**: the mother's S-026 shows the same placeholder wording; the real template wording waits for the hospital.
+- **User request**: the Session 8 alpha review found a long "sample text" guidance in "Responses sent" on the nurse and doctor case pages.
+- **Cause**: the seed keeps the boundary template tpl-G07 (title and content at their maximum length, `data/seed/seed-report.md`) for the length tests; on the demo build it was listed in the template picker of S-064 / S-064D, so a tester could send it.
+- **Change**: as T-06 did for the boundary nurse, the case page leaves this template out of its pickers when `ui.SHOWCASE` is set (mb360.server and the hosted app). The seed, the tests' build and the stored data are unchanged.
+- **Chain**: `data/seed/seed-report.md` (tpl-G07, boundary) → `app/mb360/cli/routes.py` and `tests/integration/test_cli_queue_page.py`. No spec, schema, seed or label change.
+- **Tests**: 1 new test (fails without the change). Full suite: 944 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+- **Not changed**: the `[Placeholder — to be supplied by the hospital]` guidance texts (the hospital supplies the content), the doctor's board columns (spec-CLI "one column per status", D-85), the missing-case page after a reset, the PARA and allergy display — each needs a decision of its owner.
+
+## 07/12/2026: doctor's case board and guidance templates without placeholder prefix, D-114 proposed (branch `trung/board-and-templates`)
+
+- **User request** (team decision on the Session 8 alpha review): drop the "[Placeholder — to be supplied by the hospital]" prefix from the guidance texts; the doctor's board should not show the nurse's "Not viewed" and "Viewed" columns; no special page for a case that disappeared after a demo reset.
+- **Change**:
+  - `data/seed/generate_seed.py`: a guidance template's content is its title (the boundary template stays 1000 characters, now padded from "Please submit the report again"); seed command run, only `09_GUIDANCE_TEMPLATE.csv` changed.
+  - `cli/dashboard.py`, `cli/routes.py`, `staff_board.html`, `staff.css`: the doctor's board has two columns, "Escalated to doctor" and "Resolved"; each column keeps its colour; the nurse keeps four.
+- **Chain (rule 4)**: `docs/decisions.md` D-114 (proposed); `specs/spec-CLI.md` v1.10.2 (Case board row); `specs/002-cli-core/spec.md` refreshed with `tools/start_feature.py --refresh` (`--check` OK; `004-cli-instructions` was already out of date before this change and is left as it was); `data/seed/` (owner Hải Anh). No schema, data model or label change.
+- **Tests**: `test_doctor_board_starts_at_escalated_to_doctor` (fails without the change). Full suite: 945 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main). Seed `--check` OK, `check_data_model.py` OK. Checked on a local `mb360.server`: the doctor's board shows two columns, the nurse's four; no "Placeholder" or "sample text" on the case page.
+- **Not changed**: a "viewed by the doctor" column (it would need a new case status); the PARA and allergy display.

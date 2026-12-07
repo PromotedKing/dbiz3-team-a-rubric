@@ -19,6 +19,8 @@ FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
 # T-06: the boundary nurse of the seed (S06 in data/seed/seed-report.md) carries this filler so that her name and her
 # login account are exactly 100 characters. The row stays in the seed for the tests; the demo build (ui.SHOWCASE, that
 # is mb360.server and the hosted app) leaves her out of the picker, so that a tester never meets the padding.
+# The boundary guidance template (seed tpl-G07, title and content at their maximum length) carries the same filler and
+# leaves the template picker of the case page on the demo build in the same way.
 BOUNDARY_FILLER = " sample text"
 
 
@@ -91,10 +93,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/staff/{staff_id}/board", response_class=HTMLResponse)
     def staff_board(request: Request, staff_id: str, source: str = "", start: str = Query("", alias="from"), end: str = Query("", alias="to")):
-        """D-85: the cases in columns by status; a card opens its case."""
+        """D-85: the cases in columns by status; a card opens its case. D-114 (proposed): a doctor sees only the columns
+        from "Escalated to doctor" on; "Not viewed" and "Viewed" are the nurse's work."""
         me = staff(staff_id)
         f = filters(source, start, end)
-        return page(request, "staff_board.html", me=me, columns=dashboard.board(dashboard.cases(conn, clock.now(), viewer=staff_id, **f)), f=f,
+        statuses = dashboard.DOCTOR_BOARD if me["role"] == "Doctor" else dashboard.STATUSES
+        return page(request, "staff_board.html", me=me, columns=dashboard.board(dashboard.cases(conn, clock.now(), viewer=staff_id, **f), statuses=statuses), f=f,
                     sources=dashboard.SOURCES, badge=notices.count(conn, staff_id, me["role"]), nav="board")
 
     @app.get("/staff/{staff_id}/cases", response_class=HTMLResponse)
@@ -136,6 +140,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             # tests, but the demo leaves it out of the nurse's list, as it does with the boundary nurse above
             templates = [tpl for tpl in templates if BOUNDARY_FILLER not in tpl["title"]]
         editing = next((f for f in data["flags"] if f["flag_id"] == edit), None) if me["role"] == "Doctor" else None
+        if ui.SHOWCASE:     # as T-06: the 100-character boundary template (seed tpl-G07) stays for the tests, not in the demo picker
+            templates = [t for t in templates if BOUNDARY_FILLER not in t["title"] or (editing and editing["template_id"] == t["template_id"])]
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id), templates=templates,
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012
