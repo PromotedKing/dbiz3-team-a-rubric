@@ -1337,3 +1337,16 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - APT has no test that names one of its FRs.
   - TML's 15 open questions are all still open.
   - The new staff page has no screen spec yet.
+
+## 07/12/2026: system user guide at the repository root (Sang, branch `sang/user-guide`)
+
+- **User request**: write the system user guide again, with the sign-in details of every account, as a file at the repository root.
+- **Change**: new `HUONG-DAN-SU-DUNG.md` in Vietnamese:
+  - How to open the app: the Render link, or a local run.
+  - The 5 sample mothers, with their TCI account, date of birth, phone, record code and what each one shows.
+  - The 8 clinical staff on the sign-in page, with role, login account and their part in the demo.
+  - How the shared team password works on the hosted app.
+  - The chatbot keys, the two demo flows, `/livez`, `/readyz`, `/metrics`.
+  - Every value comes from `data/seed/` and `app/mb360/persona.py`, checked against a local server.
+- **Not included**: the team password (`MB360_STAFF_PASSWORD`) and any API key. The repository is public, so they stay out of it (AGENTS.md rule 3). The guide says where to read the password (Render → Environment) and how to change it if it was ever written down somewhere public.
+- **Tests**: no code change. Full suite: 943 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
