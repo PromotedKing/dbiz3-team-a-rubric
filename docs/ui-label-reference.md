@@ -948,6 +948,49 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Language settings (proposed D-110) | English | Tiếng Anh |
 | Language settings (proposed D-110) | Vietnamese | Tiếng Việt |
 | Language settings (proposed D-110) | Switch language to {language} | Chuyển ngôn ngữ sang {language} |
+| Measures (proposed D-113) | Measures | Chỉ số |
+| Measures (proposed D-113) | How well the app works for mothers and the care team. Counts, shares and times only; no mother is named. | Ứng dụng đang giúp mẹ và đội chăm sóc tốt đến đâu. Chỉ có số đếm, tỷ lệ và thời gian; không nêu tên mẹ nào. |
+| Measures (proposed D-113) | Period | Khoảng thời gian |
+| Measures (proposed D-113) | Last 7 days | 7 ngày qua |
+| Measures (proposed D-113) | Last 30 days | 30 ngày qua |
+| Measures (proposed D-113) | All data | Toàn bộ dữ liệu |
+| Measures (proposed D-113) | Answered within {m} min | Được phản hồi trong {m} phút |
+| Measures (proposed D-113) | Above-threshold cases with a staff response within {m} min (ALR SC-001) · {a} of {b} | Ca vượt ngưỡng có nhân viên phản hồi trong {m} phút (ALR SC-001) · {a}/{b} |
+| Measures (proposed D-113) | Late, still without a response | Quá hạn, chưa có phản hồi |
+| Measures (proposed D-113) | Above-threshold cases waiting more than {m} min | Ca vượt ngưỡng đã chờ quá {m} phút |
+| Measures (proposed D-113) | Nurse offer accepted | Mẹ đồng ý chuyển y tá |
+| Measures (proposed D-113) | {a} of {b} | {a}/{b} |
+| Measures (proposed D-113) | Set up after agreeing | Thiết lập xong sau khi đồng ý |
+| Measures (proposed D-113) | Care team | Đội chăm sóc |
+| Measures (proposed D-113) | Cases opened | Ca đã mở |
+| Measures (proposed D-113) | Time to answer | Thời gian phản hồi |
+| Measures (proposed D-113) | Typical (p50) | Thông thường (p50) |
+| Measures (proposed D-113) | Slowest 1 in 20 (p95) | Chậm nhất 1/20 ca (p95) |
+| Measures (proposed D-113) | Above-threshold cases: first response | Ca vượt ngưỡng: phản hồi đầu tiên |
+| Measures (proposed D-113) | All cases: first response | Mọi ca: phản hồi đầu tiên |
+| Measures (proposed D-113) | All cases: first opened by staff | Mọi ca: nhân viên mở lần đầu |
+| Measures (proposed D-113) | Questions | Câu hỏi |
+| Measures (proposed D-113) | General answer | Trả lời kiến thức chung |
+| Measures (proposed D-113) | Data in the app | Dữ liệu trong app |
+| Measures (proposed D-113) | Nurse offer | Đề nghị chuyển y tá |
+| Measures (proposed D-113) | Out of scope | Ngoài phạm vi |
+| Measures (proposed D-113) | Greetings and help | Chào hỏi, trợ giúp |
+| Measures (proposed D-113) | Hospital information | Thông tin bệnh viện |
+| Measures (proposed D-113) | Answered by the chatbot | Chatbot tự trả lời |
+| Measures (proposed D-113) | Declined as out of scope | Từ chối vì ngoài phạm vi |
+| Measures (proposed D-113) | Got the nurse offer | Được đề nghị chuyển y tá |
+| Measures (proposed D-113) | Answers held by the output check (all time) | Câu trả lời bị bộ kiểm tra giữ lại (toàn bộ) |
+| Measures (proposed D-113) | Answers from the offline sample, no LLM key (all time) | Câu trả lời mẫu khi không có khoá LLM (toàn bộ) |
+| Measures (proposed D-113) | Mothers | Mẹ |
+| Measures (proposed D-113) | Mothers who agreed to the terms | Mẹ đã đồng ý điều khoản |
+| Measures (proposed D-113) | Mothers who set up the pregnancy profile | Mẹ đã thiết lập hồ sơ thai kỳ |
+| Measures (proposed D-113) | Reports sent | Báo cáo đã gửi |
+| Measures (proposed D-113) | Mothers who sent a report | Mẹ đã gửi báo cáo |
+| Measures (proposed D-113) | Mothers who asked the chatbot | Mẹ đã hỏi chatbot |
+| Measures (proposed D-113) | Mothers who wrote in the diary | Mẹ đã viết nhật ký |
+| Measures (proposed D-113) | Reported what the doctor asked to watch | Đã báo cáo chỉ số bác sĩ dặn theo dõi |
+| Measures (proposed D-113) | Metric reports above threshold | Báo cáo chỉ số vượt ngưỡng |
+| Measures (proposed D-113) | How each figure is computed: docs/build/measurement-plan.md. The same figures are on /metrics for the monitoring system. | Cách tính từng con số: docs/build/measurement-plan.md. Các số này cũng có ở /metrics cho hệ thống giám sát. |
 
 
 ## Proposed S-106 labels

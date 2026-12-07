@@ -7,8 +7,7 @@ from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .. import ui
-from .. import clock
+from .. import clock, kpi, ui
 from . import actions, case_detail, dashboard, instructions, notices, queue
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -68,6 +67,18 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         mine = dashboard.cases(conn, clock.now(), doctor_id=staff_id, viewer=staff_id, **f) if me["role"] == "Doctor" else None
         return page(request, "staff_dashboard.html", me=me, s=dashboard.summary(rows, staff_id, mine), f=f, sources=dashboard.SOURCES,
                     badge=notices.count(conn, staff_id, me["role"]), nav="dashboard", updated=clock.now())
+
+    INTENT_LABELS = {"general": "General answer", "lookup": "Data in the app", "needs_nurse": "Nurse offer",
+                     "out_of_scope": "Out of scope", "small_talk": "Greetings and help", "hospital_info": "Hospital information"}
+    PERIODS = ((7, "Last 7 days"), (30, "Last 30 days"), (0, "All data"))
+
+    @app.get("/staff/{staff_id}/metrics", response_class=HTMLResponse)
+    def staff_metrics(request: Request, staff_id: str, days: int = 30):
+        """D-113 (proposed): product measures — response time against ALR SC-001, chatbot routing, mothers' use (kpi.py)."""
+        me = staff(staff_id)
+        days = days if days in kpi.PERIODS else 30
+        return page(request, "staff_metrics.html", me=me, m=kpi.measure(conn, clock.now(), days), periods=PERIODS,
+                    intents=kpi.INTENTS, intent_labels=INTENT_LABELS, badge=notices.count(conn, staff_id, me["role"]), nav="metrics")
 
     @app.get("/staff/{staff_id}/notifications", response_class=HTMLResponse)
     def staff_notifications(request: Request, staff_id: str):

@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import RedirectResponse, Response
 
-from . import clock, gate, persona, serial, ui
+from . import clock, gate, observe, persona, serial, ui
 from . import db as dbmod
 from .acc import entry
 from .bot import llm
@@ -30,6 +30,7 @@ def _open():
 HOSTED = bool(os.environ.get("RENDER"))
 STAFF_PASSWORD = os.environ.get("MB360_STAFF_PASSWORD")
 
+observe.configure_logging()            # D-113: JSON lines on standard output
 clock.use_live()
 entry.SECURE_COOKIE = HOSTED
 llm.use_fallback(llm.LocalAnswers)
@@ -76,13 +77,16 @@ async def public_internet(request: Request, call_next):
     if gate.is_protected(request.url.path) and not gate.allowed(request.headers.get("authorization"), STAFF_PASSWORD, HOSTED):
         return Response("Cần mật khẩu của nhóm.", status_code=401, media_type="text/plain; charset=utf-8",
                         headers={"WWW-Authenticate": 'Basic realm="Mother & Baby 360", charset="UTF-8"'})
-    if request.url.path.startswith("/static/") or serial.locks_itself(request.method, request.url.path):
+    if request.url.path.startswith("/static/") or request.url.path == "/livez" or serial.locks_itself(request.method, request.url.path):
         response = await call_next(request)
     else:
         async with serial.LOCK:      # one SQLite connection: parallel requests must not mix their transactions
             response = await call_next(request)
     response.headers["X-Robots-Tag"] = "noindex"
     return response
+
+
+observe.outermost(app)                  # D-113: the request id and the metrics also cover the two middlewares above
 
 
 @app.get("/sw.js")

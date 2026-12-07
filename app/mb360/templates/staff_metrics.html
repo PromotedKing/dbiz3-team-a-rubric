@@ -1,0 +1,69 @@
+{#- D-113 (proposed): product measures read from the data as it stands (kpi.py); counts, shares and times only -#}
+{% extends "staff_base.html" %}
+{% macro pct(v) %}{% if v is none %}—{% else %}{{ v }}%{% endif %}{% endmacro %}
+{% macro mins(v) %}{% if v is none %}—{% else %}{{ _("{m} min", m=v) }}{% endif %}{% endmacro %}
+{% block content %}
+<div class="clinical-overview" data-measures>
+<div class="dash-head">
+  <div><h1>{{ _("Measures") }}</h1><p class="caption">{{ _("How well the app works for mothers and the care team. Counts, shares and times only; no mother is named.") }}</p></div>
+  <div class="caption" style="text-align:right">{{ _("Updated {time}", time=m.at.strftime("%d/%m/%Y · %H:%M")) }}<br><a class="link" href="">{{ _("Refresh") }} ↻</a></div>
+</div>
+<nav class="period" aria-label="{{ _('Period') }}">
+  {% for d, label in periods %}<a class="btn sm{% if d != m.days %} outline{% endif %}" href="?days={{ d }}"{% if d == m.days %} aria-current="page"{% endif %}>{{ _(label) }}</a>{% endfor %}
+</nav>
+
+{% set c = m.care %}{% set b = m.chatbot %}{% set u = m.mothers %}
+<div class="kpis">
+  <div class="kpi {% if c.above_within_target_pct is none or c.above_within_target_pct >= 95 %}ok{% else %}warn{% endif %}" data-kpi="above-within-target"><span class="kpi-mark"></span>
+    <span class="kpi-name">{{ _("Answered within {m} min", m=m.target) }}</span><span class="kpi-num">{{ pct(c.above_within_target_pct) }}</span>
+    <span class="caption">{{ _("Above-threshold cases with a staff response within {m} min (ALR SC-001) · {a} of {b}", m=m.target, a=c.above_within_target, b=c.above_counted) }}</span></div>
+  <div class="kpi {% if c.above_overdue_open %}warn{% else %}ok{% endif %}" data-kpi="overdue"><span class="kpi-mark"></span>
+    <span class="kpi-name">{{ _("Late, still without a response") }}</span><span class="kpi-num">{{ c.above_overdue_open }}</span>
+    <span class="caption">{{ _("Above-threshold cases waiting more than {m} min", m=m.target) }}</span></div>
+  <div class="kpi info" data-kpi="handoff"><span class="kpi-mark"></span>
+    <span class="kpi-name">{{ _("Nurse offer accepted") }}</span><span class="kpi-num">{{ pct(b.handoff_connected_pct) }}</span>
+    <span class="caption">{{ _("{a} of {b}", a=b.handoff_connected, b=b.handoff_offered) }}</span></div>
+  <div class="kpi ok" data-kpi="set-up"><span class="kpi-mark"></span>
+    <span class="kpi-name">{{ _("Set up after agreeing") }}</span><span class="kpi-num">{{ pct(u.set_up_pct) }}</span>
+    <span class="caption">{{ _("{a} of {b}", a=u.set_up, b=u.agreed) }} · ACC SC-001</span></div>
+</div>
+
+<div class="panels">
+  <section class="card panel" data-section="care">
+    <h2>{{ _("Care team") }}</h2>
+    <div class="kv-row"><span>{{ _("Cases opened") }}</span><b>{{ c.cases }}</b></div>
+    {% for s, n in c.by_source.items() %}<div class="kv-row"><span>· {{ s | t }}</span><b>{{ n }}</b></div>{% endfor %}
+    <div class="kv-row"><span>{{ _("Resolved") }}</span><b>{{ c.resolved }} ({{ pct(c.resolved_pct) }})</b></div>
+    <div class="kv-row"><span>{{ _("Not viewed") }}</span><b>{{ c.not_viewed }}</b></div>
+    <div class="kv-row"><span>{{ _("Escalated to doctor") }}</span><b>{{ pct(c.escalated_pct) }}</b></div>
+    <h3>{{ _("Time to answer") }}</h3>
+    <div class="kv-row"><span></span><span class="caption">{{ _("Typical (p50)") }} · {{ _("Slowest 1 in 20 (p95)") }}</span></div>
+    <div class="kv-row"><span>{{ _("Above-threshold cases: first response") }}</span><b>{{ mins(c.above_first_response_p50) }} · {{ mins(c.above_first_response_p95) }}</b></div>
+    <div class="kv-row"><span>{{ _("All cases: first response") }}</span><b>{{ mins(c.first_response_p50) }} · {{ mins(c.first_response_p95) }}</b></div>
+    <div class="kv-row"><span>{{ _("All cases: first opened by staff") }}</span><b>{{ mins(c.first_view_p50) }} · {{ mins(c.first_view_p95) }}</b></div>
+  </section>
+  <section class="card panel" data-section="chatbot">
+    <h2>{{ _("Chatbot") }}</h2>
+    <div class="kv-row"><span>{{ _("Questions") }}</span><b>{{ b.questions }}</b></div>
+    {% for k in intents %}<div class="kv-row"><span>· {{ _(intent_labels[k]) }}</span><b>{{ b.by_intent.get(k, 0) }}</b></div>{% endfor %}
+    <div class="kv-row"><span>{{ _("Answered by the chatbot") }}</span><b>{{ pct(b.answered_pct) }}</b></div>
+    <div class="kv-row"><span>{{ _("Declined as out of scope") }}</span><b>{{ pct(b.declined_pct) }}</b></div>
+    <div class="kv-row"><span>{{ _("Got the nurse offer") }}</span><b>{{ pct(b.handoff_offered_pct) }}</b></div>
+    <div class="kv-row"><span>{{ _("Answers held by the output check (all time)") }}</span><b>{{ pct(b.held_pct) }}</b></div>
+    <div class="kv-row"><span>{{ _("Answers from the offline sample, no LLM key (all time)") }}</span><b>{{ pct(b.local_answers_pct) }}</b></div>
+  </section>
+  <section class="card panel" data-section="mothers">
+    <h2>{{ _("Mothers") }}</h2>
+    <div class="kv-row"><span>{{ _("Mothers who agreed to the terms") }}</span><b>{{ u.agreed }}</b></div>
+    <div class="kv-row"><span>{{ _("Mothers who set up the pregnancy profile") }}</span><b>{{ u.set_up }}</b></div>
+    <div class="kv-row"><span>{{ _("Reports sent") }}</span><b>{{ u.reports }}</b></div>
+    <div class="kv-row"><span>{{ _("Mothers who sent a report") }}</span><b>{{ u.reporting }}</b></div>
+    <div class="kv-row" data-row="adherence"><span>{{ _("Reported what the doctor asked to watch") }}</span><b>{{ _("{a} of {b}", a=u.flagged_reporting, b=u.flagged) }} ({{ pct(u.flagged_reporting_pct) }})</b></div>
+    <div class="kv-row" data-row="above-share"><span>{{ _("Metric reports above threshold") }}</span><b>{{ _("{a} of {b}", a=u.metric_reports_above, b=u.metric_reports) }} ({{ pct(u.metric_reports_above_pct) }})</b></div>
+    <div class="kv-row"><span>{{ _("Mothers who asked the chatbot") }}</span><b>{{ u.chatting }}</b></div>
+    <div class="kv-row"><span>{{ _("Mothers who wrote in the diary") }}</span><b>{{ u.writing }}</b></div>
+  </section>
+</div>
+<p class="caption">{{ _("How each figure is computed: docs/build/measurement-plan.md. The same figures are on /metrics for the monitoring system.") }}</p>
+</div>
+{% endblock %}

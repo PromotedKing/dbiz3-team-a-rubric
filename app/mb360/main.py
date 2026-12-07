@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import appointment_demo, clock, errors, ui
+from . import appointment_demo, clock, errors, kpi, observe, ui
 from . import db as dbmod
 from .alr import cases, my_reports, reports, routing, status, thresholds, validation
 from .alr import status as status_mod
@@ -32,6 +32,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
             ui._language.reset(token)
 
     errors.install(app, TEMPLATES)                  # no raw JSON / plain-text error page (15/11/2026)
+    observe.install(app, conn, lambda: kpi.gauges(conn, clock.now()))   # D-113: request id, JSON log, /metrics, /livez, /readyz
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")   # TCI theme (D-79, D-80)
     ui.use_connection(conn)
 

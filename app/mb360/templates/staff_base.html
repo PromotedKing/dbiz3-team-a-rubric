@@ -7,7 +7,7 @@
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
   <link rel="stylesheet" href="/static/staff.css">
 </head>
-<body class="staff{% if nav | default('') in ['dashboard', 'board', 'cases', 'notifications'] %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' %} cases-page{% endif %}">
+<body class="staff{% if nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'metrics'] %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' %} cases-page{% endif %}">
   <header class="staff-top">
     <span class="logo">{{ icon.mb(24) }}</span>
     <span class="tci-name">{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</span>
@@ -27,6 +27,7 @@
     <a href="/staff/{{ me.staff_id }}/dashboard"{% if nav == "dashboard" %} class="on" aria-current="page"{% endif %}>{{ _("Overview") }}</a>
     <a href="/staff/{{ me.staff_id }}/board"{% if nav == "board" %} class="on" aria-current="page"{% endif %}>{{ _("Case board") }}</a>
     <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}>{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none %} <span data-home-count>({{ badge }})</span>{% endif %}</a>
+    <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}>{{ _("Measures") }}</a>
   </nav>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
