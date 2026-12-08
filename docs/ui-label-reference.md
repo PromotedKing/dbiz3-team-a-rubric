@@ -629,7 +629,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI screens (D-79) | Responses sent | Phản hồi đã gửi |
 | CLI screens (D-79) | Send guidance to the mother | Gửi hướng dẫn cho mẹ |
 | CLI screens (D-79) | Or write / edit the text… | Hoặc viết / sửa nội dung… |
-| CLI screens (D-79) | The mother sees the guidance on S-026. Sending guidance does not change the status. | Mẹ xem hướng dẫn trên S-026. Gửi hướng dẫn không làm đổi trạng thái. |
+| CLI screens (08/12/2026) | The mother will see this guidance when she opens the report in “My reports” in her app. After sending, the case keeps its current status. | Mẹ sẽ xem hướng dẫn này khi mở báo cáo trong mục “Báo cáo của tôi” trên app. Gửi xong, ca vẫn giữ trạng thái hiện tại. |
+| CLI screens (08/12/2026) | The mother reads and follows exactly what you write, so check it carefully before sending. | Mẹ sẽ đọc và làm theo đúng những gì bạn viết, nên hãy kiểm tra kỹ trước khi gửi. |
+| CLI screens (08/12/2026) | Each line starting with “- ” shows as a task for the mother. A line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as her follow-up visit. | Mỗi dòng bắt đầu bằng “- ” sẽ hiện thành một việc mẹ cần làm. Dòng “Hẹn khám: dd/mm/yyyy · HH:mm” sẽ hiện thành lịch tái khám của mẹ. |
 | CLI screens (D-79) | Metric history — {metric} | Lịch sử chỉ số — {metric} |
 | CLI screens (D-79) | Latest visit | Lần khám gần nhất |
 | CLI screens (D-79) | Visit history | Lịch sử khám |
@@ -853,7 +855,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Review fixes 06/11/2026 (D-81) | Doctor asked to monitor | Bác sĩ dặn theo dõi |
 | Review fixes 06/11/2026 (D-81) | {h} h {m} min | {h} giờ {m} phút |
 | Review fixes 06/11/2026 (D-81) | {h} h | {h} giờ |
-| Review fixes 06/11/2026 (D-81) | In the mother's app, lines starting with - become her to-do list, and a line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as the follow-up visit. | Trên app của mẹ, dòng bắt đầu bằng - thành việc mẹ cần làm, còn dòng “Hẹn khám: dd/mm/yyyy · HH:mm” hiện thành lịch khám lại. |
 | Review fixes 06/11/2026 (D-81) | Appointments | Lịch hẹn |
 | Review fixes 06/11/2026 (D-81) | Chatbot: {engine} | Chatbot: {engine} |
 | Clinical dashboard (D-85) | Overview | Tổng quan |

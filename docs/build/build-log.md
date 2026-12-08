@@ -1381,3 +1381,13 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Change**: `alr/cases.py` `open_chatbot_case` takes an optional `case_id` (the app itself still gets a random one); `demo_clinical.py` passes a fixed uuid5 for this demo case. No spec, schema, seed or label change.
 - **Tests**: `tests/integration/test_nurse_screen_0712.py` (2). Checked on a local `mb360.server`: board open, database deleted, server restarted, the old link still opens the case.
 - **Dropped after merging main**: this branch also hid the boundary "sample text" template and the `[Placeholder …]` wording in the nurse's "Responses sent"; main now does both (the boundary-template entry above, and D-114), so those parts were removed.
+
+## 08/12/2026: guidance form wording and case-list columns, nurse and doctor (Chi, branch `chi/staff-guidance-copy-badges`)
+
+- **User request** (team review of the clinical web, 08/12): (1) the two captions under "Send guidance" named the screen code S-026 and read like documentation; (2) in the case list, the "Signs that need medical attention" pill wrapped into a shapeless block in the narrow "Case source" column, symptom cases with an alarm symptom had no flag there, and two-line status pills ("Đã chuyển / bác sĩ") looked uneven. Applies to the nurse and the doctor; previews checked with the team in a headless browser at the table's minimum width (1180px) before the change.
+- **Change** (display only; no spec, data model, schema, seed or business rule change):
+  - `templates/case.html`: before the button, a line on the weight of the text (bold: the mother reads and follows it as written) and the to-do / "Hẹn khám:" syntax; after the button, where the mother reads it ("Báo cáo của tôi") and that the status does not change. The nurse-only medicine hint stays.
+  - `templates/cases.html`: at most one red flag per case under the source: the bot's danger sign (D-101) for a Chatbot case, else "Alarm symptoms" when the queue marks a PRD M3 alarm symptom (D-73), for symptom and metric reports alike (same test as the board and the dashboard). The table carries `role-nurse` / `role-doctor`.
+  - `static/staff.css`: columns Mother 11 → 10 %, Case source 9 → 12 %; nurse "Waiting" 11 → 9 %, doctor "Content" 20 → 18 % (the doctor's "Responsible doctor" keeps 11 %); red flag 10.5px, at most two lines; flag and status pills: text left-aligned, 10px side padding, corner radius 15px (a one-line pill stays fully round). Case list only; the board, dashboard and case page keep their pills. No vertical table lines (tried, team chose without).
+  - `docs/ui-label-reference.md`: 3 new rows replace the 2 old caption rows.
+- **Tests**: `tests/integration/test_staff_copy_badges_0812.py` (5).

@@ -620,3 +620,13 @@ form.inline { display: inline; }
 .clinical-overview .next-grid .kcard>.kbtn{grid-column:2;grid-row:1/span 6;align-self:center}
 /* D-114: the doctor's board has two columns (Escalated to doctor, Resolved) */
 .board.cols-2,.board-page .board.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 08/12 (team): case list. Wider "Case source" (from "Mother" and, for the nurse, "Waiting"; for the doctor, from
+   "Content"); its red flag stays a pill, 10.5px, at most two lines */
+.cases-page table th:nth-child(1){width:10%}
+.cases-page table th:nth-child(3){width:12%}
+.cases-page table.role-nurse th:nth-child(7){width:9%}
+.cases-page table.role-doctor th:nth-child(4){width:18%}
+.cases-page td.source-cell .tag.flag{font-size:10.5px;line-height:14px;margin-top:6px}
+/* a one-line pill looks centred by itself; a pill that wraps to two lines keeps its text left-aligned, 10px from the
+   edge, and its corners a little less round (15px instead of a full half-height) */
+.cases-page td.source-cell .tag.flag,.cases-page td .tag.status{text-align:left;justify-content:flex-start;padding:3px 10px;border-radius:15px}

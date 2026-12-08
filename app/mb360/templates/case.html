@@ -105,9 +105,10 @@
       {% for tpl in templates %}<option value="{{ tpl.template_id }}">{{ tpl.title }}</option>{% endfor %}</select>
     <textarea name="custom_text" maxlength="1000" rows="3" style="margin-top:8px" placeholder="{{ _('Or write / edit the text…') }}"></textarea>
     {% if nurse %}<p class="caption" data-medicine-hint>{{ _("Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor.") }}</p>{% endif %}{#- S-064 #18A, BR-013 -#}
+    {#- 08/12 (team): read before sending; the text reaches the mother as written (to-dos and follow-up visit, Màn 10) -#}
+    <p class="caption" data-guidance-weight><strong>{{ _("The mother reads and follows exactly what you write, so check it carefully before sending.") }}</strong> {{ _("Each line starting with “- ” shows as a task for the mother. A line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as her follow-up visit.") }}</p>
     <div class="actions" style="justify-content:flex-start"><button class="btn sm" style="flex:none">{{ _("Send guidance") }}</button></div>
-    <p class="caption">{{ _("The mother sees the guidance on S-026. Sending guidance does not change the status.") }}</p>
-    <p class="caption">{{ _("In the mother's app, lines starting with - become her to-do list, and a line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as the follow-up visit.") }}</p>
+    <p class="caption" data-guidance-where>{{ _("The mother will see this guidance when she opens the report in “My reports” in her app. After sending, the case keeps its current status.") }}</p>
   </form>
   {% endif %}
 </section>
