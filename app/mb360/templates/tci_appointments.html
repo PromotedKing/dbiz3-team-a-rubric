@@ -1,4 +1,5 @@
 {% extends "tci_base.html" %}
+{% set tci_tab = "appointments" %}
 {% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã xác nhận", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
 {% block content %}
 {% if return_path %}<a class="lnk" href="{{ return_path }}">Về Mẹ & Bé 360</a>{% endif %}

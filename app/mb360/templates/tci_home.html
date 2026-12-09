@@ -2,6 +2,7 @@
 stand-ins, not TCI photos or logos. Only "Lịch hẹn", the "Đặt lịch" button and the "Mẹ & Bé 360" tile work: it opens the sub-app with the signed-in identity (FR-015);
 every other tile, link and tab on this screen is decoration. -#}
 {% extends "tci_base.html" %}
+{% set tci_tab = "home" %}
 {% block content %}
 <div class="tci-promo" aria-hidden="true">
   <div class="txt">
@@ -41,13 +42,4 @@ every other tile, link and tab on this screen is decoration. -#}
 {% endblock %}
 {% block floating %}
 <a href="#" data-hotline-pending="{{ _('The hospital will confirm this number before launch: {hotline}.', hotline='1900 xxxx') }}" aria-label="{{ _('Call hotline / nurse') }}" class="call-fab">{{ icon.phone(24) }}</a>
-{% endblock %}
-{% block tabs %}
-<nav class="tabs">
-  <span class="tab on inert">{{ icon.tab_icon("home") }}Trang chủ</span>
-  <span class="tab inert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1" fill="currentColor"/></svg>Ưu đãi</span>
-  <a href="/tci/booking" class="tab mid"><span class="fab">{{ icon.tab_icon("timeline") }}</span>Đặt lịch</a>
-  <span class="tab inert">{{ icon.tab_icon("doctor") }}Thông báo</span>
-  <span class="tab inert">{{ icon.tab_icon("profile") }}Cá nhân</span>
-</nav>
 {% endblock %}
