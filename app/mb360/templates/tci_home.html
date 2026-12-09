@@ -1,5 +1,5 @@
 {#- Màn 1: the home screen of the TCI app, laid out like the real host app's home (09/12/2026, Hải Anh). Pictures are drawn
-stand-ins, not TCI photos or logos. Only the "Mẹ & Bé 360" tile works: it opens the sub-app with the signed-in identity (FR-015);
+stand-ins, not TCI photos or logos. Only "Lịch hẹn", the "Đặt lịch" button and the "Mẹ & Bé 360" tile work: it opens the sub-app with the signed-in identity (FR-015);
 every other tile, link and tab on this screen is decoration. -#}
 {% extends "tci_base.html" %}
 {% block content %}
@@ -13,7 +13,7 @@ every other tile, link and tab on this screen is decoration. -#}
   <svg viewBox="0 0 160 170"><circle cx="118" cy="38" r="16" fill="#fff" opacity=".5"/><circle cx="58" cy="58" r="15" fill="#7C4A2D"/><circle cx="58" cy="62" r="12" fill="#F3C9A8"/><path d="M34 170c0-50 10-80 24-80s26 30 26 80z" fill="#fff"/><circle cx="84" cy="88" r="10" fill="#F3C9A8"/><path d="M72 130c0-20 5-32 12-32s12 12 12 32z" fill="#FDE7C7"/><circle cx="124" cy="60" r="14" fill="#3F3F46"/><circle cx="124" cy="64" r="11" fill="#E8B996"/><path d="M100 170c0-52 10-82 24-82s24 30 24 82z" fill="#F8FAFC"/><path d="M118 96l6 22 6-22" stroke="#16A34A" stroke-width="3" fill="none"/></svg>
 </div>
 <div class="tiles">
-  <div class="feat">{{ icon.tci_tile("calendar") }}Lịch hẹn</div>
+  <a class="feat lnk live" href="/tci/appointments">{{ icon.tci_tile("calendar") }}Lịch hẹn</a>
   <div class="feat">{{ icon.tci_tile("record") }}Hồ sơ khám</div>
   <div class="feat">{{ icon.tci_tile("voucher") }}Voucher</div>
   <div class="feat">{{ icon.tci_tile("service") }}Dịch vụ</div>
@@ -46,7 +46,7 @@ every other tile, link and tab on this screen is decoration. -#}
 <nav class="tabs">
   <span class="tab on inert">{{ icon.tab_icon("home") }}Trang chủ</span>
   <span class="tab inert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1" fill="currentColor"/></svg>Ưu đãi</span>
-  <span class="tab mid inert"><span class="fab">{{ icon.tab_icon("timeline") }}</span>Đặt lịch</span>
+  <a href="/tci/booking" class="tab mid"><span class="fab">{{ icon.tab_icon("timeline") }}</span>Đặt lịch</a>
   <span class="tab inert">{{ icon.tab_icon("doctor") }}Thông báo</span>
   <span class="tab inert">{{ icon.tab_icon("profile") }}Cá nhân</span>
 </nav>

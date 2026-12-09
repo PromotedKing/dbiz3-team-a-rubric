@@ -142,7 +142,7 @@ def test_book_tab_opens_tci_form_without_writing(client, db):
     page = client.get("/tci/booking").text
     assert "Đặt lịch khám" in page and "Phí khám dự kiến" in page and db.total_changes == before    # APT BR-002
     home = client.get("/tci").text          # 09/12/2026: the TCI home is decoration except the Mẹ & Bé 360 tile
-    assert 'href="/tci/booking"' not in home and "data-open-subapp" in home
+    assert 'href="/tci/booking"' in home and 'href="/tci/appointments"' in home and "data-open-subapp" in home
 
 
 def test_session_expired(client):
