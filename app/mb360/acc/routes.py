@@ -56,7 +56,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/tci", response_class=HTMLResponse)
     def tci_home(request: Request):
         """Màn 1: the home screen of the TCI app, signed in as one account."""
-        return page(request, "tci_home.html", account=host_account(request), fields=IDENTITY)
+        return page(request, "tci_home.html", account=host_account(request), fields=IDENTITY, today=clock.now().date())
 
     @app.get("/tci/accounts", response_class=HTMLResponse)
     def tci_accounts(request: Request):

@@ -530,3 +530,29 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 .help-guide .help-group{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--bd)}
 .help-guide .chips .chip{text-align:left}
 .chip.chip-help{border-color:var(--p);color:var(--p);font-weight:700}
+
+/* TCI home laid out like the host app's home (stand-in art; only the Mẹ & Bé 360 tile is live) */
+.tci-promo{position:relative;height:170px;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#FFF3E6 0%,#FFD9B3 55%,#FFC28A 100%);display:flex;align-items:center;padding:14px 16px}
+.tci-promo .txt{position:relative;z-index:1;max-width:58%}
+.tci-promo .k{font-size:12px;font-weight:700;color:#0F7A37}
+.tci-promo .h{font-size:22px;line-height:26px;font-weight:800;color:#16A34A;text-shadow:0 1px 0 #fff;margin:2px 0 6px}
+.tci-promo .s{font-size:11px;line-height:14px;color:#5B3A1A}
+.tci-promo .pcta{display:inline-block;margin-top:8px;background:#F97316;color:#fff;font-size:11px;font-weight:700;border-radius:12px;padding:3px 10px}
+.tci-promo svg{position:absolute;right:0;bottom:0;height:100%}
+.tiles{padding:14px 6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;border:1px solid #E5E7EB;border-radius:12px;background:#fff;box-shadow:none}
+.tiles .feat{font-size:13px;cursor:default;padding:6px 0 8px;color:#212121}
+.tiles .feat svg{display:block}
+.tiles .feat-new{cursor:pointer;color:#00A651}
+.tiles .feat-new .tag{left:50%;transform:translateX(-50%)}
+.gd{border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08);overflow:hidden}
+.gd svg{display:block;width:100%;height:auto}
+.gd p{padding:8px 10px 10px;font-size:14px;line-height:19px;color:#212121}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline}
+.sec-h .more{font-size:13px;color:#00A651;font-style:italic}
+.qa{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.qa .av{width:40px;height:40px;border-radius:50%;background:#16A34A;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.qa .who{flex:1;min-width:0}
+.qa .who b{display:block;font-size:15px}
+.qa .who span{font-size:12px;color:#6F6F6F}
+.qa .more{font-size:13px;color:#00A651;font-style:italic}
+.tabs .tab.inert{cursor:default}

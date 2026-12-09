@@ -27,6 +27,7 @@
     {% block content %}{% endblock %}
   </div>
   {% block floating %}{% endblock %}
+  {% block tabs %}
   <nav class="tabs">
     <a href="/tci" class="tab on">{{ icon.tab_icon("home") }}{{ _("Home") }}</a>
     <a href="/tci/appointments" class="tab">{{ icon.tab_icon("timeline") }}{{ _("Appointments") }}</a>
@@ -34,6 +35,7 @@
     <a href="/tci" class="tab">{{ icon.tab_icon("doctor") }}{{ _("Notifications") }}</a>
     <a href="/tci" class="tab">{{ icon.tab_icon("profile") }}{{ _("Personal tab") }}</a>
   </nav>
+  {% endblock %}
 </div>
 </body>
 </html>
