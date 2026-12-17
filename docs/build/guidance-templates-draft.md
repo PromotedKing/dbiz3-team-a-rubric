@@ -1,7 +1,7 @@
 # Guidance templates for the mother: detailed drafts for SME review
 
 Answers review item 21 of the 17/12/2026 review (06:31): the guidance a nurse or doctor sends to the mother is too thin.
-Status: **draft, D-120 proposed, not in the app.** Owner: Sang (BOT/ALR side). SME reviewer: a Thu Cuc obstetrician
+Status: **draft, D-120 proposed, not in the app** (open question: spec-ALR §10 Q24). Owner: Sang (BOT/ALR side). SME reviewer: a Thu Cuc obstetrician
 or midwife. Seed owner: Hải Anh.
 
 ## Why the app still shows short templates

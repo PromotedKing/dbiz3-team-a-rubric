@@ -1429,3 +1429,19 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - New: `tests/unit/test_bot_knowledge.py` and `tests/integration/test_bot_knowledge_pages.py`.
   - Updated: two context tests (`test_bot_chat.py`, `test_bot_lookup.py`), which now allow the public entry and still exclude her data.
   - Full suite: 996 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+
+## 17/12/2026: specs updated for D-119 and D-120 (Sang, branch `sang/bot-knowledge`)
+
+- **User request**: commit the knowledge-base work first (commit `10cd7a5`), then update the matching specs.
+- **Change**:
+  - `specs/spec-BOT.md` v1.19.0, completed:
+    - scope note: FR-016 is not the Knowledge Library F-145 – F-148;
+    - US-1 scenario 5 (source line), two edge cases;
+    - BR-008 (what an entry must hold);
+    - the Chat Message `source` key, the §7.3 S-034 row, SC-003, an assumption on NHS as an interim source;
+    - a note on Q5 (the Usage Flow's "Is question in Knowledge Base?"), traceability, the checklist count.
+  - The numbers FR-013 – FR-015, BR-007 and Q20 – Q21 are kept for the companion change (D-116 – D-118), which is not merged; the spec says so under the FR table.
+  - `screens/screen-spec-S-034.md` v1.8: elements #19 (source line) and #20 (help-guide line), state, SR-004 and SR-008, FR-016 link, open question 7.
+  - `specs/spec-ALR.md` v1.8.2: §10 Q24, the detailed template text (D-120); rules unchanged.
+  - D-119 and D-120 list the specs they change.
+- **Not changed**: the Spec Kit snapshot `specs/008-bot-chat/spec.md`. It already differed from spec-BOT before this change (`start_feature.py --check`: DRIFT); a refresh also needs the plan and tasks reviewed, so it is left to the team. Code and tests: no change in this step.
