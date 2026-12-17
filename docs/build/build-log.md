@@ -1503,3 +1503,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - New: `tests/integration/test_qa_report_group_c.py` (18); `test_report_symptoms.py` runs every new symptom; the two D-16 xfails of `test_validation.py` and `test_hlt_self_tracked.py` are now real tests.
   - Updated for "no closing without a reply" and for RPT010 being an alarm case: `conftest.py`, `cli_helpers.py` (`reply`, `mild_case`), `test_cli_loop.py`, `test_cli_nurse_actions.py`, `test_cli_role_views.py`, `test_two_devices.py`, `test_alr_watch_flags_kept.py`, `test_cli_actions.py`, `test_cli_must_escalate.py`; `test_thresholds.py` (the update touches the "above" row only); `test_seed_load.py` (156 rows).
   - Full suite: 1076 passed, 1 xfailed (bot eval known gap), 1 failed — `test_acc_profile_pages.py::test_profile_page`, failing on `main` before this change.
+
+## 17/12/2026: QA report of 17/12/2026, group D — keep the free server awake, D-124 proposed (Sang, branch `sang/qa-group-d`)
+
+- **User request**: "làm tiếp nhóm d"; asked to choose, the user picked "free + keep awake" over the paid plan.
+- **Change**: new `.github/workflows/keep-awake.yml` (calls `https://mother-baby-360.onrender.com/readyz` every 10 minutes, no secret); `server.py` records when it built a fresh database (`ui.DATA_SINCE`) and the TCI home and demo panel show "Demo data was reset at {time} …"; `adr-hosting.md` update (limits: 750 free instance hours, GitHub's 60-day pause, how to stop it, the paid path with a disk and `MB360_DB`); 1 label; D-124; `docs/build/qa-report-1217.md`.
+- **Not changed**: `render.yaml` (plan stays free; a Blueprint sync could apply a paid plan), schema, seed, specs.
+- **Check**: `/readyz` of the hosted app answered 200 without the team password (17/12/2026). The workflow runs only once it is on `main`.
+- **Tests**: `tests/integration/test_server_restart.py` — new test for the reset line (shown after a fresh build, hidden when the file is kept); the fixture restores `ui.DATA_SINCE`. Full suite: 1077 passed, 1 xfailed, 1 failed (`test_profile_page`, failing on `main` before this change).

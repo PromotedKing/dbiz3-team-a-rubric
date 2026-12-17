@@ -6,6 +6,7 @@ import sys
 
 import pytest
 from fastapi.testclient import TestClient
+from markupsafe import escape
 
 from mb360 import clock, persona, ui
 from mb360.acc import entry
@@ -19,7 +20,7 @@ def start(tmp_path, monkeypatch):
     monkeypatch.setenv("MB360_DB", str(db_file))
     monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.setattr(persona, "_copy_art", lambda: None)
-    for module, name in ((ui, "SHOWCASE"), (entry, "SECURE_COOKIE"), (llm, "_fallback")):
+    for module, name in ((ui, "SHOWCASE"), (ui, "DATA_SINCE"), (entry, "SECURE_COOKIE"), (llm, "_fallback")):
         monkeypatch.setattr(module, name, getattr(module, name))      # restored after the test
     opened = []
 
@@ -29,6 +30,7 @@ def start(tmp_path, monkeypatch):
                 conn.close()
             db_file.unlink()
         sys.modules.pop("mb360.server", None)
+        ui.DATA_SINCE = None                                          # a new process starts without it
         server = importlib.import_module("mb360.server")
         opened.append(server.conn)
         return server, TestClient(server.app, follow_redirects=False)
@@ -164,3 +166,14 @@ def test_demo_panel_can_be_hidden(start):
     page = client.get("/tci").text
     assert 'data-panel-toggle="off"' in page and 'data-panel-toggle="on"' in page and "mb360-panel" in page
     assert ui.t("Hide this panel") in page and ui.t("Show the demo panel") in page
+
+
+def test_testers_see_when_the_demo_data_was_reset(start):
+    """QA BUG-28 (D-124, proposed): a fresh database says from when the demo data dates; a kept file says nothing."""
+    server, client = start()
+    assert ui.DATA_SINCE is not None
+    when = ui.show_time(ui.DATA_SINCE)
+    label = ui.t("Demo data was reset at {time} when the server started; reports sent before that are gone.", time=when)
+    assert "data-data-since" in client.get("/tci").text and str(escape(label)) in client.get("/tci").text
+    server, client = start()                                          # restart with the file kept (a paid disk)
+    assert ui.DATA_SINCE is None and "data-data-since" not in client.get("/tci").text

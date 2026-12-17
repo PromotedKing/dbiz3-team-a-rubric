@@ -1,0 +1,27 @@
+# QA report BUG-28 (D-124, proposed): the Render free service sleeps after 15 minutes without a visit, and on waking it
+# starts from the sample data, so the testers' reports are lost. This calls the health check every 10 minutes to keep
+# it awake. It does not keep data across a deploy or a restart by Render: only a paid plan with a disk does
+# (docs/build/adr-hosting.md). No secret is used. The public URL comes from the repository README.
+name: keep-awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # GitHub may start a scheduled run some minutes late; 10 minutes leaves room under 15
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /readyz (waits for a cold start)
+        run: |
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 20 --retry-all-errors \
+            -o /dev/null -w "readyz %{http_code} in %{time_total}s\n" \
+            https://mother-baby-360.onrender.com/readyz

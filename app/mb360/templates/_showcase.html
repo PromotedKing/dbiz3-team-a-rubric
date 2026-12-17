@@ -7,6 +7,7 @@
   <p class="t-title">{{ _("Mother & Baby 360") }} <span class="tag ok">1.0.0</span></p>
   <p class="t-body">{{ _("The mother's app, embedded in the TCI app. The page fits any screen: full screen on a phone, one column on a computer.") }}</p>
   <p class="t-cap">{{ _("Sample data: everyone here is invented, and the medical wording is waiting for hospital review.") }}</p>
+  {% if data_since() %}<p class="t-cap" data-data-since>{{ _("Demo data was reset at {time} when the server started; reports sent before that are gone.", time=data_since() | show_time) }}</p>{% endif %}
   <p class="t-cap">{{ _("Chatbot: {engine}", engine=chatbot_engine()) }}</p>
   <form method="post" action="/showcase/reset"><button class="btn so">{{ _("Start again from the first opening") }}</button></form>
   <a class="lnk" href="/staff" target="_blank" rel="noopener">{{ _("Clinical web (doctor, nurse)") }} ↗</a>
