@@ -4,7 +4,7 @@
 |---|---|
 | Module ID | `HLT` |
 | Module name | Health Visibility (Clinical Data Review) — UI: "Health metrics" |
-| Spec version | v1.8.0 (07/11/2026: v1.0.0 app — Q12 answered, entries to S-023 and number input after the review, differences §7.3) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-10, DM-22, DM-38, DM-40; gestational_week 0–42; fetal_length cm; review 29/09/2026: HLT-01 – HLT-06, X-04, X-07 / DM-25 data types; fetal heart rate = reference range only, per the latest MVP Scope) |
+| Spec version | v1.8.1 (17/12/2026: S-008 tiles show a newer reported value first — D-122 proposed) — v1.8.0 (07/11/2026: v1.0.0 app — Q12 answered, entries to S-023 and number input after the review, differences §7.3) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-10, DM-22, DM-38, DM-40; gestational_week 0–42; fetal_length cm; review 29/09/2026: HLT-01 – HLT-06, X-04, X-07 / DM-25 data types; fetal heart rate = reference range only, per the latest MVP Scope) |
 | Author (team member) | Ánh (drafted 15/09/2026) — diagrams checked node by node by Hải Anh, 16/09/2026 (verifier ≠ converter) |
 | Date | 07/11/2026 |
 | Status | Draft |
@@ -269,7 +269,7 @@ The "Metric history" screen uses the original DBIZ2 ID `S-025` "Health History" 
 | Item | v1.0.0 app | Source |
 |---|---|---|
 | Entry to S-023 | No "Health" tab (D-80): the title "Chỉ số của mẹ ›" and the metric tiles of S-008 open S-023; "New visit results" notices open S-023 | review (Ánh), S-008 Q3 |
-| S-008 tiles | Blood pressure, blood glucose, fetal heart rate from the last visit with the threshold label (FR-001); weight self-entered with `dd/mm/yyyy · HH:mm`; the instruction tag reads "Bác sĩ dặn theo dõi", not the source label "Bác sĩ chỉ định" | review (Ánh) |
+| S-008 tiles | Blood pressure, blood glucose, fetal heart rate from the last visit with the threshold label (FR-001); weight self-entered with `dd/mm/yyyy · HH:mm`; the instruction tag reads "Bác sĩ dặn theo dõi", not the source label "Bác sĩ chỉ định" | review (Ánh) *(17/12/2026, D-122 proposed, QA report BUG-04:)* a blood pressure or blood glucose the mother reported after the last visit (source Doctor-assigned) is shown first, with its own THRESHOLD_RULE label, date and source; the visit value follows on a second line. Every tile shows its date. |
 | S-024 | Value and time side by side; decimal comma accepted; 0 or less, nan and inf refused ("Hãy nhập một số lớn hơn 0.") — a format check, D-16 and U18 stay open; saving returns to S-023 | review (Ánh) |
 | S-025 | Axis keeps one decimal on narrow ranges; sleep shown in hours and minutes in Vietnamese | review (Ánh) |
 

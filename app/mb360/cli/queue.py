@@ -35,17 +35,27 @@ def waiting_minutes(submitted_at: str, status: str, at: datetime) -> int | None:
     return max(0, int((at - datetime.strptime(submitted_at[:16], DB_TIME)).total_seconds() // 60))
 
 
+def priority_rank(row: dict) -> int:
+    """S-061 SR-006 (D-104; D-122 proposed, QA BUG-30): 0 = an alarm symptom (PRD M3, D-73) or the chatbot's danger
+    flag (D-101) on a case not yet resolved; 1 = "Above threshold" (THRESHOLD_RULE) and still "Not viewed"; 2 = the rest."""
+    if row["alarm"] and row["status"] != "Resolved":
+        return 0
+    if row["label"] == thresholds.ABOVE and row["status"] == "Not viewed":
+        return 1
+    return 2
+
+
 def is_priority(row: dict) -> bool:
-    """S-061 SR-006 (D-104): "Above threshold" (THRESHOLD_RULE) and still "Not viewed"."""
-    return row["label"] == thresholds.ABOVE and row["status"] == "Not viewed"
+    return priority_rank(row) < 2
 
 
 def sort_cases(rows: list[dict], order: str) -> list[dict]:
-    """"Newest": by submission time, newest first. "Priority" (D-104): above-threshold cases not yet viewed
-    first, then every other case by waiting time, longest first; resolved cases (no waiting time) last."""
+    """"Newest": by submission time, newest first. "Priority": alarm symptoms and chatbot danger flags first, then
+    above-threshold cases not yet viewed, then every other case; within each group the longest wait first;
+    resolved cases (no waiting time) last."""
     rows = sorted(rows, key=lambda r: r["submitted_at"], reverse=True)
     if order == PRIORITY:
-        rows.sort(key=lambda r: (not is_priority(r), r["waiting"] is None, -(r["waiting"] or 0)))
+        rows.sort(key=lambda r: (priority_rank(r), r["waiting"] is None, -(r["waiting"] or 0)))
     return rows
 
 
@@ -82,8 +92,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     covers = me is not None and me["role"] == "Doctor" and me["on_duty"] == 1
     result = []
     for row in rows:
-        if mine is not None and row["user_id"] not in mine and not (      # BR-010
-                row["assigned_doctor_id"] is None and row["status"] == "Escalated to doctor"):   # BR-011 step 4
+        if mine is not None and row["user_id"] not in mine and not waits_for(conn, row["case_id"], viewer, at):   # BR-010
             continue
         if row["case_source"] == "Chatbot":
             content, value, label = row["question"], None, thresholds.NOT_ASSESSED
@@ -102,6 +111,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "submitted_at": row["submitted_at"] or row["created_at"],
             "danger": danger, "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger,     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
             "waiting": waiting_minutes(row["submitted_at"] or row["created_at"], row["status"], at),
+            "overdue": row["status"] != "Resolved" and actions.overdue(conn, row["case_id"], row["created_at"], at),   # D-122
         })
         if me is not None and me["role"] == "Doctor":      # S-061D #14: whose mother, and is he here
             doc = responsible(conn, row["user_id"], today)
@@ -110,6 +120,15 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     return sort_cases(result, order)
 
 
+def waits_for(conn: sqlite3.Connection, case_id: str, staff_id: str, at: datetime) -> bool:
+    """An escalated case waiting for this doctor (D-122 proposed, QA BUG-34): see `actions.receivers`."""
+    who = actions.receivers(conn, case_id, at)
+    return who is None or staff_id in who
+
+
 def doctor_badge(conn: sqlite3.Connection, staff_id: str) -> int:
-    return conn.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Escalated to doctor' AND assigned_doctor_id = ?",
-                        (staff_id,)).fetchone()[0]
+    """Escalated cases waiting for this doctor: his own, those of an absent colleague or of nobody when he is on
+    duty, and those left without a doctor's answer for RESPONSE_TARGET_MIN (D-122 proposed, QA BUG-34)."""
+    at = now()
+    ids = [r[0] for r in conn.execute("SELECT case_id FROM CARE_CASE WHERE status = 'Escalated to doctor'")]
+    return sum(1 for case_id in ids if waits_for(conn, case_id, staff_id, at))

@@ -150,7 +150,9 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
     # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread)
     follow_up = today + timedelta(days=2)
     submitted_at = at(1, "08:42")
-    rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["Severe headache, dizziness or blurred vision"], submitted_at=submitted_at)
+    # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
+    # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
+    rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
     cid = case("bp-high", "Metric report", "Escalated to doctor", submitted_at, report_id=rep, doctor=DOCTOR)
     history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
     history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")

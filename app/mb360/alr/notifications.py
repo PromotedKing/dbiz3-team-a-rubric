@@ -55,11 +55,15 @@ def notify(conn: sqlite3.Connection, case_id: str, event: str, now: datetime, st
     else:
         raise ValueError(f"unknown notification event {event!r}")
     notification_id = str(uuid.uuid4())
+    at = now.strftime(DB_TIME)
+    # QA BUG-16 (D-122 proposed): the mother has just seen her own submission confirmed on screen, so its notice is
+    # kept in the list as already read — it no longer raises the badge or pushes a staff answer off the Home card.
+    read_at = at if event == "created" else None
     conn.execute(
         """INSERT INTO NOTIFICATION (notification_id, user_id, type, title, subtitle, created_at, read_at,
                case_id, visit_id, watch_flag_id, appointment_ref)
-           VALUES (?, ?, 'Report', ?, ?, ?, NULL, ?, NULL, NULL, NULL)""",
-        (notification_id, case["user_id"], title[:100], subtitle[:200] if subtitle else None, now.strftime(DB_TIME), case_id),
+           VALUES (?, ?, 'Report', ?, ?, ?, ?, ?, NULL, NULL, NULL)""",
+        (notification_id, case["user_id"], title[:100], subtitle[:200] if subtitle else None, at, read_at, case_id),
     )
     return notification_id
 

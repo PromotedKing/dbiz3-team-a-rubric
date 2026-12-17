@@ -9,6 +9,7 @@ from datetime import date, datetime
 from ..alr import notifications, thresholds
 
 DB_TIME = "%Y-%m-%d %H:%M"
+RESPONSE_TARGET_MIN = 30           # ALR SC-001: a first response within 30 minutes
 NOT_VIEWED, VIEWED, ESCALATED, RESOLVED = "Not viewed", "Viewed", "Escalated to doctor", "Resolved"
 
 
@@ -165,8 +166,9 @@ def route_to(conn: sqlite3.Connection, user_id: str, today: date) -> dict:
     responsible = responsible_doctor(conn, user_id, today)
     out = {"doctor": None, "outcome": "none", "responsible": responsible,
            "responsible_name": None, "availability": None}
-    if responsible is None:                                   # step 4: no active Patient Assignment
-        return out
+    if responsible is None:                                   # no active Patient Assignment: the doctor on duty
+        cover = on_duty_doctor(conn)                          # (D-122 proposed, QA BUG-34), else step 4
+        return out | {"doctor": cover, "outcome": "on_duty_unassigned"} if cover else out
     row = conn.execute("SELECT full_name, availability FROM STAFF WHERE staff_id = ?", (responsible,)).fetchone()
     out["responsible_name"], out["availability"] = row["full_name"], row["availability"]
     if row["availability"] == "Available":                    # step 1
@@ -177,6 +179,42 @@ def route_to(conn: sqlite3.Connection, user_id: str, today: date) -> dict:
     if cover is not None:
         return out | {"doctor": cover, "outcome": "on_duty"}
     return out                                                # step 4: Away and nobody on duty
+
+
+def escalated_at(conn: sqlite3.Connection, case_id: str) -> str | None:
+    row = conn.execute("SELECT MAX(changed_at) FROM CASE_STATUS_HISTORY WHERE case_id = ? AND status = ?",
+                       (case_id, ESCALATED)).fetchone()
+    return row[0]
+
+
+def overdue(conn: sqlite3.Connection, case_id: str, since: str | None, now: datetime, role: str | None = None) -> bool:
+    """No response (by a doctor, if `role` says so) within RESPONSE_TARGET_MIN of `since` (ALR SC-001)."""
+    if since is None:
+        return False
+    started = datetime.strptime(since[:16], DB_TIME)
+    if (now - started).total_seconds() < RESPONSE_TARGET_MIN * 60:
+        return False
+    return conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ? AND sent_at >= ? AND (? IS NULL OR responder_role = ?)",
+                        (case_id, since[:16], role, role)).fetchone() is None
+
+
+def receivers(conn: sqlite3.Connection, case_id: str, now: datetime) -> set[str] | None:
+    """Which doctors an escalated case is waiting for (D-122 proposed, QA BUG-34). None = every doctor (BR-011 step 4).
+
+    The doctor it was sent to — or the doctor on duty instead, if he has since been marked Away or it was sent to
+    nobody. If no doctor has answered within RESPONSE_TARGET_MIN of the escalation, the doctor on duty receives it
+    too. The case keeps its assigned doctor (US-4 scenario 5); only who is told and who may act widens."""
+    case = _case(conn, case_id)
+    if case["status"] != ESCALATED:
+        return set()
+    cover = on_duty_doctor(conn)
+    doctor = case["assigned_doctor_id"]
+    away = doctor is not None and conn.execute("SELECT availability FROM STAFF WHERE staff_id = ?",
+                                               (doctor,)).fetchone()[0] == "Away"
+    if doctor is None or away:
+        return {cover} if cover else None
+    late = overdue(conn, case_id, escalated_at(conn, case_id), now, role="Doctor")
+    return {doctor, cover} - {None} if late else {doctor}
 
 
 def escalate(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> str | None:

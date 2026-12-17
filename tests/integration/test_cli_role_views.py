@@ -19,18 +19,22 @@ def test_nurse_list_opens_sorted_by_priority(client, db, staff_id, boundary_case
     page = client.get(f"/staff/{nurse}/cases").text
     assert 'data-sort="Priority"' in page and ui.t("Sort: Priority") in page
     order = case_order(page, nurse)
-    assert order[0] == boundary_case
     rows = queue.list_cases(db, "Not viewed", viewer=nurse, order=queue.PRIORITY)
-    rest = [r["waiting"] for r in rows[1:]]
-    assert rest == sorted(rest, reverse=True)                    # then the longest wait first
+    assert order == [r["case_id"] for r in rows]
+    alarms = [r for r in rows if queue.priority_rank(r) == 0]
+    assert order[len(alarms)] == boundary_case                    # first after the alarm cases (D-122), though the newest
+    for rank in (0, 1, 2):                                         # each group: the longest wait first
+        rest = [r["waiting"] for r in rows if queue.priority_rank(r) == rank]
+        assert rest == sorted(rest, reverse=True)
 
 
 def test_priority_puts_above_threshold_first_then_longest_wait(db, staff_id, boundary_case):
     rows = queue.list_cases(db, None, viewer=staff_id("Trần Thị B"), order=queue.PRIORITY)
-    assert queue.is_priority(rows[0]) and not any(queue.is_priority(r) for r in rows[1:])
-    open_rows = [r for r in rows[1:] if r["waiting"] is not None]
+    ranks = [queue.priority_rank(r) for r in rows]
+    assert ranks == sorted(ranks) and boundary_case in [r["case_id"] for r in rows if queue.priority_rank(r) == 1]
+    open_rows = [r for r in rows if r["waiting"] is not None and queue.priority_rank(r) == 2]
     assert [r["waiting"] for r in open_rows] == sorted((r["waiting"] for r in open_rows), reverse=True)
-    assert all(r["waiting"] is None for r in rows[1 + len(open_rows):])     # resolved last, no waiting time
+    assert all(r["waiting"] is None for r in rows[len(rows) - sum(r["waiting"] is None for r in rows):])  # resolved last
 
 
 def test_nurse_can_switch_to_newest(client, db, staff_id, boundary_case):

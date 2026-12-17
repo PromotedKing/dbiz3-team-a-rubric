@@ -24,7 +24,8 @@ def form(**kw):
 
 
 @pytest.mark.parametrize("kw, field", [
-    ({"date": "2026-09-01"}, "date"),                       # due date in the past
+    ({"date": "2026-09-01"}, "date"),                       # due date 26 days ago: week 43
+    ({"date_type": "LMP", "date": "2026-09-28"}, "date"),   # last period in the future
     ({"date": "2027-08-01"}, "date"),                       # more than 280 days ahead: week < 0
     ({"date": ""}, "date"),                                 # no date
     ({"date_type": ""}, "date_type"),
@@ -66,3 +67,13 @@ def test_invalid_save_writes_nothing(db):
         setup.save(db, uid, form(date="2026-09-01"), NOW)
     assert "date" in e.value.errors
     assert count(db, "PREGNANCY_PROFILE", "user_id = ?", (uid,)) == 0
+
+
+@pytest.mark.parametrize("kw, week", [
+    ({"date": "2026-09-23"}, 40),                            # QA BUG-10 (D-122): 4 days past the due date
+    ({"date": "2026-09-13"}, 42),                            # 14 days past: the last week allowed
+    ({"date_type": "LMP", "date": "2025-12-20"}, 40),        # LMP 08/03-like case of the QA report: 40 weeks 4 days
+])
+def test_a_pregnancy_past_its_due_date_can_be_set_up(kw, week):
+    assert setup.validate(form(**kw), TODAY) == {}
+    assert setup.calculate(form(**kw)["date_type"], date.fromisoformat(kw["date"]), TODAY)["week"] == week

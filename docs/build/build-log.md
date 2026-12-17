@@ -1472,3 +1472,19 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - New: `tests/integration/test_qa_report_1217.py` (31).
   - Updated for the new behaviour: `test_bot_chat.py`, `test_two_devices.py`, `test_review_fixes.py`, `test_metric_alert.py`, `test_app_shell.py`, `test_cli_instructions_page.py`, `test_tci_booking.py`.
   - Full suite: 1029 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+
+## 17/12/2026: QA report of 17/12/2026, group B — spec changes, D-122 proposed (Sang, branch `sang/qa-group-b`)
+
+- **User request**: "làm B trước, đồng ý sửa đổi spec" — fix group B of the QA report, changing the specs where needed.
+- **Change**:
+  - Clinical web: BUG-30 (alarm signs first in "Priority"), BUG-34 (doctor on duty as fallback, 30-minute widening, "No response after 30 min" tag).
+  - Mother app: BUG-01 (danger card on S-026), BUG-25 (neutral "sent" box), BUG-04 (newest reported value on Home), BUG-16 (own-report notices read, staff answer first), BUG-10 (past-due pregnancies), BUG-11 (visit asked for in an answer, with a booking link).
+  - Simulated TCI app: BUG-18 (30-minute slots).
+  - Demo data: BUG-12 (`persona.py`; the CSV seed is unchanged).
+  - Theme: BUG-24 (contrast ≥ 4.5:1, 44 px tap areas).
+  - Specs: ACC v1.10.3, ALR v1.8.4, CLI v1.10.4, HLT v1.8.1, APT v1.7.1, S-007, S-061; colour tokens and 12 labels in `docs/ui-label-reference.md`; D-122.
+- **Not changed**: thresholds, clinical text (the danger card reuses the D-47 wording), the CSV seed, group C and D.
+- **Check**: the app run locally — Home of the demo mother shows 146/94 "Above threshold" of 16/12 above the visit's 116/74, and the earlier visit of 19/12 with "Book this visit".
+- **Tests**:
+  - New: `tests/integration/test_qa_report_group_b.py` (14), three BUG-34 tests in `tests/unit/test_cli_routing.py`, past-due cases in `tests/unit/test_acc_setup.py`.
+  - Updated for the new behaviour: `test_cli_role_views.py`, `test_cli_routing.py`, `test_alr_status_page.py`, `test_alr_notifications_flow.py`, `test_acc_profile_pages.py`, `test_app_shell.py`, `test_alr_notifications.py`, `test_demo_diaries.py`, `test_server_restart.py`.

@@ -11,7 +11,7 @@
   <div class="fld"><label for="specialty">Chuyên khoa · 07:00–20:00</label><select class="inp" id="specialty" name="specialty"><option>{{ specialty }}</option></select></div>
   <div class="fld"><label for="reason">Lý do khám</label><textarea class="inp" id="reason" name="reason" required maxlength="200">{{ form.get("reason", "") }}</textarea>{{ err("reason") }}</div>
   <div class="grid2"><div class="fld"><label for="day">Ngày khám</label><input class="inp" type="date" id="day" name="day" min="{{ today }}" value="{{ form.get('day', '') }}" required>{{ err("day") }}</div>
-  <div class="fld"><label for="time">Giờ khám</label><input class="inp" type="time" id="time" name="time" min="07:00" max="20:00" value="{{ form.get('time', '') }}" required>{{ err("time") }}</div></div>
+  <div class="fld"><label for="time">Giờ khám</label><input class="inp" type="time" id="time" name="time" min="07:00" max="20:00" step="1800" value="{{ form.get('time', '') }}" required>{{ err("time") }}</div></div>
   <p>Phí khám dự kiến · {{ "{:,}".format(fee).replace(",", ".") }} đ</p>
   <button class="btn full">Đặt lịch</button>
 </form>

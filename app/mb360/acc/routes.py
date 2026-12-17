@@ -164,6 +164,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
                     flags=[m for m in GROUP2 if m in {f["metric"] for f in flags}], handling=handling, unread_count=ui.unread(user_id),
                     appointment=tci_feed.next_appointment(conn, user_id, clock.now()), latest_notice=notices.home_notice(conn, user_id),
+                    requested_visits=notices.requested_visits(conn, user_id, clock.now()),
                     diary_today=conn.execute("SELECT 1 FROM DIARY_ENTRY WHERE user_id = ? AND entry_date = ?",
                                              (user_id, today.isoformat())).fetchone() is not None,
                     d=health, last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)
@@ -263,4 +264,5 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         current, past = tci_feed.appointments(conn, user_id, clock.now())
         history = tab == "history"
         return page(request, "appointments.html", user=user, rows=past if history else current,
-                    history=history, today=clock.now().date().isoformat())
+                    history=history, today=clock.now().date().isoformat(),
+                    requested_visits=notices.requested_visits(conn, user_id, clock.now()))

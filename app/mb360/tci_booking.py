@@ -19,6 +19,7 @@ SPECIALTY = "Sản khoa"
 FEE = 300_000  # Illustrative only
 STAMP = "%Y-%m-%d %H:%M"
 START, END = time(7), time(20)
+SLOT_MIN = 30    # QA BUG-18 (D-122 proposed, APT owner / hospital to confirm): one visit per 30-minute slot
 DDL = f"""CREATE TABLE IF NOT EXISTS {TABLE} (
     appointment_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, facility TEXT NOT NULL,
     doctor_id TEXT, specialty TEXT NOT NULL, reason TEXT NOT NULL, appointment_at TEXT NOT NULL,
@@ -102,6 +103,8 @@ def register(app, conn, page):
             raise FieldError("day", "Chọn ngày và giờ khám hợp lệ.")
         if when <= now or (when.date() - now.date()).days > 30 or not START <= when.time() <= END:
             raise FieldError("time", "Chọn giờ tương lai trong 07:00–20:00 và trong vòng 30 ngày.")
+        if when.minute % SLOT_MIN:
+            raise FieldError("time", f"Chọn giờ theo khung {SLOT_MIN} phút, ví dụ 08:00 hoặc 08:30.")
         reason = str(data.get("reason", "")).strip()
         if not reason or len(reason) > 200 or data.get("facility") != FACILITY or data.get("specialty") != SPECIALTY:
             raise FieldError("reason", "Kiểm tra cơ sở, chuyên khoa và lý do khám.")
@@ -147,7 +150,7 @@ def register(app, conn, page):
                     history=history, account=user, return_path=return_path(request, user))
 
     @app.get("/tci/booking")
-    def booking(request: Request, source: str = ""):
+    def booking(request: Request, source: str = "", day: str = "", time: str = "", doctor: str = ""):
         user = owner(request)
         token = request.cookies.get(entry.COOKIE)
         session_user = conn.execute("SELECT user_id FROM SESSION WHERE session_token=?", (token,)).fetchone()
@@ -155,7 +158,9 @@ def register(app, conn, page):
         if handoff:
             user = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (session_user[0],)).fetchone()
         response = page(request, "tci_booking.html", account=user, doctors=doctors(), facility=FACILITY,
-                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form={}, error=None)
+                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), error=None,
+                        form={k: v for k, v in (("day", day), ("time", time), ("doctor", doctor),     # QA BUG-11: a visit the doctor
+                                                ("reason", "Khám lại theo hẹn của bác sĩ" if day else "")) if v})   # asked for
         if handoff:
             remember(response, user["user_id"])
             response.set_cookie("tci_mb360_return", signed(f"mb360-return/{user['user_id']}/{token}"),
