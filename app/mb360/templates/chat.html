@@ -58,8 +58,20 @@
               <div class="ic40">{{ icon.ok(22, "#00A651") }}</div>
               <div><p class="t-body b">{{ _("Sent to a nurse") }}</p><p class="t-cap">{{ b.q.sent_at | show_time }} · {{ _("with this chat") }}</p></div>
             </div>
+            {#- D-115 (proposed): the card follows the case — its status, then the answer of the nurse or doctor -#}
+            {% set c = b.case %}
+            {% if c and c.resp %}
+            <div class="bl8" data-case-answer>
+              <p class="t-cap"><span class="tag {{ 'un' if c.status == 'Resolved' else 'inf' }}">{{ c.status | t }}</span>
+                {{ _("Dr. {name} answered", name=c.resp.full_name | display_name) if c.resp.responder_role == "Doctor" else _("Nurse {name} answered", name=c.resp.full_name | display_name) }} · {{ c.resp.sent_at | show_time }}</p>
+              {% if c.comment %}<p class="t-body clamp2">{{ c.comment }}</p>{% endif %}
+            </div>
+            <a class="btn o full" href="/m/{{ user.user_id }}/cases/{{ c.case_id }}">{{ _("View the answer") }}</a>
+            {% else %}
+            {% if c and c.status != "Not viewed" %}<p class="t-cap" data-case-status><span class="tag inf">{{ c.status | t }}</span></p>{% endif %}
             <p class="t-body">{{ _("The nurse will view your question and respond under From doctor. If it gets worse, call the emergency hotline, do not wait.") }}</p>
-            <a class="btn o full" href="/m/{{ user.user_id }}/my-reports">{{ _("View status") }}</a>
+            <a class="btn o full" href="/m/{{ user.user_id }}/{{ 'cases/' ~ c.case_id if c else 'my-reports' }}">{{ _("View status") }}</a>
+            {% endif %}
           {% elif b.q and b.q.handoff_choice %}
             <p class="t-cap">{{ _("You chose: {choice}", choice=_("No, thanks")) }}</p>
           {% endif %}

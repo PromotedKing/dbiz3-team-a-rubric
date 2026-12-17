@@ -992,6 +992,15 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Measures (proposed D-113) | Reported what the doctor asked to watch | Đã báo cáo chỉ số bác sĩ dặn theo dõi |
 | Measures (proposed D-113) | Metric reports above threshold | Báo cáo chỉ số vượt ngưỡng |
 | Measures (proposed D-113) | How each figure is computed: docs/build/measurement-plan.md. The same figures are on /metrics for the monitoring system. | Cách tính từng con số: docs/build/measurement-plan.md. Các số này cũng có ở /metrics cho hệ thống giám sát. |
+| Notifications per case (proposed D-115) | Your question is Viewed | Y tá đã xem câu hỏi của mẹ |
+| Notifications per case (proposed D-115) | Your question is Escalated to doctor | Câu hỏi của mẹ đã được chuyển cho bác sĩ |
+| Notifications per case (proposed D-115) | Your question is Resolved | Câu hỏi của mẹ đã được xử lý xong |
+| Notifications per case (proposed D-115) | Doctor {name} responded to your {what} | BS. {name} đã phản hồi {what} của mẹ |
+| Notifications per case (proposed D-115) | Nurse {name} responded to your {what} | Y tá {name} đã phản hồi {what} của mẹ |
+| Notifications per case (proposed D-115) | Dr. {name} answered | BS. {name} đã trả lời |
+| Notifications per case (proposed D-115) | Nurse {name} answered | Y tá {name} đã trả lời |
+| Notifications per case (proposed D-115) | View the answer | Xem câu trả lời |
+| Notifications per case (proposed D-115) | This needs a proper consultation. It will be sent to a nurse if you agree | Vấn đề này cần được tư vấn kỹ. Nếu mẹ đồng ý, câu hỏi sẽ được chuyển cho y tá |
 
 
 ## Proposed S-106 labels

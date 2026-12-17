@@ -49,8 +49,9 @@ def use_connection(conn) -> None:
 
 
 def unread(user_id: str) -> int:
-    """Unread notifications of the mother (NOTIFICATION.read_at, ACC FR-025): badge on the "From doctor" tab."""
-    return _conn.execute("SELECT COUNT(*) FROM NOTIFICATION WHERE user_id = ? AND read_at IS NULL", (user_id,)).fetchone()[0]
+    """Unread notifications of the mother (NOTIFICATION.read_at, ACC FR-025): badge on the "From doctor" tab, one per case (D-115)."""
+    from .acc.notices import UNREAD_CARDS
+    return _conn.execute(UNREAD_CARDS, (user_id,)).fetchone()[0]
 
 
 def _pairs(en: str, vi: str):

@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import clock, serial, ui
+from ..acc import notices
 from . import chat, classify, llm, lookup
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -27,6 +28,18 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(404, "Unknown mother")
         return row
 
+    def case_of(question) -> dict | None:
+        """D-115 (proposed): the case opened from this question, with its status and the latest staff answer, so the
+        hand-off card follows the case instead of saying "sent to a nurse" for ever."""
+        if question["handoff_choice"] != "Connect to nurse":
+            return None
+        row = conn.execute("SELECT case_id, status FROM CARE_CASE WHERE chat_message_id = ?", (question["message_id"],)).fetchone()
+        if row is None:
+            return None
+        resp = notices.latest_response(conn, row["case_id"])
+        text = "\n".join(x for x in (resp["template_text"], resp["custom_text"]) if x) if resp else ""
+        return {"case_id": row["case_id"], "status": row["status"], "resp": resp, "comment": notices.parse_response(text)["comment"]}
+
     def bubbles(conversation_id: str, user_id: str) -> list[dict]:
         rows = conn.execute("SELECT * FROM CHAT_MESSAGE WHERE conversation_id = ? ORDER BY sent_at, rowid", (conversation_id,)).fetchall()
         out, last_q = [], None
@@ -42,6 +55,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 if kind == "decline" and m["text"] == chat.HELP_TEXT:
                     kind = "help"                                          # D-111: the guide with tappable examples
                 out.append({"kind": kind, "m": m, "q": last_q["row"] if last_q else None, "danger": last_q["danger"] if last_q else False,
+                            "case": case_of(last_q["row"]) if kind == "handoff" and last_q else None,
                             "link": lookup.link(user_id, last_q["parsed"]) if kind == "lookup" else None,
                             "danger_topic": kind == "answer" and last_q is not None and classify.danger_topic(last_q["row"]["text"])})
         return out

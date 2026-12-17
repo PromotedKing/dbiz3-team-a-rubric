@@ -21,9 +21,23 @@ def list_for(conn: sqlite3.Connection, user_id: str, type_: str | None = None, *
     return conn.execute(sql + " ORDER BY created_at DESC, rowid DESC", args).fetchall()
 
 
+UNREAD_CARDS = """SELECT COUNT(DISTINCT COALESCE(case_id, notification_id)) FROM NOTIFICATION
+                  WHERE user_id = ? AND read_at IS NULL"""
+
+
 def unread_count(conn: sqlite3.Connection, user_id: str) -> int:
-    """Counts every type, whatever the filter (ACC §10 Q16 open)."""
-    return conn.execute("SELECT COUNT(*) FROM NOTIFICATION WHERE user_id = ? AND read_at IS NULL", (user_id,)).fetchone()[0]
+    """Counts every type, whatever the filter (ACC §10 Q16 open). D-115 (proposed): one per card, so the
+    several notices of one case count once."""
+    return conn.execute(UNREAD_CARDS, (user_id,)).fetchone()[0]
+
+
+def by_case(rows: list[sqlite3.Row]) -> list[tuple[sqlite3.Row, list[sqlite3.Row]]]:
+    """D-115 (proposed): FR-018 still writes one notice per status change or response, but the list shows one card
+    per case: its newest notice, with every notice of that case. A notice without a case is its own card."""
+    groups: dict[str, list[sqlite3.Row]] = {}
+    for n in rows:                                                    # newest first, so the first of a case leads its card
+        groups.setdefault(n["case_id"] or n["notification_id"], []).append(n)
+    return [(g[0], g) for g in groups.values()]
 
 
 def _target(conn: sqlite3.Connection, n: sqlite3.Row, now: datetime) -> str:
@@ -51,8 +65,12 @@ def open_notice(conn: sqlite3.Connection, user_id: str, notification_id: str, no
     n = conn.execute("SELECT * FROM NOTIFICATION WHERE notification_id = ? AND user_id = ?", (notification_id, user_id)).fetchone()
     if n is None:
         return None
-    conn.execute("UPDATE NOTIFICATION SET read_at = ? WHERE notification_id = ? AND read_at IS NULL",
-                 (now.strftime("%Y-%m-%d %H:%M"), notification_id))
+    at = now.strftime("%Y-%m-%d %H:%M")
+    if n["case_id"]:                 # D-115: the card stands for the notices of its case up to this one, so opening it reads them
+        conn.execute("""UPDATE NOTIFICATION SET read_at = ? WHERE user_id = ? AND case_id = ? AND created_at <= ? AND read_at IS NULL""",
+                     (at, user_id, n["case_id"], n["created_at"]))
+    else:
+        conn.execute("UPDATE NOTIFICATION SET read_at = ? WHERE notification_id = ? AND read_at IS NULL", (at, notification_id))
     conn.commit()
     return _target(conn, n, now)
 
@@ -112,8 +130,8 @@ def _about(conn: sqlite3.Connection, case_id: str | None) -> dict:
     return out
 
 
-def card(conn: sqlite3.Connection, n: sqlite3.Row) -> dict:
-    """One card of Màn 9: tag, title, preview of the answer, who sent it."""
+def card(conn: sqlite3.Connection, n: sqlite3.Row, group: list[sqlite3.Row] | None = None) -> dict:
+    """One card of Màn 9: tag, title, preview of the answer, who sent it; `unread` when any notice of its case is (D-115)."""
     about = _about(conn, n["case_id"])
     resp = latest_response(conn, n["case_id"])
     parsed = parse_response(_response_text(resp))
@@ -126,11 +144,13 @@ def card(conn: sqlite3.Connection, n: sqlite3.Row) -> dict:
     else:
         tag = (about["status"] or "Report", "inf")
     return {"n": n, "tag": tag, "preview": parsed["comment"] or n["subtitle"], "translate_preview": not parsed["comment"],
-            "doctor": ui.display_name(resp["full_name"]) if resp else None, "role": resp["responder_role"] if resp else None}
+            "doctor": ui.display_name(resp["full_name"]) if resp else None, "role": resp["responder_role"] if resp else None,
+            "unread": any(x["read_at"] is None for x in (group or [n]))}
 
 
 def cards_for(conn: sqlite3.Connection, user_id: str, type_: str | None = None, *, unread_only: bool = False) -> list[dict]:
-    return [card(conn, n) for n in list_for(conn, user_id, type_, unread_only=unread_only)]
+    cards = [card(conn, n, g) for n, g in by_case(list_for(conn, user_id, type_))]
+    return [c for c in cards if c["unread"]] if unread_only else cards
 
 
 def detail(conn: sqlite3.Connection, user_id: str, notification_id: str) -> dict | None:
@@ -144,8 +164,8 @@ def detail(conn: sqlite3.Connection, user_id: str, notification_id: str) -> dict
 
 def home_notice(conn: sqlite3.Connection, user_id: str) -> tuple | None:
     """The card on Home (Màn 4): the newest unread answer from clinical staff and how many cases were answered; otherwise the newest unread notice."""
-    unread = list_for(conn, user_id, UNREAD)
+    unread = [n for n, _ in by_case(list_for(conn, user_id, UNREAD))]      # D-115: one per case
     answers = [n for n in unread if latest_response(conn, n["case_id"]) is not None]
     if answers:
-        return answers[0], len({n["case_id"] for n in answers})     # one case sends several status notices
+        return answers[0], len(answers)
     return (unread[0], 0) if unread else None

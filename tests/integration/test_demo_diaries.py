@@ -61,7 +61,8 @@ def test_fresh_demo_diary_schedule_and_media(db, user_id, monkeypatch):
 def test_fresh_demo_staff_notices_match_events(db, user_id, monkeypatch):
     monkeypatch.setattr(persona, "_copy_art", lambda: None)
     persona.install(db, NOW)
-    assert dict(db.execute("SELECT read_at IS NOT NULL, COUNT(*) FROM NOTIFICATION GROUP BY 1")) == {0: 14, 1: 7}
+    # D-115: opening a notice also reads the earlier notices of its case (was {0: 14, 1: 7})
+    assert dict(db.execute("SELECT read_at IS NOT NULL, COUNT(*) FROM NOTIFICATION GROUP BY 1")) == {0: 11, 1: 10}
     for suffix in ("123", "126", "128", "133", "200"):
         user = user_id("tci-000" + suffix)
         assert db.execute("""SELECT 1 FROM NOTIFICATION n WHERE user_id=? AND (

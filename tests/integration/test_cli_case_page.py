@@ -1,4 +1,7 @@
 """T012 — CLI FR-003, FR-007, FR-008, FR-010, BR-009, CLI-01 (S-064 content)."""
+from markupsafe import escape
+
+from mb360 import ui
 from tests.cli_helpers import RPT002, case_by_code
 from tests.integration.helpers import vi
 
@@ -22,7 +25,8 @@ def test_metric_history_has_no_self_entered_values(client, db, staff_id):
 def test_chatbot_case_shows_the_whole_conversation(client, db, staff_id):
     case = db.execute("SELECT case_id, chat_message_id FROM CARE_CASE WHERE case_source = 'Chatbot' AND status = 'Not viewed'").fetchone()
     conv = db.execute("SELECT conversation_id FROM CHAT_MESSAGE WHERE message_id = ?", (case["chat_message_id"],)).fetchone()[0]
-    texts = [r[0] for r in db.execute("SELECT text FROM CHAT_MESSAGE WHERE conversation_id = ? ORDER BY sent_at", (conv,))]
+    rows = db.execute("SELECT sender, text FROM CHAT_MESSAGE WHERE conversation_id = ? ORDER BY sent_at", (conv,)).fetchall()
+    texts = [r["text"] if r["sender"] == "Mother" else str(escape(ui.t_known(r["text"]))) for r in rows]   # D-115: fixed replies translated
     assert len(texts) >= 2
     page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case['case_id']}").text
     positions = [page.find(t) for t in texts]
