@@ -1,0 +1,9 @@
+{#- QA BUG-11 (D-122 proposed): a visit asked for in a clinical answer and not yet booked in the TCI app (D-88) -#}
+{% for v in requested_visits %}
+<section class="card bl" style="padding:14px 16px" data-requested-visit="{{ v.day }}">
+  <p class="t-cap">{{ _("Your doctor asked you to come in earlier") if v.role == "Doctor" else _("Clinical staff asked you to come in earlier") }}</p>
+  <p class="t-body b">{{ v.at.strftime("%d/%m/%Y · %H:%M") }}</p>
+  <p class="t-cap">{{ _("This visit is not booked yet. Book it in the TCI app so it is kept for you.") }}</p>
+  <a class="btn full" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+</section>
+{% endfor %}

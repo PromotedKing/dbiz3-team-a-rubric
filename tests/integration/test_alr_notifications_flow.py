@@ -29,7 +29,7 @@ def test_escalation_from_not_viewed_notifies_once(client, db, user_id, staff_id)
 def test_response_replaces_the_safety_note(client, db, user_id, staff_id):
     lan = user_id("tci-000123")
     page = f"/m/{lan}/reports/{report_id(db, RPT010)}"
-    assert vi("Safety note") in client.get(page).text
+    assert "data-alarm-card" in client.get(page).text            # alarm symptom: the danger card, not the Safety note (D-122)
     client.post(f"/staff/{staff_id('Trần Thị B')}/cases/{case_of_code(db, RPT010)}/guidance", data={"custom_text": "Please rest."})
     text = client.get(page).text
     assert vi("Response from Nurse {name}", name="Trần Thị B") in text and vi("Safety note") not in text

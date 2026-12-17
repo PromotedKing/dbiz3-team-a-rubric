@@ -97,6 +97,36 @@ def parse_response(text: str | None) -> dict:
     return {"comment": " ".join(comment), "todo": todo, "follow_up": follow_up}
 
 
+VISIT_AT = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s*[·,]?\s*(\d{1,2}):(\d{2}))?")
+
+
+def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
+    """QA BUG-11 (D-122 proposed): a visit a doctor asked for in an answer ("Hẹn khám: dd/mm/yyyy · HH:MM", U9) that is
+    still ahead and not yet booked on that day in the TCI app. Appointments stay in the TCI app (spec-APT, D-88), so the
+    sub-app does not create one: it shows the request on Home and Appointments with a booking link filled in."""
+    booked = {row["appointment_at"][:10] for row in tci_feed.appointments(conn, user_id, now)[0]}
+    out, seen = [], set()
+    for case_id, in conn.execute("SELECT case_id FROM CARE_CASE WHERE user_id = ? ORDER BY created_at DESC", (user_id,)):
+        resp = latest_response(conn, case_id)
+        follow_up = parse_response(_response_text(resp))["follow_up"] if resp else None
+        m = VISIT_AT.search(follow_up or "")
+        if not m:
+            continue
+        try:
+            at = datetime(int(m[3]), int(m[2]), int(m[1]), int(m[4] or 8), int(m[5] or 0))
+        except ValueError:
+            continue
+        day = at.date().isoformat()
+        if at <= now or day in booked or day in seen:
+            continue
+        seen.add(day)
+        doctor = conn.execute("SELECT r.responder_id FROM STAFF_RESPONSE r WHERE r.case_id = ? ORDER BY r.sent_at DESC, r.rowid DESC LIMIT 1",
+                              (case_id,)).fetchone()[0]
+        out.append({"at": at, "day": day, "time": at.strftime("%H:%M"), "text": follow_up, "by": ui.display_name(resp["full_name"]),
+                    "role": resp["responder_role"], "doctor_id": doctor if resp["responder_role"] == "Doctor" else ""})
+    return sorted(out, key=lambda r: r["at"])
+
+
 def latest_response(conn: sqlite3.Connection, case_id: str | None) -> sqlite3.Row | None:
     if not case_id:
         return None
@@ -150,6 +180,7 @@ def card(conn: sqlite3.Connection, n: sqlite3.Row, group: list[sqlite3.Row] | No
 
 def cards_for(conn: sqlite3.Connection, user_id: str, type_: str | None = None, *, unread_only: bool = False) -> list[dict]:
     cards = [card(conn, n, g) for n, g in by_case(list_for(conn, user_id, type_))]
+    cards.sort(key=lambda c: not (c["unread"] and c["doctor"]))     # QA BUG-16 (D-122): an unread staff answer stays on top
     return [c for c in cards if c["unread"]] if unread_only else cards
 
 

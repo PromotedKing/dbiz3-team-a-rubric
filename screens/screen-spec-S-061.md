@@ -88,7 +88,7 @@ Note: the "[Role label] …" and "[Escalate to doctor] …" boxes in the mockup 
 | SR-003 | Threshold labels are only Normal / Above threshold / Not assessed; "Not assessed" only for cases without a measured value. | D-15, D-17 |
 | SR-004 | When a nurse clicks "Escalate to doctor" (on `S-064`), the case becomes "Escalated to doctor" and the system chooses the receiving doctor by BR-011 — the nurse does not choose; only a doctor can close this case. A nurse sees all cases and all mothers (BR-010). | D-29, D-37, D-43 as revised; D-96, D-97 (proposed); `spec-CLI.md` BR-004, BR-010, BR-011 |
 | SR-005 | Status only moves forward (D-43); the table always shows the case's current status. | D-43 |
-| SR-006 | Priority order: cases whose threshold label is "Above threshold" and whose status is "Not viewed" come first; every other case follows by waiting time, longest first. Only the order changes — no new status, no time limit. | D-104 (proposed); D-85 |
+| SR-006 | Priority order: cases whose threshold label is "Above threshold" and whose status is "Not viewed" come first; every other case follows by waiting time, longest first. Only the order changes — no new status, no time limit. | D-104 (proposed); D-85 *(D-122 proposed, QA BUG-30: alarm symptoms and the chatbot's danger flag on an open case come first, before "Above threshold" + "Not viewed"; a case with no response after 30 minutes is tagged.)* |
 
 ## 7. Linked requirements
 

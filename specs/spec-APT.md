@@ -4,7 +4,7 @@
 |---|---|
 | Module ID | `APT` |
 | Module name | Appointment Booking & Visit Management (TCI booking portal in a WebView — Could, D-77) |
-| Spec version | v1.7.0 (11/11/2026: owner confirms D-80 navigation; no Home booking CTA, FR-001 host-only) — v1.6.1 (07/11/2026: v1.0.0 app differences §7.3) — v1.6.0 (14/10/2026: PRD C1 — priority Could, WebView, Q1 and Q11 answered, D-77) — v1.5.1 (review 29/09/2026: APT-01 – APT-04, X-05, X-07 / DM-25 data types) |
+| Spec version | v1.7.1 (17/12/2026: requested visit and booking slots — D-122 proposed) — v1.7.0 (11/11/2026: owner confirms D-80 navigation; no Home booking CTA, FR-001 host-only) — v1.6.1 (07/11/2026: v1.0.0 app differences §7.3) — v1.6.0 (14/10/2026: PRD C1 — priority Could, WebView, Q1 and Q11 answered, D-77) — v1.5.1 (review 29/09/2026: APT-01 – APT-04, X-05, X-07 / DM-25 data types) |
 | Author (team member) | Hải Anh (drafted 15/09/2026) — diagrams checked node by node by Chi, 16/09/2026 (verifier ≠ converter) |
 | Date | 11/11/2026 |
 | Status | Draft |
@@ -219,6 +219,8 @@ DBIZ2 has native-booking screens S-012 – S-022 (5 with a mockup). MVP v8 does 
 | Next appointment | S-008 shows "Lịch khám kế tiếp" (day, date, time, days left), read from the TCI host app; in the demo a simulated host table (`app/mb360/tci_feed.py`), no MB360 schema change, nothing stored by the sub-app | D-81 (U2) |
 | Booking | S-106 links to TCI booking under proposed D-88. The booking form and writes remain host-only under FR-001. | D-80 / D-86 |
 | Reminders | "Appointment reminders" switch on S-010 (ACC FR-027) | D-81 |
+| Visit asked for in an answer *(D-122, proposed)* | A "Hẹn khám: dd/mm/yyyy · HH:MM" line in a staff answer, still ahead and not booked that day in the TCI app, shows on S-008 and the appointment list with "Book this visit", which opens the TCI booking form filled in. The sub-app creates no appointment (FR-004 stays the TCI app's) (QA report BUG-11) | D-122 |
+| Simulated TCI booking slots *(D-122, proposed)* | The simulated TCI booking form takes times on a 30-minute grid; two bookings of the mother or of the doctor cannot share a slot. The real slot length is the hospital's (QA report BUG-18) | D-122 |
 
 ## 8. Success criteria (mandatory)
 

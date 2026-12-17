@@ -49,9 +49,14 @@ def validate(form: dict, today: date) -> dict:
         errors["date"] = "Enter the date."
     elif date_type in ("EDD", "LMP"):
         calc = calculate(date_type, value, today)
-        if calc["edd"] < today or not 0 <= calc["week"] <= 42:
-            errors["date"] = ("The first day of the last period cannot be in the future, and the week must be 0 – 42." if date_type == "LMP"
-                              else "Value outside the valid range: the due date cannot be in the past and the week must be 0 – 42.")
+        # QA BUG-10 (D-122 proposed): a pregnancy past its due date (up to week 42) can be set up — she is the one to
+        # follow most closely; each refusal now names its own reason.
+        if date_type == "LMP" and value > today:
+            errors["date"] = "The first day of the last period cannot be in the future."
+        elif calc["week"] < 0:
+            errors["date"] = "The due date cannot be more than 40 weeks from today."
+        elif calc["week"] > 42:
+            errors["date"] = "This date means more than 42 weeks of pregnancy. Check the date, or contact the hospital."
     for field in ("height_cm", "weight_kg"):
         _, error = numbers.read(form.get(field))
         if error:

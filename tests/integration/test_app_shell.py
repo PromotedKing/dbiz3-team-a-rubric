@@ -63,7 +63,11 @@ def test_unread_badge_counts_the_mothers_notifications(client, db, user_id):
     lan = user_id("tci-000123")
     db.execute("UPDATE NOTIFICATION SET read_at = '2026-09-27 10:00' WHERE user_id = ?", (lan,))
     assert "data-unread" not in client.get(f"/m/{lan}/home").text
-    client.post(f"/m/{lan}/report", data=bp_form(150, 95, ["No symptoms"]))          # ALR FR-018 writes one notification
+    client.post(f"/m/{lan}/report", data=bp_form(150, 95, ["No symptoms"]))          # ALR FR-018 writes one notification,
+    assert "data-unread" not in client.get(f"/m/{lan}/home").text                       # read: she just sent it (QA BUG-16)
+    case = db.execute("SELECT case_id FROM CARE_CASE WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1", (lan,)).fetchone()[0]
+    nurse = db.execute("SELECT staff_id FROM STAFF WHERE full_name = 'Trần Thị B'").fetchone()[0]
+    client.post(f"/staff/{nurse}/cases/{case}/view")
     assert '<span class="badge" data-unread>1</span>' in client.get(f"/m/{lan}/home").text
 
 
@@ -158,7 +162,7 @@ def test_profile_tab(client, user_id):
 def test_theme_tokens_are_served(client):
     css = client.get("/static/tci.css")
     assert css.status_code == 200
-    for token in ("--p:#00A651", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):
+    for token in ("--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
         assert token in css.text, token
     assert client.get("/static/staff.css").status_code == 200
 

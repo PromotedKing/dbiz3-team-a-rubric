@@ -167,7 +167,9 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
     def report_status(request: Request, user_id: str, report_id: str, submitted: int = 0):
         rep, hmr, syms, case = load_report(user_id, report_id)
         label = (thresholds.evaluate(conn, hmr["metric"], hmr["value"], hmr["glucose_context"]) if hmr else thresholds.NOT_ASSESSED)
-        return status_page(request, user_id, case, submitted, rep=rep, hmr=hmr, symptoms=syms, label=label)
+        from .cli.dashboard import ALARM_SYMPTOMS          # PRD M3 alarm list (D-73)
+        return status_page(request, user_id, case, submitted, rep=rep, hmr=hmr, symptoms=syms, label=label,
+                           alarm=case is not None and case["status"] != "Resolved" and bool(ALARM_SYMPTOMS & set(syms)))   # D-122 (BUG-01)
 
     def status_page(request: Request, user_id: str, case, submitted: int, **ctx):
         """S-026 (ALR US-2): progress, responses or Safety note (BR-011, BR-012)."""

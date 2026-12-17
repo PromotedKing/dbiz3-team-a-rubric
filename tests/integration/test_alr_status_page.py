@@ -16,8 +16,10 @@ def test_resolved_report_with_response(client, db, user_id):
 
 
 def test_report_without_response_shows_safety_note(client, db, user_id):
+    """RPT010 reports an alarm symptom (severe headache): the danger card replaces the Safety note (QA BUG-01, D-122)."""
     page = client.get(f"/m/{user_id('tci-000123')}/reports/{report_id(db, RPT010)}").text
-    assert vi("Safety note") in page and "data-response" not in page
+    assert "data-alarm-card" in page and vi("You need to be checked right away") in page
+    assert vi("Safety note") not in page and "data-response" not in page
     assert page.count('data-step-state="pending"') == 3
 
 

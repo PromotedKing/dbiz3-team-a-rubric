@@ -35,9 +35,11 @@
         <p class="t-cap">{{ _("Due date") }}</p>
         <p class="t-disp">{{ edd | dmy }}</p>
       </div>
-      {% if days_left >= 0 %}<p class="t-cap hero-week-count"><strong>{{ days_left }}</strong> {{ _("days to go") }}</p>{% endif %}
+      {% if days_left >= 0 %}<p class="t-cap hero-week-count"><strong>{{ days_left }}</strong> {{ _("days to go") }}</p>
+      {%- else %}<p class="t-cap hero-week-count" data-past-due>{{ _("{n} days past the due date", n=-days_left) }}</p>{% endif %}
     </div>
     <div class="bar"><i style="width:{{ progress }}%"></i></div>
+    {% if days_left < 0 %}<p class="t-cap b" data-past-due-note>{{ _("You are past your due date. Please contact the hospital for advice.") }}</p>{% endif %}
     <div class="hero-week-stage">
       <p class="t-cap b">{{ _("Week {n} + {d} days", n=week, d=week_day) }}</p>
       <p class="t-cap">{{ _(trimester) }}</p>
@@ -45,6 +47,7 @@
   </div>
 </a>
 
+{% include "_requested_visit.html" %}
 {% if appointment %}
 <a href="/m/{{ user.user_id }}/appointments" class="card lnk" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px" data-appointment>
   <div><p class="t-cap">{{ _("Next appointment") }}</p><p class="t-body b">{{ _(appointment.long_day) }}, {{ appointment.at }}</p></div>
@@ -111,13 +114,16 @@
 </div>
 <div class="grid2">
   {% for metric in ("Blood pressure", "Blood glucose", "Fetal heart rate") %}{% for r in d.visit_rows if r.metric == metric and r.value %}
-  {% set parts = r.value.split(" ", 1) %}
-  <a href="/m/{{ user.user_id }}/health" class="tile">
+  {#- QA BUG-04 (D-122 proposed): the newest value first — a value she reported after the visit, else the visit's — always with its date and source -#}
+  {% set newest = r.reported or {"value": r.value, "label": r.label, "at": d.visit_date, "source": "From visit"} %}
+  {% set parts = newest.value.split(" ", 1) %}
+  <a href="/m/{{ user.user_id }}/health" class="tile"{% if r.reported %} data-reported{% endif %}>
     <div class="sec"><p class="t-cap">{{ r.metric | t }}</p>{{ icon.chev() }}</div>
     <p class="val">{{ parts[0] | t_known }}</p>
-    <p class="t-cap">{% if parts | length > 1 %}{{ parts[1] }} · {% endif %}{{ _("From visit") }}</p>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">{% if r.label %}<span class="tag {{ 'al' if r.label == 'Above threshold' else 'ok' }}">{{ r.label | t }}</span>{% endif %}
+    <p class="t-cap">{% if parts | length > 1 %}{{ parts[1] }} · {% endif %}{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">{% if newest.label %}<span class="tag {{ 'al' if newest.label == 'Above threshold' else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
       {% if r.metric in flags %}<span class="tag inf">{{ _("Doctor asked to monitor") }}</span>{% endif %}</div>
+    {% if r.reported %}<p class="t-cap" data-visit-value>{{ _("From visit") }} {{ d.visit_date | dmy }}: {{ r.value.split(" ", 1)[0] | t_known }}</p>{% endif %}
   </a>
   {% endfor %}{% endfor %}
   {% for r in d.self_tracked if r.metric == "Weight" %}

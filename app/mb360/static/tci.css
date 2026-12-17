@@ -1,9 +1,10 @@
 /* Mother & Baby 360° — tokens theo "Quy ước giao diện" (UX_UI_finallllize) */
 :root{
-  --p:#00A651; --pl:#48D07C; --pp:#008C44; --ps:#CCF6D2; --acc:#F66A0B; --av:#009788;
+  /* QA BUG-24 (D-122 proposed): text and buttons at WCAG AA, 4.5:1 or more (were #00A651 3.19:1, #F66A0B 3.01:1) */
+  --p:#00803F; --pl:#48D07C; --pp:#006B34; --ps:#CCF6D2; --acc:#C2410C; --av:#009788;
   --bg:#F5F5F5; --sf:#FFFFFF; --t1:#212121; --t2:#6F6F6F; --t3:#B4B4B4; --bd:#E0E0E0;
   --err:#D64545; --info:#3B7DD8;
-  --ok-bg:#E6F6EC; --ok:#00873F; --al-bg:#FEEDE1; --al:#C4520A; --un-bg:#EEEEEE; --un:#6F6F6F;
+  --ok-bg:#E6F6EC; --ok:#00733A; --al-bg:#FEEDE1; --al:#A3440A; --un-bg:#EEEEEE; --un:#6F6F6F;
 }
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--t1)}
 button,input,select,textarea{font-family:inherit}
@@ -95,17 +96,17 @@ a.card:hover{color:var(--t1);box-shadow:0 2px 12px rgba(0,0,0,.10)}
 .btn:hover{background:var(--pp);color:#fff}
 .btn.o{background:transparent;border:1px solid var(--p);color:var(--p)}
 .btn.o:hover{background:var(--ps);color:var(--pp)}
-.btn.s{height:36px;flex:none;font-size:13px;padding:0 14px}
-.btn.so{height:36px;flex:none;font-size:13px;font-weight:400;padding:0 14px;background:transparent;border:1px solid var(--bd);color:var(--t1)}
+.btn.s{height:44px;flex:none;font-size:13px;padding:0 14px}
+.btn.so{height:44px;flex:none;font-size:13px;font-weight:400;padding:0 14px;background:transparent;border:1px solid var(--bd);color:var(--t1)}
 .btn.so:hover{background:var(--bg);color:var(--t1)}
 .btn.dis{background:#EEEEEE;color:var(--t3);border:0;cursor:default}
 .btn.acc{background:var(--acc)}
-.btn.acc:hover{background:#DB5C07}
+.btn.acc:hover{background:#9A3412}
 .language-switch{margin:0;flex:none}
 .language-switch-button{min-height:44px;height:44px;padding:0 12px;border:1px solid var(--p);border-radius:10px;background:transparent;color:var(--p);font-family:inherit;font-size:13px;font-weight:700;line-height:18px;cursor:pointer;white-space:nowrap}
 .language-switch-button:hover{background:var(--ps);color:var(--pp)}
 .full{flex:none;width:100%}
-.lnk{color:var(--p);font-size:15px;line-height:20px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.lnk{color:var(--p);font-size:15px;line-height:20px;background:none;border:0;padding:12px 0;margin:-12px 0;font-family:inherit;cursor:pointer}  /* BUG-24: 44 px tap area, same layout */
 
 /* Nhãn */
 .tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
@@ -171,7 +172,7 @@ textarea.inp{height:120px;padding:12px;line-height:20px;resize:none}
 
 /* Tab bar 5 tab, tab giữa nút tròn nổi */
 .tabs{height:64px;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--sf);box-shadow:0 -1px 6px rgba(0,0,0,.05);position:relative;z-index:2}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:16px;color:var(--t3)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:16px;color:var(--t2)}  /* BUG-24: was --t3, 2.07:1 */
 .tab:hover{color:var(--t2)}
 .tab.on,.tab.on:hover{color:var(--p)}
 .tab svg{width:24px;height:24px}
@@ -562,3 +563,5 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 .feat.soon{opacity:.6;cursor:default}
 .feat .soon-tag{font-size:10px;line-height:12px;color:#52525B}
 .tab.inert{opacity:.6;cursor:default}
+/* QA BUG-25 (D-122 proposed): a neutral box for "sent", not the green "done" box */
+.sentbox{background:#F4F4F5;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;color:#3F3F46}

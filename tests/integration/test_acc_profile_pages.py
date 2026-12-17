@@ -53,7 +53,10 @@ def test_settings_page_and_toggle(client, db, user_id):
 def test_notices_list_filter_open_and_badge(client, db, user_id):
     lan = user_id("tci-000123")
     db.execute("DELETE FROM NOTIFICATION WHERE user_id = ?", (lan,))
-    client.post(f"/m/{lan}/report", data=bp_form(150, 95, ["No symptoms"]))     # ALR FR-018 writes one
+    client.post(f"/m/{lan}/report", data=bp_form(150, 95, ["No symptoms"]))     # ALR FR-018 writes one, already read (D-122)
+    page = client.get(f"/m/{lan}/notices").text
+    assert page.count("data-notice") == 1 and "data-unread" not in page        # her own submission: no badge (QA BUG-16)
+    client.post(f"/staff/{nurse_id(db)}/cases/{last_case(db, lan)}/view")       # the nurse views it: one unread
     page = client.get(f"/m/{lan}/notices").text
     assert page.count("data-notice") == 1 and '<span class="badge" data-unread>1</span>' in page
     assert vi("{n} unread notifications", n=1) not in page and vi("Mark all as read") in page
@@ -99,6 +102,7 @@ def test_notification_filters_keep_both_selections(client, db, user_id):
     lan = user_id("tci-000123")
     db.execute("DELETE FROM NOTIFICATION WHERE user_id = ?", (lan,))
     client.post(f"/m/{lan}/report", data=bp_form(150, 95, ["No symptoms"]))
+    client.post(f"/staff/{nurse_id(db)}/cases/{last_case(db, lan)}/view")
     page = client.get(f"/m/{lan}/notices?type=Report&unread=1").text
     assert page.count("data-notice") == 1
     assert '<option value="Report" selected>' in page
@@ -110,3 +114,11 @@ def test_notification_filters_keep_both_selections(client, db, user_id):
     db.commit()
     assert client.get(f"/m/{lan}/notices?type=Report&unread=1").text.count("data-notice") == 0
     assert client.get(f"/m/{lan}/notices?type=Report").text.count("data-notice") == 1
+
+
+def nurse_id(db):
+    return db.execute("SELECT staff_id FROM STAFF WHERE full_name = 'Trần Thị B'").fetchone()[0]
+
+
+def last_case(db, user):
+    return db.execute("SELECT case_id FROM CARE_CASE WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1", (user,)).fetchone()[0]

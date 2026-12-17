@@ -6,7 +6,19 @@
 {% set back_url = "/m/" ~ user.user_id ~ "/my-reports" %}
 {% macro label_tag(l) %}<span class="tag {{ 'al' if l == 'Above threshold' else 'ok' if l == 'Normal' else 'un' }}">{{ l | t }}</span>{% endmacro %}
 {% block content %}
-{% if submitted %}<div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Report submitted") }}</p></div>{% endif %}
+{#- QA BUG-01 (D-122 proposed): a PRD M3 alarm symptom (D-73) gets the chatbot's danger card (D-47 wording), first on the
+    page, instead of only the Safety note; the threshold label is unchanged and "Alert" stays on S-028 (ALR BR-010) -#}
+{% if alarm %}
+<div class="card danger" data-alarm-card>
+  <span class="tag al" style="align-self:flex-start">{{ icon.warn(14, "currentColor") }}{{ _("Signs that need medical attention") }}</span>
+  <p class="t-body b">{{ _("You need to be checked right away") }}</p>
+  <p class="t-body">{{ _("This needs a medical assessment. Please do not wait.") }}</p>
+  {{ bits.hotline(_("Call the emergency hotline")) }}
+</div>
+{% endif %}
+{#- QA BUG-25 (D-122 proposed): "sent" is not "handled" — no green tick beside "Not viewed"; the box says what that status means -#}
+{% if submitted %}<div class="sentbox" data-sent>{{ icon.o('<path d="M4 12 20 4l-6 16-3-7z"/>', 20, "currentColor") }}<div><p class="t-body b" style="color:inherit">{{ _("Report submitted") }}</p>
+  {% if case and case.status == "Not viewed" %}<p class="t-cap" style="color:inherit">{{ _("\"Not viewed\" means clinical staff have not opened your report yet. You will get a notification when they do.") }}</p>{% endif %}</div></div>{% endif %}
 <div class="card bl8">
   {% if question %}
     <div class="sec"><h2 class="t-title">{{ _("Chatbot") }}</h2>{{ bits.case_status_tag(case.status) }}</div>
@@ -68,7 +80,7 @@
 </section>
 {% endif %}
 
-{% if safety_note %}
+{% if safety_note and not alarm %}
 <div class="card bd bl8">
   <h2 class="t-title">{{ _("Safety note") }}</h2>
   <p class="t-cap">{{ _("Clinical staff will view your report. If your symptoms get worse, go to the nearest hospital.") }}</p>

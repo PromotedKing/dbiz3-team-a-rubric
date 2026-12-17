@@ -7,7 +7,7 @@ invented data. The report itself is not in the repository.
 Every finding that could be checked in the code was confirmed (BOT owner Sang, 17/12/2026). The table below shows:
 
 - **Fixed (D-121)**: changed on branch `sang/qa-fixes`, with a test that reproduces the finding (`tests/integration/test_qa_report_1217.py`, unless another test is named).
-- **Spec first**: the code follows the spec, or the fix changes behaviour the team has not decided. The owner of the spec decides first.
+- **Fixed with a spec change (D-122)**: the code followed the spec, so the spec was changed first (proposed, each owner to review), on branch `sang/qa-group-b`, with a test (`tests/integration/test_qa_report_group_b.py`, unless another test is named).
 - **SME / hospital**: needs a clinician, the hospital or a lawyer. The app must not guess a threshold or clinical text (AGENTS.md rule 7).
 - **Infrastructure**: a known limit of the free hosting (`adr-hosting.md`).
 
@@ -30,21 +30,23 @@ Every finding that could be checked in the code was confirmed (BOT owner Sang, 1
 | BUG-26 | A booking error opened a separate error page | The message is shown at its field, and what she typed is kept |
 | BUG-27 | Tiles of the simulated TCI app opened nothing | Marked "Sắp có" and greyed out |
 
-## Spec first (owner decides)
+## Fixed with a spec change in D-122 (proposed)
 
-| ID | Finding | Owner | Note |
+| ID | Finding | Fix | Spec, owner to review |
 |---|---|---|---|
-| BUG-01 | After a danger symptom, S-026 says only "if it gets worse, go to the hospital" | ALR (Tâm) | A full-screen "go to emergency now" also needs the hotline (BUG-02) and the SME's list (BUG-13). Keep "Alert" for S-028 only (ALR BR-010) |
-| BUG-04 | Home shows the visit's blood pressure as "Normal" while a newer report is above threshold | HLT (Ánh) | HLT shows visit data by design; showing reported values on Home is a spec change |
-| BUG-10 | A pregnancy past the due date cannot be set up | ACC (Chi) | ACC US scenario 3 refuses a due date in the past. The error text also names the wrong reason |
-| BUG-11 | An earlier visit set in the doctor's reply does not appear in Appointments or on Home | APT / CLI | Appointments come from the TCI app (D-88) |
-| BUG-12 | A sample doctor reply contradicts itself | Seed (Hải Anh) | Via `generate_seed.py`, never by hand |
-| BUG-16 | Her own reports fill the notification list and push the doctor's reply down | ACC / ALR | |
-| BUG-18 | Overlapping appointments (10:00 and 10:07) | APT | Slot length is not specified |
-| BUG-25 | A green tick next to "Not viewed" | ALR / UX | The status wording and an expected response time need a decision (CLI response time) |
-| BUG-30 | The nurse queue does not put danger symptoms and chatbot danger flags first | CLI (Trung) | The dashboard already groups "Alarm symptoms"; the queue order is CLI BR |
-| BUG-34 | An escalated case can reach no doctor; no automatic escalation over time | CLI (Trung) | Needs an on-call rule and a response deadline |
-| BUG-24 | Contrast below WCAG AA and small tap areas | UI (Ánh, Chi) | Colour change across the theme |
+| BUG-30 | The nurse queue did not put danger symptoms and chatbot danger flags first | "Priority": alarm symptoms and the chatbot's danger flag on an open case first, then above threshold and not viewed, then the rest; each group by longest wait | CLI §7.3, S-061 SR-006 (Trung) |
+| BUG-34 | An escalated case could reach no doctor; no escalation over time | A mother without a responsible doctor goes to the doctor on duty. A case whose doctor is later Away, or that no doctor answers within 30 minutes (ALR SC-001), also waits for the doctor on duty, on his bell, and he may act. A case without any response after 30 minutes is tagged in the list (`test_cli_routing.py`) | CLI BR-011, §7.3 (Trung) |
+| BUG-01 | After an alarm symptom, S-026 said only "if it gets worse, go to the hospital" | The chatbot's danger card (D-47 wording, hotline button) first on the page instead of the Safety note. "Alert" stays on S-028 | ALR §7.3 (Tâm) |
+| BUG-25 | A green tick beside "Not viewed" | A neutral "Report submitted" box that says what "Not viewed" means. No response time promised | ALR §7.3 (Tâm) |
+| BUG-04 | Home showed the visit's blood pressure as "Normal" while a newer report was above threshold | Home shows the value reported after the visit first, with its label, date and source; the visit value below | HLT S-008 tiles (Ánh) |
+| BUG-16 | Her own reports filled the notification list and pushed the doctor's reply down | The notice of her own new report is stored as read; an unread staff answer stays first | ACC FR-025, ALR FR-018 (Chi, Tâm) |
+| BUG-10 | A pregnancy past the due date could not be set up | Accepted up to week 42; each refusal names its own reason; Home tells her to contact the hospital (`test_acc_setup.py`) | ACC scenario 3, S-007 (Chi) |
+| BUG-11 | An earlier visit set in the doctor's reply did not appear in Appointments or on Home | A "Hẹn khám:" date in an answer, ahead and not booked, shows on Home and Appointments with "Book this visit" (TCI booking filled in). The sub-app books nothing (D-88) | APT §7 (Hải Anh) |
+| BUG-18 | Overlapping appointments (10:00 and 10:07) | The simulated TCI booking takes 30-minute slots | APT §7 (Hải Anh) |
+| BUG-12 | A sample doctor reply contradicted itself | The demo report answered "no danger sign yet" has no symptom (`persona.py`; the CSV seed is unchanged) | — |
+| BUG-24 | Contrast below WCAG AA, small tap areas | Primary `#00803F`, accent `#C2410C`, tab label `#6F6F6F`, all ≥ 4.5:1; small buttons and links 44 px | UI tokens (Ánh, Chi) |
+
+To confirm: the 30-minute booking slot and the past-due message (hospital / SME).
 
 ## SME / hospital / legal
 

@@ -28,12 +28,12 @@ The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `
 
 | Token | Value | Used for | Source |
 |---|---|---|---|
-| `color-primary` | `#00A651` | primary button, active tab, menu icons, highlighted figures, emphasised titles | [measured] |
+| `color-primary` | `#00803F` (was `#00A651`, 3.19:1 on white) | primary button, active tab, menu icons, highlighted figures, emphasised titles | [measured]; darkened to 5.05:1 for WCAG AA — D-122 proposed, QA BUG-24. `#00A651` stays for icons and charts (3:1 is enough there) |
 | `color-primary-light` | `#48D07C` | light end of the gradient of the round middle tab button | [measured] |
-| `color-primary-pressed` | `#008C44` | pressed state of the primary button | [added] ~15 % darker |
+| `color-primary-pressed` | `#006B34` (was `#008C44`) | pressed state of the primary button | [added] darker than primary (D-122) |
 | `color-primary-soft` | `#CCF6D2` | round background under feature icons | [measured] |
 | `color-hero-gradient` | `#D3EDD2` → `#C3EAD5` | hero card (member card at the top of Profile; gestational-week card) | [measured] |
-| `color-accent` | `#F66A0B` | floating call / hotline button and urgent CTAs only — never for general use | [measured] |
+| `color-accent` | `#C2410C` (was `#F66A0B`, 3.01:1) | floating call / hotline button and urgent CTAs only — never for general use | [measured]; darkened to 5.18:1 — D-122 proposed, QA BUG-24 |
 | `color-avatar` | `#009788` | initials avatar background | [measured] |
 | `color-bg` | `#F5F5F5` | screen background behind cards | [measured] |
 | `color-surface` | `#FFFFFF` | cards, header, tab bar | [measured] |
@@ -44,7 +44,7 @@ The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `
 |---|---|---|
 | `color-text-primary` | `#212121` | page title, section title, body |
 | `color-text-secondary` | `#6F6F6F` | caption, secondary text, chevron › |
-| `color-text-disabled` | `#B4B4B4` | inactive tab label / icon, disabled button |
+| `color-text-disabled` | `#B4B4B4` | disabled button; ~~inactive tab label / icon~~ — the inactive tab label now uses `color-text-secondary` `#6F6F6F` (5.02:1; was 2.07:1 — D-122 proposed, QA BUG-24) |
 | `color-border` | `#E0E0E0` | card border, divider between menu rows |
 
 **2.3 Business states [added]** — the TCI screenshots have no threshold labels or warnings; derived from the TCI palette:
@@ -403,7 +403,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | ACC messages (D-79) | Please tick the box to agree to the Terms and the Privacy Policy. | Mẹ hãy tích vào ô để đồng ý với Điều khoản và Chính sách quyền riêng tư. |
 | ACC messages (D-79) | Choose: I know my due date, or I know the first day of my last period. | Hãy chọn: Tôi biết ngày dự sinh, hoặc Tôi biết ngày đầu kỳ kinh cuối. |
 | ACC messages (D-79) | Enter the date. | Hãy nhập ngày. |
-| ACC messages (D-79) | Value outside the valid range: the due date cannot be in the past and the week must be 0 – 42. | Giá trị ngoài khoảng hợp lệ: ngày dự sinh không được ở quá khứ và tuần thai phải trong khoảng 0 – 42. |
 | ACC messages (D-79) | Enter a number. | Hãy nhập một số. |
 | ACC messages (D-79) | The first check-up date must be within this pregnancy and not in the future. | Ngày khám thai đầu tiên phải nằm trong thai kỳ này và không ở tương lai. |
 | HLT screens (D-79) | Data updated. | Đã cập nhật dữ liệu. |
@@ -850,7 +849,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Mother app v1.0.0 (D-81) | Leg cramps | Chuột rút chân |
 | Mother app v1.0.0 (D-81) | Visits this week | Lần khám trong tuần |
 | Review fixes 06/11/2026 (D-81) | Enter a number greater than 0. | Hãy nhập một số lớn hơn 0. |
-| Review fixes 06/11/2026 (D-81) | The first day of the last period cannot be in the future, and the week must be 0 – 42. | Ngày đầu kỳ kinh cuối không được ở tương lai, và tuần thai phải trong khoảng 0 – 42. |
 | Review fixes 06/11/2026 (D-81) | e.g. {value} | VD: {value} |
 | Review fixes 06/11/2026 (D-81) | Doctor asked to monitor | Bác sĩ dặn theo dõi |
 | Review fixes 06/11/2026 (D-81) | {h} h {m} min | {h} giờ {m} phút |
@@ -1003,6 +1001,18 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Notifications per case (proposed D-115) | This needs a proper consultation. It will be sent to a nurse if you agree | Vấn đề này cần được tư vấn kỹ. Nếu mẹ đồng ý, câu hỏi sẽ được chuyển cho y tá |
 | Chatbot knowledge base (proposed D-119) | Based on: {org} – {title} | Tham khảo: {org} – {title} |
 | QA report fixes (proposed D-121) | The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell. | Bệnh viện chưa cung cấp hướng dẫn chi tiết cho chỉ số này. Y tá sẽ xem báo cáo của mẹ; nếu mẹ thấy trong người không ổn, hãy gọi tổng đài. |
+| QA report group B (proposed D-122) | Will be sent to the doctor on duty · No responsible doctor | Sẽ gửi tới bác sĩ trực · Mẹ chưa có bác sĩ phụ trách |
+| QA report group B (proposed D-122) | No response after {n} min | Chưa phản hồi sau {n} phút |
+| QA report group B (proposed D-122) | "Not viewed" means clinical staff have not opened your report yet. You will get a notification when they do. | "Chưa xem" nghĩa là nhân viên y tế chưa mở báo cáo của mẹ. Mẹ sẽ nhận thông báo khi báo cáo được xem. |
+| QA report group B (proposed D-122) | The first day of the last period cannot be in the future. | Ngày đầu kỳ kinh cuối không được ở tương lai. |
+| QA report group B (proposed D-122) | The due date cannot be more than 40 weeks from today. | Ngày dự sinh không được cách hôm nay quá 40 tuần. |
+| QA report group B (proposed D-122) | This date means more than 42 weeks of pregnancy. Check the date, or contact the hospital. | Ngày này cho thấy thai đã quá 42 tuần. Mẹ kiểm tra lại ngày, hoặc liên hệ bệnh viện. |
+| QA report group B (proposed D-122) | {n} days past the due date | Đã qua ngày dự sinh {n} ngày |
+| QA report group B (proposed D-122) | You are past your due date. Please contact the hospital for advice. | Mẹ đã qua ngày dự sinh. Mẹ hãy liên hệ bệnh viện để được hướng dẫn. |
+| QA report group B (proposed D-122) | Your doctor asked you to come in earlier | Bác sĩ hẹn mẹ khám sớm hơn |
+| QA report group B (proposed D-122) | Clinical staff asked you to come in earlier | Nhân viên y tế hẹn mẹ khám sớm hơn |
+| QA report group B (proposed D-122) | This visit is not booked yet. Book it in the TCI app so it is kept for you. | Lịch này chưa được đặt. Mẹ hãy đặt trong app TCI để giữ chỗ. |
+| QA report group B (proposed D-122) | Book this visit | Đặt lịch khám này |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
 
 

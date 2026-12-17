@@ -15,6 +15,7 @@ ui.install(TEMPLATES)
 # Look only: one colour family per stage of a case, the same on the overview, the board, the list and the case page
 STATUS_CLASS = {"Not viewed": "s-new", "Viewed": "s-seen", "Escalated to doctor": "s-esc", "Resolved": "s-done"}
 TEMPLATES.env.filters["status_class"] = lambda status: STATUS_CLASS.get(status, "")
+TEMPLATES.env.globals["response_target"] = actions.RESPONSE_TARGET_MIN      # ALR SC-001 (D-122 overdue tag)
 FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
 # T-06: the boundary nurse of the seed (S06 in data/seed/seed-report.md) carries this filler so that her name and her
 # login account are exactly 100 characters. The row stays in the seed for the tests; the demo build (ui.SHOWCASE, that
@@ -151,7 +152,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(404, "Unknown case")
         mine = actions.visible_users(conn, staff_id, clock.now().date())
         if mine is not None and case_row["user_id"] not in mine and case_row["assigned_doctor_id"] != staff_id and not (
-                case_row["assigned_doctor_id"] is None and case_row["status"] == "Escalated to doctor"):
+                queue.waits_for(conn, case_id, staff_id, clock.now())):          # D-122 (QA BUG-34)
             raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
         return case_row
 

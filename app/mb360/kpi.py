@@ -13,7 +13,7 @@ from .alr import thresholds
 from .cli import dashboard
 
 DB_TIME = "%Y-%m-%d %H:%M"
-RESPONSE_TARGET_MIN = 30           # ALR SC-001
+from .cli.actions import RESPONSE_TARGET_MIN   # ALR SC-001 (30 minutes)
 PERIODS = (7, 30, 0)               # days; 0 = everything in the database
 INTENTS = ("general", "lookup", "needs_nurse", "out_of_scope", "small_talk", "hospital_info")   # bot.classify categories
 

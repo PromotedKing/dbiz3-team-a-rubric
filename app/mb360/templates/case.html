@@ -48,6 +48,7 @@
   <p class="caption routing{% if routing.outcome in ('none', 'unknown') %} warn{% endif %}">
     {%- if routing.outcome == "responsible" %}{{ _("Will be sent to: Dr. {name}", name=routing.responsible_name) }}
     {%- elif routing.outcome == "on_duty" %}{{ _("Will be sent to the doctor on duty · Responsible doctor: Dr. {name} (Away)", name=routing.responsible_name) }}
+    {%- elif routing.outcome == "on_duty_unassigned" %}{{ _("Will be sent to the doctor on duty · No responsible doctor") }}
     {%- elif routing.outcome == "unknown" %}{{ _("Will be sent to: Dr. {name} · Doctor availability unknown", name=routing.responsible_name) }}
     {%- else %}{{ _("No doctor available: the case is visible to all doctors") }}{% endif -%}
   </p>

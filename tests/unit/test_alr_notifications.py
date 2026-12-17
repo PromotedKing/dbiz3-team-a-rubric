@@ -14,7 +14,7 @@ def test_case_created(db, user_id):
     new = rows_of(db, _lan(user_id))[before:]
     assert len(new) == 1
     n = new[0]
-    assert (n["type"], n["case_id"], n["read_at"]) == ("Report", case, None)
+    assert (n["type"], n["case_id"], n["read_at"]) == ("Report", case, "2026-09-27 10:00")    # read: QA BUG-16 (D-122)
     assert n["title"] == "Your Blood pressure report has been sent to clinical staff"
     assert n["subtitle"] == "150/95 mmHg · Above threshold"
 

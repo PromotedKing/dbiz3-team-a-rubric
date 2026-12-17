@@ -55,6 +55,18 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
             value = sleep_duration(r["value"]) if metric == "Sleep" else _with_unit(r["value"], r["unit"])
             self_tracked.append({"metric": metric, "value": value, "at": r["measured_at"], "label": None, "source": "Self-entered"})
 
+    # QA BUG-04 (D-122 proposed): a value the mother reported after the visit (Doctor-assigned, ALR) is newer than the
+    # visit's; Home shows it first, with its own THRESHOLD_RULE label, time and source, and the visit's value under it.
+    for row in visit_rows:
+        if row["metric"] not in GROUP2:
+            continue
+        r = conn.execute("""SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND source = 'Doctor-assigned'
+                            AND (? IS NULL OR measured_at > ?) ORDER BY measured_at DESC, created_at DESC LIMIT 1""",
+                         (user_id, row["metric"], visit and visit["visit_date"], visit and visit["visit_date"])).fetchone()
+        if r:
+            row["reported"] = {"value": _with_unit(r["value"], r["unit"]), "at": r["measured_at"], "source": r["source"],
+                               "label": thresholds.evaluate(conn, r["metric"], r["value"], r["glucose_context"])}
+
     return {"visit_date": visit["visit_date"] if visit else None, "visit_rows": visit_rows, "instructions": instructions,
             "handling": len(open_cases), "latest_status": open_cases[0]["status"] if open_cases else None,
             "self_tracked": self_tracked}
