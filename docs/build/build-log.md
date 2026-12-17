@@ -1391,3 +1391,18 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - `static/staff.css`: columns Mother 11 → 10 %, Case source 9 → 12 %; nurse "Waiting" 11 → 9 %, doctor "Content" 20 → 18 % (the doctor's "Responsible doctor" keeps 11 %); red flag 10.5px, at most two lines; flag and status pills: text left-aligned, 10px side padding, corner radius 15px (a one-line pill stays fully round). Case list only; the board, dashboard and case page keep their pills. No vertical table lines (tried, team chose without).
   - `docs/ui-label-reference.md`: 3 new rows replace the 2 old caption rows.
 - **Tests**: `tests/integration/test_staff_copy_badges_0812.py` (5).
+
+## 09/12/2026: chatbot → nurse → doctor → mother, tested again (Sang, branch `sang/chatbot-case-flow`)
+
+- **User request**: test the whole path again (danger question in the chatbot, nurse, doctor, the mother's notifications); it was confusing and the notifications and answers repeated.
+- **Tested** on a local server, in the browser, as Nguyễn Thị Mai, Y tá Phạm Thị Lan and BS. Trần Thu Hà. Found:
+  - One question produced 4 notices. Each card showed the same doctor answer, and the unread badge went from 1 to 5.
+  - Titles read "câu hỏi của mẹ: Đã xử lý" and "Doctor Trần Thu Hà đã phản hồi…".
+  - After the doctor closed the case, the chat still said "Đã chuyển cho y tá · Y tá sẽ xem câu hỏi", and "Xem trạng thái" opened the whole report list.
+  - The clinical web showed the chatbot's fixed reply in English.
+- **Change** (D-115, proposed): one notification card per case (FR-018 still writes every notice), the unread count and badge count cards, and opening a card reads the earlier notices of its case. The hand-off card in the chat shows the case status and the staff answer with "Xem câu trả lời". There are question-specific notice titles, and the staff transcript is translated. 9 labels. No schema, seed or rule change.
+- **Not changed**: on the doctor's case page, the "Chỉ dẫn của bác sĩ" form comes before "Gửi hướng dẫn cho mẹ" and both have a "Chọn mẫu hướng dẫn" list. This is the order of S-064D, so the screen owners decide. The guidance template names mix English and Vietnamese; they come from the seed.
+- **Tests**:
+  - New: `tests/integration/test_chatbot_case_flow.py` (6).
+  - Updated: `test_demo_diaries.py` (opening a notice reads the earlier ones of its case) and `test_cli_case_page.py` (translated transcript).
+  - Full suite: 958 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).

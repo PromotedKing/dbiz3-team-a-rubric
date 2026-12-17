@@ -28,12 +28,12 @@
 </form>
 </div>
 {% for c in rows %}
-<a href="/m/{{ user.user_id }}/notices/{{ c.n.notification_id }}" class="card notice-card{% if not c.n.read_at %} unread{% endif %}" data-notice>
+<a href="/m/{{ user.user_id }}/notices/{{ c.n.notification_id }}" class="card notice-card{% if c.unread %} unread{% endif %}" data-notice>
   <div class="notice-meta"><div class="notice-tags"><span class="tag inf">{{ c.n.type | t }}</span>{% if c.tag[0] != c.n.type %}<span class="tag {{ c.tag[1] }}">{{ c.tag[0] | t }}</span>{% endif %}</div>
-    <span class="t-cap notice-time">{% if not c.n.read_at %}<span class="nd"></span>{{ _("New notice") }} · {% endif %}{{ c.n.created_at | show_time }}</span></div>
+    <span class="t-cap notice-time">{% if c.unread %}<span class="nd"></span>{{ _("New notice") }} · {% endif %}{{ c.n.created_at | show_time }}</span></div>
   <h2 class="notice-title">{{ c.n.title | t_known }}</h2>
   {% if c.preview %}<p class="t-body clamp2 notice-preview">{% if c.translate_preview %}{{ c.preview | t_parts }}{% else %}{{ c.preview }}{% endif %}</p>{% endif %}
-  <p class="t-cap notice-sender">{% if c.doctor %}{{ _("Dr. {name}", name=c.doctor) if c.role == "Doctor" else _("Nurse {name}", name=c.doctor) }}{% endif %}{% if c.doctor and c.n.read_at %} · {% endif %}{% if c.n.read_at %}{{ _("Read") }}{% endif %}</p>
+  <p class="t-cap notice-sender">{% if c.doctor %}{{ _("Dr. {name}", name=c.doctor) if c.role == "Doctor" else _("Nurse {name}", name=c.doctor) }}{% endif %}{% if c.doctor and not c.unread %} · {% endif %}{% if not c.unread %}{{ _("Read") }}{% endif %}</p>
 </a>
 {% else %}
 <div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("You have no notifications.") }}</p></div>
