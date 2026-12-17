@@ -16,5 +16,8 @@ def test_mother_to_nurse_to_doctor(client, db, user_id, staff_id):
 
     assert client.post(f"/staff/{nurse}/cases/{new_case}/escalate").status_code == 303
     assert f"/staff/{doctor}/cases/{new_case}" in client.get(f"/staff/{doctor}/cases").text
+    client.post(f"/staff/{doctor}/cases/{new_case}/close")                               # D-123: not before a reply
+    assert db.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (new_case,)).fetchone()[0] == "Escalated to doctor"
+    assert client.post(f"/staff/{doctor}/cases/{new_case}/guidance", data={"template_id": "", "custom_text": "Mẹ đến khám hôm nay."}).status_code == 303
     assert client.post(f"/staff/{doctor}/cases/{new_case}/close").status_code == 303
     assert db.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (new_case,)).fetchone()[0] == "Resolved"

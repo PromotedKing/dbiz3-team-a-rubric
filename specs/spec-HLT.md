@@ -4,7 +4,7 @@
 |---|---|
 | Module ID | `HLT` |
 | Module name | Health Visibility (Clinical Data Review) — UI: "Health metrics" |
-| Spec version | v1.8.1 (17/12/2026: S-008 tiles show a newer reported value first — D-122 proposed) — v1.8.0 (07/11/2026: v1.0.0 app — Q12 answered, entries to S-023 and number input after the review, differences §7.3) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-10, DM-22, DM-38, DM-40; gestational_week 0–42; fetal_length cm; review 29/09/2026: HLT-01 – HLT-06, X-04, X-07 / DM-25 data types; fetal heart rate = reference range only, per the latest MVP Scope) |
+| Spec version | v1.8.2 (17/12/2026: S-024 valid ranges and S-023 fever / heart-rate hint from THRESHOLD_RULE, BR-003 kept — D-123 proposed) — v1.8.1 (17/12/2026: S-008 tiles show a newer reported value first — D-122 proposed) — v1.8.0 (07/11/2026: v1.0.0 app — Q12 answered, entries to S-023 and number input after the review, differences §7.3) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-10, DM-22, DM-38, DM-40; gestational_week 0–42; fetal_length cm; review 29/09/2026: HLT-01 – HLT-06, X-04, X-07 / DM-25 data types; fetal heart rate = reference range only, per the latest MVP Scope) |
 | Author (team member) | Ánh (drafted 15/09/2026) — diagrams checked node by node by Hải Anh, 16/09/2026 (verifier ≠ converter) |
 | Date | 07/11/2026 |
 | Status | Draft |
@@ -271,6 +271,7 @@ The "Metric history" screen uses the original DBIZ2 ID `S-025` "Health History" 
 | Entry to S-023 | No "Health" tab (D-80): the title "Chỉ số của mẹ ›" and the metric tiles of S-008 open S-023; "New visit results" notices open S-023 | review (Ánh), S-008 Q3 |
 | S-008 tiles | Blood pressure, blood glucose, fetal heart rate from the last visit with the threshold label (FR-001); weight self-entered with `dd/mm/yyyy · HH:mm`; the instruction tag reads "Bác sĩ dặn theo dõi", not the source label "Bác sĩ chỉ định" | review (Ánh) *(17/12/2026, D-122 proposed, QA report BUG-04:)* a blood pressure or blood glucose the mother reported after the last visit (source Doctor-assigned) is shown first, with its own THRESHOLD_RULE label, date and source; the visit value follows on a second line. Every tile shows its date. |
 | S-024 | Value and time side by side; decimal comma accepted; 0 or less, nan and inf refused ("Hãy nhập một số lớn hơn 0.") — a format check, D-16 and U18 stay open; saving returns to S-023 | review (Ánh) |
+| S-024 / S-023 *(D-123, proposed)* | Valid ranges from the "Valid range" rows of THRESHOLD_RULE (ALR BR-004a; D-16 and §10 Q11 stay Pending SME): weight 30–250 kg, temperature 34–42 °C, heart rate 30–220 bpm; a measured time before this pregnancy is refused. A temperature or heart rate of the last 24 hours that meets an "Advice" row (≥ 38.0 °C or < 35.0 °C; > 120 or < 40 bpm) shows a hint on S-023 to rest and measure again, report a symptom or call. BR-003 is kept: no label, no report, no case (QA report BUG-09, BUG-14) | D-123 |
 | S-025 | Axis keeps one decimal on narrow ranges; sleep shown in hours and minutes in Vietnamese | review (Ánh) |
 
 ## 8. Success criteria (mandatory)

@@ -33,6 +33,6 @@ def test_symptom_report_is_not_assessed(db):
 
 def test_thresholds_are_read_from_threshold_rule(db):
     """AGENTS.md hard rule 7: change the configuration, the result changes."""
-    db.execute("UPDATE THRESHOLD_RULE SET threshold_values = '150' WHERE metric = 'Blood pressure' AND component = 'systolic'")
+    db.execute("UPDATE THRESHOLD_RULE SET threshold_values = '150' WHERE metric = 'Blood pressure' AND component = 'systolic' AND purpose = 'Report check' AND operator = '≥'")
     assert thresholds.evaluate(db, "Blood pressure", "145/80") == "Normal"
     assert thresholds.evaluate(db, "Blood pressure", "150/80") == "Above threshold"

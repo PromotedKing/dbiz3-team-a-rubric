@@ -1013,6 +1013,28 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group B (proposed D-122) | Clinical staff asked you to come in earlier | Nhân viên y tế hẹn mẹ khám sớm hơn |
 | QA report group B (proposed D-122) | This visit is not booked yet. Book it in the TCI app so it is kept for you. | Lịch này chưa được đặt. Mẹ hãy đặt trong app TCI để giữ chỗ. |
 | QA report group B (proposed D-122) | Book this visit | Đặt lịch khám này |
+| QA report group C (proposed D-123) | Fewer fetal movements than usual | Thai máy ít hơn bình thường |
+| QA report group C (proposed D-123) | Contractions before 37 weeks | Bụng gò hoặc co thắt từng cơn trước 37 tuần |
+| QA report group C (proposed D-123) | Fever of 38 °C or higher | Sốt từ 38 °C trở lên |
+| QA report group C (proposed D-123) | Fits or fainting | Co giật hoặc ngất |
+| QA report group C (proposed D-123) | Difficulty breathing or chest pain | Khó thở hoặc đau ngực |
+| QA report group C (proposed D-123) | Sudden swelling of the face or hands | Phù mặt hoặc tay đột ngột |
+| QA report group C (proposed D-123) | Pain in the upper abdomen or under the ribs | Đau vùng trên rốn hoặc dưới sườn |
+| QA report group C (proposed D-123) | Below threshold | Dưới ngưỡng |
+| QA report group C (proposed D-123) | Severe range | Mức nặng |
+| QA report group C (proposed D-123) | Check the value: it is outside {low}–{high} {unit}. | Mẹ kiểm tra lại số đo: giá trị nằm ngoài khoảng {low}–{high} {unit}. |
+| QA report group C (proposed D-123) | The diastolic value must be lower than the systolic value. | Số dưới (tâm trương) phải nhỏ hơn số trên (tâm thu). |
+| QA report group C (proposed D-123) | The measured time cannot be before this pregnancy began. | Thời điểm đo không được trước khi bắt đầu thai kỳ này. |
+| QA report group C (proposed D-123) | Only a doctor can close this case: the value is below threshold. Escalate it to the doctor. | Chỉ bác sĩ mới được đóng ca này: chỉ số dưới ngưỡng. Hãy chuyển ca cho bác sĩ. |
+| QA report group C (proposed D-123) | Only a doctor can close this case: the mother reported a danger sign. Escalate it to the doctor. | Chỉ bác sĩ mới được đóng ca này: mẹ báo dấu hiệu nguy hiểm. Hãy chuyển ca cho bác sĩ. |
+| QA report group C (proposed D-123) | Send guidance to the mother before closing the case. | Hãy gửi hướng dẫn cho mẹ trước khi đóng ca. |
+| QA report group C (proposed D-123) | This case is below threshold: only a doctor can close it | Ca này dưới ngưỡng: chỉ bác sĩ mới được đóng |
+| QA report group C (proposed D-123) | The mother reported a danger sign: only a doctor can close it | Mẹ báo dấu hiệu nguy hiểm: chỉ bác sĩ mới được đóng |
+| QA report group C (proposed D-123) | Send guidance to the mother before closing the case | Hãy gửi hướng dẫn cho mẹ trước khi đóng ca |
+| QA report group C (proposed D-123) | A temperature of {limit} {unit} or higher is a fever in pregnancy. | Thân nhiệt từ {limit} {unit} trở lên là sốt khi mang thai. |
+| QA report group C (proposed D-123) | This value is outside the usual range at rest. | Chỉ số này nằm ngoài khoảng thường gặp khi nghỉ ngơi. |
+| QA report group C (proposed D-123) | Rest and measure again. If it stays the same, report a symptom or call the hospital. | Mẹ nghỉ ngơi rồi đo lại. Nếu vẫn như vậy, mẹ hãy báo triệu chứng hoặc gọi bệnh viện. |
+| QA report group C (proposed D-123) | Report a symptom | Báo triệu chứng |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
 
 

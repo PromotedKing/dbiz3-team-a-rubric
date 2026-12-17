@@ -5,7 +5,10 @@ from .helpers import bp_form, case_of, latest_report
 from .helpers import vi
 
 D73 = ["Vaginal bleeding", "Severe abdominal pain", "Waters breaking or fluid leakage",
-       "Severe headache, dizziness or blurred vision", "Absence of fetal movement", "Palpitations", "Other"]
+       "Severe headache, dizziness or blurred vision", "Absence of fetal movement", "Palpitations", "Other",
+       # D-123 (proposed, QA BUG-13)
+       "Fewer fetal movements than usual", "Contractions before 37 weeks", "Fever of 38 °C or higher", "Fits or fainting",
+       "Difficulty breathing or chest pain", "Sudden swelling of the face or hands", "Pain in the upper abdomen or under the ribs"]
 
 
 def test_normal_value_with_symptom_opens_a_symptom_case_and_shows_status(client, db, user_id):

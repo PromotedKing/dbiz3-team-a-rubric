@@ -1,5 +1,5 @@
 """T010 — US-1 #5 - #9 (nurse on S-064)."""
-from tests.cli_helpers import RPT010, a_template, case_by_code, case_row, written
+from tests.cli_helpers import RPT010, a_template, case_by_code, case_row, mild_case, written
 from tests.integration.helpers import vi
 
 
@@ -31,7 +31,8 @@ def test_nurse_flow_on_rpt006(client, db, staff_id, boundary_case):
 
 
 def test_nurse_closes_a_case_not_escalated(client, db, staff_id):
-    nurse, case = staff_id("Trần Thị B"), case_by_code(db, RPT010)
+    nurse, case = staff_id("Trần Thị B"), mild_case(db)      # D-123: RPT010 has an alarm symptom
+    client.post(f"/staff/{nurse}/cases/{case}/guidance", data={"template_id": a_template(db), "custom_text": ""})   # D-123
     assert client.post(f"/staff/{nurse}/cases/{case}/close").status_code == 303
     assert case_row(db, case)["status"] == "Resolved"
 

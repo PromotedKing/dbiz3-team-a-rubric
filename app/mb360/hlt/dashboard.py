@@ -1,6 +1,6 @@
 """S-023 "Health metrics": HLT FR-001, FR-004, FR-005, FR-008, BR-001, BR-004, BR-005 (research R1 – R3)."""
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from ..alr import thresholds
 
@@ -54,6 +54,13 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
         if r:
             value = sleep_duration(r["value"]) if metric == "Sleep" else _with_unit(r["value"], r["unit"])
             self_tracked.append({"metric": metric, "value": value, "at": r["measured_at"], "label": None, "source": "Self-entered"})
+            # D-123 (proposed, QA BUG-09): an "Advice" row of THRESHOLD_RULE met by a value of the last 24 hours gives a
+            # hint to report a symptom or call; still no label and no report (BR-003)
+            recent = datetime.strptime(r["measured_at"], "%Y-%m-%d %H:%M") >= now - timedelta(hours=24)
+            hit = thresholds.advice(conn, metric, r["value"]) if recent and metric != "Sleep" else []
+            if hit:
+                self_tracked[-1]["advice"] = {"fever": metric == "Temperature" and hit[0]["operator"] == "≥",
+                                              "limit": hit[0]["threshold_values"].replace(".", ","), "unit": hit[0]["unit"]}
 
     # QA BUG-04 (D-122 proposed): a value the mother reported after the visit (Doctor-assigned, ALR) is newer than the
     # visit's; Home shows it first, with its own THRESHOLD_RULE label, time and source, and the visit's value under it.

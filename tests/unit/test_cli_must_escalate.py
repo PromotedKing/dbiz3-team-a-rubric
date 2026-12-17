@@ -8,7 +8,7 @@ import pytest
 from mb360.alr import cases, reports, thresholds
 from mb360.cli import actions
 
-from tests.cli_helpers import NOW
+from tests.cli_helpers import NOW, reply
 
 
 def make_case(db, user, systolic, diastolic, symptoms=()):
@@ -98,6 +98,7 @@ def test_the_nurse_can_still_escalate_it(db, assigned_mother, staff_id):
 def test_a_doctor_still_closes_it_once_escalated(db, assigned_mother, staff_id):
     case = make_case(db, assigned_mother, "150", "95")
     doctor = actions.escalate(db, case, staff_id("Trần Thị B"), NOW)
+    reply(db, case, doctor)                    # D-123: not before a reply
     assert "close" in actions.allowed(db, case, doctor)
     actions.close_case(db, case, doctor, NOW)
     assert db.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (case,)).fetchone()[0] == "Resolved"
@@ -106,5 +107,6 @@ def test_a_doctor_still_closes_it_once_escalated(db, assigned_mother, staff_id):
 def test_a_normal_case_is_still_closed_by_the_nurse(db, assigned_mother, staff_id):
     """The rule narrows nothing else: D-37 stands for every other case."""
     case = make_case(db, assigned_mother, "118", "76")
+    reply(db, case, staff_id("Trần Thị B"))
     actions.close_case(db, case, staff_id("Trần Thị B"), NOW)
     assert db.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (case,)).fetchone()[0] == "Resolved"

@@ -115,9 +115,10 @@ def boundary_case(db, assigned_mother):
 @pytest.fixture
 def resolved_escalated_case(db, user_id, staff_id):
     from mb360.cli import actions
-    from tests.cli_helpers import NOW, open_boundary_case
+    from tests.cli_helpers import NOW, open_boundary_case, reply
 
     case = open_boundary_case(db, user_id("tci-000126"))
     actions.escalate(db, case, staff_id("Trần Thị B"), NOW)
+    reply(db, case, staff_id("Nguyễn Văn A"))
     actions.close_case(db, case, staff_id("Nguyễn Văn A"), NOW)
     return case

@@ -121,7 +121,7 @@
     <div class="sec"><p class="t-cap">{{ r.metric | t }}</p>{{ icon.chev() }}</div>
     <p class="val">{{ parts[0] | t_known }}</p>
     <p class="t-cap">{% if parts | length > 1 %}{{ parts[1] }} · {% endif %}{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">{% if newest.label %}<span class="tag {{ 'al' if newest.label == 'Above threshold' else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
+    <div style="display:flex;gap:4px;flex-wrap:wrap">{% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
       {% if r.metric in flags %}<span class="tag inf">{{ _("Doctor asked to monitor") }}</span>{% endif %}</div>
     {% if r.reported %}<p class="t-cap" data-visit-value>{{ _("From visit") }} {{ d.visit_date | dmy }}: {{ r.value.split(" ", 1)[0] | t_known }}</p>{% endif %}
   </a>

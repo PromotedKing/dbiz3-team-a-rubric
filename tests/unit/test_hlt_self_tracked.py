@@ -52,7 +52,8 @@ def test_invalid_input_writes_nothing(db, user_id, kw, field):
     assert counts(db) == before
 
 
-@pytest.mark.xfail(reason="D-16 — valid ranges pending SME; no range is invented", strict=True)
 def test_valid_range_blocks_typing_errors(db, user_id):
-    with pytest.raises(self_tracked.EntryError):
-        self_tracked.save(db, user_id("tci-000123"), form(weight="999"), NOW)
+    """D-123 (proposed, QA BUG-14): the "Valid range" rows of THRESHOLD_RULE; D-16 stays Pending SME."""
+    with pytest.raises(self_tracked.EntryError) as e:
+        self_tracked.save(db, user_id("tci-000123"), form(weight="584"), NOW)
+    assert "weight" in e.value.errors

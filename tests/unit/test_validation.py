@@ -67,6 +67,10 @@ def test_metric_must_be_in_active_instructions_or_symptom_mode():
     assert validation.validate(form(metric="Symptom", systolic="", diastolic="", symptoms=["Palpitations"]), set()) == {}
 
 
-@pytest.mark.xfail(reason="ALR Q9 — valid ranges pending Client/SME (D-16); no range is invented", strict=True)
 def test_valid_range_blocks_typing_errors():
-    assert "systolic" in validation.validate(form(systolic="999"), ACTIVE)
+    """D-123 (proposed, QA BUG-14): ranges come from THRESHOLD_RULE "Valid range" rows (passed in); ALR Q9 stays open."""
+    ranges = {"systolic": (50.0, 300.0), "diastolic": (20.0, 200.0), "glucose": (1.1, 33.3)}
+    assert "systolic" in validation.validate(form(systolic="1200"), ACTIVE, ranges=ranges)
+    assert "systolic" not in validation.validate(form(systolic="1200"), ACTIVE)       # no range given, none invented
+    assert "value" in validation.validate(form(metric="Blood glucose", systolic="", diastolic="", value="53",
+                                                glucose_context="fasting"), ACTIVE, ranges=ranges)

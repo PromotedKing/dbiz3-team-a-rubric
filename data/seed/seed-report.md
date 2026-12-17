@@ -14,12 +14,12 @@ The generated host fixture also contains week-indexed visits and diary plans for
 
 ## Load test (gate G3)
 
-The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 26 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 141 rows.
+The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 26 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 156 rows.
 
 | File | Table | Rows |
 |---|---|---|
 | `01_STAFF.csv` | STAFF | 7 |
-| `02_THRESHOLD_RULE.csv` | THRESHOLD_RULE | 7 |
+| `02_THRESHOLD_RULE.csv` | THRESHOLD_RULE | 22 |
 | `03_USER_ACCOUNT.csv` | USER_ACCOUNT | 4 |
 | `04_CONSENT_RECORD.csv` | CONSENT_RECORD | 4 |
 | `05_CONVERSATION.csv` | CONVERSATION | 4 |
@@ -50,7 +50,7 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | Table | Rows | ordinary | boundary | empty | exceptional | Not applicable (reason) |
 |---|---|---|---|---|---|---|
 | STAFF | 7 | 5 | 1 | 0 | 1 | empty: every column is required (CLI §6) |
-| THRESHOLD_RULE | 7 | 5 | 0 | 1 | 1 | boundary: configuration only; test_thresholds.py checks the exact thresholds |
+| THRESHOLD_RULE | 22 | 20 | 0 | 1 | 1 | boundary: configuration only; test_thresholds.py checks the exact thresholds |
 | USER_ACCOUNT | 4 | 3 | 1 | 0 | 0 | ordinary: Reduced show demo: four show accounts; the no-profile and late-consent accounts were retired; empty: Reduced show demo: four show accounts; the no-profile and late-consent accounts were retired; exceptional: Reduced show demo: four show accounts; the no-profile and late-consent accounts were retired |
 | CONSENT_RECORD | 4 | 3 | 1 | 0 | 0 | ordinary: Reduced show demo: one consent per show account; multiple terms versions and blank terms were retired; empty: Reduced show demo: one consent per show account; multiple terms versions and blank terms were retired; exceptional: Reduced show demo: one consent per show account; multiple terms versions and blank terms were retired |
 | CONVERSATION | 4 | 3 | 1 | 0 | 0 | ordinary: Reduced show demo: kept the show conversations; empty sessions and retired handoff examples are outside the show; empty: Reduced show demo: kept the show conversations; empty sessions and retired handoff examples are outside the show; exceptional: Reduced show demo: kept the show conversations; empty sessions and retired handoff examples are outside the show |
@@ -75,7 +75,7 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | CASE_STATUS_HISTORY | 11 | 10 | 0 | 0 | 1 | boundary: Reduced show demo: kept history of show cases; automatic Viewed and doctor closure are exercised by CLI fixtures; empty: Reduced show demo: kept history of show cases; automatic Viewed and doctor closure are exercised by CLI fixtures |
 | NOTIFICATION | 5 | 4 | 0 | 0 | 1 | ordinary: Reduced show demo: kept notices linked to show accounts; retired notice variants are outside the show; boundary: Reduced show demo: kept notices linked to show accounts; retired notice variants are outside the show; empty: Reduced show demo: kept notices linked to show accounts; retired notice variants are outside the show |
 | STAFF_RESPONSE | 3 | 3 | 0 | 0 | 0 | ordinary: Reduced show demo: kept only responses linked to show cases; boundary: Reduced show demo: kept only responses linked to show cases; empty: Reduced show demo: kept only responses linked to show cases; exceptional: Reduced show demo: kept only responses linked to show cases |
-| **Total** | 141 | | | | | |
+| **Total** | 156 | | | | | |
 
 ## Non-ordinary rows
 
@@ -132,6 +132,9 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | THRESHOLD_RULE | `metric` | Blood glucose | rule-TR-03 | — |
 | THRESHOLD_RULE | `metric` | Urine protein | rule-TR-06 | — |
 | THRESHOLD_RULE | `metric` | Fetal heart rate | rule-TR-07 | — |
+| THRESHOLD_RULE | `metric` | Weight | rule-TR-20 | — |
+| THRESHOLD_RULE | `metric` | Temperature | rule-TR-13 | — |
+| THRESHOLD_RULE | `metric` | Heart rate | rule-TR-15 | — |
 | THRESHOLD_RULE | `glucose_context` | fasting | rule-TR-03 | — |
 | THRESHOLD_RULE | `glucose_context` | post_1h | rule-TR-04 | — |
 | THRESHOLD_RULE | `glucose_context` | post_2h | rule-TR-05 | — |
@@ -140,9 +143,14 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | THRESHOLD_RULE | `combine` | any | rule-TR-01 | — |
 | THRESHOLD_RULE | `combine` | all | — | no rule in ALR BR-004 combines rows with "all"; a threshold is never invented to fill the value |
 | THRESHOLD_RULE | `operator` | ≥ | rule-TR-01 | — |
+| THRESHOLD_RULE | `operator` | > | rule-TR-15 | — |
+| THRESHOLD_RULE | `operator` | < | rule-TR-08 | — |
 | THRESHOLD_RULE | `operator` | outside range | rule-TR-07 | — |
 | THRESHOLD_RULE | `purpose` | Report check | rule-TR-01 | — |
 | THRESHOLD_RULE | `purpose` | Display only | rule-TR-07 | — |
+| THRESHOLD_RULE | `purpose` | Severe check | rule-TR-10 | — |
+| THRESHOLD_RULE | `purpose` | Advice | rule-TR-13 | — |
+| THRESHOLD_RULE | `purpose` | Valid range | rule-TR-17 | — |
 | THRESHOLD_RULE | `confirmation_status` | Confirmed | rule-TR-01 | — |
 | THRESHOLD_RULE | `confirmation_status` | Pending SME | rule-TR-03 | — |
 | USER_ACCOUNT | `sex` | Female | user-U01 | — |
@@ -211,6 +219,13 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | REPORT_SYMPTOM | `symptom` | Waters breaking or fluid leakage | — | Reduced demo for the show; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
 | REPORT_SYMPTOM | `symptom` | Severe headache, dizziness or blurred vision | report-RPT-002 / Severe headache, dizziness or blurred vi | — |
 | REPORT_SYMPTOM | `symptom` | Absence of fetal movement | report-RPT-009 / Absence of fetal movement | — |
+| REPORT_SYMPTOM | `symptom` | Fewer fetal movements than usual | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
+| REPORT_SYMPTOM | `symptom` | Contractions before 37 weeks | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
+| REPORT_SYMPTOM | `symptom` | Fever of 38 °C or higher | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
+| REPORT_SYMPTOM | `symptom` | Fits or fainting | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
+| REPORT_SYMPTOM | `symptom` | Difficulty breathing or chest pain | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
+| REPORT_SYMPTOM | `symptom` | Sudden swelling of the face or hands | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
+| REPORT_SYMPTOM | `symptom` | Pain in the upper abdomen or under the ribs | — | Reduced demo for the show; D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
 | REPORT_SYMPTOM | `symptom` | Palpitations | — | Reduced demo for the show; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case |
 | REPORT_SYMPTOM | `symptom` | Other | report-RPT-002 / Other | — |
 | CASE_STATUS_HISTORY | `status` | Not viewed | case-C1 / Not viewed | — |

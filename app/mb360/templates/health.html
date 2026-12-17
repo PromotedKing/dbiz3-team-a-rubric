@@ -20,7 +20,7 @@
       <div class="kv">
         <span class="k">{{ r.metric | t }}{% if r.reference %} <br><span class="t-cap">{{ _("(reference range {range})", range=r.reference) }}</span>{% endif %}</span>
         <span style="display:flex;gap:8px;align-items:center">{% if r.value %}<span class="b">{{ r.value | t_known }}</span>{% else %}<span class="tag un">{{ _("Not assessed") }}</span>{% endif %}
-          {% if r.label %}<span class="tag {{ 'al' if r.label == 'Above threshold' else 'ok' if r.label == 'Normal' else 'un' }}">{{ r.label | t }}</span>{% endif %}</span>
+          {% if r.label %}<span class="tag {{ 'al' if r.label in ('Above threshold', 'Below threshold') else 'ok' if r.label == 'Normal' else 'un' }}">{{ r.label | t }}</span>{% endif %}</span>
       </div>
       {% endfor %}
     {% else %}
@@ -50,6 +50,14 @@
   <div class="card" style="padding:12px 16px">
     {% for r in d.self_tracked %}
     <div class="kv"><span class="k">{{ r.metric | t }}<br><span class="t-cap">{{ r.at | show_time }}</span></span><span class="b">{{ r.value | t_known }}</span></div>
+    {% if r.advice %}{#- D-123 (proposed, QA BUG-09): THRESHOLD_RULE "Advice" row; no label, no report (HLT BR-003) -#}
+    <div class="card danger" data-advice="{{ r.metric }}" style="margin:8px 0">
+      <p class="t-body b">{{ _("A temperature of {limit} {unit} or higher is a fever in pregnancy.", limit=r.advice.limit, unit=r.advice.unit) if r.advice.fever
+          else _("This value is outside the usual range at rest.") }}</p>
+      <p class="t-body">{{ _("Rest and measure again. If it stays the same, report a symptom or call the hospital.") }}</p>
+      <a class="btn full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Report a symptom") }}</a>
+      {{ bits.hotline(_("Call hotline / nurse")) }}
+    </div>{% endif %}
     {% else %}
     <p class="t-body" style="color:#6F6F6F">{{ _("No self-tracked metrics yet.") }}</p>
     {% endfor %}

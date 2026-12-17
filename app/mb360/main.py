@@ -1,5 +1,6 @@
 """Mother & Baby 360 — routes of specs/001-alr-core/contracts/http-routes.md (ALR US-1)."""
 import sqlite3
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -103,7 +104,9 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         form["symptoms"] = data.getlist("symptoms")
         active = {f["metric"] for f in instructions(user_id)}
         now = clock.now()
-        errors = validation.validate(form, active, now)
+        edd = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()[0]
+        earliest = datetime.combine(date.fromisoformat(edd) - timedelta(days=280), datetime.min.time())   # QA BUG-15 (D-123)
+        errors = validation.validate(form, active, now, thresholds.valid_ranges(conn), earliest)
         if errors:
             return report_form(request, user, form["metric"], form, errors, status=422)
         def target(report_id: str, value) -> str:
@@ -160,16 +163,20 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
             template_text(conn.execute("SELECT title, content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone())
         card = thresholds.card_text(conn, hmr["metric"], hmr["glucose_context"])
         lines = [line.strip() for g in guidance for line in g.splitlines() if line.strip()]
+        from .cli.dashboard import ALARM_SYMPTOMS          # PRD M3 alarm list (D-73, D-123)
+        urgent = case is not None and case["status"] != "Resolved" and (
+            thresholds.severe(conn, hmr["metric"], hmr["value"], hmr["glucose_context"]) or bool(ALARM_SYMPTOMS & set(syms)))   # D-123 (BUG-08)
         return page(request, "metric_alert.html", user=mother(user_id), rep=rep, hmr=hmr, card=card, guidance=lines,
-                    guidance_pending=pending and not lines, symptoms=syms)
+                    guidance_pending=pending and not lines, symptoms=syms, alarm=urgent)
 
     @app.get("/m/{user_id}/reports/{report_id}", response_class=HTMLResponse)
     def report_status(request: Request, user_id: str, report_id: str, submitted: int = 0):
         rep, hmr, syms, case = load_report(user_id, report_id)
         label = (thresholds.evaluate(conn, hmr["metric"], hmr["value"], hmr["glucose_context"]) if hmr else thresholds.NOT_ASSESSED)
         from .cli.dashboard import ALARM_SYMPTOMS          # PRD M3 alarm list (D-73)
+        severe = hmr is not None and thresholds.severe(conn, hmr["metric"], hmr["value"], hmr["glucose_context"])   # D-123 (BUG-08)
         return status_page(request, user_id, case, submitted, rep=rep, hmr=hmr, symptoms=syms, label=label,
-                           alarm=case is not None and case["status"] != "Resolved" and bool(ALARM_SYMPTOMS & set(syms)))   # D-122 (BUG-01)
+                           alarm=case is not None and case["status"] != "Resolved" and (bool(ALARM_SYMPTOMS & set(syms)) or severe))   # D-122 (BUG-01)
 
     def status_page(request: Request, user_id: str, case, submitted: int, **ctx):
         """S-026 (ALR US-2): progress, responses or Safety note (BR-011, BR-012)."""

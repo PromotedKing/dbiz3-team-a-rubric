@@ -37,10 +37,11 @@ def waiting_minutes(submitted_at: str, status: str, at: datetime) -> int | None:
 
 def priority_rank(row: dict) -> int:
     """S-061 SR-006 (D-104; D-122 proposed, QA BUG-30): 0 = an alarm symptom (PRD M3, D-73) or the chatbot's danger
-    flag (D-101) on a case not yet resolved; 1 = "Above threshold" (THRESHOLD_RULE) and still "Not viewed"; 2 = the rest."""
+    flag (D-101) or a severe-range value (D-123) on a case not yet resolved; 1 = "Above threshold" or "Below threshold"
+    (THRESHOLD_RULE, D-123) and still "Not viewed"; 2 = the rest."""
     if row["alarm"] and row["status"] != "Resolved":
         return 0
-    if row["label"] == thresholds.ABOVE and row["status"] == "Not viewed":
+    if row["label"] in thresholds.FLAGGED and row["status"] == "Not viewed":
         return 1
     return 2
 
@@ -102,6 +103,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             content = row["metric"]
             value = f"{row['value']} {row['unit']}" if row["unit"] else row["value"]
             label = thresholds.evaluate(conn, row["metric"], row["value"], row["glucose_context"])
+        severe = row["value"] is not None and row["case_source"] != "Chatbot" and thresholds.severe(conn, row["metric"], row["value"], row["glucose_context"])
         danger = row["case_source"] == "Chatbot" and danger_of(row)       # D-101: the bot's danger flag
         symptoms = {r[0] for r in conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ?", (row["report_id"],))} if row["report_id"] else set()
         result.append({
@@ -109,7 +111,8 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "week": gestational_week(date.fromisoformat(row["edd"]), today) if row["edd"] else None,
             "case_source": row["case_source"], "content": content, "value": value, "label": label,
             "submitted_at": row["submitted_at"] or row["created_at"],
-            "danger": danger, "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger,     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
+            "danger": danger, "severe": severe,   # D-123: severe range (THRESHOLD_RULE "Severe check") counts as an alarm
+            "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger or severe,     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
             "waiting": waiting_minutes(row["submitted_at"] or row["created_at"], row["status"], at),
             "overdue": row["status"] != "Resolved" and actions.overdue(conn, row["case_id"], row["created_at"], at),   # D-122
         })

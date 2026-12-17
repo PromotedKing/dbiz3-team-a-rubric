@@ -216,7 +216,7 @@ for k, kind, note, title, metric, dflt, by in [
     add('GUIDANCE_TEMPLATE', kind, note, template_id=G[k], title=title, content=content, is_default=dflt, metric=metric,
         created_by=S[by] if by else None)
 
-# ---- THRESHOLD_RULE (only ALR §5.2 BR-004)
+# ---- THRESHOLD_RULE (only ALR §5.2 BR-004, and BR-004a for D-123)
 for k, kind, note, metric, ctx, comp, comb, op, val, unit, purpose, src, conf in [
     ('TR-01', 'ordinary', 'D-14 systolic row', 'Blood pressure', None, 'systolic', 'any', '≥', '140', 'mmHg', 'Report check', 'MVP v8', 'Confirmed'),
     ('TR-02', 'ordinary', 'D-14 diastolic row', 'Blood pressure', None, 'diastolic', 'any', '≥', '90', 'mmHg', 'Report check', 'MVP v8', 'Confirmed'),
@@ -229,12 +229,37 @@ for k, kind, note, metric, ctx, comp, comb, op, val, unit, purpose, src, conf in
     add('THRESHOLD_RULE', kind, note, rule_id=uid('rule-' + k), metric=metric, glucose_context=ctx, component=comp, combine=comb,
         operator=op, threshold_values=val, unit=unit, purpose=purpose, source=src, confirmation_status=conf, effective_from=date(2026, 9, 1))
 
+# D-123 (proposed 17/12/2026, QA report BUG-08, BUG-09, BUG-14): research-based rows, every one Pending SME (ALR §5.2 BR-004a).
+MEOWS = 'MEOWS red trigger (CEMACH Saving Mothers\' Lives 2007)'
+PLAUSIBLE = 'Plausibility limit for typing mistakes (team proposal)'
+for k, note, metric, ctx, comp, comb, op, val, unit, purpose, src in [
+    ('TR-08', 'low blood pressure (BUG-09)', 'Blood pressure', None, 'systolic', 'any', '<', '90', 'mmHg', 'Report check', MEOWS + '; MERC 2014'),
+    ('TR-09', 'low blood glucose, every timing (BUG-09)', 'Blood glucose', None, None, None, '<', '3.9', 'mmol/L', 'Report check', 'ADA Standards of Care §6: level 1 hypoglycaemia'),
+    ('TR-10', 'severe range (BUG-08)', 'Blood pressure', None, 'systolic', 'any', '≥', '160', 'mmHg', 'Severe check', 'ACOG Practice Bulletin 222 (2020); NICE NG133 (2019)'),
+    ('TR-11', 'severe range (BUG-08)', 'Blood pressure', None, 'diastolic', 'any', '≥', '110', 'mmHg', 'Severe check', 'ACOG Practice Bulletin 222 (2020); NICE NG133 (2019)'),
+    ('TR-12', 'severe low glucose (BUG-08)', 'Blood glucose', None, None, None, '<', '3.0', 'mmol/L', 'Severe check', 'ADA Standards of Care §6: level 2 hypoglycaemia'),
+    ('TR-13', 'fever hint, no report (BUG-09, HLT BR-003)', 'Temperature', None, None, None, '≥', '38.0', '°C', 'Advice', 'CDC Hear Her urgent maternal warning signs; WHO PCPNC'),
+    ('TR-14', 'low temperature hint (BUG-09)', 'Temperature', None, None, None, '<', '35.0', '°C', 'Advice', MEOWS),
+    ('TR-15', 'fast heart rate hint (BUG-09)', 'Heart rate', None, None, None, '>', '120', 'bpm', 'Advice', MEOWS),
+    ('TR-16', 'slow heart rate hint (BUG-09)', 'Heart rate', None, None, None, '<', '40', 'bpm', 'Advice', MEOWS),
+    ('TR-17', 'valid range (BUG-14)', 'Blood pressure', None, 'systolic', None, 'outside range', '50–300', 'mmHg', 'Valid range', PLAUSIBLE),
+    ('TR-18', 'valid range (BUG-14)', 'Blood pressure', None, 'diastolic', None, 'outside range', '20–200', 'mmHg', 'Valid range', PLAUSIBLE),
+    ('TR-19', 'valid range (BUG-14)', 'Blood glucose', None, None, None, 'outside range', '1.1–33.3', 'mmol/L', 'Valid range', 'Range of home glucose meters, 20–600 mg/dL (team proposal)'),
+    ('TR-20', 'valid range (BUG-14, D-16)', 'Weight', None, None, None, 'outside range', '30–250', 'kg', 'Valid range', PLAUSIBLE),
+    ('TR-21', 'valid range (BUG-14, D-16)', 'Temperature', None, None, None, 'outside range', '34–42', '°C', 'Valid range', PLAUSIBLE),
+    ('TR-22', 'valid range (BUG-14, D-16)', 'Heart rate', None, None, None, 'outside range', '30–220', 'bpm', 'Valid range', PLAUSIBLE),
+]:
+    assert len(src) <= 100, src
+    add('THRESHOLD_RULE', 'ordinary', 'D-123 Pending SME: ' + note, rule_id=uid('rule-' + k), metric=metric, glucose_context=ctx,
+        component=comp, combine=comb, operator=op, threshold_values=val, unit=unit, purpose=purpose, source=src,
+        confirmation_status='Pending SME', effective_from=date(2026, 12, 17))
+
 PROTEIN = ['Negative', 'Trace', '1+', '2+', '3+']
 
 
 def over_threshold(metric, value, ctx):
     """ALR BR-004 evaluated from THRESHOLD_RULE rows with purpose = Report check."""
-    rows = [r for r in T['THRESHOLD_RULE'] if r['metric'] == metric and r['purpose'] == 'Report check'
+    rows = [r for r in T['THRESHOLD_RULE'] if r['metric'] == metric and r['purpose'] == 'Report check' and r['operator'] == '≥'
             and (r['glucose_context'] or None) == (ctx or None)]
     assert rows, f'no threshold rule for {metric} {ctx}'
     if metric == 'Blood pressure':
@@ -245,6 +270,16 @@ def over_threshold(metric, value, ctx):
     if metric == 'Blood glucose':
         return float(value) >= float(r['threshold_values'])
     return PROTEIN.index(value) >= PROTEIN.index(r['threshold_values'])
+
+
+def below_threshold(metric, value):
+    """D-123: a low "Report check" row (operator <) the value meets."""
+    for x in T['THRESHOLD_RULE']:
+        if x['metric'] == metric and x['purpose'] == 'Report check' and x['operator'] == '<':
+            part = int(value.split('/')[0 if x['component'] == 'systolic' else 1]) if metric == 'Blood pressure' else float(value)
+            if part < float(x['threshold_values']):
+                return True
+    return False
 
 
 # ---- VISIT (seed data — D-59)
@@ -700,6 +735,7 @@ for r in T['METRIC_REPORT']:
         assert h['user_id'] == r['user_id'] and h['metric'] == r['metric'] and h['measured_at'] <= r['submitted_at']
         assert h['created_at'] == r['submitted_at'], 'ALR FR-020 stores record and report together'
         over = over_threshold(r['metric'], h['value'], h['glucose_context'])
+        assert not below_threshold(r['metric'], h['value']), f'{r["report_code"]}: the seed has no low reading (D-123 routes it like BR-008 branch 1)'
         assert h['source'] == ('Doctor-assigned' if r['watch_flag_id'] else 'Self-entered'), 'D-33 as revised'
         assert r['watch_flag_id'] == FLAG_OF.get((r['user_id'], r['metric'])) is not None, f'ALR BR-006 {r["report_code"]}: only a metric with an active instruction is reported'
     else:
@@ -834,7 +870,7 @@ NA = {
     'DIARY_IMAGE': {'empty': 'every column is required'},
     'FAMILY_MESSAGE': {'empty': 'every column is required (TML §6)'},
     'STAFF': {'empty': 'every column is required (CLI §6)'},
-    'THRESHOLD_RULE': {'boundary': 'the configuration holds only the 7 rows of ALR BR-004; boundary values are exercised in HEALTH_METRIC_RECORD (140/90, 6.7)'},
+    'THRESHOLD_RULE': {'boundary': 'the configuration holds only the rows of ALR BR-004 and BR-004a; boundary values are exercised in HEALTH_METRIC_RECORD (140/90, 6.7)'},
 }
 # Explicit per-table exceptions for the reduced show dataset.
 SHOW_ROW_EXCEPTIONS = {
@@ -957,6 +993,13 @@ SHOW_ENUM_EXCEPTIONS = {
     ('REPORT_SYMPTOM', 'symptom', 'Severe abdominal pain'): 'covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
     ('REPORT_SYMPTOM', 'symptom', 'Waters breaking or fluid leakage'): 'covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
     ('REPORT_SYMPTOM', 'symptom', 'Palpitations'): 'covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Fewer fetal movements than usual'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Contractions before 37 weeks'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Fever of 38 °C or higher'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Fits or fainting'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Difficulty breathing or chest pain'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Sudden swelling of the face or hands'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
+    ('REPORT_SYMPTOM', 'symptom', 'Pain in the upper abdomen or under the ribs'): 'D-123 symptom added after the show seed; covered by tests/integration/test_report_symptoms.py::test_every_symptom_creates_a_case',
     ('CASE_STATUS_HISTORY', 'role', 'Doctor'): 'covered by tests/unit/test_alr_status.py::test_escalated_then_closed_by_a_doctor',
 }
 ENUM_NA.update({key: 'Reduced demo for the show; ' + reason for key, reason in SHOW_ENUM_EXCEPTIONS.items()})
