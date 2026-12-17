@@ -13,7 +13,11 @@ from .queue import SYMPTOM_LABELS
 STATUSES = ("Not viewed", "Viewed", "Escalated to doctor", "Resolved")
 SOURCES = ("Metric report", "Symptom", "Chatbot")
 ALARM_SYMPTOMS = {"Vaginal bleeding", "Severe abdominal pain", "Waters breaking or fluid leakage",
-                  "Severe headache, dizziness or blurred vision", "Absence of fetal movement"}      # PRD M3 alarm list (D-73)
+                  "Severe headache, dizziness or blurred vision", "Absence of fetal movement",     # PRD M3 alarm list (D-73)
+                  # D-123 (proposed, QA BUG-13): CDC Hear Her, WHO PCPNC, RCOG GTG 57, ACOG PB 222 — all urgent
+                  "Fewer fetal movements than usual", "Contractions before 37 weeks", "Fever of 38 °C or higher",
+                  "Fits or fainting", "Difficulty breathing or chest pain", "Sudden swelling of the face or hands",
+                  "Pain in the upper abdomen or under the ribs"}
 FLAGS = {   # key: (label, test on an open case)
     "above": ("Above threshold, not viewed", lambda c: c["label"] == thresholds.ABOVE and c["status"] == "Not viewed"),
     "alarm": ("Alarm symptoms", lambda c: c["alarm"]),
@@ -64,6 +68,7 @@ def cases(conn: sqlite3.Connection, now: datetime, source: str | None = None, st
         else:
             content, label = row["metric"], thresholds.evaluate(conn, row["metric"], row["value"], row["glucose_context"])
             value = f"{row['value']} {row['unit']}" if row["unit"] else row["value"]
+        severe = row["value"] is not None and thresholds.severe(conn, row["metric"], row["value"], row["glucose_context"])   # D-123
         real_symptoms = [x for x in symptoms if x != "No symptoms"]
         danger = row["case_source"] == "Chatbot" and danger_of(row)          # D-101: the bot's danger flag
         out.append({
@@ -73,7 +78,7 @@ def cases(conn: sqlite3.Connection, now: datetime, source: str | None = None, st
             "week": gestational_week(date.fromisoformat(row["edd"]), now.date()) if row["edd"] else None,
             "content": content, "value": value, "label": label,
             "with_symptoms": ", ".join(SYMPTOM_LABELS.get(x, x) for x in real_symptoms) if row["value"] is not None else "",
-            "alarm": bool(ALARM_SYMPTOMS.intersection(symptoms)) or danger, "danger": danger, "answered": row["responses"] > 0, "doctor_answered": row["doctor_responses"] > 0,
+            "alarm": bool(ALARM_SYMPTOMS.intersection(symptoms)) or danger or severe, "danger": danger, "severe": severe, "answered": row["responses"] > 0, "doctor_answered": row["doctor_responses"] > 0,
             "waited": waited(row["created_at"], now) if row["status"] != "Resolved" else None,
         })
     return out

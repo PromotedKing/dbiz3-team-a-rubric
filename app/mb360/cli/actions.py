@@ -79,6 +79,10 @@ def must_escalate(conn: sqlite3.Connection, case_id: str) -> str | None:
     if case["case_source"] == "Chatbot":
         row = conn.execute("SELECT is_risk FROM CHAT_MESSAGE WHERE message_id = ?", (case["chat_message_id"],)).fetchone()
         return "danger" if row is not None and row[0] else None
+    from .dashboard import ALARM_SYMPTOMS     # local import: dashboard imports this module
+    symptoms = {r[0] for r in conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ?", (case["metric_report_id"],))}
+    if ALARM_SYMPTOMS & symptoms:             # D-123 (proposed, QA BUG-33): a danger sign needs a doctor (WHO PCPNC, CDC Hear Her)
+        return "alarm"
     row = conn.execute(
         """SELECT h.metric, h.value, h.glucose_context FROM METRIC_REPORT r
            JOIN HEALTH_METRIC_RECORD h ON h.record_id = r.health_metric_record_id
@@ -87,7 +91,22 @@ def must_escalate(conn: sqlite3.Connection, case_id: str) -> str | None:
     ).fetchone()
     if row is None:                 # symptom report: no measured value, so no threshold label (BR-005)
         return None
-    return "above" if thresholds.evaluate(conn, row["metric"], row["value"], row["glucose_context"]) == thresholds.ABOVE else None
+    label = thresholds.evaluate(conn, row["metric"], row["value"], row["glucose_context"])
+    return "above" if label == thresholds.ABOVE else "below" if label == thresholds.BELOW else None   # "below": D-123
+
+
+def answered(conn: sqlite3.Connection, case_id: str) -> bool:
+    """D-123 (proposed, QA BUG-33): the mother got at least one response in this case."""
+    return conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ?", (case_id,)).fetchone() is not None
+
+
+CLOSE_REFUSED = {   # BR-012 reasons (D-98; "alarm" and "below" from D-123, proposed)
+    "above": "This case is above threshold: only a doctor can close it",
+    "below": "This case is below threshold: only a doctor can close it",
+    "alarm": "The mother reported a danger sign: only a doctor can close it",
+    "danger": "The chatbot marked this question as a danger sign: only a doctor can close it",
+}
+NO_REPLY_YET = "Send guidance to the mother before closing the case"
 
 
 def _by_status(role: str, status: str) -> set[str]:
@@ -105,6 +124,8 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
     can = _by_status(role, _case(conn, case_id)["status"])
     if role == "Nurse" and "close" in can and must_escalate(conn, case_id):   # BR-012: escalating is the only way on
         can = can - {"close"}
+    if "close" in can and not answered(conn, case_id):                       # D-123: never closed without a reply to her
+        can = can - {"close"}
     return can
 
 
@@ -113,11 +134,13 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
     if nurse_only and role != "Nurse":
         raise ActionError(403, "Only a nurse can do this")
     if action not in allowed(conn, case_id, staff_id):
+        if action == "close" and action in _by_status(role, case["status"]):
+            if role == "Nurse" and (why := must_escalate(conn, case_id)):
+                raise ActionError(403, CLOSE_REFUSED[why])                                     # BR-012, D-98, D-123
+            if not answered(conn, case_id):
+                raise ActionError(409, NO_REPLY_YET)                                           # D-123 (QA BUG-33)
         if role == "Doctor":
             raise ActionError(403, "A doctor acts only on cases escalated to a doctor")
-        if action == "close" and action in _by_status(role, case["status"]) and (why := must_escalate(conn, case_id)):
-            raise ActionError(403, "This case is above threshold: only a doctor can close it" if why == "above"      # BR-012
-                              else "The chatbot marked this question as a danger sign: only a doctor can close it")  # D-98
         raise ActionError(409, f"Not possible while the case is {case['status']}")
     return role, case
 

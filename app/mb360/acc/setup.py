@@ -1,12 +1,13 @@
 """ACC FR-004, FR-005, D-72: pregnancy setup (S-007 / S-046) — research R5.
 
 EDD from LMP = LMP + 280 days is the team proposal (Naegele), provisional until the SME answers
-spec-ACC §10 Q10. No valid range is checked for height / weight (§10 Q11)."""
+spec-ACC §10 Q10. No valid range is checked for height (§10 Q11); the weight uses the "Valid range" row of THRESHOLD_RULE (D-123 proposed)."""
 import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 
 from .. import numbers
+from ..alr import thresholds, validation as report_rules
 
 PREGNANCY_DAYS = 280
 
@@ -38,7 +39,7 @@ def _number(text: str | None) -> bool:
         return False
 
 
-def validate(form: dict, today: date) -> dict:
+def validate(form: dict, today: date, ranges: dict | None = None) -> dict:
     errors = {}
     date_type = form.get("date_type")
     if date_type not in ("EDD", "LMP"):
@@ -58,9 +59,11 @@ def validate(form: dict, today: date) -> dict:
         elif calc["week"] > 42:
             errors["date"] = "This date means more than 42 weeks of pregnancy. Check the date, or contact the hospital."
     for field in ("height_cm", "weight_kg"):
-        _, error = numbers.read(form.get(field))
+        value, error = numbers.read(form.get(field))
         if error:
             errors[field] = error
+        elif value and field == "weight_kg" and not report_rules.in_range(float(value), "weight", ranges):   # QA BUG-14 (D-123)
+            errors[field] = report_rules.range_error("weight", ranges, "kg")
     first = (form.get("first_visit_date") or "").strip()
     if first:
         fv = _date(first)
@@ -71,7 +74,7 @@ def validate(form: dict, today: date) -> dict:
 
 def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> None:
     today = now.date()
-    errors = validate(form, today)
+    errors = validate(form, today, thresholds.valid_ranges(conn))
     if errors:
         raise SetupError(errors)
     calc = calculate(form["date_type"], date.fromisoformat(form["date"]), today)

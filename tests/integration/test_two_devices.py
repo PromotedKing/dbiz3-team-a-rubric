@@ -11,6 +11,7 @@ from mb360 import tci_booking
 from mb360.hlt import dashboard
 from mb360.main import create_app
 from tests.alr_status_helpers import RPT010, case_of_code
+from tests.cli_helpers import mild_case
 from tests.integration.helpers import vi
 from tests.integration.test_tci_booking import booking_form, draft, host  # noqa: F401  (fixture)
 
@@ -49,9 +50,11 @@ def test_handoff_tapped_on_both_devices(client, db, user_id, second):
 @pytest.mark.parametrize("action", ["view", "escalate", "close"])
 def test_case_action_repeated_from_a_second_screen(client, db, staff_id, action):
     nurse = staff_id("Trần Thị B")
-    base = f"/staff/{nurse}/cases/{case_of_code(db, RPT010)}"
+    case = mild_case(db) if action == "close" else case_of_code(db, RPT010)   # D-123: RPT010 has an alarm symptom
+    base = f"/staff/{nurse}/cases/{case}"
     if action == "close":
         client.post(f"{base}/view")
+        client.post(f"{base}/guidance", data={"template_id": "", "custom_text": "Mẹ nghỉ ngơi và theo dõi thêm."})   # D-123
     assert client.post(f"{base}/{action}").status_code == 303
     r = client.post(f"{base}/{action}")
     assert r.status_code == 303 and r.headers["location"] == f"{base}?updated=1"

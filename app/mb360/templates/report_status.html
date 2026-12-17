@@ -4,7 +4,7 @@
 {% import "_bits.html" as bits %}
 {% set page_title = "Report status" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/my-reports" %}
-{% macro label_tag(l) %}<span class="tag {{ 'al' if l == 'Above threshold' else 'ok' if l == 'Normal' else 'un' }}">{{ l | t }}</span>{% endmacro %}
+{% macro label_tag(l) %}<span class="tag {{ 'al' if l in ('Above threshold', 'Below threshold') else 'ok' if l == 'Normal' else 'un' }}">{{ l | t }}</span>{% endmacro %}
 {% block content %}
 {#- QA BUG-01 (D-122 proposed): a PRD M3 alarm symptom (D-73) gets the chatbot's danger card (D-47 wording), first on the
     page, instead of only the Safety note; the threshold label is unchanged and "Alert" stays on S-028 (ALR BR-010) -#}

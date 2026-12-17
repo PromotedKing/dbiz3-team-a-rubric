@@ -4,7 +4,7 @@ import re
 from mb360 import ui
 from mb360.cli import actions, queue
 
-from tests.cli_helpers import NOW
+from tests.cli_helpers import NOW, reply
 
 
 def case_order(page: str, staff: str) -> list[str]:
@@ -130,6 +130,7 @@ def test_nurse_sees_the_medicine_hint_under_the_guidance(client, staff_id, bound
 def test_doctor_page_has_no_nurse_actions_and_shows_the_covering_banner(client, db, staff_id, boundary_case):
     """S-064D: no "Mark as viewed", no "Escalate", no "Will be sent to"; banner 4B for the doctor on duty."""
     doctor = actions.escalate(db, boundary_case, staff_id("Trần Thị B"), NOW)
+    reply(db, boundary_case, doctor)                     # D-123: "Close case" shows once the mother has a reply
     page = client.get(f"/staff/{doctor}/cases/{boundary_case}").text
     assert f"/cases/{boundary_case}/view" not in page and f"/cases/{boundary_case}/escalate" not in page
     assert 'class="caption routing' not in page and "data-medicine-hint" not in page

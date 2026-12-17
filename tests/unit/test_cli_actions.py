@@ -2,7 +2,7 @@
 import pytest
 
 from mb360.cli import actions, queue
-from tests.cli_helpers import NOW, RPT010, case_by_code, case_row, history, written
+from tests.cli_helpers import NOW, RPT010, case_by_code, case_row, history, mild_case, reply, written
 
 
 def test_mark_as_viewed(db, staff_id, boundary_case):
@@ -27,7 +27,8 @@ def test_escalate_from_not_viewed_records_viewed_first_and_assigns_the_doctor(db
 
 
 def test_nurse_close_from_not_viewed_records_viewed_then_resolved(db, staff_id):
-    case, nurse = case_by_code(db, RPT010), staff_id("Trần Thị B")
+    case, nurse = mild_case(db), staff_id("Trần Thị B")   # D-123: RPT010 has an alarm symptom
+    reply(db, case, nurse)                     # D-123
     actions.close_case(db, case, nurse, NOW)
     row = case_row(db, case)
     assert (row["status"], row["closed_at"], row["closed_by"]) == ("Resolved", "2026-09-27 10:00", nurse)

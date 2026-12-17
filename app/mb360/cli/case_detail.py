@@ -56,12 +56,14 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
                                  (latest_visit["visit_id"],)).fetchall() if latest_visit else []
     danger = bool(question_id) and danger_of(conn.execute("SELECT * FROM CHAT_MESSAGE WHERE message_id = ?", (question_id,)).fetchone())
     # Look only, no new rule: the same tests as the dashboard flags (above threshold from THRESHOLD_RULE, PRD M3 alarm list, D-101 danger flag)
-    alarm = bool(ALARM_SYMPTOMS.intersection(raw_symptoms)) or danger
+    severe = record is not None and thresholds.severe(conn, record["metric"], record["value"], record["glucose_context"])   # D-123
+    alarm = bool(ALARM_SYMPTOMS.intersection(raw_symptoms)) or danger or severe
     other_cases = conn.execute(
         """SELECT case_id FROM CARE_CASE WHERE user_id = ? AND case_id != ? AND status != 'Resolved'
            ORDER BY created_at""", (uid, case_id)).fetchall()
     return {"case": case, "mother": mother, "profile": profile, "clinical": clinical, "week": week, "flags": flags,
             "report": report, "record": record, "symptoms": symptoms, "label": label, "transcript": transcript,
-            "question_id": question_id, "danger": danger, "alarm": alarm, "other_cases": [r["case_id"] for r in other_cases],
+            "question_id": question_id, "danger": danger, "alarm": alarm, "severe": severe,
+            "alarm_symptoms": bool(ALARM_SYMPTOMS.intersection(raw_symptoms)), "other_cases": [r["case_id"] for r in other_cases],
             "history_metric": metric, "history": history, "threshold": threshold,
             "responses": responses, "visits": visits, "latest_visit": latest_visit, "latest_values": latest_values}

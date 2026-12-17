@@ -450,7 +450,7 @@ Checked by `tools/check_data_model.py` (run from the repository root). The numbe
 | Relationships / foreign keys | 40 (foreign-key columns) | 40 | 40 | Yes |
 | Relationships read both ways (§4.1) | — | 40 of 40 | — | Yes |
 | Marker agrees with its forward and reverse sentence | — | 40 of 40 | — | Yes |
-| Seed files / tables | — | — | 26 tables, 26 files, 141 rows | Yes |
+| Seed files / tables | — | — | 26 tables, 26 files, 156 rows | Yes |
 
 ## 6. Logical data model
 
@@ -666,7 +666,7 @@ Owner: ALR. ≥ 1 row per report; "No symptoms" excludes the others (ALR §5.2 B
 | Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
 |---|---|---|---|---|---|---|
 | `report_id` | `report_id` | UUID | TEXT | Yes | PK, FK → METRIC_REPORT | ALR §6 Report Symptom |
-| `symptom` | `symptom` | ENUM (No symptoms / Vaginal bleeding / Severe abdominal pain / Waters breaking or fluid leakage / Severe headache, dizziness or blurred vision / Absence of fetal movement / Palpitations / Other) | TEXT | Yes | PK | ALR §6 Report Symptom; D-73 (replaces the D-23 list) |
+| `symptom` | `symptom` | ENUM (No symptoms / Vaginal bleeding / Severe abdominal pain / Waters breaking or fluid leakage / Severe headache, dizziness or blurred vision / Absence of fetal movement / Fewer fetal movements than usual / Contractions before 37 weeks / Fever of 38 °C or higher / Fits or fainting / Difficulty breathing or chest pain / Sudden swelling of the face or hands / Pain in the upper abdomen or under the ribs / Palpitations / Other) | TEXT | Yes | PK | ALR §6 Report Symptom; D-73 (replaces the D-23 list); 7 values added by D-123 (proposed, QA BUG-13) |
 
 Natural key: (`report_id`, `symptom`) — §6 declares no identifier (DM-34).
 
@@ -736,24 +736,24 @@ Natural key: none — `title` is a candidate; `template_id` is used.
 
 ### THRESHOLD_RULE
 
-Owner: ALR. Values come only from ALR §5.2 BR-004 (D-14; D-15 Pending SME). Blood pressure = 2 rows, `combine` = any.
+Owner: ALR. Values come only from ALR §5.2 BR-004 (D-14; D-15 Pending SME) and BR-004a (D-123 proposed, 17/12/2026: low "Report check" rows, "Severe check", "Advice" and "Valid range" rows, every one Pending SME with its published source). The "above" check of blood pressure = 2 rows, `combine` = any. A blood-glucose row with an empty `glucose_context` applies to every timing (D-123).
 
 | Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
 |---|---|---|---|---|---|---|
 | `rule_id` | `rule_id` | UUID | TEXT | Yes | PK | ALR §6 Threshold Rule; D-52 |
-| `metric` | `metric` | ENUM (Blood pressure / Blood glucose / Urine protein / Fetal heart rate) | TEXT | Yes |  | ALR §6 Threshold Rule |
+| `metric` | `metric` | ENUM (Blood pressure / Blood glucose / Urine protein / Fetal heart rate / Weight / Temperature / Heart rate) | TEXT | Yes |  | ALR §6 Threshold Rule; the last 3 for "Advice" and "Valid range" only (D-123) |
 | `glucose_context` | `glucose_context` | ENUM (fasting / post_1h / post_2h) | TEXT | No |  | ALR §6 Threshold Rule ("blood glucose only") |
 | `component` | `component` | ENUM (systolic / diastolic) | TEXT | No |  | ALR §6 Threshold Rule ("blood pressure only") |
 | `combine` | `combine` | ENUM (any / all) | TEXT | No |  | ALR §6 Threshold Rule |
-| `operator` | `operator` | ENUM (≥ / outside range) | TEXT | Yes |  | ALR §6 Threshold Rule |
+| `operator` | `operator` | ENUM (≥ / > / < / outside range) | TEXT | Yes |  | ALR §6 Threshold Rule; > and < from D-123 |
 | `threshold_values` | `threshold_values` | VARCHAR(20) | VARCHAR(20) | Yes |  | ALR §6 Threshold Rule ("must hold both 140 and 1+") |
 | `unit` | `unit` | VARCHAR(10) | VARCHAR(10) | Yes |  | ALR §6 Threshold Rule |
-| `purpose` | `purpose` | ENUM (Report check / Display only) | TEXT | Yes |  | ALR §6 Threshold Rule; D-12 |
+| `purpose` | `purpose` | ENUM (Report check / Display only / Severe check / Advice / Valid range) | TEXT | Yes |  | ALR §6 Threshold Rule; D-12; the last 3 from D-123 |
 | `source` | `source` | VARCHAR(100) | VARCHAR(100) | Yes |  | ALR §6 Threshold Rule |
 | `confirmation_status` | `confirmation_status` | ENUM (Confirmed / Pending SME) | TEXT | Yes |  | ALR §6 Threshold Rule; D-15 |
 | `effective_from` | `effective_from` | DATE | TEXT | Yes |  | ALR §6 Threshold Rule |
 
-Natural key: (`metric`, `glucose_context`, `component`, `effective_from`).
+Natural key: (`metric`, `glucose_context`, `component`, `purpose`, `operator`, `effective_from`) — `purpose` and `operator` added by D-123, since one component now has a low, a severe and a valid-range row.
 
 ### STAFF
 
@@ -1208,6 +1208,7 @@ First normal form elsewhere: the multi-valued `symptoms[]` is the child table RE
 | ACC BR-007 / D-71 — only a female TCI account opens the sub-app; the pregnancy is established by PREGNANCY_PROFILE (due date) | `sex` CHECK (Female) | ACC FR-015 (identity check before S-001 state 2) | every account has `sex` = Female |
 | ACC §6 EMR Linkage Request — `linked_at` empty while Pending | `ck_emr_linked_at` | seed data only (DM-23) | — |
 | ALR BR-004 / D-14, D-15 — thresholds | THRESHOLD_RULE rows (configuration, D-52) | ALR FR-021 (threshold check) | label recomputed from THRESHOLD_RULE for every report |
+| ALR BR-004a / D-123 (proposed) — low, severe, advice, valid range | THRESHOLD_RULE rows by `purpose`, all Pending SME | ALR FR-014, FR-021; HLT FR-007; ACC FR-005; CLI BR-012 | the generator checks that no seed reading is below threshold (the seed opens no low-value case) |
 | ALR BR-008 / BR-007 / BR-009 — which report opens a case | `ck_case_one_origin`, `ck_case_chatbot_origin` | ALR FR-021 | case exists ⇔ above threshold or a real symptom |
 | ALR BR-017 / D-45 — ≥ 1 symptom, "No symptoms" alone | PK (`report_id`, `symptom`) | ALR FR-014 | ≥ 1 row; "No symptoms" exclusive |
 | D-41 — metric report ⇔ health metric record | `ck_report_record`, `ck_report_symptom_no_flag`, UNIQUE `health_metric_record_id` | ALR FR-020 | same mother, same metric, measured ≤ submitted |
@@ -1289,7 +1290,7 @@ Access control (who may read which rows) is not in the schema: the mother reads 
 
 ## 10. Mockup data
 
-`data/seed/` holds 26 CSV files, one per table, named `NN_{TABLE}.csv` in foreign-key order, so they load in filename order. 141 rows in total. Details, the edge-case register and the scenario coverage are in `data/seed/seed-report.md`; how to run is in `data/seed/README.md`.
+`data/seed/` holds 26 CSV files, one per table, named `NN_{TABLE}.csv` in foreign-key order, so they load in filename order. 156 rows in total. Details, the edge-case register and the scenario coverage are in `data/seed/seed-report.md`; how to run is in `data/seed/README.md`.
 
 The four CSV mothers include U11 (An Nhiên) and U04 (Phạm Ngọc Mai). U11 supplies the next-day appointment and U04 is the no-appointment control, with her existing due date. The generator also writes `appointment-demo.json`, a simulated TCI host fixture with relative dates, not a stored MB360 entity or an appointment CSV. The demo host resolves it at startup and creates an ordinary `NOTIFICATION` of type `Appointment` only when its switch is on. D-77 / DM-04 and the 26-table schema stay unchanged. Timing and S-010 Q4 assumptions are demo-only; see `docs/build/appointment-part-a.md`.
 

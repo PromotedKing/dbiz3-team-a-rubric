@@ -20,14 +20,14 @@ CREATE TABLE STAFF (
 
 CREATE TABLE THRESHOLD_RULE (
     rule_id TEXT NOT NULL CHECK (length(rule_id) = 36),  -- UUID
-    metric TEXT NOT NULL CHECK (metric IN ('Blood pressure', 'Blood glucose', 'Urine protein', 'Fetal heart rate')),  -- ENUM (Blood pressure / Blood glucose / Urine protein / Fetal heart rate)
+    metric TEXT NOT NULL CHECK (metric IN ('Blood pressure', 'Blood glucose', 'Urine protein', 'Fetal heart rate', 'Weight', 'Temperature', 'Heart rate')),  -- ENUM (Blood pressure / Blood glucose / Urine protein / Fetal heart rate / Weight / Temperature / Heart rate) — the last 3 for Advice and Valid range only (D-123)
     glucose_context TEXT CHECK (glucose_context IN ('fasting', 'post_1h', 'post_2h')),  -- ENUM (fasting / post_1h / post_2h)
     component TEXT CHECK (component IN ('systolic', 'diastolic')),  -- ENUM (systolic / diastolic)
     combine TEXT CHECK (combine IN ('any', 'all')),  -- ENUM (any / all)
-    operator TEXT NOT NULL CHECK (operator IN ('≥', 'outside range')),  -- ENUM (≥ / outside range)
+    operator TEXT NOT NULL CHECK (operator IN ('≥', '>', '<', 'outside range')),  -- ENUM (≥ / > / < / outside range) — > and < from D-123
     threshold_values VARCHAR(20) NOT NULL CHECK (length(threshold_values) <= 20),  -- VARCHAR(20)
     unit VARCHAR(10) NOT NULL CHECK (length(unit) <= 10),  -- VARCHAR(10)
-    purpose TEXT NOT NULL CHECK (purpose IN ('Report check', 'Display only')),  -- ENUM (Report check / Display only)
+    purpose TEXT NOT NULL CHECK (purpose IN ('Report check', 'Display only', 'Severe check', 'Advice', 'Valid range')),  -- ENUM (Report check / Display only / Severe check / Advice / Valid range) — the last 3 from D-123
     source VARCHAR(100) NOT NULL CHECK (length(source) <= 100),  -- VARCHAR(100)
     confirmation_status TEXT NOT NULL CHECK (confirmation_status IN ('Confirmed', 'Pending SME')),  -- ENUM (Confirmed / Pending SME)
     effective_from TEXT NOT NULL CHECK (effective_from GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),  -- DATE
@@ -306,7 +306,7 @@ CREATE TABLE CARE_CASE (
 
 CREATE TABLE REPORT_SYMPTOM (
     report_id TEXT NOT NULL CHECK (length(report_id) = 36),  -- UUID
-    symptom TEXT NOT NULL CHECK (symptom IN ('No symptoms', 'Vaginal bleeding', 'Severe abdominal pain', 'Waters breaking or fluid leakage', 'Severe headache, dizziness or blurred vision', 'Absence of fetal movement', 'Palpitations', 'Other')),  -- ENUM (No symptoms / Vaginal bleeding / Severe abdominal pain / Waters breaking or fluid leakage / Severe headache, dizziness or blurred vision / Absence of fetal movement / Palpitations / Other)
+    symptom TEXT NOT NULL CHECK (symptom IN ('No symptoms', 'Vaginal bleeding', 'Severe abdominal pain', 'Waters breaking or fluid leakage', 'Severe headache, dizziness or blurred vision', 'Absence of fetal movement', 'Fewer fetal movements than usual', 'Contractions before 37 weeks', 'Fever of 38 °C or higher', 'Fits or fainting', 'Difficulty breathing or chest pain', 'Sudden swelling of the face or hands', 'Pain in the upper abdomen or under the ribs', 'Palpitations', 'Other')),  -- ENUM (No symptoms / Vaginal bleeding / Severe abdominal pain / Waters breaking or fluid leakage / Severe headache, dizziness or blurred vision / Absence of fetal movement / Fewer fetal movements than usual / Contractions before 37 weeks / Fever of 38 °C or higher / Fits or fainting / Difficulty breathing or chest pain / Sudden swelling of the face or hands / Pain in the upper abdomen or under the ribs / Palpitations / Other) — 7 added by D-123
     PRIMARY KEY (report_id, symptom),
     FOREIGN KEY (report_id) REFERENCES METRIC_REPORT (report_id)
 );

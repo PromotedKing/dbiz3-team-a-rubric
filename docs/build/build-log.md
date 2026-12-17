@@ -1488,3 +1488,18 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Tests**:
   - New: `tests/integration/test_qa_report_group_b.py` (14), three BUG-34 tests in `tests/unit/test_cli_routing.py`, past-due cases in `tests/unit/test_acc_setup.py`.
   - Updated for the new behaviour: `test_cli_role_views.py`, `test_cli_routing.py`, `test_alr_status_page.py`, `test_alr_notifications_flow.py`, `test_acc_profile_pages.py`, `test_app_shell.py`, `test_alr_notifications.py`, `test_demo_diaries.py`, `test_server_restart.py`.
+
+## 17/12/2026: QA report of 17/12/2026, group C — thresholds from published sources, D-123 proposed (Sang, branch `sang/qa-group-c`)
+
+- **User request**: "làm thêm c, đặt ngưỡng theo tìm hiểu và nghiên cứu qua các bài báo bài viết hoặc từ các bệnh viện khoa sản" — do group C, setting the thresholds from published research and obstetric guidance.
+- **Sources read**: ACOG Practice Bulletin 222 (via AAFP), NICE NG133, ADA Standards of Care (hypoglycaemia levels), CDC Hear Her urgent maternal warning signs, WHO PCPNC danger signs, RCOG Green-top Guideline 57, MEOWS / MERC trigger tables, EHR blood-pressure plausibility studies. No Vietnamese Ministry of Health text was found online; the Vietnamese pages seen repeat the 160/110 severe range.
+- **Change**:
+  - THRESHOLD_RULE 7 → 22 rows (generator, then the seed command): low "Report check" rows, "Severe check", "Advice" and "Valid range" rows; every new row Pending SME with its source (ALR BR-004a). Schema ENUMs widened (metric, operator, purpose, symptom).
+  - BUG-08 severe range → alarm (danger card, Priority 0, "Severe range" tag). BUG-09 "Below threshold" label → case on S-026, never "Alert"; fever and heart-rate hint on S-023 without a report (HLT BR-003 kept). BUG-13 seven alarm symptoms. BUG-14 / BUG-15 valid ranges on S-025A, S-024 and S-007, diastolic below systolic, no date before the pregnancy. BUG-33 must-escalate adds alarm symptoms, low and severe values; no case is closed before a response.
+  - Specs: ALR v1.8.5, CLI v1.10.5, HLT v1.8.2, ACC v1.10.4; data model (THRESHOLD_RULE ENUMs, natural key, §8 row; 156 seed rows); 22 labels; D-123; `docs/build/qa-report-1217.md`.
+- **Not changed**: BUG-02 hotline (a dialable 115 in a public demo could place real emergency calls), BUG-07 guidance text, BUG-19 consent (legal), the chatbot wording, D-15 values (glucose ≥ 5.3 / 7.8 / 6.7 already match the ADA pregnancy targets), the Spec Kit snapshots.
+- **Check**: `generate_seed.py` then `--check` OK (26 tables, 156 rows); `tools/check_data_model.py` OK.
+- **Tests**:
+  - New: `tests/integration/test_qa_report_group_c.py` (18); `test_report_symptoms.py` runs every new symptom; the two D-16 xfails of `test_validation.py` and `test_hlt_self_tracked.py` are now real tests.
+  - Updated for "no closing without a reply" and for RPT010 being an alarm case: `conftest.py`, `cli_helpers.py` (`reply`, `mild_case`), `test_cli_loop.py`, `test_cli_nurse_actions.py`, `test_cli_role_views.py`, `test_two_devices.py`, `test_alr_watch_flags_kept.py`, `test_cli_actions.py`, `test_cli_must_escalate.py`; `test_thresholds.py` (the update touches the "above" row only); `test_seed_load.py` (156 rows).
+  - Full suite: 1076 passed, 1 xfailed (bot eval known gap), 1 failed — `test_acc_profile_pages.py::test_profile_page`, failing on `main` before this change.

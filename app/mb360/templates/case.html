@@ -1,10 +1,10 @@
 {% extends "staff_base.html" %}
-{% macro label_tag(l) %}<span class="tag {{ 'above' if l == 'Above threshold' else 'normal' if l == 'Normal' else '' }}">{{ l | t }}</span>{% endmacro %}
+{% macro label_tag(l) %}<span class="tag {{ 'above' if l in ('Above threshold', 'Below threshold') else 'normal' if l == 'Normal' else '' }}">{{ l | t }}</span>{% endmacro %}
 {% block content %}
 {#- S-064 (Nurse) and S-064D (Doctor) are role views of this one page (D-103, D-107).
     Layout: the case and what to do with it on the left, the mother's context on the right. Look only: no new data or rule. -#}
 {% set nurse = me.role == "Nurse" %}
-{% set urgent = label == 'Above threshold' or alarm %}
+{% set urgent = label in ('Above threshold', 'Below threshold') or alarm %}
 <div class="case-page">
 <p><a class="link" href="/staff/{{ me.staff_id }}/cases">← {{ _("Cases to handle") }}</a></p>
 {% if updated %}<p class="card" role="status" data-updated style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("This case was already updated, maybe on another screen. Its current status is shown below.") }}</p>{% endif %}
@@ -26,12 +26,12 @@
   {% if report %}
   <div class="row"><h2 class="grow" style="margin:0">{{ _("Report {code}", code=report.report_code) }}</h2><span class="tag status {{ case.status | status_class }}">{{ case.status | t }}</span></div>
   {% if record %}
-  <p class="case-key"><strong>{{ record.metric | t }}</strong> — {{ record.value | t_known }}{% if record.unit %} {{ record.unit }}{% endif %} {{ label_tag(label) }}</p>
+  <p class="case-key"><strong>{{ record.metric | t }}</strong> — {{ record.value | t_known }}{% if record.unit %} {{ record.unit }}{% endif %} {{ label_tag(label) }}{% if severe %} <span class="tag above" data-severe>{{ _("Severe range") }}</span>{% endif %}</p>
   <p class="caption">{{ _("Measured at") }} {{ record.measured_at | show_time }} · {{ _("Source") }} — {{ record.source | t }}</p>
   {% else %}
   <p class="case-key">{{ _("Symptom report") }} {{ label_tag(label) }}</p>
   {% endif %}
-  <p>{% if alarm %}<span class="tag above">{{ _("Alarm symptoms") }}</span> {% endif %}{{ _("Symptoms:") }} {{ symptoms | t_list }}{% if report.other_symptom_text %} ({{ report.other_symptom_text }}){% endif %}{% if report.note %} · {{ _("Mother's note:") }} {{ report.note }}{% endif %}</p>
+  <p>{% if alarm_symptoms %}<span class="tag above">{{ _("Alarm symptoms") }}</span> {% endif %}{{ _("Symptoms:") }} {{ symptoms | t_list }}{% if report.other_symptom_text %} ({{ report.other_symptom_text }}){% endif %}{% if report.note %} · {{ _("Mother's note:") }} {{ report.note }}{% endif %}</p>
   {% else %}
   <div class="row"><h2 class="grow" style="margin:0">{{ _("Chatbot question") }}</h2><span class="tag status {{ case.status | status_class }}">{{ case.status | t }}</span></div>
   <p class="caption">{{ _("Source: Chatbot · whole conversation") }}</p>
@@ -62,8 +62,13 @@
   </div>
   {#- BR-012 (D-98, proposed): the nurse sees why "Close case" is disabled, so she escalates instead -#}
   {% if must_escalate and nurse and case.status != "Escalated to doctor" and case.status != "Resolved" %}
-  <p class="caption">{{ _("Only a doctor can close this case: the value is above threshold. Escalate it to the doctor.") if must_escalate == "above"
+  <p class="caption" data-must-escalate="{{ must_escalate }}">{{ _("Only a doctor can close this case: the value is above threshold. Escalate it to the doctor.") if must_escalate == "above"
+      else _("Only a doctor can close this case: the value is below threshold. Escalate it to the doctor.") if must_escalate == "below"
+      else _("Only a doctor can close this case: the mother reported a danger sign. Escalate it to the doctor.") if must_escalate == "alarm"
       else _("Only a doctor can close this case: the chatbot marked this question as a danger sign. Escalate it to the doctor.") }}</p>
+  {% elif not responses and case.status != "Resolved" and (nurse or case.status == "Escalated to doctor") %}
+  {#- D-123 (proposed, QA BUG-33): a case is never closed without a reply to the mother -#}
+  <p class="caption" data-no-reply>{{ _("Send guidance to the mother before closing the case.") }}</p>
   {% endif %}
   {% if other_cases %}
   <p class="caption" data-other-cases>{{ _("Other open cases of this mother: {n}", n=other_cases | length) }} · <a class="link" href="/staff/{{ me.staff_id }}/cases/{{ other_cases[0] }}">{{ _("View report") }} ›</a></p>

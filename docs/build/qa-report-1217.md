@@ -8,7 +8,8 @@ Every finding that could be checked in the code was confirmed (BOT owner Sang, 1
 
 - **Fixed (D-121)**: changed on branch `sang/qa-fixes`, with a test that reproduces the finding (`tests/integration/test_qa_report_1217.py`, unless another test is named).
 - **Fixed with a spec change (D-122)**: the code followed the spec, so the spec was changed first (proposed, each owner to review), on branch `sang/qa-group-b`, with a test (`tests/integration/test_qa_report_group_b.py`, unless another test is named).
-- **SME / hospital**: needs a clinician, the hospital or a lawyer. The app must not guess a threshold or clinical text (AGENTS.md rule 7).
+- **Set from published sources (D-123)**: thresholds, ranges and symptoms taken from ACOG, NICE, ADA, CDC, WHO, RCOG and MEOWS, on branch `sang/qa-group-c`, with a test (`tests/integration/test_qa_report_group_c.py`). Every new THRESHOLD_RULE row is stored **Pending SME** with its source: a Thu Cuc obstetrician confirms or replaces each one before real use.
+- **SME / hospital**: needs a clinician, the hospital or a lawyer. The app must not guess clinical text (AGENTS.md rule 7).
 - **Infrastructure**: a known limit of the free hosting (`adr-hosting.md`).
 
 ## Fixed in D-121 (proposed)
@@ -48,19 +49,25 @@ Every finding that could be checked in the code was confirmed (BOT owner Sang, 1
 
 To confirm: the 30-minute booking slot and the past-due message (hospital / SME).
 
+## Set from published sources in D-123 (proposed, every value Pending SME)
+
+| ID | Finding | Fix | Source | Spec, owner to review |
+|---|---|---|---|---|
+| BUG-08 | No "severe" level | "Severe check" rows: blood pressure ≥ 160 systolic or ≥ 110 diastolic; blood glucose < 3.0 mmol/L. A severe value counts as an alarm: the danger card on S-028 / S-026, first in the nurse's Priority with a "Severe range" tag, only a doctor closes it. 140/90 with a severe symptom was already an alarm (D-122) | ACOG Practice Bulletin 222; NICE NG133; ADA level 2 hypoglycaemia | ALR BR-004a (Tâm), CLI BR-012 (Trung) |
+| BUG-09 | Upper thresholds only; nothing for temperature or heart rate | Low "Report check" rows: systolic < 90 mmHg, blood glucose < 3.9 mmol/L, label "Below threshold": a case on S-026, never "Alert". Temperature and heart rate stay self-entered (HLT BR-003): "Advice" rows (≥ 38.0 °C or < 35.0 °C; > 120 or < 40 bpm) show a hint on S-023 to rest, measure again, report a symptom or call | MEOWS red triggers; MERC; ADA level 1; CDC Hear Her; WHO PCPNC | ALR BR-004a, BR-005 / D-17 (Tâm), HLT S-023 (Ánh) |
+| BUG-13 | Missing symptoms | 7 alarm symptoms: fewer fetal movements, contractions before 37 weeks, fever ≥ 38 °C, fits or fainting, difficulty breathing or chest pain, sudden swelling of the face or hands, pain in the upper abdomen or under the ribs | CDC Hear Her; WHO PCPNC; RCOG GTG 57; ACOG PB 222 | ALR §6, D-73 (Tâm) |
+| BUG-14, BUG-15 | 1200/80, 584 kg and very old dates accepted | "Valid range" rows: systolic 50–300, diastolic 20–200 mmHg and lower than the systolic, glucose 1.1–33.3 mmol/L, weight 30–250 kg, temperature 34–42 °C, heart rate 30–220 bpm; no measured time before this pregnancy | Team plausibility limits (home-meter range for glucose); D-16 stays open | ALR FR-014, §10 Q9 (Tâm), HLT S-024 (Ánh), ACC S-007 (Chi) |
+| BUG-33 | A nurse could close an alarm-symptom case; a case could close without a reply | Must-escalate (BR-012) adds alarm symptoms, low and severe values; no case is closed, by either role, before a response is sent to the mother | WHO PCPNC and CDC: danger signs need an immediate medical assessment | CLI BR-012 (Trung) |
+
 ## SME / hospital / legal
 
 | ID | Finding | Who |
 |---|---|---|
-| BUG-02 | The call button shows "1900 xxxx" | Hospital: real hotline (BOT §10 Q8). Consider 115 |
+| BUG-02 | The call button shows "1900 xxxx" | Hospital: real hotline (BOT §10 Q8). Not changed to 115: a button that dials 115 in a public demo with invented data could place real emergency calls |
 | BUG-07 (text) | No approved guidance text | SME: D-120 drafts, ALR §10 Q24 |
-| BUG-08 | No "severe" level (for example from 160/110, or from 140/90 with severe symptoms) | SME, then a THRESHOLD_RULE row. Never a number in code |
-| BUG-09 | Upper thresholds only; no rule for temperature or heart rate | SME, THRESHOLD_RULE |
-| BUG-13 | The symptom list lacks fewer movements, early contractions, fever, fits, breathlessness, heavy swelling, epigastric pain | SME (D-73) |
-| BUG-14, BUG-15 | Impossible values (1200/80, 584 kg) and very old dates are accepted | SME: valid ranges (ALR §10 Q9, D-16) |
 | BUG-19 | Consent: no links, no mention that chat text goes to an AI service, no withdraw, export or delete | Legal (Law 91/2025/QH15), ACC |
-| BUG-33 | A nurse may close an alarm-symptom case without a doctor, and any case may close without a reply to the mother | SME: which symptoms must go to a doctor (CLI BR-012) |
 | Chatbot | The wording after a miscarriage; the leg-cramp answer of the live model | SME; the knowledge base has no leg-cramp entry (D-119) |
+| D-123 values | Every threshold, range and symptom above | A Thu Cuc obstetrician confirms or replaces each THRESHOLD_RULE row (D-15, D-16, DM-27) |
 
 ## Infrastructure
 

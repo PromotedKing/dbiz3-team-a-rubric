@@ -1,8 +1,23 @@
 rule_id,metric,glucose_context,component,combine,operator,threshold_values,unit,purpose,source,confirmation_status,effective_from
+10125993-e009-5636-a0de-0c9fbb0e1fe9,Blood glucose,,,,outside range,1.1–33.3,mmol/L,Valid range,"Range of home glucose meters, 20–600 mg/dL (team proposal)",Pending SME,2026-12-17
+12654719-bf29-577a-813a-6240ede6f8e8,Blood glucose,,,,<,3.9,mmol/L,Report check,ADA Standards of Care §6: level 1 hypoglycaemia,Pending SME,2026-12-17
+17238587-f619-59a0-9110-4203939ccaf4,Blood pressure,,diastolic,any,≥,110,mmHg,Severe check,ACOG Practice Bulletin 222 (2020); NICE NG133 (2019),Pending SME,2026-12-17
+19e2ecf1-1e64-591f-8752-768671b3d889,Heart rate,,,,>,120,bpm,Advice,MEOWS red trigger (CEMACH Saving Mothers' Lives 2007),Pending SME,2026-12-17
 272e2d6e-8a38-5c7e-8a18-87eb1732eb99,Blood glucose,post_1h,,,≥,7.8,mmol/L,Report check,ADA – Ministry of Health,Pending SME,2026-09-01
 2e69b132-66f8-5e94-a25e-c899d796e910,Urine protein,,,,≥,1+,—,Report check,ADA – Ministry of Health,Pending SME,2026-09-01
+3681f742-cf11-572e-8107-c85bb093fd31,Blood pressure,,systolic,any,≥,160,mmHg,Severe check,ACOG Practice Bulletin 222 (2020); NICE NG133 (2019),Pending SME,2026-12-17
+3d015d02-2899-5213-a51b-41030dddd67f,Heart rate,,,,outside range,30–220,bpm,Valid range,Plausibility limit for typing mistakes (team proposal),Pending SME,2026-12-17
+687559e9-e6d0-56a8-b2e7-2fc40b274cdc,Heart rate,,,,<,40,bpm,Advice,MEOWS red trigger (CEMACH Saving Mothers' Lives 2007),Pending SME,2026-12-17
+6d14edd7-e064-532a-beff-bdeb43bbffa4,Temperature,,,,≥,38.0,°C,Advice,CDC Hear Her urgent maternal warning signs; WHO PCPNC,Pending SME,2026-12-17
+82f429a6-f76c-52b1-b795-1840b88654be,Temperature,,,,<,35.0,°C,Advice,MEOWS red trigger (CEMACH Saving Mothers' Lives 2007),Pending SME,2026-12-17
+86d4882e-5049-5542-8629-447700f2d32c,Blood pressure,,systolic,any,<,90,mmHg,Report check,MEOWS red trigger (CEMACH Saving Mothers' Lives 2007); MERC 2014,Pending SME,2026-12-17
 8e9e2db7-c1c0-52fc-8655-c81a5f7da7e3,Fetal heart rate,,,,outside range,110–160,bpm,Display only,MVP v8,Confirmed,2026-09-01
+a5dfc798-26a4-5397-aa85-3a2d7929657b,Blood pressure,,systolic,,outside range,50–300,mmHg,Valid range,Plausibility limit for typing mistakes (team proposal),Pending SME,2026-12-17
+acaad2e2-3683-50df-928f-c34b1c0ca631,Blood pressure,,diastolic,,outside range,20–200,mmHg,Valid range,Plausibility limit for typing mistakes (team proposal),Pending SME,2026-12-17
+b08d491f-082d-5b44-9f52-9bfaf79067cc,Blood glucose,,,,<,3.0,mmol/L,Severe check,ADA Standards of Care §6: level 2 hypoglycaemia,Pending SME,2026-12-17
 bae2af9c-6992-5e10-bca0-6e3f67d22c7a,Blood glucose,fasting,,,≥,5.3,mmol/L,Report check,ADA – Ministry of Health,Pending SME,2026-09-01
+bfdedb9f-7e52-5a84-b1fb-afb07dca4c9b,Temperature,,,,outside range,34–42,°C,Valid range,Plausibility limit for typing mistakes (team proposal),Pending SME,2026-12-17
+c037033e-d790-5254-a38e-b69518f81821,Weight,,,,outside range,30–250,kg,Valid range,Plausibility limit for typing mistakes (team proposal),Pending SME,2026-12-17
 cc47168b-5f3e-5907-868b-66613992bcbc,Blood glucose,post_2h,,,≥,6.7,mmol/L,Report check,ADA – Ministry of Health,Pending SME,2026-09-01
 d253eff6-2668-573f-9d0a-3bf65d65e256,Blood pressure,,diastolic,any,≥,90,mmHg,Report check,MVP v8,Confirmed,2026-09-01
 dc34e50f-0083-5ce8-a0cd-169754779a11,Blood pressure,,systolic,any,≥,140,mmHg,Report check,MVP v8,Confirmed,2026-09-01

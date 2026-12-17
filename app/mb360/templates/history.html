@@ -56,7 +56,7 @@
   <div class="row" data-measure>
     <div class="grow"><p class="t-body b">{{ r.value | t_known }}</p>
       <p class="t-cap">{{ r.at | show_time }} · {{ r.source | t }}{% if r.context %} · {{ context_labels[r.context] | t }}{% endif %}</p></div>
-    {% if r.label %}<span class="tag {{ 'al' if r.label == 'Above threshold' else 'ok' }}">{{ r.label | t }}</span>{% endif %}
+    {% if r.label %}<span class="tag {{ 'al' if r.label in ('Above threshold', 'Below threshold') else 'ok' }}">{{ r.label | t }}</span>{% endif %}
   </div>
   {% endfor %}
 </div>
