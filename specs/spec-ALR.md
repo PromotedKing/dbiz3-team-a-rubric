@@ -4,7 +4,7 @@
 |---|---|
 | Module ID | `ALR` |
 | Module name | Risk Feedback & Health Alerts — UI: "Report" / "My reports" / "Metric alert" |
-| Spec version | v1.8.2 (17/12/2026: §10 Q24 — detailed text of the guidance templates, D-120 proposed; rules unchanged) — v1.8.1 (07/11/2026: v1.0.0 app — differences §7.3; rules unchanged) — v1.8.0 (14/10/2026: PRD alignment — symptom list D-73 replaces D-23; thresholds cite PRD M3; Q21, Q22) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-03, DM-05, DM-32, DM-40; responsible doctor D-68; 29/09/2026: fetal heart rate reference range aligned with the latest MVP Scope; review 29/09/2026: ALR-01 – ALR-05, X-01 – X-03, X-05, X-07 / DM-25 data types) |
+| Spec version | v1.8.3 (17/12/2026: §7.3 four rows for the QA report fixes, D-121 proposed) — v1.8.2 (17/12/2026: §10 Q24 — detailed text of the guidance templates, D-120 proposed; rules unchanged) — v1.8.1 (07/11/2026: v1.0.0 app — differences §7.3; rules unchanged) — v1.8.0 (14/10/2026: PRD alignment — symptom list D-73 replaces D-23; thresholds cite PRD M3; Q21, Q22) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-03, DM-05, DM-32, DM-40; responsible doctor D-68; 29/09/2026: fetal heart rate reference range aligned with the latest MVP Scope; review 29/09/2026: ALR-01 – ALR-05, X-01 – X-03, X-05, X-07 / DM-25 data types) |
 | Author (team member) | Tâm (drafted 16/09/2026) — diagrams checked node by node by Sang, 17/09/2026 (verifier ≠ converter) |
 | Date | 17/12/2026 |
 | Status | Draft |
@@ -329,6 +329,10 @@ The business rules are unchanged: thresholds only from THRESHOLD_RULE, a symptom
 |---|---|---|
 | S-025A | Metric tabs in the order blood pressure, blood glucose, urine protein, symptom; a hint "Bình thường / Vượt ngưỡng" while typing, from the same THRESHOLD_RULE rows (the server still decides on submit); "Báo cáo sẽ được gửi tới nhân viên y tế" (U5) | D-80, D-81 |
 | S-028 | Bottom sheet over the report; guidance lines from GUIDANCE_TEMPLATE; "View status" → S-026; "Close" → Home | D-81 |
+| S-028 guidance *(D-121, proposed)* | A template whose content is only its title (the seed, D-24) is not shown; S-028 says instead that the hospital has not provided the written guidance yet, that a nurse will review the report, and to call the hotline if she feels unwell (QA report BUG-07; text pending §10 Q24) | D-121 |
+| S-025A double send *(D-121, proposed)* | The same report (metric, value, measured time, symptoms, other symptom, note) sent again within 10 minutes opens the first report instead of storing a second one (QA report BUG-22) | D-121 |
+| S-025A numbers *(D-121, proposed)* | Blood glucose accepts "5,3" as 5.3; "inf", "nan", "1e3", negative values and 0 are refused for every metric. Clinical ranges stay open (§10 Q9, D-16) | D-121 |
+| S-027 latest value *(D-121, proposed)* | "Latest" is the latest measured value, not the latest sent (QA report BUG-03) | D-121 |
 | S-026 | Kept (U4); safety note text is a placeholder until the hospital supplies it (D-25) | D-80 |
 
 ## 8. Success criteria (mandatory)

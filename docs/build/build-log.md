@@ -1445,3 +1445,30 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - `specs/spec-ALR.md` v1.8.2: §10 Q24, the detailed template text (D-120); rules unchanged.
   - D-119 and D-120 list the specs they change.
 - **Not changed**: the Spec Kit snapshot `specs/008-bot-chat/spec.md`. It already differed from spec-BOT before this change (`start_feature.py --check`: DRIFT); a refresh also needs the plan and tasks reviewed, so it is left to the team. Code and tests: no change in this step.
+
+## 17/12/2026: fixes from the QA report of 17/12/2026, D-121 proposed (Sang, branch `sang/qa-fixes`)
+
+- **User request**: check the QA report "Báo cáo QA Mẹ & Bé 360 v1.0.0" against the code, then fix group A — the findings that need no clinical or spec decision.
+- **Check**:
+  - The chatbot table of the report was reproduced with the classifier: all 14 questions matched.
+  - Confirmed in the code:
+    - BUG-29: `act()` did not call `visible_users`.
+    - BUG-33: `must_escalate` returns None for symptom reports.
+    - BUG-32: `/tci/open` was not protected.
+    - BUG-03: S-027 "latest" was ordered by `submitted_at`.
+    - BUG-31: `float()` accepted `inf`.
+    - BUG-06: the D-90 repeat rule.
+    - BUG-23: the "{a} of {b}" label pattern turned "Absence of fetal movement, …" into "Absence/fetal movement, …".
+  - BUG-04 and BUG-10 follow the current spec (HLT, ACC).
+- **Change**:
+  - Group A: BUG-29, 32, 20, 05, 06, 03, 21, 31, 22, 07 (display), 23, 17, 26, 27. Details in D-121 and `docs/build/qa-report-1217.md`.
+  - Spec notes: BOT §10 Q2, Q11; ACC §10 Q9; CLI BR-010; ALR §7.3.
+  - One new label.
+- **Not changed**:
+  - Thresholds and clinical text (BUG-08, 09, 13, 07 text).
+  - Seed, hotline (BUG-02), and the rules that need the spec owner (BUG-01, 04, 10, 11, 16, 18, 25, 30, 33, 34).
+  - Hosting (BUG-28).
+- **Tests**:
+  - New: `tests/integration/test_qa_report_1217.py` (31).
+  - Updated for the new behaviour: `test_bot_chat.py`, `test_two_devices.py`, `test_review_fixes.py`, `test_metric_alert.py`, `test_app_shell.py`, `test_cli_instructions_page.py`, `test_tci_booking.py`.
+  - Full suite: 1029 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).

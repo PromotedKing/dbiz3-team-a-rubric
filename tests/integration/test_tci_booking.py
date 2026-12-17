@@ -58,9 +58,11 @@ def test_booking_replay_conflicts_and_owned_cancellation(host, db, user_id):
     assert host.post("/tci/booking/confirm", data=confirm).status_code == 403
     assert host.post("/tci/booking/confirm", data=draft(host, form)).status_code == 409
     host.cookies.delete("tci_demo_account")
-    assert host.post(url).status_code == 303
+    assert host.post(url).status_code == 422                       # QA BUG-17: not without the confirmation step
+    assert "Đã hủy" not in host.get("/tci/appointments?tab=history").text
+    assert host.post(url, data={"confirm": "1"}).status_code == 303
     assert "Đã hủy" in host.get("/tci/appointments?tab=history").text
-    repeat = host.post(url)                  # a second device cancels again: the history, not an error (15/11/2026)
+    repeat = host.post(url, data={"confirm": "1"})   # a second device cancels again: the history, not an error (15/11/2026)
     assert repeat.status_code == 303 and repeat.headers["location"] == "/tci/appointments?tab=history"
 
 
@@ -134,7 +136,7 @@ def test_mb360_appointments_round_trip(host, db, user_id):
     host.get(f"/m/{user}/home")
     notice = db.execute("SELECT notification_id FROM NOTIFICATION WHERE appointment_ref=? AND title='Appointment reminder'", (appointment,)).fetchone()[0]
     assert host.get(f"/m/{user}/notices/{notice}").headers["location"].endswith(f"#appointment-{appointment}")
-    assert host.post(f"/tci/appointments/{appointment}/cancel").status_code == 303
+    assert host.post(f"/tci/appointments/{appointment}/cancel", data={"confirm": "1"}).status_code == 303
     assert "Đã hủy" in host.get(path + "?tab=history").text
     host.get(f"/m/{user}/home")
     assert db.execute("SELECT COUNT(*) FROM NOTIFICATION WHERE appointment_ref=?", (appointment,)).fetchone()[0] == 3
@@ -158,7 +160,7 @@ def test_booking_and_cancellation_notices_ignore_reminder_switch(host, db, user_
     def titles():
         return [r[0] for r in db.execute("SELECT title FROM NOTIFICATION WHERE appointment_ref=? ORDER BY rowid", (appointment,))]
     assert titles() == ["Đã đặt lịch thành công"]
-    assert host.post(f"/tci/appointments/{appointment}/cancel").status_code == 303
+    assert host.post(f"/tci/appointments/{appointment}/cancel", data={"confirm": "1"}).status_code == 303
     assert host.get(f"{path}/notices").status_code == 200
     assert titles() == ["Đã đặt lịch thành công", "Lịch 16/11/2026 · 10:00 đã được hủy"]
     assert host.get(f"{path}/home").status_code == 200

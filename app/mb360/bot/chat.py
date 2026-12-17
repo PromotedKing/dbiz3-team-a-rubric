@@ -48,7 +48,7 @@ HELP_GUIDE = (
 )
 HOSPITAL_TEXT = ("For prices, packages, insurance, addresses and opening hours of Thu Cuc Hospital, please see the TCI app "
                  "or call {hotline}.")   # D-95: no hospital data in the app yet, so never guessed by the LLM
-REPEAT_MINUTES = 5   # D-90 (proposed): the same question again within this time is the same request (e.g. a second tab)
+REPEAT_MINUTES = 0   # D-90 as changed by D-121 (proposed, QA BUG-06): only the same minute is a double send (two taps, two tabs)
 
 
 class ChatError(Exception):
@@ -79,7 +79,8 @@ def _key(text: str) -> str:
 
 
 def _asked_just_now(conn, user_id: str, text: str, at: str) -> str | None:
-    """The conversation where the mother sent the same question in the last REPEAT_MINUTES, or None (D-90)."""
+    """The conversation where the mother sent the same question in the last REPEAT_MINUTES (0 = this minute), or None
+    (D-90). Never used for a question that needs a nurse: asked again, it always gets the hand-off card again (BUG-06)."""
     since = (datetime.strptime(at, DB_TIME) - timedelta(minutes=REPEAT_MINUTES)).strftime(DB_TIME)
     rows = conn.execute("""SELECT m.text, m.conversation_id FROM CHAT_MESSAGE m JOIN CONVERSATION v ON v.conversation_id = m.conversation_id
                            WHERE v.user_id = ? AND m.sender = 'Mother' AND m.sent_at >= ?
@@ -147,10 +148,10 @@ def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None,
     if conversation_id and conn.execute("SELECT 1 FROM CONVERSATION WHERE conversation_id = ? AND user_id = ?",
                                         (conversation_id, user_id)).fetchone() is None:
         raise ChatError(404, "Unknown conversation")
-    earlier = _asked_just_now(conn, user_id, text, now.strftime(DB_TIME))
-    if earlier:
-        raise AlreadyAsked(earlier)
     kind = classify.classify(text)
+    earlier = None if kind["category"] == "needs_nurse" else _asked_just_now(conn, user_id, text, now.strftime(DB_TIME))
+    if earlier:                                    # D-90 / D-121: a double send of a question that needs no nurse
+        raise AlreadyAsked(earlier)
     if conversation_id and kind["category"] in ("general", "out_of_scope", "small_talk") and kind.get("reply") != "help":   # D-95
         prev = conn.execute("""SELECT parsed_intent FROM CHAT_MESSAGE WHERE conversation_id = ? AND sender = 'Mother'
                                ORDER BY sent_at DESC, rowid DESC LIMIT 1""", (conversation_id,)).fetchone()
@@ -181,7 +182,7 @@ def ask(conn: sqlite3.Connection, user_id: str, conversation_id: str | None, tex
 def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
     """Stores the question and the chatbot's reply in one transaction; returns the conversation."""
     user_id, conversation_id, text, kind, week, at = q["user_id"], q["conversation_id"], q["text"], q["kind"], q["week"], q["at"]
-    earlier = _asked_just_now(conn, user_id, text, at)       # stored by another tab while this one waited for the LLM (D-90)
+    earlier = None if kind["category"] == "needs_nurse" else _asked_just_now(conn, user_id, text, at)   # another tab (D-90)
     if earlier:
         return earlier
     try:

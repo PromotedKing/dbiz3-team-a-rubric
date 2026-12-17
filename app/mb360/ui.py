@@ -143,6 +143,9 @@ def t_known(text: str | None) -> str:
         return text
     if text in LABELS:
         return LABELS[text]
+    parts = text.split(", ")
+    if len(parts) > 1 and all(p in LABELS for p in parts):   # a list of symptoms (QA BUG-23): not "{a} of {b}" on the whole line
+        return ", ".join(LABELS[p] for p in parts)
     for rx, vi in PATTERNS:
         m = rx.match(text)
         if m:

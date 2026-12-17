@@ -29,6 +29,7 @@
   <div class="bl8">
     <p class="t-body b">{{ _("Above-threshold guidance") }}</p>
     {% for g in guidance %}<div class="gl"><i></i><p class="t-body">{{ g }}</p></div>{% endfor %}
+    {%- if guidance_pending %}<div class="gl" data-guidance-pending><i></i><p class="t-body">{{ _("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") }}</p></div>{% endif %}
   </div>
   <div style="display:flex;flex-direction:column;gap:10px">
     <a href="/m/{{ user.user_id }}/reports/{{ rep.report_id }}" class="btn full">{{ _("View status") }}</a>

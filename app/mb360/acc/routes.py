@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .. import appointment_demo, clock, persona, tci_booking, tci_feed, ui
+from .. import appointment_demo, clock, persona, tci_booking, tci_feed, ui, webguard
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
 from ..hlt import dashboard
@@ -18,6 +18,9 @@ from . import entry, notices, profile, setup
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
 IDENTITY = ("tci_account_ref", "full_name", "date_of_birth", "sex", "phone", "record_code")
+# BUG-32 (D-121 proposed): the forms of the simulated TCI app carry a signature of the identity they post
+TEMPLATES.env.globals["identity_sig"] = lambda values, **over: webguard.sign_identity(
+    IDENTITY, {**{k: (values[k] if k in values.keys() else "") for k in IDENTITY}, **over})
 GUIDE_PAGES = [   # 3 pages, as Màn 13 of the UI package; text pending (spec-ACC §10 Q20)
     ("Follow your pregnancy with Thu Cuc doctors", "Visit results update on their own. Report a metric or symptom and clinical staff will view and respond."),
     ("Keep every moment of your pregnancy", "Your visits, ultrasound images and diary, week by week, ready to keep as an album."),
@@ -45,8 +48,13 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return response
 
     async def identity_of(request: Request) -> dict:
+        """BUG-32 (D-121 proposed): only an identity signed by the simulated TCI app's own page is accepted — or, for the
+        test tool "Simulate another TCI account", a request from the team (the D-82 password on the hosted app)."""
         form = await request.form()
         ident = {k: (form.get(k) or "").strip() for k in IDENTITY}
+        trusted = getattr(request.app.state, "trusted_tester", None)
+        if not webguard.identity_is_signed(IDENTITY, ident, form.get("sig")) and trusted is not None and not trusted(request):
+            raise HTTPException(403, "This TCI identity was not sent by the TCI app (QA BUG-32).")
         ident["tci_account_ref"] = ident["tci_account_ref"] or f"tci-sim-{uuid.uuid4().hex[:8]}"
         return ident
 

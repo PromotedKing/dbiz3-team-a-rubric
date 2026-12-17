@@ -15,12 +15,13 @@ every other tile, link and tab on this screen is decoration. -#}
 </div>
 <div class="tiles">
   <a class="feat lnk live" href="/tci/appointments">{{ icon.tci_tile("calendar") }}Lịch hẹn</a>
-  <div class="feat">{{ icon.tci_tile("record") }}Hồ sơ khám</div>
-  <div class="feat">{{ icon.tci_tile("voucher") }}Voucher</div>
-  <div class="feat">{{ icon.tci_tile("service") }}Dịch vụ</div>
+  <div class="feat soon" aria-disabled="true">{{ icon.tci_tile("record") }}Hồ sơ khám<span class="soon-tag">Sắp có</span></div>
+  <div class="feat soon" aria-disabled="true">{{ icon.tci_tile("voucher") }}Voucher<span class="soon-tag">Sắp có</span></div>
+  <div class="feat soon" aria-disabled="true">{{ icon.tci_tile("service") }}Dịch vụ<span class="soon-tag">Sắp có</span></div>
   <form method="post" action="/tci/open" style="display:contents">
     {% for f in fields %}<input type="hidden" name="{{ f }}" value="{{ account[f] or '' if account else '' }}">{% endfor %}
     <input type="hidden" name="sex" value="Female">
+    <input type="hidden" name="sig" value="{{ identity_sig(account, sex='Female') if account else '' }}">
     <button class="feat feat-new" data-open-subapp>
       <span class="tag al">{{ _("New") }}</span>
       {{ icon.tci_tile("mb") }}<span class="b">{{ _("Mother & Baby 360") }}</span>

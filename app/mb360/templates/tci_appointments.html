@@ -17,7 +17,15 @@
     {% if history and row.status in ("Pending", "Confirmed") %}
     <p>Đã qua giờ hẹn, chưa ghi nhận lần khám.</p>
     {% elif not history and not row.visit_id %}
-    <form method="post" action="/tci/appointments/{{ row.appointment_id }}/cancel"><button class="btn so">Hủy lịch</button></form>
+    {# QA BUG-17 (D-121 proposed): cancelling asks once more, with the date and time #}
+    <details data-cancel>
+      <summary class="btn so" style="min-height:44px">Hủy lịch</summary>
+      <p class="t-body" style="margin-top:8px">Mẹ chắc chắn muốn hủy lịch khám {{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}? Lịch đã hủy không khôi phục được; nếu chỉ muốn đổi giờ, mẹ đặt lịch mới trước rồi hủy lịch này.</p>
+      <form method="post" action="/tci/appointments/{{ row.appointment_id }}/cancel" style="margin-top:8px">
+        <input type="hidden" name="confirm" value="1">
+        <button class="btn full" style="min-height:44px">Xác nhận hủy lịch</button>
+      </form>
+    </details>
     {% endif %}
   </article>
 {% else %}

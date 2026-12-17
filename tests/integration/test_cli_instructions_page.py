@@ -29,7 +29,8 @@ def test_doctor_adds_an_instruction_and_the_mother_sees_it(client, db, user_id, 
     assert 'value="Blood glucose"' in client.get(f"/m/{u09}/report", params={"metric": "Blood glucose"}).text
     sent = client.post(f"/m/{u09}/report", data={"metric": "Blood glucose", "value": "6.0", "glucose_context": "fasting",
                                                   "measured_at": "2026-09-27T08:00", "symptoms": ["No symptoms"]})
-    assert tpl["content"] in client.get(sent.headers["location"]).text      # S-028 shows the chosen guidance
+    page = client.get(sent.headers["location"]).text                     # S-028: the chosen template is title-only in the
+    assert tpl["content"] not in page and "data-guidance-pending" in page   # seed (D-24) → the pending line (QA BUG-07, D-121)
 
 
 def test_instruction_without_guidance_uses_the_default_template(client, db, user_id, staff_id, boundary_case):
@@ -38,7 +39,8 @@ def test_instruction_without_guidance_uses_the_default_template(client, db, user
     sent = client.post(f"/m/{u09}/report", data={"metric": "Urine protein", "level": "2+", "measured_at": "2026-09-27T08:00",
                                                   "symptoms": ["No symptoms"]})
     default = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0]
-    assert default in client.get(sent.headers["location"]).text
+    page = client.get(sent.headers["location"]).text
+    assert default not in page and "data-guidance-pending" in page          # title-only default template (QA BUG-07)
 
 
 def test_nurse_cannot_edit(client, db, staff_id, boundary_case):

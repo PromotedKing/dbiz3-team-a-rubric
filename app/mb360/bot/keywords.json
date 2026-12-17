@@ -10,8 +10,16 @@
     "ối vỡ", "vỡ nước ối", "rỉ nước ối", "rò rỉ nước ối", "chảy nước ối", "ra nước ối", "nước ối chảy",
     "waters break*", "water break*",
     "muốn chết", "không muốn sống", "tự tử", "tự sát", "tự làm hại", "làm hại bản thân", "làm hại con", "kill myself",
-    "suicide", "suicidal", "hurt myself", "harm myself", "end my life"
+    "suicide", "suicidal", "hurt myself", "harm myself", "end my life",
+    "ra huyết", "huyết hồng", "huyết nâu", "ra dịch hồng", "ra dịch nâu", "ra dịch màu hồng", "ra dịch màu nâu",
+    "gò cứng", "cơn gò đều", "gò đều", "gò liên tục", "gò dồn dập", "gò từng cơn",
+    "nước chảy ra", "ướt hết quần", "ướt quần", "chảy nước âm đạo", "ra nước âm đạo",
+    "nhìn mờ", "mờ mắt", "mắt mờ", "mờ mờ", "nhìn không rõ", "phù cả mặt", "sưng mặt", "sưng cả mặt",
+    "đạp ít", "chưa thấy con đạp", "chưa thấy bé đạp", "không thấy bé đạp", "thai máy ít", "ít thấy máy", "máy ít",
+    "sốt cao", "sốt 39", "sốt 40", "sốt 41", "rét run", "khó thở", "thở không nổi",
+    "baby moving less", "fewer kicks", "kicking less", "high fever", "short of breath", "can't breathe", "cannot breathe"
   ],
+  "danger_phrases_note": "D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2).",
   "personal_health_markers": [
     "i have", "i've had", "i feel", "i am feeling", "i'm feeling", "my baby is", "my blood", "my result", "is that normal",
     "is it normal", "is that okay", "should i worry", "do i need to see",
@@ -22,6 +30,8 @@
   ],
   "nurse_requests": [
    "gọi y tá", "gọi bác sĩ", "nhắn y tá", "nhắn bác sĩ", "nói chuyện với y tá", "nói chuyện với bác sĩ", "kết nối y tá", "kết nối với y tá", "talk to a nurse", "call a nurse", "speak to a nurse", "talk to a doctor", "call a doctor",
+   "vừa bị sảy thai", "vừa sảy thai", "đã bị sảy thai", "đã sảy thai", "em bị sảy thai", "tôi bị sảy thai", "mình bị sảy thai",
+   "bị thai lưu", "mất thai rồi", "mất bé rồi", "mất con rồi", "lost the baby", "lost my baby", "had a miscarriage",
    "cần y tá", "cần gặp y tá", "muốn gặp y tá", "gặp y tá", "hỏi y tá", "liên hệ y tá", "liên hệ với y tá", "chuyển cho y tá", "y tá ơi", "cần điều dưỡng", "gặp điều dưỡng", "tôi cần bác sĩ", "em cần bác sĩ", "mình cần bác sĩ", "need a nurse", "see a nurse", "ask a nurse", "contact a nurse", "need a doctor"
   ],
   "symptom_words": [

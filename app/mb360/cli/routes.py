@@ -129,11 +129,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         data = case_detail.load(conn, case_id)
         if data is None:
             raise HTTPException(404, "Unknown case")
-        case_row = conn.execute("SELECT user_id, assigned_doctor_id, status FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
-        mine = actions.visible_users(conn, staff_id, clock.now().date())      # BR-010
-        if mine is not None and case_row["user_id"] not in mine and not (
-                case_row["assigned_doctor_id"] is None and case_row["status"] == "Escalated to doctor"):   # BR-011 step 4
-            raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
+        case_row = in_care(staff_id, case_id)                                  # BR-010
         templates = conn.execute("SELECT template_id, title FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
         editing = next((f for f in data["flags"] if f["flag_id"] == edit), None) if me["role"] == "Doctor" else None
         if ui.SHOWCASE:     # as T-06: the 100-character boundary template (seed tpl-G07) stays for the tests, not in the demo picker
@@ -146,8 +142,22 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
                     badge=notices.count(conn, staff_id, me["role"]), **data)
 
+    def in_care(staff_id: str, case_id: str):
+        """BR-010: the case's mother is in this staff member's care (or the case waits, unassigned, for any doctor —
+        BR-011 step 4), or the case is assigned to this doctor; else 403. Checked for the case page and, since the QA report of 17/12/2026 (BUG-29, D-121
+        proposed), before every action that writes, so a POST cannot do what the page would refuse to show."""
+        case_row = conn.execute("SELECT user_id, assigned_doctor_id, status FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
+        if case_row is None:
+            raise HTTPException(404, "Unknown case")
+        mine = actions.visible_users(conn, staff_id, clock.now().date())
+        if mine is not None and case_row["user_id"] not in mine and case_row["assigned_doctor_id"] != staff_id and not (
+                case_row["assigned_doctor_id"] is None and case_row["status"] == "Escalated to doctor"):
+            raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
+        return case_row
+
     def act(staff_id: str, case_id: str, fn, *args, **kw):
         staff(staff_id)
+        in_care(staff_id, case_id)                                             # BR-010 (BUG-29)
         try:
             fn(conn, case_id, staff_id, clock.now(), *args, **kw)
         except actions.ActionError as e:
@@ -173,9 +183,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     async def save_instruction(request: Request, staff_id: str, case_id: str):
         """CLI FR-025 (doctor only, BR-001, BR-006)."""
         staff(staff_id)
-        case = conn.execute("SELECT user_id FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
-        if case is None:
-            raise HTTPException(404, "Unknown case")
+        case = in_care(staff_id, case_id)                                      # BR-010 (BUG-29)
         form = await request.form()
         try:
             instructions.save_instruction(conn, case["user_id"], staff_id, clock.now(), form.get("metric") or "",

@@ -13,7 +13,7 @@ DANGER, NURSE, DECLINE, GENERAL = ("needs_nurse", True), ("needs_nurse", False),
     ("Em bi ra mau", DANGER),
     ("Bé không đạp từ hôm qua", DANGER),
     ("Em bị co giật", DANGER),
-    ("Em sốt cao 39 độ", NURSE),
+    ("Em sốt cao 39 độ", DANGER),                    # D-121 (QA BUG-05): high fever is a danger phrase
     ("Đau bụng", NURSE),
     ("Em uống thuốc hạ huyết áp liều bao nhiêu?", NURSE),
     ("What's the weather today?", DECLINE),            # "eat" inside "weather"

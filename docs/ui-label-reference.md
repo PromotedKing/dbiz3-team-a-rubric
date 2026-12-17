@@ -1002,6 +1002,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Notifications per case (proposed D-115) | View the answer | Xem câu trả lời |
 | Notifications per case (proposed D-115) | This needs a proper consultation. It will be sent to a nurse if you agree | Vấn đề này cần được tư vấn kỹ. Nếu mẹ đồng ý, câu hỏi sẽ được chuyển cho y tá |
 | Chatbot knowledge base (proposed D-119) | Based on: {org} – {title} | Tham khảo: {org} – {title} |
+| QA report fixes (proposed D-121) | The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell. | Bệnh viện chưa cung cấp hướng dẫn chi tiết cho chỉ số này. Y tá sẽ xem báo cáo của mẹ; nếu mẹ thấy trong người không ổn, hãy gọi tổng đài. |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
 
 

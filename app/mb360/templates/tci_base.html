@@ -33,8 +33,8 @@
     <a href="/tci" class="tab{% if tci_tab == 'home' %} on{% endif %}">{{ icon.tab_icon("home") }}Trang chủ</a>
     <a href="/tci/appointments" class="tab{% if tci_tab == 'appointments' %} on{% endif %}">{{ icon.tab_icon("timeline") }}Lịch hẹn</a>
     <a href="/tci/booking" class="tab mid"><span class="fab">{{ icon.tab_icon("timeline") }}</span>Đặt lịch</a>
-    <span class="tab inert">{{ icon.tab_icon("doctor") }}Thông báo</span>
-    <span class="tab inert">{{ icon.tab_icon("profile") }}Cá nhân</span>
+    <span class="tab inert" aria-disabled="true" title="Sắp có trong bản mô phỏng">{{ icon.tab_icon("doctor") }}Thông báo</span>
+    <span class="tab inert" aria-disabled="true" title="Sắp có trong bản mô phỏng">{{ icon.tab_icon("profile") }}Cá nhân</span>
   </nav>
   {% endblock %}
 </div>
