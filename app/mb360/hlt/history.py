@@ -140,7 +140,8 @@ def instruction_cards(conn: sqlite3.Connection, user_id: str) -> list[dict]:
     for f in conn.execute("""SELECT w.metric, w.note, w.flagged_at, s.full_name FROM WATCH_FLAG w JOIN STAFF s ON s.staff_id = w.flagged_by
                              WHERE w.user_id = ? AND w.active = 1 ORDER BY w.metric""", (user_id,)):
         last = conn.execute("""SELECT h.* FROM METRIC_REPORT r JOIN HEALTH_METRIC_RECORD h ON h.record_id = r.health_metric_record_id
-                               WHERE r.user_id = ? AND h.metric = ? ORDER BY r.submitted_at DESC, r.rowid DESC LIMIT 1""", (user_id, f["metric"])).fetchone()
+                               WHERE r.user_id = ? AND h.metric = ? ORDER BY h.measured_at DESC, r.submitted_at DESC, r.rowid DESC LIMIT 1""",
+                           (user_id, f["metric"])).fetchone()   # the latest measured, not the latest sent (QA BUG-03, D-121)
         cards.append({"metric": f["metric"], "note": f["note"], "flagged_at": f["flagged_at"], "doctor": f["full_name"],
                       "latest_value": _with_unit(last["value"], last["unit"]) if last else None,
                       "latest_at": last["measured_at"] if last else None,

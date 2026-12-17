@@ -8,6 +8,7 @@
     {% for a in accounts %}
     <form method="post" action="/tci/open" class="row" style="padding-right:8px">
       {% for f in fields %}<input type="hidden" name="{{ f }}" value="{{ a[f] or '' }}">{% endfor %}
+      <input type="hidden" name="sig" value="{{ identity_sig(a) }}">
       <span class="grow"><span class="t-body">{{ a.full_name }}</span><br><span class="t-cap">{{ a.tci_account_ref }}</span></span>
       <button class="btn so" data-account="{{ a.tci_account_ref }}">{{ _("Open") }}</button>
     </form>

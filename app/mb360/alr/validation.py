@@ -3,6 +3,7 @@
 No numeric range is checked: valid ranges are open (ALR §10 Q9, D-16)."""
 from datetime import datetime
 
+from .. import numbers
 from .thresholds import URINE_SCALE
 
 GROUP2 = ("Blood pressure", "Blood glucose", "Urine protein")
@@ -50,12 +51,16 @@ def validate(form: dict, active_metrics: set[str], now: datetime | None = None) 
 
     if metric == "Blood pressure":
         for field in ("systolic", "diastolic"):
-            if not (form.get(field) or "").strip().isdigit():
+            text = (form.get(field) or "").strip()
+            if not (text.isascii() and text.isdigit()):
                 errors[field] = "Enter a whole number (mmHg)."
+            elif int(text) == 0:                            # QA BUG-31: 0 is not a reading
+                errors[field] = numbers.NOT_POSITIVE
     elif metric == "Blood glucose":
-        try:
-            float(form.get("value") or "")
-        except ValueError:
+        value, error = numbers.read(form.get("value"))     # "5,3" as 5.3; no inf, nan, 1e3 or ≤ 0 (QA BUG-21, BUG-31)
+        if error == numbers.NOT_POSITIVE:
+            errors["value"] = error
+        elif error or value is None:
             errors["value"] = "Enter a number (mmol/L)."
         if form.get("glucose_context") not in GLUCOSE_CONTEXTS:
             errors["glucose_context"] = "Choose the measurement time."

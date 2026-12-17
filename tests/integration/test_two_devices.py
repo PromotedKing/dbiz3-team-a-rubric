@@ -63,7 +63,7 @@ def test_appointment_cancelled_on_both_devices(host, db):  # noqa: F811
     host.post("/tci/booking/confirm", data=draft(host, form))
     appointment = db.execute(f"SELECT appointment_id FROM {tci_booking.TABLE} WHERE reason = ?", (form["reason"],)).fetchone()[0]
     for _ in range(2):
-        r = host.post(f"/tci/appointments/{appointment}/cancel")
+        r = host.post(f"/tci/appointments/{appointment}/cancel", data={"confirm": "1"})
         assert r.status_code == 303 and r.headers["location"] == "/tci/appointments?tab=history"
 
 
@@ -120,16 +120,16 @@ def test_profile_edit_before_the_pregnancy_profile_goes_to_setup(client, mother_
 
 
 def test_two_tabs_ask_the_same_danger_question_and_connect(client, db, user_id):
-    """Reported 15/11/2026: tab A and tab B both open on the chatbot, both send "chảy máu" and tap "Connect to nurse"."""
+    """Reported 15/11/2026: tab A and tab B both open on the chatbot, both send "chảy máu" and tap "Connect to nurse".
+    Since D-121 (QA BUG-06) a danger question is never dropped as a repeat: each tab gets its own card, and connecting from
+    both still opens one case (D-90: the same question joins the open case)."""
     uid = user_id("tci-000133")
     conv_a, form_a = handoff_form(client, uid)
-    r = client.post(f"/m/{uid}/chat", data={"text": DANGER})               # tab B, still on the welcome screen
-    assert r.status_code == 303 and r.headers["location"] == conv_a
+    conv_b, form_b = handoff_form(client, uid)                               # tab B, still on the welcome screen
+    assert conv_b != conv_a and form_b != form_a
     assert client.post(form_a, data={"choice": "connect"}).status_code == 303
-    assert client.post(form_a, data={"choice": "connect"}).status_code == 303   # tab B taps on what it now shows
+    assert client.post(form_b, data={"choice": "connect"}).status_code == 303
     assert db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE user_id = ? AND case_source = 'Chatbot'", (uid,)).fetchone()[0] == 1
-    assert db.execute("""SELECT COUNT(*) FROM CHAT_MESSAGE m JOIN CONVERSATION c ON c.conversation_id = m.conversation_id
-                         WHERE c.user_id = ? AND m.sender = 'Mother' AND m.text = ?""", (uid, DANGER)).fetchone()[0] == 1
 
 
 def test_general_question_about_a_danger_sign(client, user_id):

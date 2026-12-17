@@ -111,7 +111,7 @@ def test_alert_shows_only_the_template_guidance(client, db, user_id):
     page = client.get(client.post(f"/m/{u04}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]).text
     assert "nghiêng trái" not in page                                    # sample text of the package (U8)
     default = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0]
-    assert default in page
+    assert default not in page and "data-guidance-pending" in page      # title-only seed template (QA BUG-07, D-121)
 
 
 def test_report_tabs_show_only_active_instructions(client, user_id):

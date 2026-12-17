@@ -1,5 +1,6 @@
 """T005 — BOT FR-001 – FR-004, FR-007 – FR-010, BR-001, D-34, D-67 (chat logic with the fake LLM)."""
 import json
+from datetime import timedelta
 
 import pytest
 
@@ -126,13 +127,26 @@ def test_safe_answer_is_shown_and_logged_as_passed(db, user_id):
 
 
 def test_same_question_again_a_moment_later_is_not_stored_twice(db, user_id):
-    """D-90 (BOT §10 Q11): a second tab sends the same question → the first conversation, nothing new stored."""
+    """D-90 (BOT §10 Q11): a second tab sends the same general question in the same minute → the first conversation,
+    nothing new stored; a minute later it is a new question and gets an answer (D-121, QA BUG-06)."""
     uid = chat_mother(user_id)
-    conv = chat.ask(db, uid, None, "Tôi bị chảy máu", NOW, llm.FakeLLM())
+    conv = chat.ask(db, uid, None, "Bà bầu nên ăn gì để đủ sắt?", NOW, llm.FakeLLM())
     n = count(db, "CHAT_MESSAGE")
     with pytest.raises(chat.AlreadyAsked) as e:
-        chat.ask(db, uid, None, "tôi bị  chảy máu!", NOW, llm.FakeLLM())     # same words, other case / spacing / punctuation
+        chat.ask(db, uid, None, "bà bầu nên ăn gì  để đủ sắt", NOW, llm.FakeLLM())     # other case / spacing / punctuation
     assert e.value.conversation_id == conv and count(db, "CHAT_MESSAGE") == n
+    chat.ask(db, uid, conv, "Bà bầu nên ăn gì để đủ sắt?", NOW + timedelta(minutes=1), llm.FakeLLM())
+    assert count(db, "CHAT_MESSAGE") == n + 2
+
+
+def test_a_danger_question_asked_again_always_gets_the_card_again(db, user_id):
+    """QA BUG-06 (D-121): "Em bị vỡ ối" sent twice in the same conversation and minute — the second one is stored and
+    answered with the hand-off card, never dropped."""
+    uid = chat_mother(user_id)
+    conv = chat.ask(db, uid, None, "Em bị vỡ ối", NOW, llm.FakeLLM())
+    assert chat.ask(db, uid, conv, "Em bị vỡ ối", NOW, llm.FakeLLM()) == conv
+    rows = messages(db, conv)
+    assert [r["text"] for r in rows].count(chat.HANDOFF_TEXT) == 2 and [r["text"] for r in rows].count("Em bị vỡ ối") == 2
 
 
 def test_two_tabs_waiting_at_the_same_time_store_one_question(db, user_id):

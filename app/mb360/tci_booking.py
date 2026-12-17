@@ -62,6 +62,13 @@ def install(conn, now):
     conn.commit()
 
 
+class FieldError(HTTPException):
+    """A booking form value that is not accepted, with the field it belongs to (QA BUG-26: shown at the field)."""
+    def __init__(self, field: str, message: str):
+        super().__init__(422, message)
+        self.field = field
+
+
 def register(app, conn, page):
     key = secrets.token_bytes(32)
 
@@ -92,12 +99,12 @@ def register(app, conn, page):
         try:
             when = datetime.strptime(f"{data['day']} {data['time']}", STAMP)
         except (KeyError, ValueError):
-            raise HTTPException(422, "Chọn ngày và giờ khám hợp lệ.")
+            raise FieldError("day", "Chọn ngày và giờ khám hợp lệ.")
         if when <= now or (when.date() - now.date()).days > 30 or not START <= when.time() <= END:
-            raise HTTPException(422, "Chọn giờ tương lai trong 07:00–20:00 và trong vòng 30 ngày.")
+            raise FieldError("time", "Chọn giờ tương lai trong 07:00–20:00 và trong vòng 30 ngày.")
         reason = str(data.get("reason", "")).strip()
         if not reason or len(reason) > 200 or data.get("facility") != FACILITY or data.get("specialty") != SPECIALTY:
-            raise HTTPException(422, "Kiểm tra cơ sở, chuyên khoa và lý do khám.")
+            raise FieldError("reason", "Kiểm tra cơ sở, chuyên khoa và lý do khám.")
         choices = doctors()
         if data.get("mode") == "specialty" and choices:
             doctor = choices[0]
@@ -106,7 +113,7 @@ def register(app, conn, page):
         else:
             doctor = None
         if doctor is None:
-            raise HTTPException(422, "Chọn bác sĩ hợp lệ.")
+            raise FieldError("doctor", "Chọn bác sĩ hợp lệ.")
         return when, reason, doctor
 
     def signed(payload):
@@ -148,7 +155,7 @@ def register(app, conn, page):
         if handoff:
             user = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (session_user[0],)).fetchone()
         response = page(request, "tci_booking.html", account=user, doctors=doctors(), facility=FACILITY,
-                        specialty=SPECIALTY, fee=FEE, today=clock.now().date())
+                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form={}, error=None)
         if handoff:
             remember(response, user["user_id"])
             response.set_cookie("tci_mb360_return", signed(f"mb360-return/{user['user_id']}/{token}"),
@@ -159,7 +166,11 @@ def register(app, conn, page):
     async def preview(request: Request):
         user = owner(request)
         data = dict(await request.form())
-        when, reason, doctor = validate(data, clock.now())
+        try:
+            when, reason, doctor = validate(data, clock.now())
+        except FieldError as e:                     # QA BUG-26 (D-121): the message at its field, what she typed kept
+            return page(request, "tci_booking.html", 422, account=user, doctors=doctors(), facility=FACILITY,
+                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form=data, error=e)
         payload = json.dumps({"form": data, "user": user["user_id"], "id": str(uuid.uuid4())})
         return page(request, "tci_booking_confirm.html", account=user, payload=payload, signature=signed(payload),
                     when=when, doctor=doctor, reason=reason, facility=FACILITY, specialty=SPECIALTY, fee=FEE,
@@ -205,14 +216,17 @@ def register(app, conn, page):
         return RedirectResponse("/tci/appointments", status_code=303)
 
     @app.post("/tci/appointments/{appointment_id}/cancel")
-    def cancel(request: Request, appointment_id: str):
+    async def cancel(request: Request, appointment_id: str):
         user = owner(request)["user_id"]
+        confirmed = (await request.form()).get("confirm") == "1"   # QA BUG-17 (D-121): only from the confirmation step
         now = clock.now().strftime(STAMP)
         with conn:
             exists = conn.execute("SELECT 1 FROM sqlite_master WHERE name=? AND type='table'", (TABLE,)).fetchone()
             if not exists or not conn.execute(f"SELECT 1 FROM {TABLE} WHERE appointment_id=? AND user_id=?",
                                               (appointment_id, user)).fetchone():
                 raise HTTPException(404, "Không tìm thấy lịch hẹn.")
+            if not confirmed:
+                raise HTTPException(422, "Hãy xác nhận trước khi hủy lịch.")
             changed = conn.execute(f"""UPDATE {TABLE} SET status='Cancelled',cancelled_at=?
                                     WHERE appointment_id=? AND user_id=? AND visit_id IS NULL
                                     AND status IN ('Pending','Confirmed') AND appointment_at>?""",

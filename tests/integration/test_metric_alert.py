@@ -18,14 +18,25 @@ def test_metric_alert_shows_value_threshold_and_instruction_guidance(client, db,
     assert vi("Metric alert") in page
     assert "150/95 mmHg" in page and "27/09/2026 · 09:00" in page and "140/90 mmHg" in page
     assert vi("Your report has been sent to clinical staff.") in page
-    assert _guidance(db, u01, "Blood pressure") in page   # W01 -> template G02
+    # W01 -> template G02, title-only in the seed (D-24): the pending line, never the English title (QA BUG-07, D-121)
+    assert _guidance(db, u01, "Blood pressure") not in page and vi("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") in page
+
+
+def test_real_template_text_is_shown(client, db, user_id):
+    """Once the hospital writes the text (D-120 after SME approval), S-028 shows it line by line."""
+    u01 = user_id("tci-000123")
+    db.execute("UPDATE GUIDANCE_TEMPLATE SET content = ? WHERE title = 'Blood pressure guidance'", ("Dòng một\nDòng hai",))
+    db.commit()
+    page = client.get(client.post(f"/m/{u01}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]).text
+    assert "Dòng một" in page and "Dòng hai" in page and "data-guidance-pending" not in page
 
 
 def test_default_template_when_instruction_has_no_guidance(client, db, user_id):
     u04 = user_id("tci-000126")  # W07: no template, no custom text (BR-013)
     r = client.post(f"/m/{u04}/report", data=bp_form(150, 95, ["No symptoms"]))
     default = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0]
-    assert default in client.get(r.headers["location"]).text
+    page = client.get(r.headers["location"]).text
+    assert default not in page and vi("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") in page               # title-only default template (QA BUG-07)
 
 
 def test_word_alert_only_on_the_metric_alert_page(client, user_id):

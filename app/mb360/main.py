@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import appointment_demo, clock, errors, kpi, observe, ui
+from . import appointment_demo, clock, errors, kpi, observe, ui, webguard
 from . import db as dbmod
 from .alr import cases, my_reports, reports, routing, status, thresholds, validation
 from .alr import status as status_mod
@@ -32,6 +32,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
             ui._language.reset(token)
 
     errors.install(app, TEMPLATES)                  # no raw JSON / plain-text error page (15/11/2026)
+    webguard.install(app)                           # QA BUG-20 (D-121 proposed): cross-site forms refused, security headers
     observe.install(app, conn, lambda: kpi.gauges(conn, clock.now()))   # D-113: request id, JSON log, /metrics, /livez, /readyz
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")   # TCI theme (D-79, D-80)
     ui.use_connection(conn)
@@ -105,6 +106,16 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         errors = validation.validate(form, active, now)
         if errors:
             return report_form(request, user, form["metric"], form, errors, status=422)
+        def target(report_id: str, value) -> str:
+            label = thresholds.evaluate(conn, form["metric"], value, form.get("glucose_context") or None)
+            screen, _ = routing.route(label, form["symptoms"])
+            return {"S-028": f"/m/{user_id}/reports/{report_id}/alert",
+                    "S-026": f"/m/{user_id}/reports/{report_id}?submitted=1",
+                    "S-027": f"/m/{user_id}/instructions?submitted=1"}[screen]
+
+        same = reports.duplicate_of(conn, user_id, form, now)          # QA BUG-22 (D-121): a double send opens the first report
+        if same:
+            return RedirectResponse(target(same, reports.value_of(form)), status_code=303)
         try:
             stored = reports.store_report(conn, user_id, form, now)
             label = thresholds.evaluate(conn, form["metric"], stored["value"], form.get("glucose_context") or None)
@@ -115,10 +126,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         except Exception:
             conn.rollback()
             raise
-        target = {"S-028": f"/m/{user_id}/reports/{stored['report_id']}/alert",
-                  "S-026": f"/m/{user_id}/reports/{stored['report_id']}?submitted=1",
-                  "S-027": f"/m/{user_id}/instructions?submitted=1"}[screen]
-        return RedirectResponse(target, status_code=303)
+        return RedirectResponse(target(stored["report_id"], stored["value"]), status_code=303)
 
     def load_report(user_id: str, report_id: str):
         rep = conn.execute("SELECT * FROM METRIC_REPORT WHERE report_id = ? AND user_id = ?", (report_id, user_id)).fetchone()
@@ -135,17 +143,25 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         if hmr is None:
             raise HTTPException(404, "A symptom report has no metric value")
         flag = conn.execute("SELECT * FROM WATCH_FLAG WHERE flag_id = ?", (rep["watch_flag_id"],)).fetchone()
-        guidance = []
+        guidance, pending = [], False
+
+        def template_text(row) -> None:
+            nonlocal pending
+            if row["content"].strip() == row["title"].strip():   # a title-only seed template (D-24): no text from the hospital yet
+                pending = True                                    # QA BUG-07 (D-121): never show the English title as guidance
+            else:
+                guidance.append(row["content"])
+
         if flag and flag["template_id"]:
-            guidance.append(conn.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE template_id = ?",
-                                         (flag["template_id"],)).fetchone()[0])
+            template_text(conn.execute("SELECT title, content FROM GUIDANCE_TEMPLATE WHERE template_id = ?", (flag["template_id"],)).fetchone())
         if flag and flag["custom_text"]:
             guidance.append(flag["custom_text"])
-        if not guidance:   # BR-013: hospital default template
-            guidance.append(conn.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0])
+        if not guidance and not pending:   # BR-013: hospital default template
+            template_text(conn.execute("SELECT title, content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone())
         card = thresholds.card_text(conn, hmr["metric"], hmr["glucose_context"])
         lines = [line.strip() for g in guidance for line in g.splitlines() if line.strip()]
-        return page(request, "metric_alert.html", user=mother(user_id), rep=rep, hmr=hmr, card=card, guidance=lines, symptoms=syms)
+        return page(request, "metric_alert.html", user=mother(user_id), rep=rep, hmr=hmr, card=card, guidance=lines,
+                    guidance_pending=pending and not lines, symptoms=syms)
 
     @app.get("/m/{user_id}/reports/{report_id}", response_class=HTMLResponse)
     def report_status(request: Request, user_id: str, report_id: str, submitted: int = 0):

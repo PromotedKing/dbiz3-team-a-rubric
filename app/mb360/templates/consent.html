@@ -5,7 +5,7 @@
 {% block header %}
 <div class="bhdr">
   {{ bits.logo() }}
-  <div class="brand"><p class="n">{{ _("App name") }}</p></div>
+  <div class="brand"><p class="n">{{ _("Mother & Baby 360") }}</p></div>
   <a href="/tci" class="ib" aria-label="{{ _('Close') }}">{{ icon.close() }}</a>
 </div>
 {% endblock %}
@@ -17,6 +17,7 @@
 <div class="ovl"></div>
 <form class="sheet" role="dialog" aria-labelledby="ttl" method="post" action="/tci/consent">
   {% for k, v in ident.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <input type="hidden" name="sig" value="{{ identity_sig(ident) }}">
   <div class="grab"></div>
   <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
     <div class="fe" style="width:64px;height:64px">{{ icon.link2() }}</div>

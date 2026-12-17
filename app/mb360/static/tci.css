@@ -557,3 +557,8 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 .qa .more{font-size:13px;color:#00A651;font-style:italic}
 .tabs .tab.inert{cursor:default}
 .tiles a.feat.live{cursor:pointer;color:#212121}
+
+/* QA BUG-27 (D-121 proposed): tiles of the simulated TCI app that open nothing say so */
+.feat.soon{opacity:.6;cursor:default}
+.feat .soon-tag{font-size:10px;line-height:12px;color:#52525B}
+.tab.inert{opacity:.6;cursor:default}
