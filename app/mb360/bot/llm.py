@@ -4,7 +4,8 @@ get_client() picks, in this order: FakeLLM when MB360_LLM=fake; GroqLLM (Groq's 
 set; GeminiLLM (Google AI Studio, D-83) when GEMINI_API_KEY is set; otherwise the fallback — FakeLLM for the tests and
 mb360.main, LocalAnswers (a few written answers, no network) for mb360.server. Keys are read from the environment or the
 local, git-ignored `.env`, never from the repository. Only the question, the earlier general turns of the conversation and
-the gestational week are ever passed in (BR-001; BOT §5.3 E-3)."""
+the gestational week are ever passed in (BR-001; BOT §5.3 E-3) — and, since D-119 (proposed), the matching entry of the
+app's public knowledge base (knowledge.json, FR-016), so that the answer follows a named source."""
 import json
 import os
 import urllib.error
@@ -24,8 +25,19 @@ SYSTEM_PROMPT = (
     "When the question names a warning sign of pregnancy (bleeding, fluid leaking, severe pain, fits, dizziness, the baby "
     "not moving), explain it in general terms and end by telling the mother to go to the hospital or call the emergency "
     "number at once if it is happening to her now. "   # D-92 (proposed): general questions about a danger sign reach the LLM
+    "When the message gives a reference from the hospital's knowledge base, base the answer on it, do not contradict it "
+    "and do not add numbers it does not give; if the question goes beyond it, give only widely accepted general advice and "
+    "say she can ask her doctor. "   # D-119 (proposed): FR-016
     "Address the user as 'mẹ'. Keep every answer under 70 words (at most 450 characters), in plain sentences without markdown."
 )
+
+
+def with_reference(text: str, context: dict | None) -> str:
+    """D-119 (proposed): the question followed by the matching knowledge-base entry and its source (FR-016)."""
+    ref = (context or {}).get("reference")
+    if not ref:
+        return text
+    return f"{text}\n\n(Tài liệu tham khảo của bệnh viện, nguồn {ref['source']['org']} – {ref['source']['title']}: {ref['text']})"
 
 
 class FakeLLM:
@@ -55,7 +67,11 @@ class LocalAnswers:
     GENERAL = "Đây là câu hỏi chung về thai kỳ. Mẹ nên giữ lịch khám đều, ăn uống đủ chất, nghỉ ngơi hợp lý và ghi lại những gì muốn hỏi để trao đổi với bác sĩ."
 
     def answer(self, question: str, context: dict) -> str:
+        from . import knowledge
         from .classify import has_any
+        entry = (context or {}).get("reference") or knowledge.find(question)   # D-119: the sourced entry first
+        if entry:
+            return entry["text"] if "bác sĩ" in entry["text"] else entry["text"] + self.CLOSING
         body = next((answer for words, answer in self.TOPICS if has_any(question, list(words))), self.GENERAL)
         return body + self.CLOSING
 
@@ -83,7 +99,7 @@ class GeminiLLM:
         for t in context.get("earlier", []):
             turns += [("user", t["question"]), ("model", t["answer"])]
         week = context.get("gestational_week")
-        return turns + [("user", f"(Tuần thai {week}) {question}" if week is not None else question)]
+        return turns + [("user", with_reference(f"(Tuần thai {week}) {question}" if week is not None else question, context))]
 
     def _interaction(self, turns) -> str:
         """Interactions API, the one Google documents for new projects (reference checked 07/11/2026); stateless (store: false)."""
@@ -150,7 +166,7 @@ class GroqLLM:
         for t in context.get("earlier", []):
             messages += [{"role": "user", "content": t["question"]}, {"role": "assistant", "content": t["answer"]}]
         week = context.get("gestational_week")
-        messages.append({"role": "user", "content": f"(Tuần thai {week}) {question}" if week is not None else question})
+        messages.append({"role": "user", "content": with_reference(f"(Tuần thai {week}) {question}" if week is not None else question, context)})
         body = {"model": self.model, "messages": messages, "max_completion_tokens": self.MAX_TOKENS}
         req = urllib.request.Request(self.URL, data=json.dumps(body).encode("utf-8"), method="POST", headers={
             "Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}",

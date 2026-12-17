@@ -17,6 +17,7 @@
         <p class="me">{{ b.m.text }}</p>
       {% elif b.kind == "answer" %}
         <div class="bot"><p>{{ b.m.text | t_known }}</p><p class="t-cap" style="margin-top:6px">{{ _("For reference only; does not replace your doctor's advice.") }}</p>
+          {%- if b.source %}<p class="t-cap" style="margin-top:4px" data-source>{{ _("Based on: {org} – {title}", org=b.source.org, title=b.source.title) }} <a class="lnk" href="{{ b.source.url }}" target="_blank" rel="noopener noreferrer">↗</a></p>{% endif %}
           {%- if b.danger_topic %}<p class="t-cap" style="margin-top:4px" data-hotline>{{ _("If you have any emergency signs, call {hotline}.", hotline=hotline) }}</p>{% endif %}</div>
       {% elif b.kind == "lookup" %}
         <div class="bot" data-lookup><p style="white-space:pre-line">{{ b.m.text }}</p>
@@ -33,6 +34,7 @@
           </div>
           {% endfor %}
           <p class="t-cap">{{ _("I do not diagnose, prescribe medicine or book appointments; to book, use the TCI app.") }}</p>
+          <p class="t-cap" data-knowledge>{{ _("General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet.") }}</p>
           <p class="t-cap" data-hotline>{{ _("If you have any emergency signs, call {hotline}.", hotline=hotline) }}</p>
           <p class="t-cap">{{ _("Tap a question to ask it, or type /help to see this guide again.") }}</p>
         </div>

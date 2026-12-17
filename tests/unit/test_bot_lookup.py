@@ -63,7 +63,9 @@ def test_lookup_answer_never_reaches_the_llm_later(db, user_id):
     uid = user_id(MOTHER)
     conv, _, _, _ = ask(db, uid, "Huyết áp lần trước của em là bao nhiêu?")
     _, _, _, fake = ask(db, uid, "Bà bầu nên ăn gì để đủ sắt?", conv)
-    assert fake.last_input[1] == {"gestational_week": 31, "earlier": []}
+    context = dict(fake.last_input[1])
+    assert context.pop("reference")["id"] == "healthy-diet"     # D-119: a public knowledge-base entry
+    assert context == {"gestational_week": 31, "earlier": []}
     assert "145/92" not in json.dumps(fake.last_input, ensure_ascii=False)
 
 

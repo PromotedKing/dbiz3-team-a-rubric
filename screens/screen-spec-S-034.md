@@ -11,7 +11,7 @@
 | Belongs to module | `spec-BOT.md` |
 | Mockup image | `img/S-034.png` |
 | Specs for secondary IDs | `screen-spec-S-032.md` + `img/S-032.png`, `screen-spec-S-033.md` + `img/S-033.png` — own full specs (D-55). S-032 = question input (#15, #16); S-033 = "•••" (#14). |
-| Spec version | v1.7 |
+| Spec version | v1.8 (17/12/2026: source line #19 and help-guide line #20, D-119 proposed) — v1.7 |
 | Status | Draft (revised 14/10/2026 — medical-attention notice and out-of-scope decline, D-76; image to redraw) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Danger card: notice, "Mẹ cần được kiểm tra ngay", Call emergency (hotline pending) · Connect to nurse · No, thanks; after connecting "Đã chuyển cho y tá · kèm đoạn chat" and View status, no call-back promise; error "Chưa nhận được câu trả lời. Thử lại" (BOT §5.3).
@@ -52,6 +52,8 @@ The conversation screen between the mother and the chatbot: it answers general p
 | 16 | "Send" button | Button (primary) | sends the question (FR-001 → FR-002) | Yes | disabled while the input field is empty |
 | 17 | 5-tab bar, "Chatbot" selected | Toggle (tab) | navigation (D-27, D-30) | Yes | — |
 | 18 | *(Added 15/11/2026, D-89 proposed)* Data-lookup answer bubble, e.g. "Latest blood pressure: 145/92 mmHg, 26/09/2026 · 18:02" + caption "The chatbot only repeats your data from the app and does not assess it. If you are worried, ask a nurse." + link "View in the app ›" | Chat bubble (left) | built by the app from the mother's own data, not by the LLM (`spec-BOT.md` FR-012, BR-006); the link opens the screen that shows the data (S-106, S-023, S-025, S-105, From doctor, S-029, S-027) | No | no "For reference only" line: it is not an AI answer; not in the wireframe |
+| 19 | *(Added 17/12/2026, D-119 proposed)* Source line under the disclaimer of a general answer, e.g. "Tham khảo: NHS – Foods to avoid in pregnancy ↗" | Text + link (opens the page in a new tab) | the knowledge-base entry the answer followed: organisation, page title, URL (`spec-BOT.md` FR-016, BR-008) | No | shown only when an entry matched and the answer was not held by the output check |
+| 20 | *(Added 17/12/2026, D-119 proposed)* Help-guide line "General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet." | Text | static (`spec-BOT.md` FR-016, §10 Q22) | No | shown in the help guide (D-111) |
 
 Note: the "[S-033] … [Connect to nurse] … [No, thanks] … [Error] …" boxes on the image are annotations, described in §4–§6. The answer content is a placeholder.
 
@@ -61,7 +63,7 @@ Note: the "[S-033] … [Connect to nurse] … [No, thanks] … [Error] …" boxe
 |---|---|---|
 | Default — S-032 | the question just sent appears as a bubble on the right | the mother sends a question |
 | Processing — S-033 | "•••" bubble on the left | waiting for the chatbot's answer (FR-005) |
-| General answer — S-034 | answer bubble + disclaimer (no rating buttons — BOT-02) | a general question |
+| General answer — S-034 | answer bubble + disclaimer (no rating buttons — BOT-02); *(D-119)* + source line #19 when the answer followed a knowledge-base entry | a general question |
 | Nurse hand-off offered | bubble #10 + "Connect to nurse" / "No, thanks" + hotline number | a personal health question or one matching a risk keyword (BR-002, D-47) |
 | Danger phrase (not drawn) | notice #10a above bubble #10; no general advice | the question matches a danger phrase (`spec-BOT.md` FR-011, D-76) |
 | Out of scope (not drawn) | decline bubble #10b; no buttons, no case | the question is outside pregnancy, prenatal care, nutrition and postpartum wellness (`spec-BOT.md` FR-010) |
@@ -92,10 +94,11 @@ Note: the "[S-033] … [Connect to nurse] … [No, thanks] … [Error] …" boxe
 | SR-001 | Questions about the mother's own health or containing a risk keyword are not answered directly; the chatbot shows bubble #10 and the two buttons. Keyword groups: haemorrhage / bleeding; severe abdominal pain / hard contractions; blurred vision / dizziness / fainting; no fetal movement / baby not kicking; waters breaking / leaking amniotic fluid. | `spec-BOT.md` BR-002; D-47 (**Pending SME** — used provisionally for the demo) |
 | SR-002 | A case is created only when the mother taps "Connect to nurse"; "No, thanks" creates no case and shows the hotline number. | D-34 |
 | SR-003 | Every general answer always carries the disclaimer. | `spec-BOT.md` BR-004 |
-| SR-004 | Only the question, the earlier questions / answers of the conversation and the gestational week are sent to the chatbot service — never medical-record data. | `spec-BOT.md` BR-001 (BOT-05) |
+| SR-004 | Only the question, the earlier questions / answers of the conversation, the gestational week and *(D-119)* the matching public knowledge-base entry are sent to the chatbot service — never medical-record data. | `spec-BOT.md` BR-001 (BOT-05) |
 | SR-006 | No rating of answers in the MVP ("Was this answer helpful?" is not built). | `spec-BOT.md` BOT-02; screen-spec fix #11 |
 | SR-005 | Question ≤ 500 characters. | D-46 |
 | SR-007 | Only pregnancy, prenatal care, nutrition and postpartum wellness questions are answered; others get the decline bubble. A danger phrase shows the notice "Signs that need medical attention" above the hand-off offer. | `spec-BOT.md` BR-005; D-76 |
+| SR-008 | *(D-119, proposed)* A general answer that followed a knowledge-base entry shows its source (#19); no source is shown under an answer that matched no entry or was held by the output check. | `spec-BOT.md` FR-016, BR-008 |
 
 ## 7. Linked requirements
 
@@ -112,6 +115,7 @@ Note: the "[S-033] … [Connect to nurse] … [No, thanks] … [Error] …" boxe
 | FR-009 (new — BOT-03) | "No, thanks" → records the choice, no case, shows the hotline number |
 | FR-010 (new — D-76) | Decline bubble for an out-of-scope question (#10b) |
 | FR-011 (new — D-76) | Medical-attention notice for a danger phrase (#10a) |
+| FR-016 (new — D-119, proposed) | Source line under a general answer (#19); help-guide line (#20) |
 | BR-002 (`spec-BOT.md`) | The hand-off rule |
 
 ## 8. Responsive and accessibility notes
@@ -130,6 +134,7 @@ Note: the "[S-033] … [Connect to nurse] … [No, thanks] … [Error] …" boxe
 | 4 | [NEEDS CLARIFICATION: after "Connect to nurse" is tapped, are the two buttons locked; does a follow-up question on the same topic create a new case?] | No | Open |
 | 5 | [NEEDS CLARIFICATION: the exact wording of the "Sent to a nurse" bubble — it exists only in the annotation and is not drawn.] | No | Open |
 | 6 | [NEEDS CLARIFICATION: element #18 (data-lookup bubble, D-89 proposed) has no wireframe; layout and wording to be confirmed by UX/UI — see `spec-BOT.md` §10 Q17.] | No | Open |
+| 7 | [NEEDS CLARIFICATION: elements #19 and #20 (D-119 proposed) have no wireframe; the wording "Tham khảo" and the link style are to be confirmed by UX/UI, and the entries themselves by the SME — see `spec-BOT.md` §10 Q22.] | No | Open |
 
 ---
 

@@ -1,0 +1,152 @@
+{
+  "status": "PROVISIONAL — team draft 17/12/2026, D-119 proposed, Pending SME (spec-BOT FR-016, §10 Q22). Each entry is paraphrased in Vietnamese from the public page named in 'source', read on the 'checked' date; no entry is a hospital guideline yet. Thu Cuc's own or Vietnamese Ministry of Health guidance should replace or complete an entry when the SME provides it. Matching: bot/knowledge.py. An entry is used only for a general question (FR-006): a symptom, a danger sign or a question about her own health never reaches it (BR-002).",
+  "entries": [
+    {
+      "id": "healthy-diet",
+      "topic": "Ăn uống lành mạnh khi mang thai",
+      "words": ["ăn gì", "nên ăn", "dinh dưỡng", "chế độ ăn", "thực đơn", "ăn uống", "ăn cho hai người", "ăn cho 2 người", "what to eat", "healthy diet", "nutrition"],
+      "text": "Khi mang thai mẹ không cần chế độ ăn đặc biệt và cũng không cần \"ăn cho hai người\". Mẹ ăn đa dạng: ít nhất 5 phần rau và trái cây mỗi ngày, tinh bột như cơm, bánh mì nguyên cám, đạm từ thịt nạc, trứng chín, đậu, cá, và sữa. Mẹ nấu chín kỹ thịt gia cầm và thịt, hạn chế đồ nhiều đường và nhiều mỡ.",
+      "source": {"org": "NHS", "title": "Have a healthy diet in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/have-a-healthy-diet/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "foods-to-avoid",
+      "topic": "Thực phẩm nên tránh",
+      "words": ["thực phẩm nên tránh", "kiêng", "kiêng ăn", "không nên ăn", "tránh ăn", "đồ sống", "đồ tái", "phô mai", "pho mát", "sữa tươi chưa tiệt trùng", "pate", "pa tê", "foods to avoid", "what not to eat"],
+      "text": "Phần lớn thực phẩm đều an toàn khi mang thai. Mẹ nên tránh sữa và phô mai chưa tiệt trùng, thịt sống hoặc tái, pa tê, gan và các món từ gan, trứng và hải sản sống. Mẹ cũng không uống rượu bia. Nếu chưa chắc một món có an toàn không, mẹ hỏi bác sĩ ở lần khám tới nhé.",
+      "source": {"org": "NHS", "title": "Foods to avoid in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "fish",
+      "topic": "Ăn cá khi mang thai",
+      "words": ["ăn cá", "cá ngừ", "cá hồi", "cá biển", "hải sản", "fish", "tuna", "salmon", "seafood"],
+      "text": "Cá rất tốt cho mẹ và bé. Mẹ nên ăn khoảng 2 bữa cá mỗi tuần, trong đó có 1 bữa cá béo như cá hồi, và không ăn quá 2 bữa cá béo mỗi tuần. Cá ngừ nên hạn chế, không quá 4 hộp hoặc 2 miếng cá ngừ tươi mỗi tuần. Mẹ tránh cá kiếm và cá mập, và nấu chín kỹ cá trước khi ăn.",
+      "source": {"org": "NHS", "title": "Foods to avoid in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "caffeine",
+      "topic": "Cà phê, trà và caffeine",
+      "words": ["cà phê", "cafe", "caffeine", "cafein", "trà", "trà sữa", "nước tăng lực", "coca", "coffee", "tea", "energy drink"],
+      "text": "Mẹ có thể dùng một ít caffeine nhưng nên hạn chế: NHS khuyên không quá 200 miligam mỗi ngày. Caffeine có trong cà phê, trà, trà sữa, nước ngọt có ga, nước tăng lực và sô cô la. Trà thảo mộc cũng chỉ nên uống vài cốc mỗi ngày. Mẹ hỏi bác sĩ nếu muốn biết lượng phù hợp với mình.",
+      "source": {"org": "NHS", "title": "Foods to avoid in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "alcohol",
+      "topic": "Rượu bia khi mang thai",
+      "words": ["rượu", "bia", "đồ uống có cồn", "uống cồn", "alcohol", "beer", "wine"],
+      "text": "Cách an toàn nhất là mẹ không uống rượu bia trong suốt thai kỳ. Cồn đi qua nhau thai đến em bé, và uống càng nhiều thì nguy cơ cho bé càng cao. Nếu mẹ đã lỡ uống một chút trước khi biết mình có thai, mẹ đừng quá lo, hãy dừng lại và kể với bác sĩ ở lần khám tới.",
+      "source": {"org": "NHS", "title": "Drinking alcohol while pregnant", "url": "https://www.nhs.uk/pregnancy/keeping-well/drinking-alcohol-while-pregnant/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "folic-acid",
+      "topic": "Axit folic và vitamin",
+      "words": ["axit folic", "acid folic", "folic", "vitamin", "bổ sung", "vi chất", "folate", "supplement*"],
+      "text": "Axit folic giúp phòng dị tật ống thần kinh của em bé. Mẹ nên bổ sung axit folic từ trước khi mang thai và trong 12 tuần đầu, theo liều bác sĩ chỉ định. Mẹ không uống thêm dầu gan cá hay viên vitamin A tự mua, vì quá nhiều vitamin A có thể hại bé. Các loại vitamin khác mẹ hỏi bác sĩ trước khi dùng nhé.",
+      "source": {"org": "NHS", "title": "Pregnancy vitamins and supplements", "url": "https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "weight-gain",
+      "topic": "Tăng cân khi mang thai",
+      "words": ["tăng cân", "tăng bao nhiêu cân", "lên cân", "giảm cân", "ăn kiêng", "weight gain", "lose weight"],
+      "text": "Phần lớn mẹ bầu tăng khoảng 10 đến 12,5 kg, chủ yếu sau tuần 20. Tăng quá nhiều làm tăng nguy cơ tiểu đường thai kỳ và tiền sản giật, tăng quá ít có thể khiến bé sinh non hoặc nhẹ cân. Mẹ không nên ăn kiêng để giảm cân khi mang thai. Mức tăng phù hợp với mẹ, bác sĩ sẽ theo dõi ở mỗi lần khám.",
+      "source": {"org": "NHS", "title": "Weight gain in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/weight-gain/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "exercise",
+      "topic": "Vận động khi mang thai",
+      "words": ["tập thể dục", "vận động", "thể thao", "tập luyện", "yoga", "đi bộ", "bơi", "gym", "exercise", "workout"],
+      "text": "Nếu bác sĩ không dặn gì khác, mẹ nên vận động vừa sức khoảng 150 phút mỗi tuần, ví dụ đi bộ nhanh, bơi, yoga bầu; mới tập thì bắt đầu 10 phút mỗi ngày. Mẹ tránh môn dễ ngã hoặc va vào bụng, không lặn biển, không bắt đầu môn nặng mới như chạy bộ, và từ giữa thai kỳ tránh nằm ngửa lâu khi tập.",
+      "source": {"org": "NHS", "title": "Exercise in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/exercise/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "sleep",
+      "topic": "Giấc ngủ và mệt mỏi",
+      "words": ["ngủ", "mất ngủ", "khó ngủ", "tư thế ngủ", "nằm nghiêng", "nằm ngửa", "mệt mỏi", "sleep", "tired"],
+      "text": "Mệt mỏi và khó ngủ khi mang thai rất thường gặp. Mẹ nên ngủ nghiêng, nhất là từ tuần 28, vì nằm ngửa khi ngủ có thể không tốt cho bé. Mẹ tránh trà, cà phê, nước ngọt có ga vào buổi tối, hạn chế ngủ trưa muộn, và vận động nhẹ ban ngày cũng giúp đỡ mệt.",
+      "source": {"org": "NHS", "title": "Tiredness and sleep problems in pregnancy", "url": "https://www.nhs.uk/pregnancy/common-symptoms/tiredness/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "morning-sickness",
+      "topic": "Ốm nghén",
+      "words": ["ốm nghén", "nghén", "morning sickness"],
+      "text": "Ốm nghén thường hết vào khoảng tuần 16 đến 20 và không làm tăng nguy cơ cho em bé. Mẹ thử ăn nhiều bữa nhỏ, món nhạt, nhiều tinh bột và ít mỡ, uống nước từng ngụm nhỏ và nghỉ ngơi. Nếu mẹ không giữ được nước uống trong 24 giờ, hoặc hơn 8 giờ không đi tiểu, mẹ cần liên hệ bệnh viện ngay.",
+      "source": {"org": "NHS", "title": "Vomiting and morning sickness", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "heartburn",
+      "topic": "Ợ nóng, khó tiêu",
+      "words": ["ợ nóng", "ợ chua", "khó tiêu", "trào ngược", "đầy bụng", "heartburn", "indigestion"],
+      "text": "Ợ nóng, khó tiêu hay gặp khi mang thai, nhất là những tháng cuối. Mẹ thử ăn bữa nhỏ và chia nhiều bữa, không ăn trong vòng 3 giờ trước khi ngủ, kê cao đầu và vai khi nằm. Nếu tình trạng kéo dài, mẹ khó nuốt hoặc sụt cân, mẹ hỏi bác sĩ; mẹ không tự dùng thuốc khi chưa hỏi bác sĩ nhé.",
+      "source": {"org": "NHS", "title": "Indigestion and heartburn in pregnancy", "url": "https://www.nhs.uk/pregnancy/common-symptoms/indigestion-and-heartburn/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "stretch-marks",
+      "topic": "Rạn da",
+      "words": ["rạn da", "vết rạn", "kem rạn", "kem trị rạn", "stretch mark*"],
+      "text": "Khoảng 8 trên 10 mẹ bầu bị rạn da, và rạn da không gây hại cho mẹ hay bé. Hiện chưa có loại kem nào được chứng minh chắc chắn là xóa được vết rạn. Trước khi mua kem, mẹ hỏi bác sĩ xem thành phần có an toàn không.",
+      "source": {"org": "NHS", "title": "Stretch marks in pregnancy", "url": "https://www.nhs.uk/pregnancy/common-symptoms/stretch-marks/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "travel",
+      "topic": "Đi lại, du lịch, đi máy bay",
+      "words": ["du lịch", "đi máy bay", "máy bay", "đi xa", "về quê", "đi công tác", "travel*", "flying", "flight"],
+      "text": "Phần lớn mẹ bầu vẫn đi lại được nếu chuẩn bị kỹ. Giữa thai kỳ, khoảng tháng thứ 4 đến 6, thường là lúc dễ chịu nhất để đi xa. Khi đi máy bay hay xe lâu hơn 4 giờ, mẹ đứng dậy đi lại khoảng 30 phút một lần và uống đủ nước. Từ tuần 28, hãng bay có thể yêu cầu giấy xác nhận của bác sĩ, mẹ hỏi trước nhé.",
+      "source": {"org": "NHS", "title": "Travelling in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/travelling/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "mental-health",
+      "topic": "Sức khỏe tinh thần",
+      "words": ["sức khỏe tinh thần", "sức khoẻ tinh thần", "tâm lý", "trầm cảm", "lo âu", "trầm cảm sau sinh", "mental health", "depression", "anxiety"],
+      "text": "Trầm cảm và lo âu có thể bắt đầu hoặc quay lại khi mang thai và sau sinh, và điều này không phải lỗi của mẹ. Chia sẻ với người thân, vận động nhẹ và làm những việc mình thích đều giúp ích. Nếu mẹ đang dùng thuốc do bác sĩ kê, mẹ không tự ngừng. Khi thấy buồn hay lo kéo dài, mẹ hãy nói với bác sĩ hoặc y tá.",
+      "source": {"org": "NHS", "title": "Mental health in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/mental-health/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "baby-movements",
+      "topic": "Thai máy",
+      "words": ["thai máy", "thai đạp", "con đạp", "bé đạp", "cử động thai", "đếm cử động", "baby's movements", "baby movements", "kicks"],
+      "text": "Mẹ thường bắt đầu thấy thai máy trong khoảng tuần 16 đến 24. Mỗi bé có kiểu cử động riêng, mẹ nên làm quen với nhịp của con mình. Nếu đến tuần 24 vẫn chưa thấy bé máy, mẹ báo bác sĩ. Nếu bé máy ít đi hoặc khác thường ngày, kể cả ban đêm, mẹ liên hệ bệnh viện ngay, không chờ đến hôm sau.",
+      "source": {"org": "NHS", "title": "Your baby's movements", "url": "https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "signs-of-labour",
+      "topic": "Dấu hiệu chuyển dạ",
+      "words": ["chuyển dạ", "dấu hiệu sinh", "sắp sinh", "sắp đẻ", "cơn gò", "gò tử cung", "khi nào đi đẻ", "khi nào nhập viện", "signs of labour", "labour", "labor"],
+      "text": "Dấu hiệu chuyển dạ gồm cơn gò đều và mạnh dần, đau lưng, ra nhầy hồng, vỡ ối. Khi cơn gò đến đều khoảng 5 phút một lần, mẹ liên hệ bệnh viện. Mẹ đến viện ngay nếu vỡ ối, ra máu, cơn gò kéo dài hơn 2 phút hoặc có từ 6 cơn trong 10 phút, hoặc bé máy ít đi.",
+      "source": {"org": "NHS", "title": "Signs that labour has begun", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/signs-of-labour/signs-that-labour-has-begun/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "hospital-bag",
+      "topic": "Chuẩn bị đồ đi sinh",
+      "words": ["đồ đi sinh", "túi đồ", "đồ đi đẻ", "chuẩn bị đi sinh", "chuẩn bị sinh", "mang gì đi sinh", "hospital bag"],
+      "text": "Mẹ nên chuẩn bị túi đồ đi sinh ít nhất 3 tuần trước ngày dự sinh, vì chỉ khoảng 1 trong 20 bé chào đời đúng ngày. Túi gồm giấy tờ và sổ khám thai, quần áo thoải mái, đồ lót và băng vệ sinh sau sinh, đồ cho bé, đồ ăn nhẹ và bình nước. Mẹ hỏi bệnh viện danh sách đồ cụ thể khi đi khám nhé.",
+      "source": {"org": "NHS", "title": "Hospital bag checklist", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/preparing-for-the-birth/pack-your-bag-for-labour/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "antenatal-care",
+      "topic": "Khám thai định kỳ",
+      "words": ["khám thai", "khám định kỳ", "bao nhiêu lần khám", "mấy lần khám", "lịch khám thai", "tiểu đường thai kỳ", "antenatal", "prenatal care", "check-up"],
+      "text": "Khám thai đều giúp phát hiện sớm vấn đề của mẹ và bé, nên mẹ đi khám ngay khi biết mình có thai và giữ đúng lịch hẹn. Trong thai kỳ có các mốc siêu âm và xét nghiệm, ví dụ xét nghiệm tiểu đường thai kỳ có thể được làm vào tuần 24 đến 28. Lịch cụ thể của mẹ do bác sĩ Thu Cúc hẹn và hiện trong app.",
+      "source": {"org": "NHS", "title": "Antenatal (pregnancy) care and appointments", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/your-antenatal-appointments/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "vaccinations",
+      "topic": "Tiêm phòng khi mang thai",
+      "words": ["tiêm phòng", "tiêm vắc xin", "vắc xin", "vacxin", "tiêm cúm", "ho gà", "uốn ván", "vaccine*", "vaccination", "flu jab"],
+      "text": "Một số vắc xin được khuyên tiêm khi mang thai để bảo vệ mẹ và bé, ví dụ vắc xin cúm và vắc xin ho gà. Vắc xin sống như sởi, quai bị, rubella thường để sau sinh. Lịch tiêm phù hợp ở Việt Nam, kể cả uốn ván, mẹ hỏi bác sĩ ở lần khám thai tới nhé.",
+      "source": {"org": "NHS", "title": "Vaccinations in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/vaccinations/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "breastfeeding-first-days",
+      "topic": "Cho con bú những ngày đầu",
+      "words": ["sữa non", "cho con bú", "bú mẹ", "về sữa", "ít sữa", "gọi sữa", "nuôi con bằng sữa mẹ", "breastfeed*", "colostrum"],
+      "text": "Những ngày đầu, mẹ có sữa non, mỗi cữ chỉ khoảng một thìa cà phê nhưng đủ cho bé. Mẹ cho bé bú sớm và thường xuyên, ít nhất 8 đến 12 lần mỗi 24 giờ trong những tuần đầu. Sữa thường về nhiều hơn sau sinh 2 đến 4 ngày. Nếu bé bú khó, mẹ nhờ nữ hộ sinh hoặc y tá hướng dẫn nhé.",
+      "source": {"org": "NHS", "title": "Breastfeeding: the first few days", "url": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "post-pregnancy-body",
+      "topic": "Cơ thể sau sinh",
+      "words": ["sau sinh", "sàn chậu", "cơ sàn chậu", "cơ bụng", "bụng sau sinh", "tập sau sinh", "phục hồi sau sinh", "after birth", "postpartum", "pelvic floor"],
+      "text": "Sau sinh, cơ bụng có thể tách ra một chút và thường trở lại bình thường trong khoảng 8 tuần. Mẹ nên tập cơ sàn chậu: siết rồi thả khoảng 10 lần, ít nhất 3 lần mỗi ngày. Lúc đầu mẹ tránh gập bụng và plank. Nếu bụng vẫn tách rõ sau 8 tuần, mẹ hỏi bác sĩ ở lần khám sau sinh.",
+      "source": {"org": "NHS", "title": "Your post-pregnancy body", "url": "https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/", "checked": "2026-12-17"}
+    }
+  ]
+}
