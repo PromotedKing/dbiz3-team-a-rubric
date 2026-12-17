@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from mb360.bot import chat, llm
+from mb360.bot import chat, knowledge, llm
 from tests.acc_helpers import NOW
 
 
@@ -41,6 +41,8 @@ def test_context_holds_only_earlier_turns_and_the_week(db, user_id):
     chat.ask(db, mother, conv, "And what about fish during pregnancy?", NOW, fake)
     question, context = fake.last_input
     assert question == "And what about fish during pregnancy?"
+    reference = context.pop("reference")                     # D-119: the public knowledge-base entry, nothing of hers
+    assert reference == knowledge.by_id(reference["id"]) and reference["id"] == "fish"
     assert context == {"gestational_week": 31,
                        "earlier": [{"question": "How can I eat beef safely during pregnancy?", "answer": "[Sample chatbot answer]"}]}
     sent = json.dumps(fake.last_input, ensure_ascii=False)

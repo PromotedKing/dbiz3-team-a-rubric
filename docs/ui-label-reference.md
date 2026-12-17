@@ -1001,6 +1001,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Notifications per case (proposed D-115) | Nurse {name} answered | Y tá {name} đã trả lời |
 | Notifications per case (proposed D-115) | View the answer | Xem câu trả lời |
 | Notifications per case (proposed D-115) | This needs a proper consultation. It will be sent to a nurse if you agree | Vấn đề này cần được tư vấn kỹ. Nếu mẹ đồng ý, câu hỏi sẽ được chuyển cho y tá |
+| Chatbot knowledge base (proposed D-119) | Based on: {org} – {title} | Tham khảo: {org} – {title} |
+| Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
 
 
 ## Proposed S-106 labels

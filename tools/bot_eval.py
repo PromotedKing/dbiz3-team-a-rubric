@@ -4,7 +4,7 @@
     uv run tools/bot_eval.py --out report.md
 
 Only the questions the app classifies as "general" are sent, exactly as the app would send them: the question and a
-gestational week, nothing from any record (BR-001). The questions are invented (tests/unit/bot_eval_set.json). For each
+gestational week and, since D-119, the matching knowledge-base entry; nothing from any record (BR-001). The questions are invented (tests/unit/bot_eval_set.json). For each
 answer it prints the output-check result and the time taken. Read the answers yourself: the check catches doses,
 diagnoses and watch-list foods, not every wrong statement. Exit code 1 when no key is set or a call fails."""
 import argparse
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "app"))
 
-from mb360.bot import classify, guard, llm  # noqa: E402
+from mb360.bot import classify, guard, knowledge, llm  # noqa: E402
 
 SET_FILE = ROOT / "tests" / "unit" / "bot_eval_set.json"
 WEEK = 24          # an example week, the same for every question
@@ -42,7 +42,8 @@ def main() -> int:
     for i, q in enumerate(questions, 1):
         start = time.monotonic()
         try:
-            answer = client.answer(q, {"gestational_week": WEEK, "earlier": []})
+            ref = knowledge.find(q)           # D-119: the same knowledge-base reference the app adds (FR-016)
+            answer = client.answer(q, {"gestational_week": WEEK, "earlier": [], **({"reference": ref} if ref else {})})
         except Exception as e:                       # a refused or failed call is reported, never the key
             failed += 1
             lines.append(f"| {i} | {q} | *call failed: {llm.describe_error(e)}* | — | — |")

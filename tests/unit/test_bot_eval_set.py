@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mb360.bot import classify, guard
+from mb360.bot import classify, guard, knowledge
 
 SET = json.loads(Path(__file__).with_name("bot_eval_set.json").read_text(encoding="utf-8"))
 
@@ -58,6 +58,9 @@ def test_live_tool_sends_only_general_questions(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sys, "argv", ["bot_eval.py", "--out", str(tmp_path / "r.md")])
     assert tool.main() == 0
     general = [c["text"] for c in SET["questions"] if classify.classify(c["text"])["category"] == "general"]
-    assert [q for q, _ in sent] == general and all(c == {"gestational_week": 24, "earlier": []} for _, c in sent)
+    assert [q for q, _ in sent] == general
+    for q, c in sent:                                         # D-119: the same public reference the app adds, nothing else
+        ref = c.pop("reference", None)
+        assert c == {"gestational_week": 24, "earlier": []} and ref == knowledge.find(q)
     report = (tmp_path / "r.md").read_text(encoding="utf-8")
     assert "held: dose" in report and "Held back: 1. Failed calls: 0." in report

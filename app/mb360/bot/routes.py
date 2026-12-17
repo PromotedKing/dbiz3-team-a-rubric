@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import clock, serial, ui
 from ..acc import notices
-from . import chat, classify, llm, lookup
+from . import chat, classify, guard, knowledge, llm, lookup
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
@@ -57,7 +57,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 out.append({"kind": kind, "m": m, "q": last_q["row"] if last_q else None, "danger": last_q["danger"] if last_q else False,
                             "case": case_of(last_q["row"]) if kind == "handoff" and last_q else None,
                             "link": lookup.link(user_id, last_q["parsed"]) if kind == "lookup" else None,
-                            "danger_topic": kind == "answer" and last_q is not None and classify.danger_topic(last_q["row"]["text"])})
+                            "danger_topic": kind == "answer" and last_q is not None and classify.danger_topic(last_q["row"]["text"]),
+                            # FR-016 (D-119 proposed): the source the answer follows; none for an answer held by the output check
+                            "source": (knowledge.by_id(last_q["parsed"].get("source")) or {}).get("source")
+                                      if kind == "answer" and last_q and m["text"] != guard.FALLBACK_TEXT else None})
         return out
 
     def page(request: Request, user, conversation_id: str | None, status: int = 200, error: str | None = None, text: str = ""):

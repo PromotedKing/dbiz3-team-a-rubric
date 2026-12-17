@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 
 from ..alr import cases
 from ..alr.reports import gestational_week
-from . import classify, guard, lookup
+from . import classify, guard, knowledge, lookup
 
 DB_TIME = "%Y-%m-%d %H:%M"
 MAX_LEN = 500   # D-46
@@ -163,6 +163,10 @@ def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None,
              else HOSPITAL_TEXT.format(hotline=HOTLINE) if kind["category"] == "hospital_info" else None)
     if kind["category"] == "general":
         context = {"gestational_week": week, "earlier": _earlier(conn, conversation_id) if conversation_id else []}
+        reference = knowledge.find(text)                       # FR-016 (D-119 proposed): the sourced entry the answer follows
+        if reference:
+            context["reference"] = reference
+            kind = {**kind, "source": reference["id"]}
     elif kind["category"] == "lookup":                                            # FR-012: built here, no LLM (BR-006)
         lookup_answer = lookup.answer(conn, user_id, kind["lookup"], now)
     return {"user_id": user_id, "conversation_id": conversation_id, "text": text, "kind": kind, "week": week,
@@ -187,7 +191,8 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
                          (conversation_id, user_id))
         turns = len(_earlier(conn, conversation_id))
         _message(conn, conversation_id, "Mother", text, at, kind["category"], 1 if kind["category"] == "needs_nurse" else 0,
-                 kind.get("lookup") or ({"danger": kind["danger"]} if kind["category"] == "needs_nurse" else None))   # D-101
+                 kind.get("lookup") or ({"danger": kind["danger"]} if kind["category"] == "needs_nurse" else None)   # D-101
+                 or ({"source": kind["source"]} if kind.get("source") else None))                                 # D-119
         if q.get("fixed"):
             _message(conn, conversation_id, "Chatbot", q["fixed"], at)               # D-95: small talk, hospital information
         elif kind["category"] == "lookup":
