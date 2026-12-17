@@ -10,7 +10,7 @@ Every finding that could be checked in the code was confirmed (BOT owner Sang, 1
 - **Fixed with a spec change (D-122)**: the code followed the spec, so the spec was changed first (proposed, each owner to review), on branch `sang/qa-group-b`, with a test (`tests/integration/test_qa_report_group_b.py`, unless another test is named).
 - **Set from published sources (D-123)**: thresholds, ranges and symptoms taken from ACOG, NICE, ADA, CDC, WHO, RCOG and MEOWS, on branch `sang/qa-group-c`, with a test (`tests/integration/test_qa_report_group_c.py`). Every new THRESHOLD_RULE row is stored **Pending SME** with its source: a Thu Cuc obstetrician confirms or replaces each one before real use.
 - **SME / hospital**: needs a clinician, the hospital or a lawyer. The app must not guess clinical text (AGENTS.md rule 7).
-- **Infrastructure**: a known limit of the free hosting (`adr-hosting.md`).
+- **Infrastructure**: a known limit of the free hosting (`adr-hosting.md`), eased in D-124 on branch `sang/qa-group-d`.
 
 ## Fixed in D-121 (proposed)
 
@@ -73,7 +73,7 @@ To confirm: the 30-minute booking slot and the past-due message (hospital / SME)
 
 | ID | Finding | Note |
 |---|---|---|
-| BUG-28 | Reports vanish when the free server sleeps or restarts | By design for a demo with invented data (`adr-hosting.md`). Real use needs a persistent disk and a plan that does not sleep |
+| BUG-28 | Reports vanish when the free server sleeps or restarts | **D-124 (proposed, free path chosen by the user):** `.github/workflows/keep-awake.yml` calls `/readyz` every 10 minutes so the service no longer sleeps, and the TCI home and demo panel say when the demo data was reset (`tests/integration/test_server_restart.py`). A deploy or a restart by Render still returns to the sample data. Real use needs the Starter plan with a persistent disk and `MB360_DB` on it (`adr-hosting.md`) |
 
 ## Not tested by QA
 

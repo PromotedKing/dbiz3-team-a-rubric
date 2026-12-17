@@ -25,6 +25,7 @@ SYMPTOM_LABELS = {
 }
 _conn = None
 SHOWCASE = False     # mb360.server: phone frame with the side panel on a desktop browser
+DATA_SINCE = None    # mb360.server: "YYYY-MM-DD HH:MM" when the database was built fresh at start-up (QA BUG-28, D-124)
 LANGUAGE_COOKIE = "mb360_language"
 LANGUAGES = {"en", "vi"}
 _language = ContextVar("mb360_language", default="vi")
@@ -199,5 +200,5 @@ def install(templates) -> None:
     """Give a Jinja2Templates instance the label lookup, the shared formats and the shell helpers."""
     env = templates.env
     env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, showcase=lambda: SHOWCASE,
-                       chatbot_engine=_chatbot_engine, language=language_name)
+                       data_since=lambda: DATA_SINCE, chatbot_engine=_chatbot_engine, language=language_name)
     env.filters.update(symptom_label=lambda s: SYMPTOM_LABELS.get(s, s), t=t, t_list=t_list, t_known=t_known, t_parts=t_parts, dmy=dmy, show_date=dmy, show_time=show_time, display_name=display_name)

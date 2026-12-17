@@ -1035,6 +1035,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group C (proposed D-123) | This value is outside the usual range at rest. | Chỉ số này nằm ngoài khoảng thường gặp khi nghỉ ngơi. |
 | QA report group C (proposed D-123) | Rest and measure again. If it stays the same, report a symptom or call the hospital. | Mẹ nghỉ ngơi rồi đo lại. Nếu vẫn như vậy, mẹ hãy báo triệu chứng hoặc gọi bệnh viện. |
 | QA report group C (proposed D-123) | Report a symptom | Báo triệu chứng |
+| QA report group D (proposed D-124) | Demo data was reset at {time} when the server started; reports sent before that are gone. | Dữ liệu demo được đặt lại lúc {time}, khi máy chủ khởi động; các báo cáo gửi trước thời điểm này không còn. |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
 
 

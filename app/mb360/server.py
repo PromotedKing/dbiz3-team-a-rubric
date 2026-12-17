@@ -22,6 +22,7 @@ def _open():
     if DB_FILE.exists():
         return dbmod.open_file(str(DB_FILE))
     conn = dbmod.build(str(DB_FILE))
+    ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began
     persona.install(conn, clock.now())
     persona.onboard(conn, clock.now())     # D-100: a restart must not send her through consent and setup again
     return conn

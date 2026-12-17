@@ -40,6 +40,7 @@ every other tile, link and tab on this screen is decoration. -#}
   <div class="qa"><div class="av">H</div><div class="who"><b>Trần Minh Hà</b><span>Đã hỏi: Ngày {{ today | dmy }}</span></div><span class="more">Xem câu trả lời</span></div>
 </div>
 {% if showcase() %}<p class="t-cap" data-sample-notice>{{ _("Sample data: everyone here is invented, and the medical wording is waiting for hospital review.") }}</p>{% endif %}
+{% if showcase() and data_since() %}<p class="t-cap" data-data-since>{{ _("Demo data was reset at {time} when the server started; reports sent before that are gone.", time=data_since() | show_time) }}</p>{% endif %}
 {% endblock %}
 {% block floating %}
 <a href="#" data-hotline-pending="{{ _('The hospital will confirm this number before launch: {hotline}.', hotline='1900 xxxx') }}" aria-label="{{ _('Call hotline / nurse') }}" class="call-fab">{{ icon.phone(24) }}</a>
