@@ -109,6 +109,30 @@ CLOSE_REFUSED = {   # BR-012 reasons (D-98; "alarm" and "below" from D-123, prop
 NO_REPLY_YET = "Send guidance to the mother before closing the case"
 
 
+def staff_info(conn: sqlite3.Connection, staff_id: str) -> sqlite3.Row:
+    row = conn.execute("SELECT staff_id, full_name, role, on_duty, is_head_nurse FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    if row is None:
+        raise ActionError(404, "Unknown staff member")
+    return row
+
+
+def owner_name(conn: sqlite3.Connection, case: sqlite3.Row) -> str | None:
+    """BR-014 (D-125, proposed): the nurse who took the case, by name; None while nobody has."""
+    if case["claimed_by"] is None:
+        return None
+    return conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (case["claimed_by"],)).fetchone()[0]
+
+
+def nurse_blocked(conn: sqlite3.Connection, case: sqlite3.Row, me: sqlite3.Row) -> str | None:
+    """BR-014 (D-125, proposed): why this nurse may only look at this case — "off_shift" (not on today's shift),
+    "taken" (another nurse took it) — or None when she may act. One nurse answers for one case."""
+    if not me["on_duty"]:
+        return "off_shift"
+    if case["claimed_by"] not in (None, me["staff_id"]):
+        return "taken"
+    return None
+
+
 def _by_status(role: str, status: str) -> set[str]:
     """What the status alone allows — permission table of spec-CLI §5.2 (BR-001, BR-004; CLI-02)."""
     if role == "Nurse":
@@ -120,8 +144,11 @@ def _by_status(role: str, status: str) -> set[str]:
 
 def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
     """What this staff member may do with this case now (spec-CLI §5.2; BR-012 narrows the nurse)."""
-    role = staff_role(conn, staff_id)
-    can = _by_status(role, _case(conn, case_id)["status"])
+    me, case = staff_info(conn, staff_id), _case(conn, case_id)
+    role = me["role"]
+    if role == "Nurse" and nurse_blocked(conn, case, me):                     # BR-014 (D-125): view only
+        return set()
+    can = _by_status(role, case["status"])
     if role == "Nurse" and "close" in can and must_escalate(conn, case_id):   # BR-012: escalating is the only way on
         can = can - {"close"}
     if "close" in can and not answered(conn, case_id):                       # D-123: never closed without a reply to her
@@ -130,9 +157,14 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
 
 
 def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = False) -> tuple[str, sqlite3.Row]:
-    role, case = staff_role(conn, staff_id), _case(conn, case_id)
+    me, case = staff_info(conn, staff_id), _case(conn, case_id)
+    role = me["role"]
     if nurse_only and role != "Nurse":
         raise ActionError(403, "Only a nurse can do this")
+    if role == "Nurse" and (why := nurse_blocked(conn, case, me)):            # BR-014 (D-125, proposed)
+        if why == "off_shift":
+            raise ActionError(403, "You are not on shift: you can only view cases")
+        raise ActionError(409, "Another nurse has taken this case")
     if action not in allowed(conn, case_id, staff_id):
         if action == "close" and action in _by_status(role, case["status"]):
             if role == "Nurse" and (why := must_escalate(conn, case_id)):
@@ -143,6 +175,37 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
             raise ActionError(403, "A doctor acts only on cases escalated to a doctor")
         raise ActionError(409, f"Not possible while the case is {case['status']}")
     return role, case
+
+
+def _claim(conn, case_id: str, staff_id: str, role: str, at: str) -> None:
+    """BR-014 (D-125, proposed): the first nurse who acts on a case nobody has taken becomes its owner."""
+    if role == "Nurse":
+        conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ? AND claimed_by IS NULL",
+                     (staff_id, at, case_id))
+
+
+def assign(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime, nurse_id: str) -> None:
+    """BR-015 (D-125, proposed): the head nurse gives an open case to a nurse on today's shift (herself included),
+    or moves it from one nurse to another. The status does not change; the new nurse answers for the case."""
+    me, case = staff_info(conn, staff_id), _case(conn, case_id)
+    if me["role"] != "Nurse" or not me["is_head_nurse"]:
+        raise ActionError(403, "Only the head nurse can assign a case")
+    if case["status"] == RESOLVED:
+        raise ActionError(409, "Not possible while the case is Resolved")
+    target = conn.execute("SELECT role, on_duty FROM STAFF WHERE staff_id = ?", (nurse_id,)).fetchone()
+    if target is None or target["role"] != "Nurse" or not target["on_duty"]:
+        raise ActionError(422, "Choose a nurse who is on shift")
+    if case["claimed_by"] == nurse_id:
+        return
+
+    def write():
+        conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ?",
+                     (nurse_id, now.strftime(DB_TIME), case_id))
+    _run(conn, write)
+
+
+def nurses_on_shift(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    return conn.execute("SELECT staff_id, full_name, is_head_nurse FROM STAFF WHERE role = 'Nurse' AND on_duty = 1 ORDER BY full_name").fetchall()
 
 
 def _history(conn, case_id: str, status: str, staff_id: str, role: str, at: str) -> None:
@@ -166,6 +229,7 @@ def mark_viewed(conn: sqlite3.Connection, case_id: str, staff_id: str, now: date
 
     def write():
         conn.execute("UPDATE CARE_CASE SET status = ? WHERE case_id = ?", (VIEWED, case_id))
+        _claim(conn, case_id, staff_id, role, at)           # "Take case" (BR-014, D-125)
         _history(conn, case_id, VIEWED, staff_id, role, at)
         notifications.notify(conn, case_id, VIEWED, now)   # ALR FR-018
     _run(conn, write)
@@ -249,6 +313,7 @@ def escalate(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetim
     def write():
         if case["status"] == NOT_VIEWED:      # D-43: record the skipped step, same person and time
             _history(conn, case_id, VIEWED, staff_id, role, at)
+        _claim(conn, case_id, staff_id, role, at)
         conn.execute("UPDATE CARE_CASE SET status = ?, assigned_doctor_id = ? WHERE case_id = ?", (ESCALATED, doctor, case_id))
         _history(conn, case_id, ESCALATED, staff_id, role, at)
         notifications.notify(conn, case_id, ESCALATED, now)   # one notification per action (§10 Q23)
@@ -263,6 +328,7 @@ def close_case(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datet
     def write():
         if case["status"] == NOT_VIEWED:
             _history(conn, case_id, VIEWED, staff_id, role, at)
+        _claim(conn, case_id, staff_id, role, at)
         conn.execute("UPDATE CARE_CASE SET status = ?, closed_at = ?, closed_by = ? WHERE case_id = ?",
                      (RESOLVED, at, staff_id, case_id))
         _history(conn, case_id, RESOLVED, staff_id, role, at)
@@ -284,6 +350,7 @@ def send_guidance(conn: sqlite3.Connection, case_id: str, staff_id: str, now: da
     response_id = str(uuid.uuid4())
 
     def write():   # BR-008: the status does not change
+        _claim(conn, case_id, staff_id, role, now.strftime(DB_TIME))
         conn.execute("""INSERT INTO STAFF_RESPONSE (response_id, case_id, responder_id, responder_role, template_id, custom_text, sent_at)
                         VALUES (?, ?, ?, ?, ?, ?, ?)""",
                      (response_id, case_id, staff_id, role, template_id, custom_text, now.strftime(DB_TIME)))

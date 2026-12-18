@@ -1,0 +1,104 @@
+"""Lecturer review of 09/12/2026 (docs/build/lecturer-review-1209.md): booking from Mẹ & Bé (D-126), feedback after
+self-tracked metrics (D-127), UI type scale (D-128), routine visits by week and the weekly check (D-129). All proposed."""
+import re
+from datetime import date, datetime
+from pathlib import Path
+
+from mb360 import tci_booking, visit_plan
+from tests.integration.helpers import vi
+from tests.integration.test_tci_booking import host, sign_in  # noqa: F401 (fixture)
+
+STATIC = Path(__file__).resolve().parents[2] / "app" / "mb360" / "static"
+
+
+# ---------------------------------------------------------------- D-126 booking
+
+def test_booking_has_no_specialty_or_mode_step(host, db, user_id):
+    sign_in(host, db, user_id("tci-000126"))
+    page = host.get("/tci/booking").text
+    assert 'name="mode"' not in page and "Theo chuyên khoa" not in page
+    assert "data-fixed-specialty" in page and tci_booking.SPECIALTY in page
+    assert "Bác sĩ sản khoa bất kỳ" in page
+
+
+def test_any_obstetrician_books_the_first_doctor(host, db, user_id):
+    sign_in(host, db, user_id("tci-000126"))
+    r = host.post("/tci/booking", data={"day": "2026-11-16", "time": "10:00", "doctor": "", "facility": tci_booking.FACILITY,
+                                        "specialty": tci_booking.SPECIALTY, "reason": "Khám thai"})
+    assert r.status_code == 200
+    first = db.execute("SELECT full_name FROM STAFF WHERE role='Doctor' ORDER BY full_name").fetchone()[0]
+    assert first in r.text and "data-edit-booking" in r.text and 'class="toggle-row"' in r.text
+
+
+# ---------------------------------------------------------------- D-127 health
+
+def test_after_saving_the_mother_is_told_what_next(client, user_id):
+    u = user_id("tci-000126")
+    page = client.get(f"/m/{u}/health?saved=1").text
+    assert "data-next-steps" in page
+    for label in ("What next?", "View metric history", "I feel unwell: report a symptom", "Ask the assistant", "Book a visit"):
+        assert vi(label) in page, label
+
+
+def test_weight_change_is_shown_after_an_entry(client, user_id):
+    u = user_id("tci-000123")                         # seed: an earlier self-entered weight and a visit weight
+    r = client.post(f"/m/{u}/self-tracked", data={"weight": "87", "weight_at": "2026-09-27T09:00"})
+    assert r.status_code == 303
+    page = client.get(f"/m/{u}/health").text
+    changes = dict(re.findall(r'data-change="(\w+)">([^<]*)<', page))
+    assert set(changes) == {"previous", "visit"}
+    assert all(text.startswith("+") for text in changes.values())
+    assert "data-self-note" in page
+
+
+def test_visit_rows_carry_the_colour_of_their_label(client, user_id):
+    page = client.get(f"/m/{user_id('tci-000123')}/health").text
+    assert "data-legend" in page and ("lv-ok" in page or "lv-al" in page)
+
+
+# ---------------------------------------------------------------- D-128 type scale
+
+def test_mother_app_has_no_text_under_14px():
+    sizes = [int(n) for n in re.findall(r"font-size:\s*(\d+)px", (STATIC / "tci.css").read_text(encoding="utf-8"))]
+    assert sizes and min(sizes) >= 14
+    assert re.search(r"\.t-body\{font-size:17px", (STATIC / "tci.css").read_text(encoding="utf-8"))
+
+
+def test_clinical_web_has_no_text_under_13px():
+    sizes = [int(n) for n in re.findall(r"font-size:\s*(\d+)px", (STATIC / "staff.css").read_text(encoding="utf-8"))]
+    assert sizes and min(sizes) >= 13
+
+
+# ---------------------------------------------------------------- D-129 routine visits, weekly check
+
+def test_next_routine_visit_follows_the_weeks():
+    assert visit_plan.next_routine_visit(8, None)["week"] == 12
+    assert visit_plan.next_routine_visit(21, None) == {"week": 26, "weeks_left": 5, "source": visit_plan.SOURCE}
+    assert visit_plan.next_routine_visit(26, None)["weeks_left"] == 0
+    assert visit_plan.next_routine_visit(41, None) is None
+    assert visit_plan.next_routine_visit(21, 25) is None             # a booked visit already reaches week 26
+    assert visit_plan.next_routine_visit(21, 30)["week"] == 26       # booked too late for it
+
+
+def test_weighed_recently(db, user_id):
+    u = user_id("tci-000126")
+    now = datetime(2026, 9, 27, 10, 0)
+    db.execute("DELETE FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = 'Weight' AND source = 'Self-entered'", (u,))
+    assert not visit_plan.weighed_recently(db, u, datetime(2030, 1, 1))
+    db.execute("""INSERT INTO HEALTH_METRIC_RECORD (record_id, user_id, metric, metric_group, value, unit, measured_at, source, gestational_week, created_at)
+                  VALUES ('00000000-0000-4000-8000-00000000wt01', ?, 'Weight', 'Group 1', '60', 'kg', '2026-09-25 08:00', 'Self-entered', 30, '2026-09-25 08:00')""", (u,))
+    assert visit_plan.weighed_recently(db, u, now)
+
+
+def test_home_shows_the_routine_visit_and_the_weekly_check(client, db, user_id):
+    u = user_id("tci-000126")
+    db.execute("DELETE FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = 'Weight' AND measured_at >= '2026-09-20'", (u,))
+    db.commit()
+    page = client.get(f"/m/{u}/home").text
+    assert "data-weekly-check" in page and vi("Enter my weight") in page
+    assert "Alert" not in page and "Cảnh báo" not in page              # ALR BR-010
+    edd = date.fromisoformat(db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (u,)).fetchone()[0])
+    from mb360.alr.reports import gestational_week
+    expected = visit_plan.next_routine_visit(gestational_week(edd, date(2026, 9, 27)), None)
+    if expected and "data-appointment" not in page:
+        assert f'data-routine-visit="{expected["week"]}"' in page

@@ -53,8 +53,18 @@
     {%- else %}{{ _("No doctor available: the case is visible to all doctors") }}{% endif -%}
   </p>
   {% endif %}
+  {#- BR-014 / BR-015 (D-125, proposed): one nurse answers for one case; the head nurse assigns it -#}
+  <p class="caption owner" data-owner="{{ case.claimed_by or '' }}">{% if owner %}{{ _("Taken by: {name}", name=owner | display_name) }} · {{ case.claimed_at | show_time }}{% else %}{{ _("Nobody has taken this case yet") }}{% endif %}</p>
+  {% if blocked == "off_shift" %}<p class="caption routing warn" data-blocked="off_shift">{{ _("You are not on shift: you can only view this case.") }}</p>
+  {% elif blocked == "taken" %}<p class="caption routing warn" data-blocked="taken">{{ _("Another nurse answers for this case: you can only view it.") }}</p>{% endif %}
+  {% if nurses and case.status != "Resolved" %}
+  <form class="inline assign" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/assign" data-assign>
+    <label class="inline-label">{{ _("Assign to") }} <select name="nurse_id">{% for n in nurses %}<option value="{{ n.staff_id }}"{% if n.staff_id == case.claimed_by %} selected{% endif %}>{{ n.full_name | display_name }}</option>{% endfor %}</select></label>
+    <button class="btn sm outline">{{ _("Assign") }}</button>
+  </form>
+  {% endif %}
   <div class="actions case-actions">
-    {% if "view" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/view"><button class="btn sm outline">{{ _("Mark as viewed") }}</button></form>{% endif %}
+    {% if "view" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/view"><button class="btn sm" data-take>{{ _("Take case") }}</button></form>{% endif %}
     {% if "escalate" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/escalate"><button class="btn sm">{{ _("Escalate to doctor") }}</button></form>{% endif %}
     {% if "close" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/close"><button class="btn sm outline">{{ _("Close case") }}</button></form>
     {#- S-064 #17 (BR-012, D-98): must-escalate → "Close case" disabled with its reason -#}

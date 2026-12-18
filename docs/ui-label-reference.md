@@ -14,11 +14,13 @@ Font family: the native system sans-serif (SF Pro on Apple devices). Sizes conve
 
 | Level | Size | Weight | Line height | Colour | Reference in the TCI app |
 |---|---|---|---|---|---|
-| Display (highlighted figure) | 22 | 700 | 28 | `color-primary` | "Member", "250" |
-| Page title | 18 | 700 | 24 | `color-text-primary` | the member's name; "Thu Cuc Health System – TCI" (in `color-primary`) |
-| Section title | 18 | 700 | 24 | `color-text-primary` | "Customer guide", "Profile", "Account & security" |
-| Body | 15 | 400 | 20 | `color-text-primary` | menu rows, article card titles |
-| Caption | 12 | 400 | 16 | `color-text-secondary` | tab-bar labels, "Member tier", "Available points" |
+| Display (highlighted figure) | 24 (was 22) | 700 | 28 | `color-primary` | "Member", "250" |
+| Page title | 19 (was 18) | 700 | 24 | `color-text-primary` | the member's name; "Thu Cuc Health System – TCI" (in `color-primary`) |
+| Section title | 19 (was 18) | 700 | 24 | `color-text-primary` | "Customer guide", "Profile", "Account & security" |
+| Body | 17 (was 15) | 400 | 24 | `color-text-primary` | menu rows, article card titles |
+| Caption | 14 (was 12) | 400 | 20 | `color-text-secondary` | tab-bar labels, "Member tier", "Available points" |
+
+**D-128 (proposed, lecturer review 09/12/2026: "a UI convention, at least about 18 px").** The mother's app (`tci.css`) uses the sizes above: body 17 px and **nothing under 14 px**, every former 10 – 13 px text is 14 px. The clinical web (`staff.css`) keeps its desktop sizes but **nothing under 13 px**. Checked by `tests/integration/test_lecturer_review_1209.py`. The lecturer's 18 px was weighed against a 390 px phone: 17 px body with 19 px titles keeps forms on one line; the team can raise the body to 18 px later in one place.
 
 The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `color-primary`; it is used only for brand subtitles.
 
@@ -88,6 +90,8 @@ Two card styles: **floating card** (white, `shadow-card`, no border) on a `color
 | Small – secondary | transparent, `color-border` border | `color-text-primary`, 13/400 | 36 px | `radius-button` |
 | Disabled (any type) | `#EEEEEE` | `color-text-disabled` | as above | as above |
 | Text link | none | `color-primary`, not underlined, with `›` | — | — |
+
+**Tap targets (D-128, proposed):** a button or row the mother taps is at least 44 px high (48 px for a main action), and two tap targets are at least 8 px apart; on a screen that ends with two actions they are stacked, full width, 12 px apart (booking confirmation, the next steps after "Save metrics"). Status colours are fixed: green = Normal / done, red = outside the threshold or urgent, amber = waiting, grey = not assessed.
 
 **Fixed CTAs** — each action always uses the same label:
 
@@ -1038,6 +1042,56 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group D (proposed D-124) | Demo data was reset at {time} when the server started; reports sent before that are gone. | Dữ liệu demo được đặt lại lúc {time}, khi máy chủ khởi động; các báo cáo gửi trước thời điểm này không còn. |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
 
+| Lecturer review 09/12 (proposed D-125) | Take case | Nhận ca |
+| Lecturer review 09/12 (proposed D-125) | Taken by: {name} | Người nhận ca: {name} |
+| Lecturer review 09/12 (proposed D-125) | Nobody has taken this case yet | Chưa có y tá nhận ca này |
+| Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view this case. | Bạn không trong ca trực: chỉ được xem ca này. |
+| Lecturer review 09/12 (proposed D-125) | Another nurse answers for this case: you can only view it. | Ca này đã có y tá khác nhận và chịu trách nhiệm: bạn chỉ được xem. |
+| Lecturer review 09/12 (proposed D-125) | Assign to | Giao cho |
+| Lecturer review 09/12 (proposed D-125) | Assign | Giao ca |
+| Lecturer review 09/12 (proposed D-125) | My cases and free cases | Ca của tôi và ca chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | Whole ward | Toàn khoa |
+| Lecturer review 09/12 (proposed D-125) | Level | Mức độ |
+| Lecturer review 09/12 (proposed D-125) | Taken by | Người nhận |
+| Lecturer review 09/12 (proposed D-125) | Me | Tôi |
+| Lecturer review 09/12 (proposed D-125) | Free | Chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | Urgent | Khẩn |
+| Lecturer review 09/12 (proposed D-125) | High | Cao |
+| Lecturer review 09/12 (proposed D-125) | Routine | Thường |
+| Lecturer review 09/12 (proposed D-125) | Head nurse: {name} | Điều dưỡng trưởng: {name} |
+| Lecturer review 09/12 (proposed D-125) | On shift | Đang trực |
+| Lecturer review 09/12 (proposed D-125) | Off shift | Ngoài ca trực |
+| Lecturer review 09/12 (proposed D-125) | {n} urgent cases are waiting for you | {n} ca khẩn đang chờ bác sĩ xử lý |
+| Lecturer review 09/12 (proposed D-125) | {n} urgent cases nobody has taken | {n} ca khẩn chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | {n} high-level cases nobody has taken | {n} ca mức cao chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | {n} cases not taken within {m} min: assign them | {n} ca quá {m} phút chưa ai nhận: hãy giao ca |
+| Lecturer review 09/12 (proposed D-125) | Open now | Xem ngay |
+| Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view cases | Bạn không trong ca trực: chỉ được xem ca |
+| Lecturer review 09/12 (proposed D-125) | Another nurse has taken this case | Ca này đã có y tá khác nhận |
+| Lecturer review 09/12 (proposed D-125) | Only the head nurse can assign a case | Chỉ điều dưỡng trưởng được giao ca |
+| Lecturer review 09/12 (proposed D-125) | Choose a nurse who is on shift | Hãy chọn một y tá đang trực |
+| Lecturer review 09/12 (proposed D-127) | Your own entries let you and your doctor follow how you are between visits. The app does not judge them against a threshold and does not send them to a nurse. | Chỉ số mẹ tự nhập giúp mẹ và bác sĩ theo dõi sức khỏe giữa các lần khám. App không xét ngưỡng cho các chỉ số này và không gửi cho y tá. |
+| Lecturer review 09/12 (proposed D-127) | What next? | Mẹ có thể làm tiếp: |
+| Lecturer review 09/12 (proposed D-127) | I feel unwell: report a symptom | Mẹ thấy không khỏe: báo triệu chứng |
+| Lecturer review 09/12 (proposed D-127) | Ask the assistant | Hỏi trợ lý AI |
+| Lecturer review 09/12 (proposed D-127) | Book a visit | Đặt lịch khám |
+| Lecturer review 09/12 (proposed D-127) | Green: within the threshold | Xanh: trong ngưỡng |
+| Lecturer review 09/12 (proposed D-127) | Red: outside the threshold, your doctor needs to know | Đỏ: ngoài ngưỡng, bác sĩ cần biết |
+| Lecturer review 09/12 (proposed D-127) | Grey: not assessed | Xám: chưa đánh giá |
+| Lecturer review 09/12 (proposed D-127) | {delta} kg since your previous entry ({date}) | {delta} kg so với lần mẹ nhập trước ({date}) |
+| Lecturer review 09/12 (proposed D-127) | {delta} kg since your visit ({date}) | {delta} kg so với lần khám ({date}) |
+| Lecturer review 09/12 (proposed D-127) | Your own entries are for following your trend: no threshold is applied. If your weight changes quickly or your face or hands swell suddenly, report a symptom. | Chỉ số tự nhập dùng để mẹ theo dõi xu hướng, không xét ngưỡng. Nếu cân nặng thay đổi nhanh hoặc mặt, tay bỗng sưng phù, mẹ hãy báo triệu chứng. |
+| Lecturer review 09/12 (proposed D-129) | Routine pregnancy check-up | Mốc khám thai định kỳ |
+| Lecturer review 09/12 (proposed D-129) | Week {n} check-up | Khám thai tuần {n} |
+| Lecturer review 09/12 (proposed D-129) | this week | ngay tuần này |
+| Lecturer review 09/12 (proposed D-129) | in {n} weeks | còn {n} tuần |
+| Lecturer review 09/12 (proposed D-129) | Suggested from the {source}; your doctor may set another date. | Gợi ý theo {source}; bác sĩ có thể hẹn mẹ ngày khác. |
+| Lecturer review 09/12 (proposed D-129) | WHO 2016 antenatal care model | khuyến nghị khám thai của WHO (2016) |
+| Lecturer review 09/12 (proposed D-129) | Book this check-up | Đặt lịch khám mốc này |
+| Lecturer review 09/12 (proposed D-129) | How are you this week? | Tuần này mẹ thấy thế nào? |
+| Lecturer review 09/12 (proposed D-129) | You have not entered your weight this week. | Tuần này mẹ chưa nhập cân nặng. |
+| Lecturer review 09/12 (proposed D-129) | Enter my weight | Nhập cân nặng |
+| Lecturer review 09/12 (proposed D-129) | Something feels wrong: report a symptom | Có điều bất thường: báo triệu chứng |
 
 ## Proposed S-106 labels
 

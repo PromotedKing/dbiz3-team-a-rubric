@@ -122,3 +122,10 @@ Note: the frame "[Empty state] No visit results yet." is a state and is describe
 - [x] All five states are filled in, or marked "not applicable"/`[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-127 — next steps and colours (18/12/2026)
+
+Lecturer review of 09/12/2026; spec-HLT BR-008.
+- After "Save metrics" (`?saved=1`): a card with "Metrics saved", what self-entered values are for, and four stacked buttons — "View metric history", "I feel unwell: report a symptom", "Ask the assistant", "Book a visit".
+- Visit results: a green (Normal) or red (Above / Below threshold) bar and value colour, and a key under the card.
+- Weight: "+x kg since your previous entry (date)" and "+x kg since your visit (date)"; a note under the self-tracked card says no threshold is applied and when to report a symptom.

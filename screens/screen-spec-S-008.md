@@ -152,3 +152,9 @@ Position the greeting slightly above the date block and let it enter with a shor
 When no upcoming appointment exists, show the existing card surface with a calendar icon, “Chưa có lịch khám sắp tới”, latest VISIT date and calculated week or “Mẹ chưa có lần khám nào. Lịch và lịch sử khám sẽ hiện ở đây.”. Add the full-width green outline handoff “Đặt lịch khám ↗” with accessible label “Đặt lịch khám, mở ứng dụng TCI”, and the small link “Xem lịch khám ›” to S-106. Expired and cancelled appointments are treated as no upcoming appointment.
 
 Hải Anh selected preserving the populated card height and allowing a taller empty card. Both use the existing card radius, shadow and spacing. The populated card has no booking button. This proposal supersedes the earlier no-Home-booking description only for the empty state.
+
+## Proposed D-129 — routine visit and weekly check (18/12/2026)
+
+Lecturer review of 09/12/2026; spec-APT BR-005.
+- Card **"Routine pregnancy check-up"**: "Week {n} check-up · in {n} weeks", its source (WHO 2016 model, placeholder until the hospital's schedule), "Book this check-up". Hidden when the next appointment already reaches that week or after the due date.
+- Card **"How are you this week?"** when no weight was entered for 7 days: "Enter my weight", "Something feels wrong: report a symptom".

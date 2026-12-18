@@ -5,10 +5,12 @@
 <h1 class="t-title">Đặt lịch khám</h1>
 <div class="card bd"><strong>{{ account.full_name }} · Tôi</strong><p>{{ account.date_of_birth | dmy }} · {{ _(account.sex) }}</p></div>
 <form action="/tci/booking" method="post" class="bl">
-  <div class="fld"><label for="facility">Cơ sở khám</label><select class="inp" id="facility" name="facility"><option>{{ facility }}</option></select></div>
-  <div class="fld"><label for="mode">Hình thức chọn</label><select class="inp" id="mode" name="mode"><option value="doctor">Theo bác sĩ</option><option value="specialty"{% if form.get("mode") == "specialty" %} selected{% endif %}>Theo chuyên khoa</option></select></div>
-  <div class="fld"><label for="doctor">Bác sĩ</label><select class="inp" id="doctor" name="doctor">{% for doctor in doctors %}<option value="{{ doctor.staff_id }}"{% if form.get("doctor") == doctor.staff_id %} selected{% endif %}>{{ doctor.full_name }}</option>{% endfor %}</select>{{ err("doctor") }}</div>
-  <div class="fld"><label for="specialty">Chuyên khoa · 07:00–20:00</label><select class="inp" id="specialty" name="specialty"><option>{{ specialty }}</option></select></div>
+  {#- Lecturer review 09/12 (D-126, proposed): opened from Mẹ & Bé, the place and the specialty are fixed (Obstetrics);
+      the mother only picks the obstetrician — no "by doctor / by specialty" step -#}
+  <div class="card fixed-pick" data-fixed-specialty><p><span class="t-cap">Cơ sở khám</span><br><strong>{{ facility }}</strong></p>
+    <p><span class="t-cap">Chuyên khoa</span><br><strong>{{ specialty }}</strong> · 07:00–20:00</p></div>
+  <input type="hidden" name="facility" value="{{ facility }}"><input type="hidden" name="specialty" value="{{ specialty }}">
+  <div class="fld"><label for="doctor">Bác sĩ sản khoa</label><select class="inp" id="doctor" name="doctor"><option value="">Bác sĩ sản khoa bất kỳ</option>{% for doctor in doctors %}<option value="{{ doctor.staff_id }}"{% if form.get("doctor") == doctor.staff_id %} selected{% endif %}>{{ doctor.full_name }}</option>{% endfor %}</select>{{ err("doctor") }}</div>
   <div class="fld"><label for="reason">Lý do khám</label><textarea class="inp" id="reason" name="reason" required maxlength="200">{{ form.get("reason", "") }}</textarea>{{ err("reason") }}</div>
   <div class="grid2"><div class="fld"><label for="day">Ngày khám</label><input class="inp" type="date" id="day" name="day" min="{{ today }}" value="{{ form.get('day', '') }}" required>{{ err("day") }}</div>
   <div class="fld"><label for="time">Giờ khám</label><input class="inp" type="time" id="time" name="time" min="07:00" max="20:00" step="1800" value="{{ form.get('time', '') }}" required>{{ err("time") }}</div></div>

@@ -48,6 +48,26 @@
 </a>
 
 {% include "_requested_visit.html" %}
+{#- D-129 (proposed, lecturer review 09/12): the next routine visit comes from her week, with its source (Pending SME) -#}
+{% if routine_visit and days_left >= 0 %}
+<section class="card bl routine-visit" style="padding:14px 16px" data-routine-visit="{{ routine_visit.week }}">
+  <p class="t-cap">{{ _("Routine pregnancy check-up") }}</p>
+  <p class="t-body b">{{ _("Week {n} check-up", n=routine_visit.week) }} · {{ _("this week") if routine_visit.weeks_left == 0 else _("in {n} weeks", n=routine_visit.weeks_left) }}</p>
+  <p class="t-cap">{{ _("Suggested from the {source}; your doctor may set another date.", source=_(routine_visit.source)) }}</p>
+  <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book this check-up") }}</a>
+</section>
+{% endif %}
+{#- D-129: a short weekly check — has she weighed herself, does anything feel wrong -#}
+{% if not weighed and days_left >= 0 %}
+<section class="card bl weekly-check" style="padding:14px 16px" data-weekly-check>
+  <p class="t-body b">{{ _("How are you this week?") }}</p>
+  <p class="t-cap">{{ _("You have not entered your weight this week.") }}</p>
+  <div class="stack-actions">
+    <a class="btn o full" href="/m/{{ user.user_id }}/self-tracked">{{ _("Enter my weight") }}</a>
+    <a class="btn o full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Something feels wrong: report a symptom") }}</a>
+  </div>
+</section>
+{% endif %}
 {% if appointment %}
 <a href="/m/{{ user.user_id }}/appointments" class="card lnk" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px" data-appointment>
   <div><p class="t-cap">{{ _("Next appointment") }}</p><p class="t-body b">{{ _(appointment.long_day) }}, {{ appointment.at }}</p></div>

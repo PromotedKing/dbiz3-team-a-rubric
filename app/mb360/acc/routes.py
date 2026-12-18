@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .. import appointment_demo, clock, persona, tci_booking, tci_feed, ui, webguard
+from .. import appointment_demo, clock, persona, tci_booking, tci_feed, ui, visit_plan, webguard
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
 from ..hlt import dashboard
@@ -159,11 +159,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 last_visit_week = gestational_week(edd, date.fromisoformat(health["visit_date"]))
             except ValueError:
                 pass
+        appointment = tci_feed.next_appointment(conn, user_id, clock.now())
+        routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week))   # D-129
         return page(request, "home.html", user=user, given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
+                    routine_visit=routine, weighed=visit_plan.weighed_recently(conn, user_id, clock.now()),
                     week=week, week_day=weeks.day_of_week(edd, today), edd=profile["edd"], days_left=(edd - today).days,
                     progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
                     flags=[m for m in GROUP2 if m in {f["metric"] for f in flags}], handling=handling, unread_count=ui.unread(user_id),
-                    appointment=tci_feed.next_appointment(conn, user_id, clock.now()), latest_notice=notices.home_notice(conn, user_id),
+                    appointment=appointment, latest_notice=notices.home_notice(conn, user_id),
                     requested_visits=notices.requested_visits(conn, user_id, clock.now()),
                     diary_today=conn.execute("SELECT 1 FROM DIARY_ENTRY WHERE user_id = ? AND entry_date = ?",
                                              (user_id, today.isoformat())).fetchone() is not None,

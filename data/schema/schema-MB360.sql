@@ -12,10 +12,12 @@ CREATE TABLE STAFF (
     role TEXT NOT NULL CHECK (role IN ('Nurse', 'Doctor')),  -- ENUM (Nurse / Doctor)
     login_account VARCHAR(100) NOT NULL CHECK (length(login_account) <= 100),  -- VARCHAR(100) — provisional (CLI §10 Q11)
     availability TEXT CHECK (availability IN ('Available', 'Away')),  -- ENUM (Available / Away) — doctors only, default Available
-    on_duty INTEGER CHECK (on_duty IN (0, 1)),  -- BOOLEAN — doctors only, default false
+    on_duty INTEGER NOT NULL CHECK (on_duty IN (0, 1)),  -- BOOLEAN — doctor: the doctor on duty (D-97); nurse: on today's shift (D-125)
+    is_head_nurse INTEGER NOT NULL DEFAULT 0 CHECK (is_head_nurse IN (0, 1)),  -- BOOLEAN — nurses only (D-125, proposed)
     PRIMARY KEY (staff_id),
     UNIQUE (login_account),
-    CONSTRAINT ck_staff_doctor_fields CHECK ((role = 'Doctor') = (availability IS NOT NULL AND on_duty IS NOT NULL))  -- CLI §6 Staff (D-97); DM-40
+    CONSTRAINT ck_staff_doctor_fields CHECK ((role = 'Doctor') = (availability IS NOT NULL)),  -- CLI §6 Staff (D-97); DM-40
+    CONSTRAINT ck_staff_head_nurse CHECK (is_head_nurse = 0 OR role = 'Nurse')  -- CLI §6 Staff (D-125, proposed)
 );
 
 CREATE TABLE THRESHOLD_RULE (
@@ -290,6 +292,8 @@ CREATE TABLE CARE_CASE (
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
     closed_at TEXT CHECK (closed_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
     closed_by TEXT CHECK (length(closed_by) = 36),  -- UUID
+    claimed_by TEXT CHECK (length(claimed_by) = 36),  -- UUID — the nurse who answers for the case (CLI BR-014, D-125 proposed)
+    claimed_at TEXT CHECK (claimed_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
     PRIMARY KEY (case_id),
     UNIQUE (metric_report_id),
     UNIQUE (chat_message_id),
@@ -298,6 +302,8 @@ CREATE TABLE CARE_CASE (
     FOREIGN KEY (chat_message_id) REFERENCES CHAT_MESSAGE (message_id),
     FOREIGN KEY (assigned_doctor_id) REFERENCES STAFF (staff_id),
     FOREIGN KEY (closed_by) REFERENCES STAFF (staff_id),
+    FOREIGN KEY (claimed_by) REFERENCES STAFF (staff_id),
+    CONSTRAINT ck_case_claimed CHECK ((claimed_by IS NULL) = (claimed_at IS NULL)),  -- CLI BR-014 (D-125, proposed)
     CONSTRAINT ck_case_one_origin CHECK ((metric_report_id IS NULL) <> (chat_message_id IS NULL)),  -- ALR §6 Case
     CONSTRAINT ck_case_chatbot_origin CHECK ((case_source = 'Chatbot') = (chat_message_id IS NOT NULL)),  -- ALR §6 Case; D-41
     CONSTRAINT ck_case_closed CHECK ((status = 'Resolved') = (closed_at IS NOT NULL) AND (closed_at IS NULL) = (closed_by IS NULL)),  -- ALR §6 Case; DM-28

@@ -139,3 +139,10 @@ Note: the "Escalate to doctor: … Close case: …" box below the 3 buttons and 
 - [x] All states are filled in (including the Doctor role, escalated case, Chatbot case), or marked `[NEEDS CLARIFICATION]`.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-125 — taking and assigning a case (18/12/2026)
+
+Lecturer review of 09/12/2026; spec-CLI BR-014, BR-015.
+- **"Take case"** replaces "Mark as viewed" (primary button). Under the report: "Taken by: {name} · time" or "Nobody has taken this case yet".
+- A nurse off shift, or a nurse other than the holder, sees the case read-only with the reason ("You are not on shift…", "Another nurse answers for this case…"); no action buttons.
+- Head nurse only: **"Assign to [nurse on shift ▾] [Assign]"** above the actions.

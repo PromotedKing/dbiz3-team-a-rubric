@@ -8,6 +8,7 @@ from tests.cli_helpers import NOW, reply
 
 
 def case_order(page: str, staff: str) -> list[str]:
+    page = page.split("<main>", 1)[1]           # the urgent banner above <main> links the same cases (BR-016, D-125)
     return re.findall(rf'href="/staff/{staff}/cases/([0-9a-f-]{{36}})"', page)
 
 
@@ -41,7 +42,7 @@ def test_nurse_can_switch_to_newest(client, db, staff_id, boundary_case):
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "sort": "Newest"}).text
     assert 'data-sort="Newest"' in page
-    rows = queue.list_cases(db, None, viewer=nurse, order=queue.NEWEST)
+    rows = queue.list_cases(db, None, viewer=nurse, order=queue.NEWEST, scope=queue.MINE)    # D-125 default
     assert [r["submitted_at"] for r in rows] == sorted((r["submitted_at"] for r in rows), reverse=True)
     assert case_order(page, nurse) == [r["case_id"] for r in rows]
     assert case_order(page, nurse)[0] != boundary_case            # a newer chatbot case outranks it here

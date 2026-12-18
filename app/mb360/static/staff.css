@@ -49,7 +49,7 @@ h1, .page-title { font-size: 18px; line-height: 24px; font-weight: 700; margin: 
 h2, .section-title { font-size: 18px; line-height: 24px; font-weight: 700; margin: 20px 0 8px; }
 .card h2 { margin-top: 0; }
 h3 { font-size: 15px; line-height: 20px; font-weight: 700; margin: 0 0 4px; }
-.caption { font-size: 12px; line-height: 16px; color: var(--color-text-secondary); }
+.caption { font-size: 13px; line-height: 16px; color: var(--color-text-secondary); }
 .tagline { color: var(--color-primary); }
 strong, b { font-weight: 700; }
 
@@ -92,7 +92,7 @@ strong, b { font-weight: 700; }
   box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.04), 0 -4px 12px rgba(0, 0, 0, 0.04);
 }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  font-size: 12px; line-height: 16px; color: var(--color-text-disabled); }
+  font-size: 13px; line-height: 16px; color: var(--color-text-disabled); }
 .tab svg { width: 24px; height: 24px; }
 .tab.active { color: var(--color-primary); }
 .tab.center { justify-content: flex-end; padding-bottom: 8px; color: var(--color-primary); }
@@ -160,7 +160,7 @@ a.card:active { background: #FAFAFA; }
 /* ---------- Tags ---------- */
 .tag {
   display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: var(--radius-tag);
-  font-size: 12px; line-height: 16px; font-weight: 700; white-space: nowrap; vertical-align: middle;
+  font-size: 13px; line-height: 16px; font-weight: 700; white-space: nowrap; vertical-align: middle;
   background: var(--status-unrated-bg); color: var(--status-unrated-fg);
 }
 .tag.normal { background: var(--status-normal-bg); color: var(--status-normal-fg); }
@@ -189,7 +189,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-color: var(--color-primary); flex: none; }
 .unit-input { display: flex; align-items: center; gap: 8px; }
 .unit-input input { flex: 1; }
-.error { display: block; color: var(--color-error); font-size: 12px; line-height: 16px; margin-top: 4px; font-weight: 400; }
+.error { display: block; color: var(--color-error); font-size: 13px; line-height: 16px; margin-top: 4px; font-weight: 400; }
 .has-error input, .has-error select, .has-error textarea { border-color: var(--color-error); }
 .mood-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .mood-row label { margin: 0; }
@@ -248,7 +248,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.4); }
 .tci-name { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--color-primary); }
 .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border: 1px solid var(--color-border);
-  border-radius: var(--radius-banner); background: var(--color-surface); color: var(--color-text-primary); font-size: 12px;
+  border-radius: var(--radius-banner); background: var(--color-surface); color: var(--color-text-primary); font-size: 13px;
   line-height: 16px; text-align: center; cursor: pointer; font-family: var(--font); }
 .tile .feature-icon { width: 56px; height: 56px; }
 .tile.featured { border-color: var(--color-primary); }
@@ -269,12 +269,12 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.4); }
 .staff-top .language-switch-button { min-height: 44px; padding: 0 10px; border: 1px solid var(--color-primary); border-radius: 8px; background: transparent; color: var(--color-primary); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .staff-top .language-switch-button:hover { background: var(--color-primary-soft); }
 .badge { display: inline-flex; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; align-items: center;
-  justify-content: center; background: var(--color-accent); color: #fff; font-size: 12px; font-weight: 700; }
+  justify-content: center; background: var(--color-accent); color: #fff; font-size: 13px; font-weight: 700; }
 .staff main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
 .staff .card { margin: 0 0 16px; }
 .staff .grid2 { gap: 16px; margin-bottom: 16px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; font-size: 12px; color: var(--color-text-secondary); font-weight: 700; padding: 10px 12px;
+th { text-align: left; font-size: 13px; color: var(--color-text-secondary); font-weight: 700; padding: 10px 12px;
   border-bottom: 1px solid var(--color-border); white-space: nowrap; }
 td { padding: 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
@@ -374,26 +374,26 @@ form.inline { display: inline; }
 .clinical-overview .kpi-mark{display:none}
 .clinical-overview .kpi-name{font-size:13px;line-height:20px;color:#53615A}
 .clinical-overview .kpi-num{font-size:32px;line-height:36px;letter-spacing:-.5px}
-.clinical-overview .kpi .caption{margin-top:auto;font-size:12px;line-height:18px}
+.clinical-overview .kpi .caption{margin-top:auto;font-size:13px;line-height:18px}
 .clinical-overview .kpi.alert{border-top:3px solid var(--status-alert-fg)}
 .clinical-overview .kpi.alert .kpi-num{color:var(--status-alert-fg)}
 .clinical-overview .panels{gap:20px;align-items:start;margin-bottom:20px}
 .clinical-overview .work-panels{grid-template-columns:minmax(0,2fr) minmax(240px,1fr)}
 .clinical-overview .panel{padding:20px;margin-bottom:0;min-width:0}
 .clinical-overview .panel h2{font-size:17px;line-height:24px}
-.clinical-overview .panel>.caption{font-size:12px;line-height:18px;margin:6px 0 16px}
+.clinical-overview .panel>.caption{font-size:13px;line-height:18px;margin:6px 0 16px}
 .clinical-overview .sec-head{align-items:center;flex-wrap:wrap;gap:8px}
 .clinical-overview .sec-head .link{font-size:13px;color:var(--overview-green)}
 .clinical-overview .next-grid{gap:12px;margin-top:14px}
 .clinical-overview .kcard{gap:8px;padding:14px;border-radius:10px;box-shadow:none;min-width:0}
 .clinical-overview .kcard.above{border-left-width:3px}
 .clinical-overview .kname{font-size:15px;line-height:21px}
-.clinical-overview .kcard>.caption{font-size:12px;line-height:18px;margin:0}
+.clinical-overview .kcard>.caption{font-size:13px;line-height:18px;margin:0}
 .clinical-overview .kline{font-size:14px;line-height:21px;align-items:flex-start;overflow-wrap:anywhere}
 .clinical-overview .kline b{font-weight:400}
-.clinical-overview .kline .tag{font-size:11px}
-.clinical-overview .kfoot{margin-top:auto;padding-top:10px;border-top:1px solid #EDF0EE;align-items:flex-start;flex-wrap:wrap;font-size:12px;line-height:18px;color:#53615A}
-.clinical-overview .kfoot .caption{white-space:normal;font-size:12px;line-height:18px}
+.clinical-overview .kline .tag{font-size:13px}
+.clinical-overview .kfoot{margin-top:auto;padding-top:10px;border-top:1px solid #EDF0EE;align-items:flex-start;flex-wrap:wrap;font-size:13px;line-height:18px;color:#53615A}
+.clinical-overview .kfoot .caption{white-space:normal;font-size:13px;line-height:18px}
 .clinical-overview .bar-row{grid-template-columns:minmax(145px,1.4fr) minmax(50px,1fr) 28px;gap:12px;padding:12px 0;border-radius:0;border-bottom:1px solid #F0F2F1;font-size:13px;line-height:20px}
 .clinical-overview .bar-row:last-child{border-bottom:0}
 .clinical-overview .bar{height:6px;background:#EDF1EE}
@@ -415,7 +415,7 @@ form.inline { display: inline; }
 .clinical-overview .caption{color:#65716B}
 .clinical-overview .dash-head{margin-bottom:20px}
 .clinical-overview .filters{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(210px,1fr) minmax(200px,1fr) auto auto;gap:16px;align-items:end;margin-bottom:16px}
-.clinical-overview .filters .inline-label{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px;line-height:18px}
+.clinical-overview .filters .inline-label{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:18px}
 .clinical-overview .filters input,.clinical-overview .filters select{width:100%;min-width:0;min-height:42px;height:42px;padding:10px 12px}
 .clinical-overview .filters select{padding-right:34px}
 .clinical-overview .filters .btn{height:42px;white-space:nowrap}
@@ -449,9 +449,9 @@ form.inline { display: inline; }
 .board-page .col header{min-height:100px;padding-bottom:12px;border-bottom:1px solid #D8E2DB}
 .board-page .col-title{gap:8px;align-items:flex-start;margin:6px 0 8px}
 .board-page .col-title h2{font-size:16px;line-height:23px}
-.board-page .count{min-width:26px;height:26px;font-size:12px;background:#fff;color:#3B5145;border:1px solid #D7E1DA;flex:none}
-.board-page .col header>.caption{font-size:10px;letter-spacing:.8px;font-weight:700}
-.board-page .col header p.caption{font-size:12px;line-height:18px;margin:0}
+.board-page .count{min-width:26px;height:26px;font-size:13px;background:#fff;color:#3B5145;border:1px solid #D7E1DA;flex:none}
+.board-page .col header>.caption{font-size:13px;letter-spacing:.8px;font-weight:700}
+.board-page .col header p.caption{font-size:13px;line-height:18px;margin:0}
 .board-page .clinical-overview .kcard{background:#fff;padding:14px;gap:8px;border-color:#DCE3DF}
 .board-page .kline{flex-direction:column;align-items:flex-start}
 .board-page .kfoot{flex-direction:column;gap:4px}
@@ -464,7 +464,7 @@ form.inline { display: inline; }
 .cases-page .chips>form[data-sort] select{height:36px;margin:0;padding:0 32px 0 12px;font-size:13px;border-radius:8px;border-color:#DCE3DF;width:auto}
 .cases-page .table-wrap{padding:0!important;border-radius:12px;overflow-x:auto}
 .cases-page table{table-layout:fixed;min-width:1180px;width:100%;font-size:13px;line-height:20px}
-.cases-page th{padding:14px 16px;background:#F5F8F6;color:#58665E;font-size:12px;line-height:18px}
+.cases-page th{padding:14px 16px;background:#F5F8F6;color:#58665E;font-size:13px;line-height:18px}
 .cases-page td{padding:16px;vertical-align:top;border-color:#E7ECE9;overflow-wrap:anywhere}
 .cases-page th:nth-child(1){width:11%}
 .cases-page th:nth-child(2){width:6%}
@@ -477,8 +477,8 @@ form.inline { display: inline; }
 .cases-page th:nth-child(9){width:10%}
 .cases-page td:nth-child(2){white-space:nowrap}
 .cases-page td:last-child{padding-left:8px;padding-right:8px}
-.cases-page td:last-child .link{font-size:12px;white-space:nowrap;color:#24704B}
-.cases-page td .tag{height:auto;min-height:22px;font-size:11px;line-height:16px;padding:3px 8px;white-space:normal;margin-top:4px}
+.cases-page td:last-child .link{font-size:13px;white-space:nowrap;color:#24704B}
+.cases-page td .tag{height:auto;min-height:22px;font-size:13px;line-height:16px;padding:3px 8px;white-space:normal;margin-top:4px}
 .cases-page td .tag.status{margin-top:0;background:#EFF3F0;color:#52675A}
 .cases-page td .tag.status.done{background:#E6F1EA;color:#24704B}
 .cases-page tbody tr:hover{background:#FAFCFA}
@@ -546,7 +546,7 @@ form.inline { display: inline; }
 .kcard .ktop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .kcard .kname { font-size: 16px; font-weight: 700; }
 .kcard .kline { font-size: 15px; }
-.kcard .kowner { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.kcard .kowner { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 13px; font-weight: 700; }
 .kcard.s-new .kowner, .kcard.s-seen .kowner { background: var(--nurse-bg); color: var(--nurse-fg); }
 .kcard.s-esc .kowner { background: var(--doctor-bg); color: var(--doctor-fg); }
 .kcard .kowner:empty { display: none; }
@@ -579,7 +579,7 @@ form.inline { display: inline; }
 .clinical-overview .bar .fl-doctor { background: var(--doctor-strip); }
 .clinical-overview .bar .fl-chatbot { background: #9AA5B1; }
 .clinical-overview .bar { height: 8px; }
-.color-key { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 12px 0 0; font-size: 12px; line-height: 18px; color: #53615A; }
+.color-key { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 12px 0 0; font-size: 13px; line-height: 18px; color: #53615A; }
 .color-key li { display: flex; align-items: center; gap: 6px; }
 .color-key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .color-key .k-red { background: var(--urgent-strip); } .color-key .k-amber { background: var(--nurse-strip); }
@@ -630,3 +630,20 @@ form.inline { display: inline; }
 /* a one-line pill looks centred by itself; a pill that wraps to two lines keeps its text left-aligned, 10px from the
    edge, and its corners a little less round (15px instead of a full half-height) */
 .cases-page td.source-cell .tag.flag,.cases-page td .tag.status{text-align:left;justify-content:flex-start;padding:3px 10px;border-radius:15px}
+
+/* D-125 (proposed, lecturer review 09/12): urgent cases pushed on every page (BR-016), levels, shift, owner */
+.urgent-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px;padding:12px 16px;border-radius:10px;border:2px solid #C62828;background:#FDECEA;color:#7F1D1D;font-size:15px}
+.urgent-banner.level-high{border-color:#E65100;background:#FFF3E0;color:#7A3A00}
+.urgent-banner ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none}
+.urgent-banner .btn{margin-left:auto}
+.tag.level{font-weight:700}
+.tag.level-urgent{background:#C62828;color:#fff}
+.tag.level-high{background:#FFE0B2;color:#7A3A00}
+.tag.level-routine{background:#ECEFF1;color:#37474F}
+.shift{font-size:13px;font-weight:600;color:#1B5E20}
+.shift.off{color:#8D6E63}
+.chips.scope{display:inline-flex;gap:6px;margin-left:8px}
+.owner{margin:8px 0 4px}
+.urgent-banner .link{color:inherit;text-decoration:underline;font-weight:600}
+.assign{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px}
+.assign .inline-label{display:flex;align-items:center;gap:8px;white-space:nowrap}

@@ -78,7 +78,7 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
 
     conn.execute(tci_feed.DDL)
     conn.execute("""INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty)
-                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, NULL)""",
+                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 1)""",
                  (DOCTOR, NURSE))
     conn.execute("""INSERT INTO USER_ACCOUNT (user_id, tci_account_ref, full_name, phone, date_of_birth, sex, record_code, role)
                     VALUES (?, ?, 'Nguyễn Thị Mai', '0912000678', '1996-04-12', 'Female', 'TC-00200', 'Mother')""", (USER, TCI_REF))
@@ -138,6 +138,8 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
 
     def history(cid, status, when, staff, role) -> None:
         conn.execute("INSERT INTO CASE_STATUS_HISTORY (case_id, status, changed_at, changed_by, role) VALUES (?, ?, ?, ?, ?)", (cid, status, when, staff, role))
+        if role == "Nurse":     # CLI BR-014 (D-125, proposed): the first nurse who handles the case answers for it
+            conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ? AND claimed_by IS NULL", (staff, when, cid))
 
     def respond(key, cid, staff, role, text, when) -> None:
         conn.execute("INSERT INTO STAFF_RESPONSE (response_id, case_id, responder_id, responder_role, template_id, custom_text, sent_at) VALUES (?, ?, ?, ?, NULL, ?, ?)",

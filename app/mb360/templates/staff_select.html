@@ -9,7 +9,7 @@
         {% for s in staff_rows %}
         {# display_name(): hide the generated length-test padding of the boundary nurse (T-06). #}
         {% set name = display_name(s.full_name) %}
-        <option value="{{ s.staff_id }}">{{ _("Nurse: {name}", name=name) if s.role == "Nurse" else _("Dr. {name}", name=name) }}</option>
+        <option value="{{ s.staff_id }}">{{ (_("Head nurse: {name}", name=name) if s.is_head_nurse else _("Nurse: {name}", name=name)) if s.role == "Nurse" else _("Dr. {name}", name=name) }}{% if s.role == "Nurse" %} · {{ _("On shift") if s.on_duty else _("Off shift") }}{% endif %}</option>
         {% endfor %}
       </select>
     </label>

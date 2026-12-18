@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
   <link rel="stylesheet" href="/static/staff.css">
+  {#- BR-016 (D-125, proposed): list pages reload every minute, so a new urgent case reaches the banner without a click -#}
+  {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications'] %}<meta http-equiv="refresh" content="60">{% endif %}
 </head>
 <body class="staff{% if nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'metrics'] %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' %} cases-page{% endif %}">
   <header class="staff-top">
@@ -16,7 +18,7 @@
       {#- S-059 bell: the doctor keeps it — cases escalated to him (S-061D #4, D-109); the nurse has none (D-105) -#}
       {% if badge is not none and me.role == "Doctor" %}<a class="bell{% if nav | default('') == 'notifications' %} on{% endif %}" href="/staff/{{ me.staff_id }}/notifications" title="{{ _('Notifications') }}" aria-label="{{ _('Notifications') }}">{{ icon.bell() }} <span class="badge{% if not badge %} zero{% endif %}">{{ badge }}</span></a>{% endif %}
       <span class="avatar">{{ initials(me.full_name | display_name) }}</span>
-      <span>{{ _("Nurse: {name}", name=me.full_name | display_name) if me.role == "Nurse" else _("Dr. {name}", name=me.full_name | display_name) }}<br>
+      <span>{{ (_("Head nurse: {name}", name=me.full_name | display_name) if me.is_head_nurse else _("Nurse: {name}", name=me.full_name | display_name)) if me.role == "Nurse" else _("Dr. {name}", name=me.full_name | display_name) }}{% if me.role == "Nurse" %} · <span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{{ _("On shift") if me.on_duty else _("Off shift") }}</span>{% endif %}<br>
         <a href="/staff" class="caption">{{ _("change") }}</a></span>
     </span>
     {% endif %}
@@ -29,6 +31,20 @@
     <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}>{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none %} <span data-home-count>({{ badge }})</span>{% endif %}</a>
     <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}>{{ _("Measures") }}</a>
   </nav>
+  {% endif %}
+  {% if urgent %}
+  {#- BR-016 (D-125, proposed): urgent cases are pushed, by level, on every page — the nurse does not have to look for them -#}
+  <div class="urgent-banner{% if urgent.urgent %} level-urgent{% else %} level-high{% endif %}" aria-live="assertive" data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}">
+    {% if urgent.role == "Doctor" %}
+    <strong>{{ _("{n} urgent cases are waiting for you", n=urgent.urgent | length) }}</strong>
+    {% else %}
+    {% if urgent.urgent %}<strong>{{ _("{n} urgent cases nobody has taken", n=urgent.urgent | length) }}</strong>{% endif %}
+    {% if urgent.high %}<span>{{ _("{n} high-level cases nobody has taken", n=urgent.high | length) }}</span>{% endif %}
+    {% if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken within {m} min: assign them", n=urgent.unowned_late | length, m=response_target) }}</span>{% endif %}
+    {% endif %}
+    <ul>{% for r in (urgent.urgent + urgent.high)[:3] %}<li><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }} · {{ r.level | t }} · {% if r.waiting is not none %}{{ _("{m} min", m=r.waiting) if r.waiting < 60 else _("{h} h {m} min", h=r.waiting // 60, m=r.waiting % 60) }}{% endif %}</a></li>{% endfor %}</ul>
+    <a class="btn sm" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' %}&amp;scope=mine{% endif %}">{{ _("Open now") }}</a>
+  </div>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
 </body>

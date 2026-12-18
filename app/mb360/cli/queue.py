@@ -46,6 +46,17 @@ def priority_rank(row: dict) -> int:
     return 2
 
 
+URGENT, HIGH, ROUTINE = "Urgent", "High", "Routine"
+
+
+def level_of(row: dict) -> str:
+    """BR-016 (D-125, proposed): three levels the whole clinical web shows the same way — "Urgent" (an alarm symptom,
+    the chatbot's danger flag or a severe-range value), "High" (above / below threshold, not yet handled), "Routine"."""
+    if row["alarm"]:
+        return URGENT
+    return HIGH if row["label"] in thresholds.FLAGGED else ROUTINE
+
+
 def is_priority(row: dict) -> bool:
     return priority_rank(row) < 2
 
@@ -69,14 +80,19 @@ def responsible(conn: sqlite3.Connection, user_id: str, today: date) -> dict | N
     return {"staff_id": row["staff_id"], "name": row["full_name"], "availability": row["availability"]}
 
 
+MINE, EVERYONE = "mine", "all"     # BR-014 (D-125, proposed): a nurse's list hides the cases another nurse has taken
+
+
 def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str | None = None,
-               order: str = NEWEST) -> list[dict]:
-    """`viewer` applies BR-010 (D-96, proposed); left out, nothing is filtered. `order`: "Newest" or "Priority" (D-104)."""
+               order: str = NEWEST, scope: str = EVERYONE) -> list[dict]:
+    """`viewer` applies BR-010 (D-96, proposed); left out, nothing is filtered. `order`: "Newest" or "Priority" (D-104).
+    `scope` "mine" (BR-014, D-125): leave out the cases another nurse has taken — the nurse sees hers and the free ones."""
     rows = conn.execute(
         """SELECT c.case_id, c.status, c.case_source, c.created_at, c.user_id, c.assigned_doctor_id, u.full_name, p.edd,
                   r.report_id, r.metric, r.submitted_at, h.value, h.unit, h.glucose_context, m.text AS question,
-                  m.text, m.is_risk, m.parsed_intent
+                  m.text, m.is_risk, m.parsed_intent, c.claimed_by, o.full_name AS owner
            FROM CARE_CASE c
+           LEFT JOIN STAFF o ON o.staff_id = c.claimed_by
            JOIN USER_ACCOUNT u ON u.user_id = c.user_id
            LEFT JOIN PREGNANCY_PROFILE p ON p.user_id = c.user_id
            LEFT JOIN METRIC_REPORT r ON r.report_id = c.metric_report_id
@@ -94,6 +110,8 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     result = []
     for row in rows:
         if mine is not None and row["user_id"] not in mine and not waits_for(conn, row["case_id"], viewer, at):   # BR-010
+            continue
+        if scope == MINE and row["claimed_by"] not in (None, viewer):                                         # BR-014
             continue
         if row["case_source"] == "Chatbot":
             content, value, label = row["question"], None, thresholds.NOT_ASSESSED
@@ -115,7 +133,9 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger or severe,     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
             "waiting": waiting_minutes(row["submitted_at"] or row["created_at"], row["status"], at),
             "overdue": row["status"] != "Resolved" and actions.overdue(conn, row["case_id"], row["created_at"], at),   # D-122
+            "claimed_by": row["claimed_by"], "owner": row["owner"],                                               # BR-014
         })
+        result[-1]["level"] = level_of(result[-1])
         if me is not None and me["role"] == "Doctor":      # S-061D #14: whose mother, and is he here
             doc = responsible(conn, row["user_id"], today)
             result[-1]["responsible"] = doc
@@ -135,3 +155,19 @@ def doctor_badge(conn: sqlite3.Connection, staff_id: str) -> int:
     at = now()
     ids = [r[0] for r in conn.execute("SELECT case_id FROM CARE_CASE WHERE status = 'Escalated to doctor'")]
     return sum(1 for case_id in ids if waits_for(conn, case_id, staff_id, at))
+
+
+def urgent_summary(conn: sqlite3.Connection, me) -> dict | None:
+    """BR-016 (D-125, proposed): what the banner on every clinical-web page pushes to this staff member, so an urgent case
+    is seen as soon as she opens the system, without looking for it. Nurse: open cases nobody has taken, by level.
+    Head nurse, also: cases nobody took within RESPONSE_TARGET_MIN, for her to assign (BR-015). Doctor: urgent cases
+    escalated and waiting for him. None when there is nothing to push."""
+    rows = [r for r in list_cases(conn, None, viewer=me["staff_id"], order=PRIORITY) if r["status"] != "Resolved"]
+    if me["role"] == "Doctor":
+        mine = [r for r in rows if r["status"] == "Escalated to doctor" and r["level"] == URGENT]
+        return {"role": "Doctor", "urgent": mine, "high": [], "unowned_late": []} if mine else None
+    free = [r for r in rows if r["claimed_by"] is None]
+    out = {"role": "Nurse", "urgent": [r for r in free if r["level"] == URGENT],
+           "high": [r for r in free if r["level"] == HIGH],
+           "unowned_late": [r for r in free if me["is_head_nurse"] and (r["waiting"] or 0) >= actions.RESPONSE_TARGET_MIN]}
+    return out if out["urgent"] or out["high"] or out["unowned_late"] else None

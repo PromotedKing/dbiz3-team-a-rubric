@@ -49,7 +49,7 @@ def test_doctor_guidance_form_copy(client, db, staff_id):
 def test_case_list_source_tags_and_one_flag_per_case(client, db, staff_id, user_id):
     _danger_case(db, user_id)
     nurse = staff_id("Trần Thị B")
-    rows = _rows(client.get(f"/staff/{nurse}/cases?status=All").text)
+    rows = _rows(client.get(f"/staff/{nurse}/cases?status=All&scope=all").text)   # whole ward (D-125)
     assert rows and all('<td class="source-cell">' in r for r in rows)
     danger = [r for r in rows if "data-danger" in r]
     alarm = [r for r in rows if "data-alarm" in r]
@@ -64,7 +64,7 @@ def test_alarm_flag_follows_the_alarm_list_for_every_case_source(client, db, sta
     """A row shows "Alarm symptoms" exactly when the queue marks an alarm symptom, whatever the source (team choice a)."""
     nurse = staff_id("Trần Thị B")
     expected = sum(1 for r in queue.list_cases(db) if r["alarm"] and not r["danger"])
-    rows = _rows(client.get(f"/staff/{nurse}/cases?status=All").text)
+    rows = _rows(client.get(f"/staff/{nurse}/cases?status=All&scope=all").text)   # whole ward (D-125)
     assert sum("data-alarm" in r for r in rows) == expected
 
 

@@ -10,9 +10,13 @@
 <form action="/tci/booking/confirm" method="post" class="bl">
   <input type="hidden" name="payload" value="{{ payload }}"><input type="hidden" name="signature" value="{{ signature }}">
   <h2 class="t-title">Cài đặt thông báo nhắc hẹn khám</h2>
-  <label><input type="checkbox" name="reminder_enabled" role="switch"> Bật nhắc hẹn</label>
+  {#- Lecturer review 09/12 (D-126): one large row to switch the reminder on, the two choices stacked with room between them -#}
+  <label class="toggle-row" for="reminder_enabled"><span>Bật nhắc hẹn</span><input type="checkbox" id="reminder_enabled" name="reminder_enabled" role="switch"></label>
   <div class="grid2"><div class="fld"><label for="reminder_day">Ngày nhắc</label><input class="inp" type="date" id="reminder_day" name="reminder_day" value="{{ reminder_day }}"></div>
   <div class="fld"><label for="reminder_time">Giờ nhắc</label><input class="inp" type="time" id="reminder_time" name="reminder_time" value="{{ reminder_time }}"></div></div>
-  <button class="btn full">Xác nhận đặt lịch</button>
+  <div class="stack-actions">
+    <button class="btn full">Xác nhận đặt lịch</button>
+    <a class="btn o full" href="/tci/booking" onclick="history.back();return false" data-edit-booking>Sửa thông tin</a>
+  </div>
 </form>
 {% endblock %}

@@ -9,7 +9,20 @@
 {% endblock %}
 {% block content %}
 {% if refreshed %}<div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Data updated.") }}</p></div>{% endif %}
-{% if saved %}<div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Metrics saved") }}</p></div>{% endif %}
+{% if saved %}
+{#- Lecturer review 09/12 (D-127, proposed): after saving, say what the entry is for and where to go next -#}
+<div class="card next-steps" data-next-steps>
+  <div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Metrics saved") }}</p></div>
+  <p class="t-body">{{ _("Your own entries let you and your doctor follow how you are between visits. The app does not judge them against a threshold and does not send them to a nurse.") }}</p>
+  <p class="t-body b">{{ _("What next?") }}</p>
+  <div class="stack-actions">
+    <a class="btn o full" href="/m/{{ user.user_id }}/history">{{ _("View metric history") }}</a>
+    <a class="btn o full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("I feel unwell: report a symptom") }}</a>
+    <a class="btn o full" href="/m/{{ user.user_id }}/chat">{{ _("Ask the assistant") }}</a>
+    <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book a visit") }}</a>
+  </div>
+</div>
+{% endif %}
 
 <div class="bl8">
   <div class="sec"><p class="t-title">{{ _("Latest visit results") }}</p><span class="tag src">{{ _("From visit") }}</span></div>
@@ -17,12 +30,14 @@
     {% if d.visit_date %}
       <p class="t-cap">{{ _("Visit date {date} · not editable", date=d.visit_date | dmy) }}</p>
       {% for r in d.visit_rows %}
-      <div class="kv">
+      {#- Lecturer review 09/12 (D-127): the colour says it at a glance — green within, red outside the threshold (THRESHOLD_RULE) -#}
+      <div class="kv{% if r.label in ('Above threshold', 'Below threshold') %} lv-al{% elif r.label == 'Normal' %} lv-ok{% endif %}">
         <span class="k">{{ r.metric | t }}{% if r.reference %} <br><span class="t-cap">{{ _("(reference range {range})", range=r.reference) }}</span>{% endif %}</span>
         <span style="display:flex;gap:8px;align-items:center">{% if r.value %}<span class="b">{{ r.value | t_known }}</span>{% else %}<span class="tag un">{{ _("Not assessed") }}</span>{% endif %}
           {% if r.label %}<span class="tag {{ 'al' if r.label in ('Above threshold', 'Below threshold') else 'ok' if r.label == 'Normal' else 'un' }}">{{ r.label | t }}</span>{% endif %}</span>
       </div>
       {% endfor %}
+      <p class="t-cap legend" data-legend><span class="dot ok"></span>{{ _("Green: within the threshold") }} · <span class="dot al"></span>{{ _("Red: outside the threshold, your doctor needs to know") }} · <span class="dot un"></span>{{ _("Grey: not assessed") }}</p>
     {% else %}
       <p class="t-body" style="color:#6F6F6F">{{ _("No visit results yet.") }}</p>
     {% endif %}
@@ -50,6 +65,7 @@
   <div class="card" style="padding:12px 16px">
     {% for r in d.self_tracked %}
     <div class="kv"><span class="k">{{ r.metric | t }}<br><span class="t-cap">{{ r.at | show_time }}</span></span><span class="b">{{ r.value | t_known }}</span></div>
+    {% for c in r.changes %}<p class="t-cap change" data-change="{{ c.kind }}">{{ _("{delta} kg since your previous entry ({date})", delta=c.delta, date=c.at | show_time) if c.kind == "previous" else _("{delta} kg since your visit ({date})", delta=c.delta, date=c.at[:10] | dmy) }}</p>{% endfor %}
     {% if r.advice %}{#- D-123 (proposed, QA BUG-09): THRESHOLD_RULE "Advice" row; no label, no report (HLT BR-003) -#}
     <div class="card danger" data-advice="{{ r.metric }}" style="margin:8px 0">
       <p class="t-body b">{{ _("A temperature of {limit} {unit} or higher is a fever in pregnancy.", limit=r.advice.limit, unit=r.advice.unit) if r.advice.fever
@@ -61,6 +77,7 @@
     {% else %}
     <p class="t-body" style="color:#6F6F6F">{{ _("No self-tracked metrics yet.") }}</p>
     {% endfor %}
+    {% if d.self_tracked %}<p class="t-cap" data-self-note>{{ _("Your own entries are for following your trend: no threshold is applied. If your weight changes quickly or your face or hands swell suddenly, report a symptom.") }}</p>{% endif %}
   </div>
   <a class="btn full" href="/m/{{ user.user_id }}/self-tracked">{{ _("+ Enter self-tracked metrics") }}</a>
   <a class="btn o full" href="/m/{{ user.user_id }}/history">{{ _("View metric history") }}</a>

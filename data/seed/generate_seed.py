@@ -82,17 +82,18 @@ def add(table, _kind, _note='', **row):
 
 # ---- STAFF (S01 / S02 keep the placeholder names drawn in the wireframes)
 S = {k: uid('staff-' + k) for k in ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07']}
-for k, kind, note, name, role, login, availability, on_duty in [
-    ('S01', 'ordinary', 'nurse drawn on S-061 / S-026 (wireframe placeholder name)', 'Trần Thị B', 'Nurse', 'nurse.tranthib', None, None),
-    ('S02', 'ordinary', 'doctor drawn on S-064 / S-009 (wireframe placeholder name); Available, not on duty', 'Nguyễn Văn A', 'Doctor', 'dr.nguyenvana', 'Available', 0),
-    ('S03', 'ordinary', '', 'Lê Thị Hạnh', 'Nurse', 'nurse.lethihanh', None, None),
-    ('S04', 'exceptional', 'responsible doctor marked Away: his mothers route to the on-duty doctor (CLI BR-011 step 2)', 'Phạm Quốc Dũng', 'Doctor', 'dr.phamquocdung', 'Away', 0),
-    ('S05', 'ordinary', '', 'Hoàng Thị Yến', 'Nurse', 'nurse.hoangthiyen', None, None),
-    ('S06', 'boundary', 'full_name and login_account exactly 100 characters (VARCHAR(100))', text_of_len('Nguyễn Thị Minh Châu', 100), 'Nurse', text_of_len('nurse.long', 100), None, None),
-    ('S07', 'ordinary', 'the doctor on duty: he has no mother of his own, and covers the mothers of an Away doctor (CLI BR-010, BR-011)', 'Vũ Minh Hải', 'Doctor', 'dr.vuminhhai', 'Available', 1),
+# D-125 (proposed): a nurse's on_duty = on today's shift (only then may she take a case, CLI BR-014); S05 is the head nurse (BR-015)
+for k, kind, note, name, role, login, availability, on_duty, head in [
+    ('S01', 'ordinary', 'nurse drawn on S-061 / S-026 (wireframe placeholder name); on shift', 'Trần Thị B', 'Nurse', 'nurse.tranthib', None, 1, 0),
+    ('S02', 'ordinary', 'doctor drawn on S-064 / S-009 (wireframe placeholder name); Available, not on duty', 'Nguyễn Văn A', 'Doctor', 'dr.nguyenvana', 'Available', 0, 0),
+    ('S03', 'ordinary', 'on shift', 'Lê Thị Hạnh', 'Nurse', 'nurse.lethihanh', None, 1, 0),
+    ('S04', 'exceptional', 'responsible doctor marked Away: his mothers route to the on-duty doctor (CLI BR-011 step 2)', 'Phạm Quốc Dũng', 'Doctor', 'dr.phamquocdung', 'Away', 0, 0),
+    ('S05', 'ordinary', 'head nurse on shift: assigns cases and follows the ones nobody took (CLI BR-015, D-125)', 'Hoàng Thị Yến', 'Nurse', 'nurse.hoangthiyen', None, 1, 1),
+    ('S06', 'boundary', 'full_name and login_account exactly 100 characters (VARCHAR(100))', text_of_len('Nguyễn Thị Minh Châu', 100), 'Nurse', text_of_len('nurse.long', 100), None, 1, 0),
+    ('S07', 'ordinary', 'the doctor on duty: he has no mother of his own, and covers the mothers of an Away doctor (CLI BR-010, BR-011)', 'Vũ Minh Hải', 'Doctor', 'dr.vuminhhai', 'Available', 1, 0),
 ]:
     add('STAFF', kind, note, staff_id=S[k], full_name=name, role=role, login_account=login,
-        availability=availability, on_duty=on_duty)
+        availability=availability, on_duty=on_duty, is_head_nurse=head)
 STAFF_ROLE = {r['staff_id']: r['role'] for r in T['STAFF']}
 
 # ---- USER_ACCOUNT (mothers only — DM-02 default)
@@ -451,10 +452,12 @@ def care_case(k, u, kind, note, source, rpt, msg, history, doctor=None):
     created = history[0][1]
     last_status, last_at, last_by = history[-1]
     closed = last_status == 'Resolved'
+    taken = next(((at, by) for st, at, by in history if st == 'Viewed'), (None, None))   # CLI BR-014 (D-125): the nurse who took it
     add('CARE_CASE', kind, note, case_id=C[k], user_id=U[u], case_source=source, status=last_status,
         metric_report_id=R[rpt] if rpt else None, chat_message_id=MSG[msg] if msg else None,
         assigned_doctor_id=S[doctor] if doctor else None, created_at=created,
-        closed_at=last_at if closed else None, closed_by=S[last_by] if closed else None)
+        closed_at=last_at if closed else None, closed_by=S[last_by] if closed else None,
+        claimed_by=S[taken[1]] if taken[1] else None, claimed_at=taken[0])
     for i, (st, at, by) in enumerate(history):
         add('CASE_STATUS_HISTORY', 'ordinary', '', case_id=C[k], status=st, changed_at=at,
             changed_by=S[by] if by else None, role=STAFF_ROLE[S[by]] if by else 'System')
@@ -788,6 +791,10 @@ for c in T['CARE_CASE']:
     for h in hs[1:]:  # CLI permission table (D-29, D-37, D-43): nurse views / escalates; closing depends on escalation
         want = ('Doctor' if esc else 'Nurse') if h['status'] == 'Resolved' else 'Nurse'
         assert h['role'] == want, f'CLI BR-004 permission: {h["status"]} by {h["role"]}'
+    viewed = [h for h in hs if h['status'] == 'Viewed']    # CLI BR-014 (D-125): past "Not viewed" = a nurse answers for it
+    assert (c['claimed_by'] is None) == (c['claimed_at'] is None) == (not viewed), 'BR-014 owner'
+    if viewed:
+        assert c['claimed_by'] == viewed[0]['changed_by'] and STAFF_ROLE[c['claimed_by']] == 'Nurse', 'BR-014 owner'
     if c['status'] == 'Resolved':
         assert c['closed_at'] == hs[-1]['changed_at'] and c['closed_by'] == hs[-1]['changed_by'], 'DM-28'
         if esc:
