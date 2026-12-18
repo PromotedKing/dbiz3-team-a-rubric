@@ -1,4 +1,5 @@
 """S-064 data: CLI FR-003, FR-007, FR-008, FR-010, FR-014, FR-015, BR-009 (D-78), CLI-01."""
+import json
 import sqlite3
 from ..bot.chat import danger_of
 from datetime import date
@@ -40,6 +41,10 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
     else:   # chatbot case: the whole conversation of the escalated question (D-78)
         conv = conn.execute("SELECT conversation_id FROM CHAT_MESSAGE WHERE message_id = ?", (question_id,)).fetchone()[0]
         transcript = conn.execute("SELECT * FROM CHAT_MESSAGE WHERE conversation_id = ? ORDER BY sent_at", (conv,)).fetchall()
+        asked = next((m for m in transcript if m["message_id"] == question_id), None)
+        if asked and asked["parsed_intent"] and json.loads(asked["parsed_intent"]).get("share") == "question":
+            at = transcript.index(asked)       # BOT D-117 (proposed): the mother sent only this message and the reply to it
+            transcript = transcript[at:at + 2]
 
     metric = record["metric"] if record else (flags[0]["metric"] if flags else "Blood pressure")
     history = conn.execute(   # CLI-01: never Self-entered

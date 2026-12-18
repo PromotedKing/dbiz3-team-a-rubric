@@ -1041,6 +1041,33 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group C (proposed D-123) | Report a symptom | Báo triệu chứng |
 | QA report group D (proposed D-124) | Demo data was reset at {time} when the server started; reports sent before that are gone. | Dữ liệu demo được đặt lại lúc {time}, khi máy chủ khởi động; các báo cáo gửi trước thời điểm này không còn. |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
+| Chatbot next steps (proposed D-116) | I'd love to chat, Mom, but I can only help with your pregnancy, prenatal care, nutrition, postpartum wellness and how you are feeling. Is there something on your mind about that? | Mình rất muốn trò chuyện với mẹ, nhưng mình chỉ hỗ trợ về thai kỳ, chăm sóc trước sinh, dinh dưỡng, sức khỏe sau sinh và cảm xúc của mẹ thôi. Mẹ có điều gì muốn hỏi hay muốn kể về những chuyện đó không? |
+| Chatbot next steps (proposed D-116) | Report a reading | Báo cáo chỉ số |
+| Chatbot next steps (proposed D-116) | Book a check-up | Đặt lịch khám |
+| Chatbot companion (proposed D-117) | I am an AI assistant, not a doctor. If it feels like too much, a nurse can listen. | Mình là trợ lý AI, không phải bác sĩ. Nếu mẹ thấy quá sức, y tá luôn sẵn sàng lắng nghe. |
+| Chatbot companion (proposed D-117) | I'm listening, Mom. Tell me more if you like. If it feels like too much, a nurse can listen too. | Mình đang nghe đây, mẹ cứ kể tiếp nếu muốn nhé. Nếu thấy quá sức, mẹ có thể nói chuyện với y tá. |
+| Chatbot companion (proposed D-117) | Thank you for sharing with me, Mom. Talking with your husband, family or a friend can help too. | Cảm ơn mẹ đã chia sẻ với mình. Mẹ cũng thử tâm sự với chồng, người thân hoặc bạn bè nhé, điều đó cũng giúp ích nhiều. |
+| Chatbot companion (proposed D-117) | It's late, Mom. Rest is good for you and the baby; we can talk again tomorrow. | Khuya rồi mẹ ơi. Mẹ nghỉ ngơi cho mẹ và bé nhé, mai mình nói chuyện tiếp. |
+| Chatbot companion (proposed D-117) | I want to talk to a nurse | Mình muốn nói chuyện với y tá |
+| Chatbot companion (proposed D-117) | I can't guess the baby's sex, Mom. In Vietnam the baby's sex is not told before birth, to prevent sex selection. Boy or girl, a healthy pregnancy is what matters most, and I'm here for both of you. | Mình không đoán giới tính em bé được mẹ ạ. Ở Việt Nam, giới tính thai nhi không được thông báo trước khi sinh để tránh lựa chọn giới tính. Dù là trai hay gái, một thai kỳ khỏe mạnh mới là điều quan trọng nhất, và mình luôn ở đây cùng mẹ và bé. |
+| Chatbot companion (proposed D-117) | Together with what you told me earlier, these signs need a medical check right away. | Cùng với những gì mẹ kể trước đó, các dấu hiệu này cần được khám ngay. |
+| Chatbot companion (proposed D-117) | You don't have to carry this alone. | Mẹ không phải một mình đối mặt với chuyện này. |
+| Chatbot companion (proposed D-117) | A nurse can listen and help you. If you agree, your message will be sent to a nurse. | Y tá có thể lắng nghe và hỗ trợ mẹ. Nếu mẹ đồng ý, tin nhắn sẽ được chuyển cho y tá. |
+| Chatbot companion (proposed D-117) | You have felt low on several days lately. A nurse can listen and help you. If you agree, your message will be sent to a nurse. | Mấy hôm nay mẹ đã buồn nhiều lần. Y tá có thể lắng nghe và hỗ trợ mẹ. Nếu mẹ đồng ý, tin nhắn sẽ được chuyển cho y tá. |
+| Chatbot companion (proposed D-117) | Send only this message, not the rest of our chat | Chỉ gửi tin nhắn này, không gửi cả đoạn trò chuyện |
+| Chatbot companion (proposed D-117) | with this message only | chỉ kèm tin nhắn này |
+| Chatbot check-in (proposed D-118) | How are you feeling this week, Mom? | Tuần này mẹ thấy thế nào? |
+| Chatbot check-in (proposed D-118) | Happy and well | Vui vẻ, khỏe |
+| Chatbot check-in (proposed D-118) | Okay | Bình thường |
+| Chatbot check-in (proposed D-118) | Sad or worried | Buồn hoặc lo lắng |
+| Chatbot check-in (proposed D-118) | This week I feel: happy and well | Tuần này mình thấy: vui vẻ, khỏe |
+| Chatbot check-in (proposed D-118) | This week I feel: okay | Tuần này mình thấy: bình thường |
+| Chatbot check-in (proposed D-118) | This week I feel: tired | Tuần này mình thấy: mệt mỏi |
+| Chatbot check-in (proposed D-118) | This week I feel: sad or worried | Tuần này mình thấy: buồn hoặc lo lắng |
+| Chatbot check-in (proposed D-118) | That's lovely to hear, Mom! Keep the little routines that help you. Is there anything you'd like to ask or share this week? | Thật vui khi nghe mẹ nói vậy! Mẹ cứ giữ những thói quen nhỏ giúp mẹ thấy dễ chịu nhé. Tuần này mẹ có điều gì muốn hỏi hay muốn kể không? |
+| Chatbot check-in (proposed D-118) | Thank you for telling me, Mom. If anything is on your mind this week, I'm here to listen or answer a pregnancy question. | Cảm ơn mẹ đã cho mình biết. Tuần này nếu có điều gì bận lòng, mình luôn ở đây để lắng nghe hoặc trả lời câu hỏi về thai kỳ. |
+| Chatbot check-in (proposed D-118) | Feeling tired is common in pregnancy, Mom. Try to rest when you can, eat regular meals and drink enough water. If the tiredness comes with dizziness, headache, swelling or shortness of breath, tell a nurse. | Mệt mỏi khi mang thai là điều thường gặp mẹ ạ. Mẹ cố gắng nghỉ ngơi khi có thể, ăn đúng bữa và uống đủ nước. Nếu mệt kèm chóng mặt, đau đầu, phù hoặc khó thở, mẹ báo cho y tá nhé. |
+| Chatbot check-in (proposed D-118) | I'm sorry you're feeling this way, Mom. You don't have to carry it alone: would you like to tell me what's on your mind? Talking with your husband, family or a nurse can help too. | Mình rất tiếc khi mẹ đang thấy như vậy. Mẹ không phải chịu một mình đâu: mẹ có muốn kể cho mình nghe điều gì đang làm mẹ bận lòng không? Tâm sự với chồng, người thân hoặc y tá cũng sẽ giúp mẹ nhẹ lòng hơn. |
 
 | Lecturer review 09/12 (proposed D-125) | Take case | Nhận ca |
 | Lecturer review 09/12 (proposed D-125) | Taken by: {name} | Người nhận ca: {name} |

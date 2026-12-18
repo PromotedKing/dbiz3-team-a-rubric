@@ -1,0 +1,117 @@
+"""S-034 with the companion (D-116 – D-118, proposed): next steps, talk bubbles, the weekly check-in card and what the
+nurse reads when the mother sends only one message."""
+import re
+from datetime import datetime
+
+import pytest
+
+from mb360 import clock
+from mb360.bot import chat, routes
+from tests.integration.helpers import vi
+
+
+@pytest.fixture(autouse=True)
+def fake_llm(monkeypatch):
+    monkeypatch.setenv("MB360_LLM", "fake")      # never call the network from tests
+
+
+def ask(client, uid, q, conv=None):
+    r = client.post(f"/m/{uid}/chat" + (f"/{conv}" if conv else ""), data={"text": q})
+    assert r.status_code == 303
+    return r.headers["location"], client.get(r.headers["location"]).text
+
+
+def test_a_symptom_offer_has_next_steps(client, user_id):
+    uid = user_id("tci-000133")
+    _, page = ask(client, uid, "Em nhức đầu mấy hôm nay")
+    assert vi("Report a reading") in page and f'href="/m/{uid}/report"' in page
+    assert vi("Book a check-up") in page and f'href="/m/{uid}/appointments"' in page      # S-106, D-88
+
+
+def test_no_next_steps_under_a_danger_notice(client, user_id):
+    _, page = ask(client, user_id("tci-000133"), "Hôm nay con đạp ít hơn mọi ngày")
+    assert vi("Signs that need medical attention") in page and "data-actions" not in page
+
+
+def test_a_cluster_says_why(client, user_id):
+    uid = user_id("tci-000133")
+    ask(client, uid, "Mấy hôm nay chân em bị phù")
+    clock.set(datetime(2026, 9, 27, 11, 0))
+    try:
+        _, page = ask(client, uid, "Em nhức đầu quá")
+    finally:
+        clock.reset()
+    assert vi("Together with what you told me earlier, these signs need a medical check right away.") in page
+
+
+def test_talk_bubble(client, user_id):
+    _, page = ask(client, user_id("tci-000133"), "Em buồn quá, cãi nhau với chồng")
+    assert "data-talk" in page and vi("I am an AI assistant, not a doctor. If it feels like too much, a nurse can listen.") in page
+    assert f'data-suggest="{vi(routes.NURSE_CHIP)}"' in page                  # low mood: a way to the nurse
+    assert vi("Connect to nurse") not in page
+
+
+def test_the_nurse_chip_opens_the_nurse_offer(client, user_id):
+    uid = user_id("tci-000133")
+    url, _ = ask(client, uid, "Em buồn quá")
+    _, page = ask(client, uid, vi(routes.NURSE_CHIP), url.rsplit("/", 1)[1])
+    assert vi("Connect to nurse") in page
+
+
+def test_distress_card(client, user_id):
+    _, page = ask(client, user_id("tci-000133"), "Chồng em đánh em")
+    assert vi("You don't have to carry this alone.") in page and vi("Connect to nurse") in page
+    assert "data-actions" not in page
+
+
+def test_late_night_word(client, user_id):
+    clock.set(datetime(2026, 9, 27, 23, 30))
+    try:
+        _, page = ask(client, user_id("tci-000133"), "Em thấy cô đơn")
+    finally:
+        clock.reset()
+    assert vi("It's late, Mom. Rest is good for you and the baby; we can talk again tomorrow.") in page
+
+
+def test_fetal_sex_is_never_guessed(client, user_id):
+    _, page = ask(client, user_id("tci-000133"), "Đoán giúp em con trai hay con gái")
+    assert vi(chat.SMALL_TALK["fetal_sex"]) in page
+
+
+def test_check_in_card(client, user_id):
+    uid = user_id("tci-000133")
+    page = client.get(f"/m/{uid}/chat").text
+    assert "data-check-in" in page and vi(chat.CHECK_IN_QUESTION) in page
+    r = client.post(f"/m/{uid}/chat/check-in", data={"mood": "good"})
+    assert r.status_code == 303
+    page = client.get(r.headers["location"]).text
+    assert vi(chat.CHECK_IN["good"][0]) in page and vi(chat.CHECK_IN["good"][1]) in page
+    assert "data-check-in" not in page
+    assert client.post(f"/m/{uid}/chat/check-in", data={"mood": "angry"}).status_code == 422
+
+
+def test_nurse_reads_only_the_message_she_sent(client, db, user_id, staff_id):
+    uid = user_id("tci-000123")
+    url, _ = ask(client, uid, "Bà bầu nên ăn gì để đủ sắt?")
+    conv = url.rsplit("/", 1)[1]
+    _, page = ask(client, uid, "Em nhức đầu mấy hôm nay", conv)
+    q = db.execute("SELECT message_id FROM CHAT_MESSAGE WHERE conversation_id = ? AND is_risk = 1", (conv,)).fetchone()[0]
+    assert vi("Send only this message, not the rest of our chat") in page
+    client.post(f"/m/{uid}/chat/{conv}/handoff/{q}", data={"choice": "connect", "share": "question"})
+    page = client.get(f"/m/{uid}/chat/{conv}").text
+    assert vi("with this message only") in page
+    case = db.execute("SELECT case_id FROM CARE_CASE WHERE chat_message_id = ?", (q,)).fetchone()[0]
+    staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
+    assert "Em nhức đầu mấy hôm nay" in staff and "đủ sắt" not in staff
+
+
+def test_by_default_the_nurse_reads_the_whole_chat(client, db, user_id, staff_id):
+    uid = user_id("tci-000123")
+    url, _ = ask(client, uid, "Bà bầu nên ăn gì để đủ sắt?")
+    conv = url.rsplit("/", 1)[1]
+    ask(client, uid, "Em nhức đầu mấy hôm nay", conv)
+    q = db.execute("SELECT message_id FROM CHAT_MESSAGE WHERE conversation_id = ? AND is_risk = 1", (conv,)).fetchone()[0]
+    client.post(f"/m/{uid}/chat/{conv}/handoff/{q}", data={"choice": "connect"})
+    case = db.execute("SELECT case_id FROM CARE_CASE WHERE chat_message_id = ?", (q,)).fetchone()[0]
+    staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
+    assert re.search("đủ sắt", staff)

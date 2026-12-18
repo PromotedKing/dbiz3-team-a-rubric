@@ -2,6 +2,7 @@
 import re
 
 import pytest
+from mb360.bot import chat
 from tests.integration.helpers import vi
 
 DANGER = "I have had a little bleeding since this morning, is that okay?"
@@ -74,8 +75,7 @@ def test_personal_question_without_notice_and_decline(client, db, user_id):
 
 def test_out_of_scope_is_declined_without_buttons(client, user_id):
     _, page = ask(client, user_id("tci-000133"), "How do I change a car tyre?")
-    assert vi("I can only help with pregnancy, prenatal care, nutrition and postpartum wellness. "
-              "Could you ask me a pregnancy question?") in page
+    assert vi(chat.DECLINE_TEXT_WARM) in page              # D-116 (proposed): the warmer decline
     assert vi("Connect to nurse") not in page
 
 

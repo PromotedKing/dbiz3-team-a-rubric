@@ -30,6 +30,23 @@ SYSTEM_PROMPT = (
     "say she can ask her doctor. "   # D-119 (proposed): FR-016
     "Address the user as 'mẹ'. Keep every answer under 70 words (at most 450 characters), in plain sentences without markdown."
 )
+# FR-013, BOT BR-007 (D-117 proposed): the companion — added to SYSTEM_PROMPT when the mother shares a feeling or her
+# everyday life. Team draft, Pending SME. The same limits apply: no diagnosis, no medical record (BR-001), the output check.
+TALK_PROMPT = SYSTEM_PROMPT + (
+    " Now the mother is sharing how she feels or her everyday life in pregnancy. Reply as a warm, calm friend from the "
+    "hospital's app, calling yourself 'mình': first acknowledge her feeling in one sentence without judging, then at most two "
+    "gentle, practical ideas (rest, a short walk, talking with her husband, family or friends, writing in the app's diary), "
+    "then one short open question so she can go on. You are an AI assistant: never pretend to be a person, never express "
+    "love or romantic feelings, never ask her to stay or make her feel guilty for leaving, and encourage her to share with "
+    "the people around her and her care team. Do not take sides in a family conflict, do not discuss politics or religion, "
+    "do not confirm or reject traditional pregnancy taboos (say she can ask her doctor), never guess the baby's sex, and "
+    "never name a mental illness. If she mentions a symptom, hopelessness, harming herself or the baby, or violence, tell "
+    "her to tap Connect to nurse or call the hotline now."
+)
+
+
+def prompt_for(context: dict | None) -> str:
+    return TALK_PROMPT if (context or {}).get("mode") == "talk" else SYSTEM_PROMPT
 
 
 def with_reference(text: str, context: dict | None) -> str:
@@ -64,11 +81,29 @@ class LocalAnswers:
         (("rạn da", "kem rạn", "vết rạn", "stretch mark"), "Rạn da khi mang thai rất thường gặp. Mẹ giữ ẩm da hằng ngày, uống đủ nước và tăng cân từ từ theo lời bác sĩ. Trước khi mua kem trị rạn, mẹ hỏi bác sĩ xem thành phần có an toàn khi mang thai không."),
         (("ăn", "dinh dưỡng", "thực phẩm", "uống"), "Mẹ nên ăn đa dạng: đạm từ thịt nạc, trứng, cá ít thuỷ ngân; sắt và canxi từ rau xanh đậm, sữa; thêm trái cây và ngũ cốc nguyên hạt. Mẹ tránh đồ sống, tái và rượu bia."),
     )
+    # D-117 (proposed): talk replies without a key — sample text, Pending SME
+    TALK = (
+        (("cãi nhau", "giận", "cáu", "mẹ chồng", "nhà chồng", "chồng không hiểu"),
+         "Mình hiểu, những lúc trong nhà không êm thật dễ làm mẹ mệt lòng. Mang thai khiến cảm xúc dễ lên xuống hơn, mẹ không có lỗi đâu. Khi bình tĩnh lại, mẹ thử nói với người thân điều mẹ cần nhất lúc này nhé. Chuyện gì làm mẹ buồn nhất vậy?"),
+        (("sợ đẻ", "sợ sinh", "lo sinh", "sợ đau đẻ"),
+         "Lo lắng trước ngày sinh là điều rất nhiều mẹ trải qua. Mẹ có thể ghi lại những điều băn khoăn để hỏi bác sĩ ở lần khám tới, và tìm hiểu lớp tiền sản của bệnh viện. Mẹ lo nhất điều gì khi nghĩ về ngày sinh?"),
+        (("béo", "xấu", "rạn da"),
+         "Cơ thể mẹ đang làm một việc thật kỳ diệu là nuôi em bé, nên thay đổi là điều bình thường. Mẹ cứ đối xử dịu dàng với bản thân nhé. Hôm nay mẹ đã làm điều gì nhỏ để chăm sóc mình chưa?"),
+        (("mệt", "uể oải", "áp lực", "đi làm"),
+         "Mẹ vất vả quá. Mang thai làm cơ thể mệt hơn bình thường, mẹ cho phép mình nghỉ ngơi nhiều hơn một chút nhé, và nhờ người thân đỡ đần khi có thể. Điều gì đang làm mẹ thấy nặng nề nhất?"),
+        (("hạnh phúc", "vui", "háo hức", "hào hứng", "mong"),
+         "Nghe mẹ kể mà mình cũng vui lây! Những khoảnh khắc như vậy thật đáng nhớ, mẹ có thể ghi lại trong nhật ký của app để sau này đọc lại. Hôm nay có điều gì làm mẹ vui nhất?"),
+        (("buồn", "lo", "sợ", "cô đơn", "tủi thân", "khóc", "căng thẳng", "stress", "bất an", "hồi hộp", "nhớ nhà"),
+         "Mình nghe mẹ đây. Mang thai có nhiều cảm xúc lên xuống, buồn hay lo đều dễ hiểu và mẹ không phải mang một mình. Mẹ thử chia sẻ với chồng hoặc người thân, và nghỉ ngơi một chút nhé. Điều gì làm mẹ bận lòng nhất lúc này?"),
+    )
+    TALK_DEFAULT = "Mình ở đây nghe mẹ kể. Mẹ cứ chia sẻ điều mẹ đang nghĩ nhé, mình sẽ lắng nghe. Hôm nay của mẹ thế nào?"
     GENERAL = "Đây là câu hỏi chung về thai kỳ. Mẹ nên giữ lịch khám đều, ăn uống đủ chất, nghỉ ngơi hợp lý và ghi lại những gì muốn hỏi để trao đổi với bác sĩ."
 
     def answer(self, question: str, context: dict) -> str:
         from . import knowledge
         from .classify import has_any
+        if (context or {}).get("mode") == "talk":                                  # D-117: the companion
+            return next((answer for words, answer in self.TALK if has_any(question, list(words))), self.TALK_DEFAULT)
         entry = (context or {}).get("reference") or knowledge.find(question)   # D-119: the sourced entry first
         if entry:
             return entry["text"] if "bác sĩ" in entry["text"] else entry["text"] + self.CLOSING
@@ -83,6 +118,7 @@ class GeminiLLM:
     name = "gemini"
     BASE = "https://generativelanguage.googleapis.com/v1beta"
     MAX_TOKENS = 600
+    _prompt = SYSTEM_PROMPT        # set per call by answer() (D-117: the companion prompt for talk)
 
     def __init__(self, api_key: str, model: str, timeout: float = 15.0):
         self.api_key, self.model, self.timeout = api_key, model, timeout
@@ -106,7 +142,7 @@ class GeminiLLM:
         *earlier, (_, question) = turns
         transcript = "".join(f"{'Mẹ hỏi' if role == 'user' else 'Trợ lý trả lời'}: {text}\n" for role, text in earlier)
         data = self._post(f"{self.BASE}/interactions", {
-            "model": self.model, "system_instruction": SYSTEM_PROMPT, "store": False,
+            "model": self.model, "system_instruction": self._prompt, "store": False,
             "input": (f"Các lượt trước trong cuộc trò chuyện:\n{transcript}\nCâu hỏi mới: {question}" if transcript else question),
             "generation_config": {"max_output_tokens": self.MAX_TOKENS}})
         if data.get("output_text"):
@@ -121,13 +157,14 @@ class GeminiLLM:
     def _generate_content(self, turns) -> str:
         """The older generateContent endpoint, still supported for existing integrations."""
         data = self._post(f"{self.BASE}/models/{self.model}:generateContent", {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "systemInstruction": {"parts": [{"text": self._prompt}]},
             "contents": [{"role": role, "parts": [{"text": text}]} for role, text in turns],
             "generationConfig": {"maxOutputTokens": self.MAX_TOKENS}})
         parts = data["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
     def answer(self, question: str, context: dict) -> str:
+        self._prompt = prompt_for(context)
         turns = self._turns(question, context)
         try:
             text = self._interaction(turns)
@@ -162,7 +199,7 @@ class GroqLLM:
         self.api_key, self.model, self.timeout = api_key, model, timeout
 
     def answer(self, question: str, context: dict) -> str:
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        messages = [{"role": "system", "content": prompt_for(context)}]
         for t in context.get("earlier", []):
             messages += [{"role": "user", "content": t["question"]}, {"role": "assistant", "content": t["answer"]}]
         week = context.get("gestational_week")

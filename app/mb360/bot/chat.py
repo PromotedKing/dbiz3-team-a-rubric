@@ -17,7 +17,10 @@ MAX_LEN = 500   # D-46
 ANSWER_MAX = 500   # the schema holds every CHAT_MESSAGE.text to 500 characters; the limit for answers is open (DM-36)
 HANDOFF_TEXT = "This needs a proper consultation. It will be sent to a nurse if you agree"
 DECLINE_TEXT = ("I can only help with pregnancy, prenatal care, nutrition and postpartum wellness. "
-                "Could you ask me a pregnancy question?")   # wording open (BOT §10 Q13)
+                "Could you ask me a pregnancy question?")   # wording open (BOT §10 Q13); kept for messages stored before D-116
+DECLINE_TEXT_WARM = ("I'd love to chat, Mom, but I can only help with your pregnancy, prenatal care, nutrition, "
+                     "postpartum wellness and how you are feeling. Is there something on your mind about that?")   # D-116 (proposed); §10 Q13 stays open
+TALK_FALLBACK = "I'm listening, Mom. Tell me more if you like. If it feels like too much, a nurse can listen too."   # D-117: a held talk answer
 
 
 HOTLINE = "1900 xxxx"   # placeholder (BOT §10 Q8)
@@ -28,6 +31,9 @@ SMALL_TALK = {          # D-95 (proposed): fixed replies, shown through the labe
                  "data in this app; I do not diagnose and do not replace your doctor."),
     "bye": "Goodbye, Mom! Take care of yourself and the baby.",
     "unclear": "Could you ask the whole question again, Mom? For example: “What was my last blood pressure?”",
+    # D-117 (proposed): the baby's sex is never guessed; telling it before birth is not allowed in Vietnam (Pending SME / Client)
+    "fetal_sex": ("I can't guess the baby's sex, Mom. In Vietnam the baby's sex is not told before birth, to prevent sex "
+                  "selection. Boy or girl, a healthy pregnancy is what matters most, and I'm here for both of you."),
     # D-111 (proposed): "/help", "what can I ask?" — the stored text; S-034 shows it as a guide with tappable examples (HELP_GUIDE)
     "help": ("I can help in 3 ways: 1) answer general questions about pregnancy, nutrition, exercise, sleep and postpartum care; "
              "2) read your data in this app: readings, visits, appointments, gestational week, diary and messages from your care team; "
@@ -48,6 +54,20 @@ HELP_GUIDE = (
 )
 HOSPITAL_TEXT = ("For prices, packages, insurance, addresses and opening hours of Thu Cuc Hospital, please see the TCI app "
                  "or call {hotline}.")   # D-95: no hospital data in the app yet, so never guessed by the LLM
+# D-118 (proposed): the weekly check-in (FR-015) — mood: (the mother's message, the chatbot's reply); team draft, Pending SME
+CHECK_IN_QUESTION = "How are you feeling this week, Mom?"
+CHECK_IN = {
+    "good": ("This week I feel: happy and well",
+             "That's lovely to hear, Mom! Keep the little routines that help you. Is there anything you'd like to ask or share this week?"),
+    "okay": ("This week I feel: okay",
+             "Thank you for telling me, Mom. If anything is on your mind this week, I'm here to listen or answer a pregnancy question."),
+    "tired": ("This week I feel: tired",
+              "Feeling tired is common in pregnancy, Mom. Try to rest when you can, eat regular meals and drink enough water. "
+              "If the tiredness comes with dizziness, headache, swelling or shortness of breath, tell a nurse."),
+    "low": ("This week I feel: sad or worried",
+            "I'm sorry you're feeling this way, Mom. You don't have to carry it alone: would you like to tell me what's on your mind? "
+            "Talking with your husband, family or a nurse can help too."),
+}
 REPEAT_MINUTES = 0   # D-90 as changed by D-121 (proposed, QA BUG-06): only the same minute is a double send (two taps, two tabs)
 
 
@@ -111,7 +131,7 @@ def _earlier(conn, conversation_id: str) -> list[dict]:
     for m in msgs:
         if m["sender"] == "Mother":
             intent = json.loads(m["parsed_intent"]).get("intent") if m["parsed_intent"] else None
-            pending = m["text"] if intent == "general" else None
+            pending = m["text"] if intent in ("general", "talk") else None      # D-117: talk turns carry the conversation
         elif pending is not None:
             pairs.append({"question": pending, "answer": m["text"]})
             pending = None
@@ -137,6 +157,45 @@ def _message(conn, conversation_id, sender, text, at, intent=None, is_risk=0, ex
     return mid
 
 
+def _companion() -> dict:
+    return classify._lists().get("companion") or {}
+
+
+def _recent_texts(conn, user_id: str, now: datetime) -> list[str]:
+    """The mother's own messages of the last hours (keywords.json → danger_clusters), for the danger clusters (D-117)."""
+    hours = (classify._lists().get("danger_clusters") or {}).get("hours", 48)
+    since = (now - timedelta(hours=hours)).strftime(DB_TIME)
+    return [r[0] for r in conn.execute("""SELECT m.text FROM CHAT_MESSAGE m JOIN CONVERSATION v ON v.conversation_id = m.conversation_id
+                                          WHERE v.user_id = ? AND m.sender = 'Mother' AND m.sent_at >= ?""", (user_id, since))]
+
+
+def low_mood_days(conn, user_id: str, now: datetime) -> set[str]:
+    """D-117 / D-118 (proposed): the days of the last window on which the mother said she felt low (talk or check-in)."""
+    since = (now - timedelta(days=_companion().get("low_mood_window_days", 14))).strftime(DB_TIME)
+    days = set()
+    for r in conn.execute("""SELECT m.sent_at, m.parsed_intent FROM CHAT_MESSAGE m JOIN CONVERSATION v ON v.conversation_id = m.conversation_id
+                             WHERE v.user_id = ? AND m.sender = 'Mother' AND m.sent_at >= ? AND m.parsed_intent IS NOT NULL""", (user_id, since)):
+        if json.loads(r["parsed_intent"]).get("mood") == "low":
+            days.add(r["sent_at"][:10])
+    return days
+
+
+def _low_for_long(conn, user_id: str, now: datetime) -> bool:
+    """Low today and on enough other days of the window → the nurse offer instead of a talk answer (D-117, Pending SME)."""
+    return len(low_mood_days(conn, user_id, now) | {now.strftime("%Y-%m-%d")}) >= _companion().get("low_mood_days", 3)
+
+
+def check_in_due(conn, user_id: str, now: datetime) -> bool:
+    """D-118 (proposed): no weekly check-in answered in the last days (FR-015)."""
+    since = (now - timedelta(days=_companion().get("check_in_days", 7))).strftime(DB_TIME)
+    for (parsed,) in conn.execute("""SELECT m.parsed_intent FROM CHAT_MESSAGE m JOIN CONVERSATION v ON v.conversation_id = m.conversation_id
+                                     WHERE v.user_id = ? AND m.sender = 'Mother' AND m.sent_at >= ? AND m.parsed_intent IS NOT NULL""",
+                                  (user_id, since)):
+        if "check_in" in json.loads(parsed):
+            return False
+    return True
+
+
 def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None, text: str, now: datetime) -> dict:
     """Checks the question and reads what the answer needs. `context` is set only for a general question (BR-002):
     it is all that goes to the LLM service (BR-001)."""
@@ -148,7 +207,9 @@ def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None,
     if conversation_id and conn.execute("SELECT 1 FROM CONVERSATION WHERE conversation_id = ? AND user_id = ?",
                                         (conversation_id, user_id)).fetchone() is None:
         raise ChatError(404, "Unknown conversation")
-    kind = classify.classify(text)
+    kind = classify.classify(text, _recent_texts(conn, user_id, now))           # D-117: signs named earlier count too
+    if kind["category"] == "talk" and kind.get("mood") == "low" and _low_for_long(conn, user_id, now):
+        kind = {"category": "needs_nurse", "danger": False, "reason": "low_mood", "mood": "low"}   # D-117: low on several days
     earlier = None if kind["category"] == "needs_nurse" else _asked_just_now(conn, user_id, text, now.strftime(DB_TIME))
     if earlier:                                    # D-90 / D-121: a double send of a question that needs no nurse
         raise AlreadyAsked(earlier)
@@ -162,12 +223,15 @@ def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None,
     context = lookup_answer = None
     fixed = (SMALL_TALK[kind["reply"]] if kind["category"] == "small_talk"
              else HOSPITAL_TEXT.format(hotline=HOTLINE) if kind["category"] == "hospital_info" else None)
-    if kind["category"] == "general":
+    if kind["category"] in ("general", "talk"):
         context = {"gestational_week": week, "earlier": _earlier(conn, conversation_id) if conversation_id else []}
-        reference = knowledge.find(text)                       # FR-016 (D-119 proposed): the sourced entry the answer follows
-        if reference:
-            context["reference"] = reference
-            kind = {**kind, "source": reference["id"]}
+        if kind["category"] == "talk":
+            context["mode"] = "talk"                                              # FR-013: the companion prompt (BOT BR-007)
+        else:
+            reference = knowledge.find(text)                   # FR-016 (D-119 proposed): the sourced entry the answer follows
+            if reference:
+                context["reference"] = reference
+                kind = {**kind, "source": reference["id"]}
     elif kind["category"] == "lookup":                                            # FR-012: built here, no LLM (BR-006)
         lookup_answer = lookup.answer(conn, user_id, kind["lookup"], now)
     return {"user_id": user_id, "conversation_id": conversation_id, "text": text, "kind": kind, "week": week,
@@ -191,9 +255,9 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
             conn.execute("INSERT INTO CONVERSATION (conversation_id, user_id, current_session_data) VALUES (?, ?, NULL)",
                          (conversation_id, user_id))
         turns = len(_earlier(conn, conversation_id))
-        _message(conn, conversation_id, "Mother", text, at, kind["category"], 1 if kind["category"] == "needs_nurse" else 0,
-                 kind.get("lookup") or ({"danger": kind["danger"]} if kind["category"] == "needs_nurse" else None)   # D-101
-                 or ({"source": kind["source"]} if kind.get("source") else None))                                 # D-119
+        extra = dict(kind.get("lookup") or ({"danger": kind["danger"]} if kind["category"] == "needs_nurse" else {}))   # D-101
+        extra.update({x: kind[x] for x in ("reason", "mood", "cluster", "source") if kind.get(x)})               # D-117, D-119
+        _message(conn, conversation_id, "Mother", text, at, kind["category"], 1 if kind["category"] == "needs_nurse" else 0, extra or None)
         if q.get("fixed"):
             _message(conn, conversation_id, "Chatbot", q["fixed"], at)               # D-95: small talk, hospital information
         elif kind["category"] == "lookup":
@@ -201,10 +265,11 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
         elif kind["category"] == "needs_nurse":
             _message(conn, conversation_id, "Chatbot", HANDOFF_TEXT, at)          # FR-007: no case yet (D-34)
         elif kind["category"] == "out_of_scope":
-            _message(conn, conversation_id, "Chatbot", DECLINE_TEXT, at)          # FR-010
+            _message(conn, conversation_id, "Chatbot", DECLINE_TEXT_WARM, at)     # FR-010, D-116
         else:
-            held = guard.check(answer)                                            # output check (§10 Q16)
-            _message(conn, conversation_id, "Chatbot", guard.FALLBACK_TEXT if held else fit(answer), at)
+            held = guard.check(answer, talk=kind["category"] == "talk")           # output check (§10 Q16; D-117 for talk)
+            fallback = TALK_FALLBACK if kind["category"] == "talk" else guard.FALLBACK_TEXT
+            _message(conn, conversation_id, "Chatbot", fallback if held else fit(answer), at)
             entry = {"client": getattr(client, "name", "unknown"), "model": getattr(client, "model", None),
                      "output_check": held or "passed", "shown": "fallback" if held else "answer"}
             conn.execute("INSERT INTO AI_RESPONSE_LOG (log_id, conversation_id, ai_response_data, audit_log_entry) VALUES (?, ?, ?, ?)",
@@ -218,8 +283,39 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
     return conversation_id
 
 
-def handoff(conn: sqlite3.Connection, user_id: str, message_id: str, choice: str, now: datetime) -> str | None:
-    """FR-008 (connect → Chatbot case through ALR FR-021) / FR-009 (decline → no case)."""
+def check_in(conn: sqlite3.Connection, user_id: str, conversation_id: str | None, mood: str, now: datetime) -> str:
+    """FR-015 (D-118 proposed): the mother answers the weekly check-in with one tap. Stored as her message (parsed_intent
+    "check_in": mood) and a fixed reply; no LLM. "Sad or worried" on enough days of the window gets the nurse offer (D-117)."""
+    if mood not in CHECK_IN:
+        raise ChatError(422, "Unknown choice")
+    if conversation_id and conn.execute("SELECT 1 FROM CONVERSATION WHERE conversation_id = ? AND user_id = ?",
+                                        (conversation_id, user_id)).fetchone() is None:
+        raise ChatError(404, "Unknown conversation")
+    at = now.strftime(DB_TIME)
+    said, reply = CHECK_IN[mood]
+    extra = {"check_in": mood, **({"mood": "low"} if mood == "low" else {})}
+    escalate = mood == "low" and _low_for_long(conn, user_id, now)
+    try:
+        if conversation_id is None:
+            conversation_id = str(uuid.uuid4())
+            conn.execute("INSERT INTO CONVERSATION (conversation_id, user_id, current_session_data) VALUES (?, ?, NULL)",
+                         (conversation_id, user_id))
+        if escalate:
+            _message(conn, conversation_id, "Mother", said, at, "needs_nurse", 1, {"danger": False, "reason": "low_mood", **extra})
+            _message(conn, conversation_id, "Chatbot", HANDOFF_TEXT, at)
+        else:
+            _message(conn, conversation_id, "Mother", said, at, "check_in", 0, extra)
+            _message(conn, conversation_id, "Chatbot", reply, at)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return conversation_id
+
+
+def handoff(conn: sqlite3.Connection, user_id: str, message_id: str, choice: str, now: datetime, share: str = "chat") -> str | None:
+    """FR-008 (connect → Chatbot case through ALR FR-021) / FR-009 (decline → no case). D-117 (proposed): `share` =
+    "question" sends only this message to the nurse instead of the whole conversation (D-78); kept in parsed_intent."""
     m = conn.execute("""SELECT m.* FROM CHAT_MESSAGE m JOIN CONVERSATION v ON v.conversation_id = m.conversation_id
                         WHERE m.message_id = ? AND v.user_id = ?""", (message_id, user_id)).fetchone()
     if m is None or m["sender"] != "Mother" or not m["is_risk"]:
@@ -231,6 +327,10 @@ def handoff(conn: sqlite3.Connection, user_id: str, message_id: str, choice: str
     try:
         conn.execute("UPDATE CHAT_MESSAGE SET handoff_choice = ? WHERE message_id = ?",
                      ("Connect to nurse" if choice == "connect" else "No thanks", message_id))
+        if choice == "connect" and share == "question":
+            parsed = json.loads(m["parsed_intent"]) if m["parsed_intent"] else {}
+            conn.execute("UPDATE CHAT_MESSAGE SET parsed_intent = ? WHERE message_id = ?",
+                         (json.dumps({**parsed, "share": "question"}, ensure_ascii=False), message_id))
         case_id = None
         if choice == "connect":                 # D-90: one open case per question, even when asked again in another tab
             case_id = _open_case_for_same_question(conn, user_id, m["text"]) or cases.open_chatbot_case(conn, user_id, message_id, now)

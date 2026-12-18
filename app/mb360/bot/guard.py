@@ -4,7 +4,8 @@ The question is checked before the LLM (classify.py); this module checks the ans
 and FALLBACK_TEXT is shown instead, when it
 - gives a medicine dose ("500 mg", "2 viên"),
 - reads like a diagnosis of the mother ("chẩn đoán", "mẹ đang bị"),
-- suggests a food or medicine on the watch list, unless the same sentence tells her to avoid or limit it.
+- suggests a food or medicine on the watch list, unless the same sentence tells her to avoid or limit it,
+- for a talk answer (FR-013, D-117 proposed): speaks like a partner or lover, or asks her to stay (BOT BR-007).
 
 The word lists are in keywords.json under "answer_checks" — a team draft, Pending SME, like the question lists. The raw
 answer and the reasons stay in AI_RESPONSE_LOG (FR-004), so a held-back answer can be reviewed."""
@@ -20,9 +21,11 @@ def _checks() -> dict:
     return classify._lists().get("answer_checks", {})
 
 
-def check(answer: str) -> list[str]:
+def check(answer: str, talk: bool = False) -> list[str]:
     """The reasons to hold the answer back; an empty list when it can be shown."""
     k, text, reasons = _checks(), answer or "", []
+    if talk and classify.has_any(text, k.get("talk_phrases", [])):
+        reasons.append("companion")
     if any(re.search(p, text, re.IGNORECASE) for p in k.get("dose_patterns", [])):
         reasons.append("dose")
     if classify.has_any(text, k.get("diagnosis_phrases", [])):

@@ -3,6 +3,8 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
+{#- FR-014 (D-116 proposed): next steps under a bubble -#}
+{% macro next_steps(b) %}{% if b.actions %}<div class="chips" style="margin-top:6px" data-actions>{% for label, href in b.actions %}<a class="chip" href="{{ href }}">{{ _(label) }}</a>{% endfor %}</div>{% endif %}{% endmacro %}
 {% set page_title = "Health chatbot" %}
 {% set active_tab = "chatbot" %}
 {% block main %}
@@ -14,11 +16,20 @@
   {% else %}
     {% for b in bubbles %}
       {% if b.kind == "question" %}
-        <p class="me">{{ b.m.text }}</p>
+        <p class="me">{{ b.m.text | t_known if b.check_in else b.m.text }}</p>
       {% elif b.kind == "answer" %}
         <div class="bot"><p>{{ b.m.text | t_known }}</p><p class="t-cap" style="margin-top:6px">{{ _("For reference only; does not replace your doctor's advice.") }}</p>
           {%- if b.source %}<p class="t-cap" style="margin-top:4px" data-source>{{ _("Based on: {org} – {title}", org=b.source.org, title=b.source.title) }} <a class="lnk" href="{{ b.source.url }}" target="_blank" rel="noopener noreferrer">↗</a></p>{% endif %}
-          {%- if b.danger_topic %}<p class="t-cap" style="margin-top:4px" data-hotline>{{ _("If you have any emergency signs, call {hotline}.", hotline=hotline) }}</p>{% endif %}</div>
+          {%- if b.danger_topic %}<p class="t-cap" style="margin-top:4px" data-hotline>{{ _("If you have any emergency signs, call {hotline}.", hotline=hotline) }}</p>{% endif %}
+          {{- next_steps(b) }}</div>
+      {% elif b.kind == "talk" %}
+        {#- FR-013 / FR-015 (D-117, D-118 proposed): the companion; BOT BR-007 -#}
+        <div class="bot" data-talk><p>{{ b.m.text | t_known }}</p>
+          <p class="t-cap" style="margin-top:6px">{{ _("I am an AI assistant, not a doctor. If it feels like too much, a nurse can listen.") }}</p>
+          {% if b.long %}<p class="t-cap" style="margin-top:4px" data-talk-note>{{ _("Thank you for sharing with me, Mom. Talking with your husband, family or a friend can help too.") }}</p>{% endif %}
+          {% if b.late %}<p class="t-cap" style="margin-top:4px" data-talk-note>{{ _("It's late, Mom. Rest is good for you and the baby; we can talk again tomorrow.") }}</p>{% endif %}
+          {% if b.mood == "low" %}<div class="chips" style="margin-top:6px"><button type="button" class="chip" data-suggest="{{ nurse_chip | t }}">{{ nurse_chip | t }}</button></div>{% endif %}
+          {{- next_steps(b) }}</div>
       {% elif b.kind == "lookup" %}
         <div class="bot" data-lookup><p style="white-space:pre-line">{{ b.m.text }}</p>
           <p class="t-cap" style="margin-top:6px">{{ _("The chatbot only repeats your data from the app and does not assess it. If you are worried, ask a nurse.") }}</p>
@@ -45,6 +56,11 @@
           {% if b.danger %}<span class="tag al" style="align-self:flex-start">{{ icon.warn(14, "currentColor") }}{{ _("Signs that need medical attention") }}</span>
             <p class="t-body b">{{ _("You need to be checked right away") }}</p>
             <p class="t-body" style="color:#6F6F6F">{{ _("This needs a medical assessment. Please do not wait.") }}</p>
+            {% if b.cluster %}<p class="t-body" data-cluster>{{ _("Together with what you told me earlier, these signs need a medical check right away.") }}</p>{% endif %}
+          {% elif b.reason in ("distress", "low_mood") %}
+            {#- D-117 (proposed): distress, violence, ending the pregnancy, low mood on several days -#}
+            <p class="t-body b">{{ _("You don't have to carry this alone.") }}</p>
+            <p class="t-body" style="color:#6F6F6F">{{ _("You have felt low on several days lately. A nurse can listen and help you. If you agree, your message will be sent to a nurse.") if b.reason == "low_mood" else _("A nurse can listen and help you. If you agree, your message will be sent to a nurse.") }}</p>
           {% else %}
             <p class="t-body b">{{ _("This needs a proper consultation.") }}</p>
             <p class="t-body" style="color:#6F6F6F">{{ _("Your question relates to your own health, so the chatbot does not answer it directly. If you agree, your question will be sent to a nurse.") }}</p>
@@ -52,13 +68,15 @@
           {% if b.danger %}{{ bits.hotline(_("Call the emergency hotline")) }}{% endif %}
           {% if b.q and b.q.handoff_choice is none %}
             <form method="post" action="/m/{{ user.user_id }}/chat/{{ conversation_id }}/handoff/{{ b.q.message_id }}" class="bl8">
+              {#- D-117 (proposed): she chooses what the nurse reads; by default the whole chat (D-78) -#}
+              <label class="t-cap" style="display:flex;gap:8px;align-items:center" data-share><input type="checkbox" name="share" value="question"> {{ _("Send only this message, not the rest of our chat") }}</label>
               <button class="btn o full" name="choice" value="connect">{{ _("Connect to nurse") }}</button>
               <button class="lnk" style="min-height:36px" name="choice" value="decline">{{ _("No, thanks") }}</button>
             </form>
           {% elif b.q and b.q.handoff_choice == "Connect to nurse" %}
             <div style="display:flex;gap:12px;align-items:center;border-top:1px solid #E0E0E0;padding-top:12px">
               <div class="ic40">{{ icon.ok(22, "#00A651") }}</div>
-              <div><p class="t-body b">{{ _("Sent to a nurse") }}</p><p class="t-cap">{{ b.q.sent_at | show_time }} · {{ _("with this chat") }}</p></div>
+              <div><p class="t-body b">{{ _("Sent to a nurse") }}</p><p class="t-cap">{{ b.q.sent_at | show_time }} · {{ _("with this message only") if b.share == "question" else _("with this chat") }}</p></div>
             </div>
             {#- D-115 (proposed): the card follows the case — its status, then the answer of the nurse or doctor -#}
             {% set c = b.case %}
@@ -78,9 +96,18 @@
             <p class="t-cap">{{ _("You chose: {choice}", choice=_("No, thanks")) }}</p>
           {% endif %}
           {% if not b.danger %}<p class="t-cap">{{ _("If you have any emergency signs, call {hotline}.", hotline=hotline) }}</p>{% endif %}
+          {{- next_steps(b) }}
         </div>
       {% endif %}
     {% endfor %}
+  {% endif %}
+  {% if check_in %}
+    {#- FR-015 (D-118 proposed): once a week, one tap; no LLM -#}
+    <div class="bot" data-check-in><p class="b">{{ _(check_in_question) }}</p>
+      <form method="post" action="/m/{{ user.user_id }}/chat/check-in" class="chips" style="margin-top:6px">
+        {% if conversation_id %}<input type="hidden" name="conversation_id" value="{{ conversation_id }}">{% endif %}
+        {% for v, label in check_in_choices %}<button class="chip" name="mood" value="{{ v }}">{{ _(label) }}</button>{% endfor %}
+      </form></div>
   {% endif %}
   <p id="typing" class="bot typing" aria-label="{{ _('Type your question…') }}"><i></i><i></i><i></i></p>
   {% if error %}<p class="err" data-error-for="text">{{ error | t }}</p>{% endif %}

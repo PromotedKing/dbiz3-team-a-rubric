@@ -1524,3 +1524,37 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Not changed**: `docs/function-list.md` (it has no rows for CLI-FR-026 – 028 either; owners Tâm + Hải Anh to add CLI-FR-026 – 031, APT and HLT rules); `render.yaml`; the developer-handover package on `sang/developer-handover` (its route table must gain `POST /staff/{staff_id}/cases/{case_id}/assign` after this merges).
 - **Not decided**: the hospital's real assignment process and access limits (CLI §10 Q28), its routine schedule (APT §10 Q12), a weight-gain rule (HLT §10 Q20).
 - **Tests**: new `tests/unit/test_cli_claim.py` (14) and `tests/integration/test_lecturer_review_1209.py` (10); 7 CLI test files updated for the new default list and the banner above `<main>`. Full suite: 1101 passed, 1 xfailed, 1 failed — the known `test_acc_profile_pages.py::test_profile_page`, failing on `main` before this change.
+
+## 09/12/2026: the chatbot as a companion, phases 0 – 2, D-116 – D-118 proposed (Sang, branch `sang/bot-companion`)
+
+- **User request**: turn the chatbot into a friend the mother can talk to, as many young women talk to AI. From natural conversation it should still notice danger, suggest booking a check-up, give advice and offer the nurse. It must be friendly for pregnant mothers and never controversial or dangerous. First study who has done this, then build phases 0, 1 and 2 in order.
+- **Research** (summary in the chat; sources in D-117): PROMPTS / UlizaMama (Jacaranda Health), MomConnect, MATRI, Rosie, Woebot for postpartum, Flo, and research on AI companions. Services that work put a safety check before the conversation and a nurse behind it. Companion apps bring short-term relief, but heavy users can become dependent and lonelier.
+- **Probe**: 29 natural messages through the classifier. Missed or wrong:
+  - "Hôm nay con đạp ít hơn mọi ngày" and "Từ sáng tới giờ chưa thấy con đạp" were declined as out of scope.
+  - "Chồng em đánh em" was declined.
+  - "Em muốn bỏ cái thai này" reached the LLM.
+  - "Em nhức đầu mấy hôm nay" was declined.
+  - Mild feelings got the nurse offer, and "mình muốn tâm sự" was declined.
+- **Change**:
+  - Phase 0, D-116: everyday danger phrases, "nhức đầu", next steps ("Report a reading", "Book a check-up" to S-106), a warmer decline.
+  - Phase 1, D-117: talk (FR-013, BR-007) with a companion prompt and local sample answers. Distress, violence and ending the pregnancy go to the nurse with their own card. A low mood on 3 days within 14 gets the nurse offer. Danger clusters work within one message and across 48 hours. The baby's sex is never guessed. The output check holds partner-like talk. At "Connect to nurse" she can send only this message.
+  - Phase 2, D-118: the weekly check-in (FR-015).
+  - Spec-BOT v1.19.0 (v1.20.0 after the merge of 19/12/2026), function list (BOT-FR-013 – 015), labels.
+  - No schema or seed change: everything new is a key of `CHAT_MESSAGE.parsed_intent`.
+- **Not decided** (BOT §10 Q20, Q21, for the SME and Client): the word lists, the 3-days rule, the cluster signs, the crisis path and out-of-hours cover, a screening scale (EPDS), a mood view for the nurse, the hotline number (Q8). The snapshot `specs/008-bot-chat/spec.md` already differed from spec-BOT before this change and is not refreshed here.
+- **Tests**:
+  - New: `tests/unit/test_bot_companion.py` (26) and `tests/integration/test_bot_companion_pages.py` (11). `bot_eval_set.json` gains 13 questions and the route "talk".
+  - Updated: "Em lo lắng quá" is now talk, and the warmer decline.
+  - Full suite: 1008 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+
+## 19/12/2026: the companion (D-116 – D-118) merged into `sang/lecturer-review` (Sang)
+
+- **User request**: merge the bot-companion work with the lecturer-review branch.
+- **Source**: the companion was never committed; it was kept in a stash ("bot-companion D-116..D-118") made from main before PR #74 – #78. The stash was applied, not dropped.
+- **Conflicts resolved** (9 files):
+  - `chat.py`: the weekly check-in (D-118) with the narrowed repeat rule of D-121 (`REPEAT_MINUTES = 0`); the classifier reads recent messages (D-117) before the double-send check of D-121; the knowledge base (D-119) serves general questions, talk keeps the companion prompt; the stored `parsed_intent` keeps both the D-117 keys and `source`.
+  - `llm.py`: talk answers first, then the sourced entry; `keywords.json`: the D-121 danger list plus "chưa thấy đạp".
+  - `chat.html`: the source line, the hotline line and the next steps under a general answer; the talk bubble.
+  - Docs: spec-BOT v1.20.0 (FR-013 – FR-015 and BR-007 next to FR-016 and BR-008; the note "missing until merged" removed); decisions (D-116 – D-118 before D-119, proposed list); function list renumbered (BOT-FR-013 – 016 = rows 89 – 92, 127 rows); labels.
+- **Noted, not changed**: the Home card of D-129 ("How are you this week?": weight and symptom) and the chatbot check-in of D-118 ("How are you feeling this week, Mom?": mood) share the Vietnamese "Tuần này mẹ thấy thế nào?"; they ask different things. Whether to join them is for the team.
+- **Tests**: full suite 1151 passed, 1 xfailed; `test_profile_page` deselected (already failing on main).

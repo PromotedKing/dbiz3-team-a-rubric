@@ -1,8 +1,9 @@
 """BOT FR-006, FR-010, FR-011, BR-002, BR-005: classify a question (research R2).
 
-Order: danger phrase → needs_nurse (+ danger); personal-health marker or symptom / medicine word → needs_nurse; a data
-lookup (FR-012, D-89 proposed) → lookup, or needs_nurse when it also asks what the value means (BR-002, BR-006); no
-pregnancy-topic word → out_of_scope; otherwise general. A symptom is checked before the topic so that a question about
+Order: danger phrase or danger cluster (D-117) → needs_nurse (+ danger); personal-health marker or symptom / medicine word,
+distress, violence or ending the pregnancy → needs_nurse; a data lookup (FR-012, D-89 proposed) → lookup, or needs_nurse when
+it also asks what the value means (BR-002, BR-006); the baby's sex → a fixed reply; sharing feelings or everyday life in
+pregnancy → talk (FR-013, D-117 proposed); no pregnancy-topic word → out_of_scope; otherwise general. A symptom is checked before the topic so that a question about
 the mother's own health is offered to a nurse instead of being declined (BR-002).
 
 Words match whole words only ("ăn" does not match "khăn", "eat" does not match "weather"); an English entry may take
@@ -138,6 +139,39 @@ def danger_topic(text: str) -> bool:
     return any(danger_hits(expand_short_no(text, k), k["danger_phrases"], k.get("negation")))
 
 
+def cluster_hit(text: str, history: list[str] | None = None, k: dict | None = None) -> str | None:
+    """D-117 (proposed): the name of a danger cluster (keywords.json → danger_clusters) when this message names one of
+    its signs and, with the mother's earlier messages of the last hours (`history`), at least `min` of its groups are
+    named — "đau đầu" today after "phù chân" yesterday. A sign denied in its clause ("không phù") does not count (D-91)."""
+    k = k or _lists()
+    c = k.get("danger_clusters") or {}
+    neg = k.get("negation")
+    for cl in c.get("clusters", []):
+        now = {i for i, g in enumerate(cl["groups"]) if danger_hits(text, g, neg)[0]}
+        if not now:
+            continue
+        seen = set(now)
+        for earlier in history or []:
+            earlier = expand_short_no(earlier, k)
+            seen |= {i for i, g in enumerate(cl["groups"]) if danger_hits(earlier, g, neg)[0]}
+        if len(seen) >= cl["min"]:
+            return cl["name"]
+    return None
+
+
+def talk_mood(text: str, k: dict | None = None) -> str | None:
+    """D-117 (proposed): the mother shares a feeling or her everyday life in pregnancy, or asks to chat (FR-013).
+    Returns the mood heard — "low" (sad, worried, lonely), "positive", or "life" — or None."""
+    c = (k or _lists()).get("companion") or {}
+    if has_any(text, c.get("low", [])):
+        return "low"
+    if has_any(text, c.get("life", [])) or has_any(text, c.get("want_to_talk", [])):
+        return "life"
+    if has_any(text, c.get("positive", [])):
+        return "positive"
+    return None
+
+
 def help_command(text: str, k: dict | None = None) -> bool:
     """D-111 (proposed): the whole message is a request for the guide ("/help", "help?", "trợ giúp", "?")."""
     commands = ((k or _lists()).get("small_talk") or {}).get("help_commands", [])
@@ -146,7 +180,8 @@ def help_command(text: str, k: dict | None = None) -> bool:
     return any(msg in (c.lower(), plain(c)) for c in commands)
 
 
-def classify(text: str) -> dict:
+def classify(text: str, history: list[str] | None = None) -> dict:
+    """`history`: the mother's earlier messages of the last hours, read for the danger clusters (D-117)."""
     k = _lists()
     if help_command(text, k):                        # D-111: "/help" and the like, before anything else
         return {"category": "small_talk", "danger": False, "reply": "help"}
@@ -155,8 +190,17 @@ def classify(text: str) -> dict:
     general = (affirmed or denied) and general_framing(text, k)
     if affirmed and not general:
         return {"category": "needs_nurse", "danger": True}
-    if not general and (has_any(text, k["personal_health_markers"]) or has_any(text, k["symptom_words"])
-                        or has_any(text, k.get("emotional_markers", []))        # worry, sadness, crying → nurse (D-93)
+    cluster = cluster_hit(text, history, k)
+    if cluster and not general_framing(text, k):      # D-117: signs that together need a check right away
+        return {"category": "needs_nurse", "danger": True, "cluster": cluster}
+    mood = talk_mood(text, k)
+    markers = k["personal_health_markers"]
+    if mood:                                         # "em thấy cô đơn" is a feeling, not a health question (D-117)
+        ignore = set((k.get("companion") or {}).get("talk_ignores", []))
+        markers = [m for m in markers if m not in ignore]
+    if not general and has_any(text, k.get("emotional_markers", [])):          # distress, violence, ending the pregnancy (D-93, D-117)
+        return {"category": "needs_nurse", "danger": False, "reason": "distress"}
+    if not general and (has_any(text, markers) or has_any(text, k["symptom_words"])
                         or has_any(text, k.get("nurse_requests", []))           # "gọi y tá cho em" → the nurse offer (D-93)
                         or (has_any(text, k.get("medicine_words", []))           # a medicine / vitamin / supplement and a decision
                             and has_any(text, k.get("medicine_decision", [])))):  # about taking it → the nurse offer (D-101)
@@ -166,6 +210,10 @@ def classify(text: str) -> dict:
         if has_any(text, k["app_lookups"]["interpretation"]):     # what the value means → nurse (BR-002, BR-006)
             return {"category": "needs_nurse", "danger": False}
         return {"category": "lookup", "danger": False, "lookup": found}
+    if has_any(text, (k.get("companion") or {}).get("fetal_sex", [])):   # D-117: never guessed (Vietnamese law), fixed reply
+        return {"category": "small_talk", "danger": False, "reply": "fetal_sex"}
+    if mood:                                         # FR-013 (D-117 proposed): the companion answers
+        return {"category": "talk", "danger": False, "mood": mood}
     if has_any(text, k.get("hospital_info", [])):    # prices, packages, address, hours: not in the app, never guessed (D-95)
         return {"category": "hospital_info", "danger": False}
     if has_any(text, k.get("small_talk", {}).get("help_about_bot", [])):   # "bạn giúp được gì cho mẹ bầu?" (D-111)
