@@ -47,7 +47,7 @@
   </div>
 </a>
 
-{#- D-135 (proposed): an open report outside the threshold stays pinned in red until the case is resolved (level 2);
+{#- D-137 (proposed): an open report outside the threshold stays pinned in red until the case is resolved (level 2);
     a severe value or an alarm symptom shows the emergency block with the 115 call (level 3) -#}
 {% if open_alert %}
 {% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}

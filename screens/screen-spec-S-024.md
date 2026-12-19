@@ -109,6 +109,6 @@ Note: the frames "[Error] Shared field error." and "[After saving] …" are anno
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
 
-## Proposed D-134 — replaced by the diary (19/12/2026)
+## Proposed D-136 — replaced by the diary (19/12/2026)
 
 spec-HLT BR-009, spec-TML BR-009. Opening S-024 redirects to S-051, where the same metrics are entered under "Today's metrics". A post to the old form still saves and lands on the diary feedback page.

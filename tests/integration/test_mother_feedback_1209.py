@@ -1,4 +1,4 @@
-"""Lecturer review 09/12, mother side (D-133 – D-136, proposed): demo list, metrics in the diary, watched metrics,
+"""Lecturer review 09/12, mother side (D-135 – D-138, proposed): demo list, metrics in the diary, watched metrics,
 three alert levels, four onboarding pages."""
 from mb360.alr import my_reports
 from tests.integration.helpers import bp_form, latest_report, vi
@@ -8,7 +8,7 @@ def _count(db, table, uid):
     return db.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ?", (uid,)).fetchone()[0]
 
 
-# ---------------------------------------------------------------- D-133 demo list
+# ---------------------------------------------------------------- D-135 demo list
 
 def test_demo_lists_only_two_mothers(client):
     page = client.get("/tci/accounts").text
@@ -17,7 +17,7 @@ def test_demo_lists_only_two_mothers(client):
         assert hidden not in page, hidden
 
 
-# ---------------------------------------------------------------- D-134 metrics in the diary
+# ---------------------------------------------------------------- D-136 metrics in the diary
 
 def test_diary_saves_text_and_metrics_then_shows_them(client, db, user_id):
     u = user_id("tci-000126")
@@ -57,7 +57,7 @@ def test_diary_form_has_no_doctor_watched_metric(client, user_id):
         assert absent not in page
 
 
-# ---------------------------------------------------------------- D-135 three alert levels
+# ---------------------------------------------------------------- D-137 three alert levels
 
 def test_level_1_fever_is_an_amber_hint_not_a_report(client, db, user_id):
     u = user_id("tci-000126")
@@ -99,7 +99,7 @@ def test_watched_metric_is_red_when_its_newest_value_is_outside(client, user_id)
     assert "watched-al" in card[:200] and "150/95" in card
 
 
-# ---------------------------------------------------------------- D-136 onboarding
+# ---------------------------------------------------------------- D-138 onboarding
 
 def test_onboarding_has_four_pages_one_per_feature(client, user_id):
     u = user_id("tci-000126")

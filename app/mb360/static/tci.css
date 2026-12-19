@@ -274,6 +274,7 @@ html[data-nav=push]::view-transition-new(screen){animation-name:vt-in-r}
 html[data-nav=push]::view-transition-old(screen){animation-name:vt-out-l}
 html[data-nav=pop]::view-transition-new(screen){animation-name:vt-in-l}
 html[data-nav=pop]::view-transition-old(screen){animation-name:vt-out-r}
+html[data-nav=same]::view-transition-old(screen),html[data-nav=same]::view-transition-new(screen),html[data-nav=same]::view-transition-group(screen){animation:none}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.sheet,.toast,.body>*{animation:none!important}}
 
 /* Wider than a phone: the column gets a soft edge; the demo panel sits beside it from 1000 px (local and hosted demo only) */
@@ -310,11 +311,9 @@ a.row:active{background:#F2F2F2}
 .inp.er:focus{box-shadow:0 0 0 3px rgba(214,69,69,.15)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--p);outline-offset:2px}
 
-/* Screens appear gently */
+/* Screens: the screen transition above is the only motion; the blocks of a screen no longer fade in one by one,
+   which made every screen (and every form sent back to the same screen) blink (19/12/2026) */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
-.body>*{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
-.body>*:nth-child(2){animation-delay:.03s}.body>*:nth-child(3){animation-delay:.06s}.body>*:nth-child(4){animation-delay:.09s}.body>*:nth-child(5){animation-delay:.12s}
-[data-chat]>*{animation:none}
 @keyframes grow{from{width:0}}
 
 /* Brand */
@@ -585,8 +584,13 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 
 /* D-128 (proposed, lecturer review 09/12): UI convention for the mother's app — body 17 px, nothing under 14 px,
    tap targets at least 44 px high with at least 8 px between them (docs/ui-label-reference.md §1, §4) */
+/* D-134 (proposed): who looks after the report now; an urgent case's "if you feel worse" line */
+.care-line{display:flex;flex-direction:column;gap:10px}
+.care-line .t-body{display:flex;gap:8px;align-items:center}
+.care-line[data-care=nurse] .t-body{color:var(--pd,#00873F)}
+.care-line.urgent{border:1.5px solid #F6B78C;box-shadow:none}
 
-/* D-134 / D-135 (proposed, lecturer review 09/12): diary metrics, watched metrics, three alert levels */
+/* D-136 / D-137 (proposed, lecturer review 09/12): diary metrics, watched metrics, three alert levels */
 fieldset.diary-metrics{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:10px}
 .warn-card{align-self:stretch;background:var(--al-bg);border:1.5px solid #F6B78C;box-shadow:none;display:flex;flex-direction:column;gap:10px;margin:8px 0}
 .watched{display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--un);border-radius:16px}

@@ -127,7 +127,7 @@ def test_the_head_nurse_is_told_which_free_cases_waited_too_long(db, staff_id):
 def test_banner_on_the_list_and_not_on_measures(client, staff_id):
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases").text
-    assert "urgent-banner" in page and 'http-equiv="refresh"' in page
+    assert "urgent-banner" in page and 'name="mb360-live"' in page
     assert "alert" not in page.lower()                                     # ALR BR-010: no "Alert" word here
     assert "urgent-banner" not in client.get(f"/staff/{nurse}/metrics").text
 

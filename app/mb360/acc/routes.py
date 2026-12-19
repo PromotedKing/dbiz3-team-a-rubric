@@ -22,7 +22,7 @@ IDENTITY = ("tci_account_ref", "full_name", "date_of_birth", "sex", "phone", "re
 # BUG-32 (D-121 proposed): the forms of the simulated TCI app carry a signature of the identity they post
 TEMPLATES.env.globals["identity_sig"] = lambda values, **over: webguard.sign_identity(
     IDENTITY, {**{k: (values[k] if k in values.keys() else "") for k in IDENTITY}, **over})
-GUIDE_PAGES = [   # D-136 (proposed, lecturer review 09/12): one page per thing the sub-app does for her (spec-ACC §10 Q20)
+GUIDE_PAGES = [   # D-138 (proposed, lecturer review 09/12): one page per thing the sub-app does for her (spec-ACC §10 Q20)
     ("Mother & Baby 360 is part of your TCI app", "Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again."),
     ("Never miss a check-up", "The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap."),
     ("Your diary and your metrics", "Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention."),
@@ -71,7 +71,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/tci/accounts", response_class=HTMLResponse)
     def tci_accounts(request: Request):
         """Test tool: open the sub-app as another TCI account (spec-ACC §10 Q9 is still open)."""
-        # D-133 (proposed): the demo lists only the full-journey persona and the appointment-reminder mother; the other seed mothers stay for tests
+        # D-135 (proposed): the demo lists only the full-journey persona and the appointment-reminder mother; the other seed mothers stay for tests
         accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?) ORDER BY full_name", (persona.TCI_REF, "tci-000133")).fetchall()
         return page(request, "tci_accounts.html", accounts=accounts, fields=IDENTITY)
 

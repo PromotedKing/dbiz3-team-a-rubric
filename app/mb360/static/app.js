@@ -12,7 +12,13 @@
     try { return JSON.parse(store(STACK) || "[]"); } catch (e) { return []; }
   }
   function pathOf(u) { return u.split("?")[0]; }
+
+  /* The same screen again (a form sent back to it, a refresh, a choice that reloads it): no slide, no jump to the top */
+  var LAST = "mb360-last", LASTY = "mb360-last-y";
+  var same = store(LAST) === location.pathname;
   (function record() {
+    /* A TCI host screen (booking, its appointment list) ends the sub-app's walk: "←" in Mẹ & Bé never leads back into TCI */
+    if (location.pathname.indexOf("/m/") !== 0) { stack([]); return; }
     var s = document.querySelector("[data-tabbar]") ? [] : stack();
     if (store(SENT)) { s.pop(); store(SENT, ""); }
     for (var i = 0; i < s.length; i++) if (pathOf(s[i]) === location.pathname) { s = s.slice(0, i); break; }
@@ -32,11 +38,26 @@
     }
   });
 
-  /* A screen brought back from the browser's cache would show old counts (unread badge, case status): load it again */
-  window.addEventListener("pageshow", function (e) { if (e.persisted && location.pathname.indexOf("/m/") === 0) location.reload(); });
+  /* A screen brought back from the browser's cache may show old counts (unread badge, case status): it is checked in the
+     background and loaded again only when something changed, so going back does not flash */
+  function words(el) {
+    if (!el) return "";
+    var c = el.cloneNode(true);
+    c.querySelectorAll(".dt-show, .zoom, .toast, script").forEach(function (x) { x.remove(); });
+    return c.textContent.replace(/\s+/g, " ").trim();
+  }
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted || location.pathname.indexOf("/m/") !== 0) return;
+    fetch(location.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      return r.ok && !r.redirected ? r.text() : "";
+    }).then(function (html) {
+      var fresh = html && new DOMParser().parseFromString(html, "text/html").querySelector(".scr .body");
+      if (!fresh || words(fresh) !== words(document.querySelector(".scr .body"))) location.reload();
+    }, function () { location.reload(); });
+  });
   window.addEventListener("pagereveal", function (e) {
     if (e.viewTransition) {
-      document.documentElement.dataset.nav = store(NAV) || "tab";
+      document.documentElement.dataset.nav = same ? "same" : store(NAV) || "tab";
       var done = function () { delete document.documentElement.dataset.nav; };
       e.viewTransition.finished.then(done, done);    }
   });
@@ -59,8 +80,16 @@
 
     /* The scroll position comes back when the mother returns to a screen */
     var key = "mb360-scroll:" + location.pathname + location.search;
-    if (body && store(NAV) === "pop" && store(key)) body.scrollTop = +store(key);
-    window.addEventListener("pagehide", function () { if (body) store(key, body.scrollTop); });
+    /* Same screen again: stay where she was — unless the screen now opens with a confirmation (shown at the top)
+       or an error (brought into view) */
+    var err = body && body.querySelector(".err");
+    if (body && same && err) err.scrollIntoView({ block: "center" });
+    else if (body && same && store(LASTY) && !body.querySelector(".okbox")) body.scrollTop = +store(LASTY);
+    else if (body && store(NAV) === "pop" && store(key)) body.scrollTop = +store(key);
+    window.addEventListener("pagehide", function () {
+      store(LAST, location.pathname);
+      if (body) { store(key, body.scrollTop); store(LASTY, body.scrollTop); }
+    });
 
     /* Forms: one tap, one submit. The button keeps its name/value in the request. */
     document.querySelectorAll("form").forEach(function (form) {

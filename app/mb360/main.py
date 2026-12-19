@@ -182,6 +182,21 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         """S-026 (ALR US-2): progress, responses or Safety note (BR-011, BR-012)."""
         cid = case["case_id"] if case else None
         responses = status.responses(conn, cid) if cid else []
+        # D-134 (proposed): who is looking after her report now — a nurse on shift who holds it; a case handed back or
+        # left at a shift end only reads "waiting for a nurse" (no back-and-forth shown). No promised time (RESPONSE_RULE
+        # is Pending SME). An Urgent case always says what to do if she feels worse.
+        from .cli import actions as cli_actions, queue as cli_queue
+        nurse, waiting_nurse, urgent_level = None, False, False
+        if case is not None and case["status"] in ("Not viewed", "Viewed"):
+            held = cli_actions.holder(conn, case)
+            if held:
+                nurse = conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (held,)).fetchone()[0]
+            waiting_nurse = held is None
+        if case is not None and case["status"] != "Resolved":
+            urgent_level = (cli_queue.find(conn, cid) or {}).get("level") == cli_queue.URGENT
+        ctx.setdefault("nurse", nurse)
+        ctx.setdefault("waiting_nurse", waiting_nurse)
+        ctx.setdefault("urgent_level", urgent_level)
         return page(request, "report_status.html", user=mother(user_id), case=case, submitted=submitted,
                     steps=status.progress(conn, cid) if cid else [], responses=responses,
                     safety_note=status.show_safety_note(conn, cid) if cid else False,

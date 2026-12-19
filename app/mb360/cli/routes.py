@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from .. import clock, kpi, ui
-from . import actions, case_detail, dashboard, instructions, notices, queue
+from . import actions, case_detail, dashboard, duty, instructions, notices, queue
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
@@ -16,6 +16,29 @@ ui.install(TEMPLATES)
 STATUS_CLASS = {"Not viewed": "s-new", "Viewed": "s-seen", "Escalated to doctor": "s-esc", "Resolved": "s-done"}
 TEMPLATES.env.filters["status_class"] = lambda status: STATUS_CLASS.get(status, "")
 TEMPLATES.env.globals["response_target"] = actions.RESPONSE_TARGET_MIN      # ALR SC-001 (D-122 overdue tag)
+
+
+def waited(minutes) -> str:
+    """How long a case has waited, as staff read it: minutes, then hours and minutes as on the S-061 mockup
+    ("26 h 47 min"), then from two days on days and hours ("8 days 7 h", not "199 h") — 19/12/2026, UI."""
+    if minutes is None:
+        return "—"
+    minutes = max(int(minutes), 0)
+    if minutes < 60:
+        return ui.t("{m} min", m=minutes)
+    if minutes < 48 * 60:
+        return ui.t("{h} h {m} min", h=minutes // 60, m=minutes % 60)
+    return ui.t("{d} days {h} h", d=minutes // 1440, h=minutes % 1440 // 60)
+
+
+TEMPLATES.env.filters["waited"] = waited
+
+# 19/12/2026 (UI): after an action the case page says what was done (`?done=`), in the staff member's language
+TAKEOVER = "takeover"     # D-134 (proposed): the doctor on duty's tab of urgent cases no nurse took (BR-020)
+
+DONE = {"view": "Case taken.", "take": "Case taken.", "hand_back": "Case handed back: other nurses can take it now.",
+        "take_over": "You took over this case.", "escalate": "Case escalated to the doctor.", "close": "Case closed.",
+        "assign": "Case assigned.", "guidance": "Guidance sent to the mother."}
 FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
 # T-06: the boundary nurse of the seed (S06 in data/seed/seed-report.md) carries this filler so that her name and her
 # login account are exactly 100 characters. The row stays in the seed for the tests; the demo build (ui.SHOWCASE, that
@@ -35,8 +58,19 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     def page(request: Request, name: str, **ctx) -> HTMLResponse:
         if ctx.get("me") is not None and name != "staff_metrics.html":   # BR-016 (D-125): urgent cases on every page but Measures (no names there)
-            ctx.setdefault("urgent", queue.urgent_summary(conn, ctx["me"]))
+            skip = ctx["case"]["case_id"] if name == "case.html" else None     # the open case is not pushed again
+            ctx.setdefault("urgent", queue.urgent_summary(conn, ctx["me"], skip=skip))
+            ctx.setdefault("shift_notice", shift_notice(ctx["me"]))
         return TEMPLATES.TemplateResponse(request, name, ctx)
+
+    def shift_notice(me: dict) -> dict | None:
+        """D-134 (proposed): shortly before her shift ends, a nurse who still holds open cases is asked to hand them back
+        or have them reassigned — otherwise they fall free silently at the end of her shift (BR-019)."""
+        end = me.get("shift_end")
+        if me["role"] != "Nurse" or end is None or (end - clock.now()).total_seconds() > duty.SHIFT_END_NOTICE_MIN * 60:
+            return None
+        held = [r for r in queue.list_cases(conn, None, viewer=me["staff_id"], scope=queue.OWN) if r["status"] in ("Not viewed", "Viewed")]
+        return {"end": end, "n": len(held)} if held else None
 
     @app.get("/staff", response_class=HTMLResponse)
     def staff_select(request: Request):
@@ -119,21 +153,38 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             ids = dashboard.flagged_ids(dashboard.cases(conn, clock.now(), viewer=staff_id), flag)
         # BR-014 (D-125, proposed): a nurse sees her own cases and the free ones; the head nurse sees everyone's by default
         if me["role"] == "Nurse":
-            scope = scope if scope in (queue.MINE, queue.EVERYONE) else (queue.EVERYONE if me["is_head_nurse"] else queue.MINE)
+            scope = scope if scope in (queue.MINE, queue.OWN, queue.FREE, queue.EVERYONE) else (queue.EVERYONE if me["is_head_nurse"] else queue.MINE)
+        elif scope == TAKEOVER and me["on_duty"]:
+            active = "All"                     # D-134: the doctor on duty's tab — urgent cases no nurse took (BR-020)
         else:
             scope = queue.EVERYONE
-        rows = queue.list_cases(conn, None if active == "All" else active, viewer=staff_id, order=order, scope=scope)
+        if scope == TAKEOVER:
+            rows = [r for r in queue.list_cases(conn, None, viewer=staff_id, order=queue.PRIORITY) if queue.takeover_due(conn, r, clock.now())]
+        else:
+            rows = queue.list_cases(conn, None if active == "All" else active, viewer=staff_id, order=order, scope=scope)
         if flag:
             rows = [r for r in rows if r["case_id"] in ids]
         # the count sits on the role's own chip: nurse "Not viewed (n)" (S-061 #6), doctor "Escalated to doctor (n)" (S-061D #6)
         counted = "Escalated to doctor" if me["role"] == "Doctor" else "Not viewed"
         badge = notices.count(conn, staff_id, me["role"])
-        return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted,
+        # D-134 (proposed): each tab shows how many open cases it holds
+        open_rows = [r for r in queue.list_cases(conn, None, viewer=staff_id) if r["status"] != "Resolved"]
+        if me["role"] == "Nurse":
+            tabs = [(queue.MINE, "Mine and free", sum(r["claimed_by"] in (None, staff_id) for r in open_rows)),
+                    (queue.OWN, "Only mine", sum(r["claimed_by"] == staff_id for r in open_rows)),
+                    (queue.FREE, "Nobody has taken", sum(r["claimed_by"] is None and r["status"] in ("Not viewed", "Viewed") for r in open_rows)),
+                    (queue.EVERYONE, "Whole ward", len(open_rows))]
+        elif me["on_duty"]:
+            tabs = [(queue.EVERYONE, "My cases", None),
+                    (TAKEOVER, "Urgent, no nurse took it", sum(queue.takeover_due(conn, r, clock.now()) for r in open_rows))]
+        else:
+            tabs = []
+        return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted, tabs=tabs,
                     count=len(queue.list_cases(conn, counted, viewer=staff_id, scope=scope)), badge=badge, order=order, scope=scope,
                     sorts=(queue.PRIORITY, queue.NEWEST), flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
 
     @app.get("/staff/{staff_id}/cases/{case_id}", response_class=HTMLResponse)
-    def case_page(request: Request, staff_id: str, case_id: str, error: str = "", edit: str = "", updated: int = 0):
+    def case_page(request: Request, staff_id: str, case_id: str, error: str = "", edit: str = "", updated: int = 0, done: str = ""):
         me = staff(staff_id)
         data = case_detail.load(conn, case_id)
         if data is None:
@@ -145,6 +196,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             templates = [t for t in templates if BOUNDARY_FILLER not in t["title"] or (editing and editing["template_id"] == t["template_id"])]
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id), templates=templates,
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
+                    done=done, done_labels={k: ui.t(v) for k, v in DONE.items()},          # 19/12/2026 (UI): what the action did
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012
                     routing=actions.route_to(conn, case_row["user_id"], clock.now().date()),   # FR-026, FR-027
                     owner=actions.owner_name(conn, actions._case(conn, case_id)),                  # BR-014
@@ -153,6 +205,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     accountable=actions.accountable(conn, actions._case(conn, case_id)),                        # BR-018 (D-131)
                     left_by=actions.last_holder_left(conn, actions._case(conn, case_id)),                       # BR-019
                     her_nurse=queue.her_nurse(conn, queue.find(conn, case_id)),                                  # BR-022 (D-132)
+                    timeline=case_detail.timeline(conn, case_id),                                                # D-134
                     covering=me["role"] == "Doctor" and case_row["assigned_doctor_id"] == staff_id   # S-064D 4B
                     and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
                     badge=notices.count(conn, staff_id, me["role"]), **data)
@@ -171,7 +224,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
         return case_row
 
-    def act(staff_id: str, case_id: str, fn, *args, **kw):
+    def act(staff_id: str, case_id: str, fn, *args, done: str = "", to: str = "", **kw):
         staff(staff_id)
         in_care(staff_id, case_id)                                             # BR-010 (BUG-29)
         try:
@@ -181,39 +234,61 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 raise HTTPException(e.status, e.message)
             # 409: the case moved on, e.g. another screen already did this → show it as it is now
             return RedirectResponse(f"/staff/{staff_id}/cases/{case_id}?updated=1", status_code=303)
-        return RedirectResponse(f"/staff/{staff_id}/cases/{case_id}", status_code=303)
+        if to == "assign":                     # D-134: assigned from the "Assign cases" page — stay there
+            return RedirectResponse(f"/staff/{staff_id}/assign?done={done}", status_code=303)
+        return RedirectResponse(f"/staff/{staff_id}/cases/{case_id}" + (f"?done={done}" if done in DONE else ""), status_code=303)
 
     @app.post("/staff/{staff_id}/cases/{case_id}/view")
     def view(staff_id: str, case_id: str):
-        return act(staff_id, case_id, actions.mark_viewed)
+        return act(staff_id, case_id, actions.mark_viewed, done="view")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/escalate")
     def escalate(staff_id: str, case_id: str):
-        return act(staff_id, case_id, actions.escalate)
+        return act(staff_id, case_id, actions.escalate, done="escalate")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/close")
     def close(staff_id: str, case_id: str):
-        return act(staff_id, case_id, actions.close_case)
+        return act(staff_id, case_id, actions.close_case, done="close")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/take")
     def take(staff_id: str, case_id: str):
         """BR-014 / BR-019: take a free case — not viewed yet, handed back, or left at the end of a shift."""
-        return act(staff_id, case_id, actions.take)
+        return act(staff_id, case_id, actions.take, done="take")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/hand-back")
     def hand_back(staff_id: str, case_id: str):
         """BR-019 (D-131, proposed): the nurse who holds the case gives it back."""
-        return act(staff_id, case_id, actions.hand_back)
+        return act(staff_id, case_id, actions.hand_back, done="hand_back")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/take-over")
     def take_over(staff_id: str, case_id: str):
         """BR-020 (D-131, proposed): the doctor on duty takes over an urgent case nobody took in time."""
-        return act(staff_id, case_id, actions.take_over)
+        return act(staff_id, case_id, actions.take_over, done="take_over")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/assign")
-    def assign(staff_id: str, case_id: str, nurse_id: str = Form(...)):
+    def assign(staff_id: str, case_id: str, nurse_id: str = Form(...), back: str = Form("")):
         """BR-015 (D-125, proposed): the head nurse gives the case to a nurse on shift."""
-        return act(staff_id, case_id, actions.assign, nurse_id)
+        return act(staff_id, case_id, actions.assign, nurse_id, done="assign", to=back)
+
+    @app.get("/staff/{staff_id}/assign", response_class=HTMLResponse)
+    def assign_page(request: Request, staff_id: str, done: str = ""):
+        """D-134 (proposed): the head nurse's "Assign cases" page — the cases that need a nurse (free, late first, and the
+        taken ones not moving, BR-017) and, for each nurse on shift, what she holds now (FR-036). She still chooses (BR-015)."""
+        me = staff(staff_id)
+        if not (me["role"] == "Nurse" and me["is_head_nurse"]):
+            raise HTTPException(403, "Only the head nurse assigns cases (spec-CLI BR-015)")
+        at, rules = clock.now(), duty.rules(conn)
+        rows = [r for r in queue.list_cases(conn, None, viewer=staff_id, order=queue.PRIORITY) if r["status"] in ("Not viewed", "Viewed")]
+        marks = {r["case_id"]: queue.late(conn, r, at, rules) for r in rows}
+        need = [dict(r, mark=marks[r["case_id"]], nurses=queue.workload(conn, r)) for r in rows
+                if r["claimed_by"] is None or marks[r["case_id"]] == "stalled"]
+        need.sort(key=lambda r: (r["mark"] is None, ))          # late and stalled first, then by priority
+        board = queue.workload(conn, None)
+        held = [r for r in queue.list_cases(conn, None, order=queue.PRIORITY) if r["status"] != "Resolved" and r["claimed_by"]]
+        for n in board:
+            n["cases"] = [r for r in held if r["claimed_by"] == n["staff_id"]]
+        return page(request, "staff_assign.html", me=me, need=need, board=board, done=done if done in DONE else "",
+                    done_text=ui.t(DONE[done]) if done in DONE else "", badge=notices.count(conn, staff_id, me["role"]), nav="assign")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/instructions")
     async def save_instruction(request: Request, staff_id: str, case_id: str):
@@ -232,5 +307,5 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/staff/{staff_id}/cases/{case_id}/guidance")
     async def guidance(request: Request, staff_id: str, case_id: str):
         form = await request.form()
-        return act(staff_id, case_id, actions.send_guidance,
+        return act(staff_id, case_id, actions.send_guidance, done="guidance",
                    template_id=form.get("template_id") or None, custom_text=form.get("custom_text") or None)

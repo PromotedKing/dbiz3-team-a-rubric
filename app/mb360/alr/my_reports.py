@@ -38,7 +38,7 @@ def list_rows(conn: sqlite3.Connection, user_id: str, status: str | None = None,
 
 
 def open_alert(conn: sqlite3.Connection, user_id: str) -> dict | None:
-    """D-135 (proposed, lecturer review 09/12): her newest open report that is outside the threshold (level 2) or in the
+    """D-137 (proposed, lecturer review 09/12): her newest open report that is outside the threshold (level 2) or in the
     severe range / with an alarm symptom (level 3), pinned on Home until the case is resolved. Labels come from THRESHOLD_RULE."""
     from ..cli.dashboard import ALARM_SYMPTOMS          # PRD M3 alarm list (D-73, D-123)
     for r in conn.execute(

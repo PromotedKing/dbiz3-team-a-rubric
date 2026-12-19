@@ -1135,32 +1135,78 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI work flow 19/12 (proposed D-130 – D-132) | All cases: taken by a nurse | Mọi ca: thời gian đến khi y tá nhận |
 | CLI work flow 19/12 (proposed D-130 – D-132) | {level}: taken within {m} min | {level}: nhận trong {m} phút |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Free (shift ended) | Chưa ai nhận (hết ca) |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Saved | Đã lưu |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Today's metrics | Chỉ số hôm nay |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Usual range | Trong khoảng thường gặp |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Keep an eye on this | Mẹ cần để ý |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Back to my diary | Về nhật ký |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | + Diary and today's metrics | + Nhật ký và chỉ số hôm nay |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Not sent yet | Mẹ chưa gửi lần nào |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to. | Ngoài ngưỡng: báo cáo của mẹ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ đã dặn. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Send a new value | Gửi chỉ số mới |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Weight, temperature, heart rate and sleep | Cân nặng, nhiệt độ, nhịp tim và giấc ngủ |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | You now note these with your diary, day by day. | Giờ mẹ ghi các chỉ số này cùng nhật ký, theo từng ngày. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Write today's diary | Viết nhật ký hôm nay |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Call emergency 115 | Gọi cấp cứu 115 |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | You reported {what}. Clinical staff have your report. | Mẹ đã báo {what}. Nhân viên y tế đã nhận báo cáo của mẹ. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Sent to clinical staff | Đã gửi nhân viên y tế |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Mother & Baby 360 is part of your TCI app | Mẹ & Bé 360 nằm ngay trong app TCI của mẹ |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again. | Kết quả mỗi lần khám ở Thu Cúc tự về đây: huyết áp, tim thai, ảnh siêu âm. Mẹ không cần nhập lại. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Never miss a check-up | Không lỡ lần khám nào |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap. | App nhắc mẹ các lần khám định kỳ theo tuần thai và các lần bác sĩ hẹn. Đặt lịch chỉ với một chạm. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Your diary and your metrics | Nhật ký và chỉ số của mẹ |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | When something feels wrong | Khi mẹ thấy bất thường |
-| Lecturer review 09/12, mother (proposed D-133 – D-136) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
+| Case flow UI 19/12 (proposed D-133) | {d} days {h} h | {d} ngày {h} giờ |
+| Case flow UI 19/12 (proposed D-133) | {n} cases | {n} ca |
+| Case flow UI 19/12 (proposed D-133) | waiting {t} | chờ {t} |
+| Case flow UI 19/12 (proposed D-133) | no action in time | chưa xử lý đúng hạn |
+| Case flow UI 19/12 (proposed D-133) | late | quá hạn nhận |
+| Case flow UI 19/12 (proposed D-133) | {t} left to take it | còn {t} để nhận |
+| Case flow UI 19/12 (proposed D-133) | and {n} more | và {n} mẹ khác |
+| Case flow UI 19/12 (proposed D-133) | Your case | Ca của bạn |
+| Case flow UI 19/12 (proposed D-133) | Undo | Hoàn tác |
+| Case flow UI 19/12 (proposed D-133) | Case taken. | Đã nhận ca. |
+| Case flow UI 19/12 (proposed D-133) | Case handed back: other nurses can take it now. | Đã trả ca: y tá khác có thể nhận ca này. |
+| Case flow UI 19/12 (proposed D-133) | You took over this case. | Bạn đã nhận ca này. |
+| Case flow UI 19/12 (proposed D-133) | Case escalated to the doctor. | Đã chuyển ca cho bác sĩ. |
+| Case flow UI 19/12 (proposed D-133) | Case closed. | Đã đóng ca. |
+| Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã giao ca. |
+| Case flow UI 19/12 (proposed D-133) | Guidance sent to the mother. | Đã gửi hướng dẫn cho mẹ. |
+| Case flow UI part 2 19/12 (proposed D-134) | Mine and free | Của tôi và chưa ai nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Only mine | Chỉ ca của tôi |
+| Case flow UI part 2 19/12 (proposed D-134) | Nobody has taken | Chưa ai nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | My cases | Ca của tôi |
+| Case flow UI part 2 19/12 (proposed D-134) | Urgent, no nurse took it | Ca khẩn chưa y tá nào nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Take it | Nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Take over | Nhận thay |
+| Case flow UI part 2 19/12 (proposed D-134) | Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it. | Bác sĩ nhận ca này? Ca sẽ chuyển cho bạn ở trạng thái đã chuyển bác sĩ, y tá không cần nhận nữa. |
+| Case flow UI part 2 19/12 (proposed D-134) | Sound for urgent cases: on | Âm báo ca khẩn: Bật |
+| Case flow UI part 2 19/12 (proposed D-134) | Sound for urgent cases: off | Âm báo ca khẩn: Tắt |
+| Case flow UI part 2 19/12 (proposed D-134) | On shift until {time} | Đang trực đến {time} |
+| Case flow UI part 2 19/12 (proposed D-134) | Your shift ends at {time} and you still hold {n} cases: hand them back or ask the head nurse to reassign them. | Ca trực của bạn kết thúc lúc {time} và bạn còn giữ {n} ca: hãy trả ca hoặc nhờ điều dưỡng trưởng giao lại. |
+| Case flow UI part 2 19/12 (proposed D-134) | See my cases | Xem ca của tôi |
+| Case flow UI part 2 19/12 (proposed D-134) | Assign cases | Giao ca |
+| Case flow UI part 2 19/12 (proposed D-134) | Cases that need a nurse, late ones first. Each nurse on shift is shown with the cases she holds now. | Các ca cần y tá, ca trễ hạn lên trước. Mỗi y tá đang trực kèm các ca chị đang giữ. |
+| Case flow UI part 2 19/12 (proposed D-134) | Needs a nurse | Cần y tá nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | No nurse is on shift. | Không có y tá nào đang trực. |
+| Case flow UI part 2 19/12 (proposed D-134) | Every case has a nurse. | Mọi ca đều đã có y tá nhận. |
+| Case flow UI part 2 19/12 (proposed D-134) | Nurses on shift | Y tá đang trực |
+| Case flow UI part 2 19/12 (proposed D-134) | Head nurse | Điều dưỡng trưởng |
+| Case flow UI part 2 19/12 (proposed D-134) | Case history | Diễn biến ca |
+| Case flow UI part 2 19/12 (proposed D-134) | Case opened | Ca được tạo |
+| Case flow UI part 2 19/12 (proposed D-134) | Taken by a nurse | Y tá đã nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Guidance sent | Đã gửi hướng dẫn |
+| Case flow UI part 2 19/12 (proposed D-134) | Nurse {name} is looking after your report. | Y tá {name} đang theo dõi báo cáo của bạn. |
+| Case flow UI part 2 19/12 (proposed D-134) | Nurse {name} is looking after your question. | Y tá {name} đang theo dõi câu hỏi của bạn. |
+| Case flow UI part 2 19/12 (proposed D-134) | Your report is waiting for a nurse. You will get a notification when a nurse replies. | Báo cáo của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
+| Case flow UI part 2 19/12 (proposed D-134) | Your question is waiting for a nurse. You will get a notification when a nurse replies. | Câu hỏi của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
+| Case flow UI part 2 19/12 (proposed D-134) | If you feel worse while you wait, do not wait for a reply. | Nếu bạn thấy mệt hơn trong lúc chờ, đừng đợi trả lời. |
+| Case flow UI part 2 19/12 (proposed D-134) | Case closed | Đã đóng ca |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Usual range | Trong khoảng thường gặp |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Keep an eye on this | Mẹ cần để ý |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Back to my diary | Về nhật ký |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | + Diary and today's metrics | + Nhật ký và chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Not sent yet | Mẹ chưa gửi lần nào |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to. | Ngoài ngưỡng: báo cáo của mẹ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ đã dặn. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Send a new value | Gửi chỉ số mới |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Weight, temperature, heart rate and sleep | Cân nặng, nhiệt độ, nhịp tim và giấc ngủ |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | You now note these with your diary, day by day. | Giờ mẹ ghi các chỉ số này cùng nhật ký, theo từng ngày. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Write today's diary | Viết nhật ký hôm nay |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Call emergency 115 | Gọi cấp cứu 115 |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | You reported {what}. Clinical staff have your report. | Mẹ đã báo {what}. Nhân viên y tế đã nhận báo cáo của mẹ. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Sent to clinical staff | Đã gửi nhân viên y tế |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Mother & Baby 360 is part of your TCI app | Mẹ & Bé 360 nằm ngay trong app TCI của mẹ |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again. | Kết quả mỗi lần khám ở Thu Cúc tự về đây: huyết áp, tim thai, ảnh siêu âm. Mẹ không cần nhập lại. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Never miss a check-up | Không lỡ lần khám nào |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap. | App nhắc mẹ các lần khám định kỳ theo tuần thai và các lần bác sĩ hẹn. Đặt lịch chỉ với một chạm. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Your diary and your metrics | Nhật ký và chỉ số của mẹ |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | When something feels wrong | Khi mẹ thấy bất thường |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
 
 ## Proposed S-106 labels
 

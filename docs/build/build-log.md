@@ -1,9 +1,16 @@
 # Build Log
 
+## 19/12/2026: "←" no longer leads from Mẹ & Bé back into the TCI booking pages (Hải Anh, with Claude Code)
+
+- **Bug** (found on the demo): Mẹ & Bé "Lịch khám" → "Quản lý lịch ở TCI" (or booking) → "Về Mẹ & Bé 360" → "←" went back to the TCI appointment list instead of the sub-app, so the mother bounced between the two apps.
+- **Cause**: `static/app.js` keeps the screens walked through for "←" (sessionStorage) and also recorded the TCI host pages, which load the same script.
+- **Fix**: a page outside `/m/` clears that list and is not recorded; back in the sub-app, "←" on S-106 uses its own link (Home). No route, template, spec or label change (APT BR-001: the TCI host owns booking).
+- **Checked**: in a browser on a local run, the flow above ends on Home. No JavaScript test harness exists in the repository; Python tests unaffected.
+
 ## 19/12/2026: lecturer review 09/12 — mother side: diary metrics, watched metrics, three alert levels, onboarding (Hải Anh, with Claude Code)
 
 - **Base**: branch `haianh/mother-feedback` from `sang/lecturer-review` (975c3c4), so Sang's booking, routine-visit and colour work (D-126 – D-129) is kept as is.
-- **Decisions**: D-133 – D-136 proposed (`docs/decisions.md`). Left for the team with Sang: the routine schedule source (WHO 2016 in `visit_plan.py` vs the Ministry of Health schedule) and the Home check question (weekly weight vs a daily "How are you today?").
+- **Decisions**: D-135 – D-138 proposed (`docs/decisions.md`). Left for the team with Sang: the routine schedule source (WHO 2016 in `visit_plan.py` vs the Ministry of Health schedule) and the Home check question (weekly weight vs a daily "How are you today?").
 - **Chain**: spec-TML BR-009, spec-HLT BR-009 (Q20 answered), spec-ALR BR-018, spec-ACC BR-008 (Q20) → screens S-008, S-023, S-024, S-026, S-028, S-051, S-104 → `docs/ui-label-reference.md` (26 labels) → `tml/routes.py`, `hlt/routes.py`, `hlt/self_tracked.py` (`check`), `alr/my_reports.py` (`open_alert`), `acc/routes.py`, templates, `tci.css`. No schema or seed change.
 - **Tests**: new `tests/integration/test_mother_feedback_1209.py` (11); updated tests that encoded the old S-023 / S-024 / S-104 / account list behaviour (`test_hlt_pages.py`, `test_lecturer_review_1209.py`, `test_app_shell.py`, `test_acc_onboarding_flow.py`, `test_appointment_demo.py`).
 
@@ -1579,3 +1586,32 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code**: new `cli/duty.py` (who is on shift, the rules); `actions.py` (holder by shift, hand back, take, the doctor's take-over, who answers); `queue.py` (late and stalled by level, take-over list, workload, her nurse); routes `/take`, `/hand-back`, `/take-over`; templates (banner, case page, list, measures); `static/staff-urgent.js`; `kpi.py` (time to take); `persona.py` (the demo nurse works day and night); `demo_clinical.py` replays past events without today's roster; `server.py` rebuilds a local demo database made before a schema change (kept as `.old`).
 - **Not decided**: every value of RESPONSE_RULE (SME), the roster and handover rules (Client), continuity (interviews). Docs: decisions D-130 – D-132, `user-research-plan.md`, `cli-workflow-benchmark.md` §5, labels. `docs/function-list.md`: CLI rows FR-026 – FR-037 added (FR-026 – 028 were in the spec but missing), summary 139 FRs; owners Tâm and Hải Anh review it in the pull request.
 - **Tests**: new `tests/unit/test_cli_duty.py`; `test_cli_claim.py` moved to the roster; seed and table counts updated.
+
+## 19/12/2026: Smooth pages — no flash, no jump (Sang)
+
+- **User request**: make every action in the app and the clinical web seamless: no blinking, no stalls.
+- **Found**: the clinical list pages reloaded themselves every 60 s (`<meta http-equiv="refresh">`: a white flash, scroll back to the top, a half-typed filter lost); every action on a case page came back at the top of the page; a button could be clicked twice; in the mother's app every block of every screen faded in one by one after the screen transition, so each screen — and each form sent back to the same screen — blinked; a screen restored by "Back" was always loaded again.
+- **Code**: new `static/staff.js` (replaces `staff-urgent.js`): back to the same scroll position after a form, one click one send with a spinner, list pages fetch themselves every minute and swap only the parts that changed (header, nav, banner, main), never while the staff member types or chooses, and right away when the tab comes back after a minute; the urgent title count and sound (BR-021) unchanged. Without JavaScript the old reload stays (`<noscript>`). `staff.css`: cross-document view transition (header, nav and banner stay still; 0.12 s), busy button. `app.js`: the same screen again (form errors, "Refresh", glucose timing) has no slide and keeps its scroll position, unless it opens with a confirmation or an error; a screen restored by "Back" reloads only when its content changed. `tci.css`: the per-block fade-in removed; the slide between screens stays. Cache-busting `?v=20261219`.
+- **Not changed**: routes, data, labels, rules.
+- **Tests**: `test_cli_claim.py`, `test_cli_duty.py` check `mb360-live` and `staff.js` instead of the meta refresh and `staff-urgent.js`; full suite 1170 passed. Checked in the browser on a local server: scroll kept after "Send guidance"; the overview swapped its content after 60 s without a reload.
+
+## 19/12/2026: Case flow UI — waiting in days, one line per mother, owner chip, what each action did (D-133 proposed, Sang)
+
+- **User request**: items 1 – 6 of the UI/UX review of the new case flow.
+- **Code**: `cli/routes.py` — filter `waited` (minutes; hours and minutes up to two days as on the S-061 mockup; then days and hours), `DONE` labels and `?done=` after every case action; `cli/queue.py` — `urgent_summary(skip=…)` leaves out the open case (the interrupt count stays whole) and `listed()` gives one banner line per mother with how the case stands against its take limit; `staff_base.html` — the banner uses those lines, hidden when only the open case was listed; `case.html` — owner chip beside the mother's name, a floating note of what was done with "Undo" for take / hand back, one main button chosen by state, "Close case" hidden (not disabled) on a must-escalate case; `staff.js` — the `done` note leaves the address, dd/mm/yyyy on date fields (also after a live swap); `staff.css` — banner lines, chip, floating note (never moves the page), date fields.
+- **Labels**: 16 in group "Case flow UI 19/12 (proposed D-133)". **Decision**: D-133 proposed.
+- **Tests**: `test_cli_nurse_actions.py` (redirect carries `?done=view`), `test_cli_role_views.py` (close hidden with its reason), 3 new tests in `test_cli_duty.py` (waiting format, banner lines and skip, owner chip and undo). Checked in the browser on a local server.
+
+## 19/12/2026: Case flow UI part 2 — list tabs, Assign cases, end of shift, take-over tab, case history, sound switch, S-026 care line (D-134 proposed, Sang)
+
+- **User request**: items 7 – 13 of the UI/UX review of the new case flow.
+- **Code**: `cli/queue.py` scopes `own` and `free`; `cli/routes.py` — list tabs with counts, the doctor on duty's `takeover` tab, `GET /staff/{id}/assign` (head nurse only; 403 otherwise) and `back=assign` on the assign form, `shift_notice` on every staff page; `cli/duty.py` `shift_end()` (back-to-back shifts as one stretch) and `SHIFT_END_NOTICE_MIN = 15` (UI reminder, proposed); `cli/actions.py` `staff_info` adds `shift_end`; `cli/case_detail.py` `timeline()`; `main.py` S-026 adds who looks after the report and the urgent "do not wait" line; templates `cases.html` (tabs, "Take" under the mother's name, take-over with confirmation), `case.html` (history card, confirmation on take-over), new `staff_assign.html`, `staff_base.html` ("On shift until", end-of-shift notice, "Assign cases" nav, sound switch in the header), `report_status.html`; `staff.js` (confirm before a `data-confirm` form, header sound switch); `staff.css`, `tci.css`.
+- **Labels**: 31 in group "Case flow UI part 2 19/12 (proposed D-134)". **Decision**: D-134 proposed; "Assign cases" needs a screen ID and spec from the screens owners.
+- **Tests**: 7 new in `test_cli_duty.py` (shift end, tabs, assign page, history, end-of-shift reminder, take-over tab, S-026 care line); full suite 1180 passed. Checked in the browser on a local server (assign page, tabs, case history, header).
+
+## 19/12/2026: Current CLI flow and UI handover (Sang)
+
+- **User request**: describe and draw the current flow of the app and the clinical web for nurses, the head nurse and doctors; look at other hospitals' clinical web interfaces for UI/UX reference; hand over the UI work to another member.
+- **Written**: `docs/build/cli-flow-ui-handover.md` (Vietnamese) — the flow as the code runs it at `a213e44` (case sources, levels and RESPONSE_RULE limits, status × holder, nurse / head nurse / doctor / doctor on duty, what the mother sees, pages and routes), three Mermaid diagrams (swimlane, case states, the clock of an Urgent case), UI/UX patterns from public material (Mindbowser, HRS ClinicianConnect, Onix, NHS design system tag, VA Clinical Design System, Epic In Basket, VNPT HIS), nine observations on the current pages, and the handover brief (screens by priority, hard rules the tests check, files, how to run, open questions, reviewers). A private claude.ai page with the same content and hand-drawn diagrams was made for sharing.
+- **Not changed**: code, data, labels, rules; no decision taken (every rule quoted stays Proposed, every RESPONSE_RULE value Pending SME).
+- **Tests**: none needed (documentation only).

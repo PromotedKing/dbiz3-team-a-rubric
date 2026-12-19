@@ -12,6 +12,10 @@
 {#- QA BUG-25 (D-122 proposed): "sent" is not "handled" — no green tick beside "Not viewed"; the box says what that status means -#}
 {% if submitted %}<div class="sentbox" data-sent>{{ icon.o('<path d="M4 12 20 4l-6 16-3-7z"/>', 20, "currentColor") }}<div><p class="t-body b" style="color:inherit">{{ _("Report submitted") }}</p>
   {% if case and case.status == "Not viewed" %}<p class="t-cap" style="color:inherit">{{ _("\"Not viewed\" means clinical staff have not opened your report yet. You will get a notification when they do.") }}</p>{% endif %}</div></div>{% endif %}
+{#- D-134 (proposed): who looks after the report now; never a promised time; an urgent case always says what to do -#}
+{% if nurse %}<div class="card care-line" data-care="nurse"><p class="t-body">{{ icon.ok(18, "currentColor") }} {{ _("Nurse {name} is looking after your question.", name=nurse | display_name) if question else _("Nurse {name} is looking after your report.", name=nurse | display_name) }}</p></div>
+{% elif waiting_nurse %}<div class="card care-line" data-care="waiting"><p class="t-body">{{ _("Your question is waiting for a nurse. You will get a notification when a nurse replies.") if question else _("Your report is waiting for a nurse. You will get a notification when a nurse replies.") }}</p></div>{% endif %}
+{% if urgent_level and not alarm %}<div class="card care-line urgent" data-care-urgent><p class="t-body">{{ _("If you feel worse while you wait, do not wait for a reply.") }}</p>{{ bits.hotline(_("Call the emergency hotline")) }}</div>{% endif %}
 <div class="card bl8">
   {% if question %}
     <div class="sec"><h2 class="t-title">{{ _("Chatbot") }}</h2>{{ bits.case_status_tag(case.status) }}</div>

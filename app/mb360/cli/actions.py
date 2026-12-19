@@ -139,6 +139,8 @@ def staff_info(conn: sqlite3.Connection, staff_id: str) -> dict:
     me = dict(row)
     me["on_duty"] = 1 if (me["role"] == "Nurse" and _on_shift(conn, staff_id)) or (me["role"] == "Doctor" and me["on_duty"]) else 0
     me["shift"] = duty.shift_text(conn, staff_id) if me["role"] == "Nurse" else ""
+    # D-134 (proposed): until when she is on shift, shown in the header and used for the end-of-shift reminder
+    me["shift_end"] = duty.shift_end(conn, staff_id, clock.now()) if me["role"] == "Nurse" and me["on_duty"] else None
     return me
 
 

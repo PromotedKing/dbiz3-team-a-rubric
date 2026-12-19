@@ -114,6 +114,6 @@ The screen has no input fields.
 - [ ] Every navigation target is a Screen ID that exists in the Screen List — the "Close" button is still `[NEEDS CLARIFICATION]` (§9 Q3).
 - [x] Every element that displays data names the field it displays, matching the module spec.
 
-## Proposed D-135 — level 3 fills the screen (19/12/2026)
+## Proposed D-137 — level 3 fills the screen (19/12/2026)
 
 spec-ALR BR-018. When the value is in the "Severe check" range or an alarm symptom is ticked, the sheet takes the full screen and starts with a red block: "Signs that need medical attention", "You need to be checked right away", "Call emergency 115" (white button, `tel:115`), then "Call the emergency hotline". The rest of the sheet is unchanged.

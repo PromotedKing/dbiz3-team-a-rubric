@@ -52,7 +52,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/m/{user_id}/self-tracked")
     def self_tracked_form(user_id: str):
-        """D-134 (proposed): light metrics are entered in the diary now; old links land there."""
+        """D-136 (proposed): light metrics are entered in the diary now; old links land there."""
         mother(user_id)
         return RedirectResponse(f"/m/{user_id}/diary/new", status_code=303)
 
