@@ -93,6 +93,7 @@ scenarios 1 – 9 by hand.
 - [X] T026 Check the mother side still reads the holder correctly in app/mb360/main.py (`cli_actions.holder`, line ~191) with the settled holder
 - [X] T027 Run the full suite, `generate_seed.py --check`, `check_data_model.py`, `start_feature.py --check`; compare with the T001 baseline (only `test_profile_page` may still fail)
 - [X] T028 Add the build-log entry "Automatic case assignment, phase 4 — implementation" to docs/build/build-log.md (files, tests, R6 – R8 as confirmed, what was not built)
+- [X] T029 [US5] *(added in phase 5, found by the walk-through)* Write failing tests in tests/unit/test_cli_notices.py and tests/integration/test_cli_notices_page.py, then list the cases the doctor on duty may take over in his Notifications list (S-059) and count them on his bell, in app/mb360/cli/notices.py and app/mb360/templates/staff_notices.html — BR-020 as amended by D-139 ("shows in his banner and his Notifications list"); same cases and visibility as his take-over tab; label "Urgent, no nurse took it" (D-134)
 
 ## Dependencies
 

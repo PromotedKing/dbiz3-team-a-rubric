@@ -101,6 +101,47 @@ def test_doctor_list_puts_the_cases_without_his_answer_first(db, staff_id, bound
     assert rows[-1]["case_id"] == boundary_case
 
 
+# ---------------------------------------------------------------- the doctor on duty (BR-020 as amended by D-139)
+
+ON_DUTY = "Vũ Minh Hải"
+C9, C10 = "5558445c-0fc4-5ad7-af53-26fd8ce33d2c", "4782e0dd-fd44-5536-a04d-f24675bb33d3"
+
+
+def test_doctor_on_duty_lists_the_urgent_cases_nobody_acknowledged(db, staff_id):
+    """BR-020 (D-139, proposed): a case the doctor on duty may take over "shows in his banner and his Notifications
+    list". Seed C9 / C10: Urgent, held by Trần Thị B, not acknowledged, created 09:05 and 09:13 — past
+    `doctor_after_min` (RESPONSE_RULE) at NOW. The bell counts them with his escalated cases."""
+    doctor = staff_id(ON_DUTY)
+    before = stored(db)
+    rows = notices.lines(db, doctor, "Doctor", NOW)
+    assert sorted(r["case_id"] for r in rows if r["takeover"]) == sorted([C9, C10])
+    assert all(r["escalation"] is None for r in rows if r["takeover"])
+    assert notices.count(db, doctor, "Doctor") == len(rows)
+    assert stored(db) == before                                              # DM-32: read, nothing written
+
+
+def test_an_acknowledged_case_leaves_the_doctors_list(db, staff_id):
+    actions.acknowledge(db, C9, staff_id("Trần Thị B"), NOW)
+    rows = notices.lines(db, staff_id(ON_DUTY), "Doctor", NOW)
+    assert [r["case_id"] for r in rows if r["takeover"]] == [C10]
+
+
+def test_a_doctor_not_on_duty_gets_no_take_over_line(db, staff_id):
+    for name in ("Nguyễn Văn A", "Phạm Quốc Dũng"):
+        assert not any(r["takeover"] for r in notices.lines(db, staff_id(name), "Doctor", NOW))
+    assert notices.count(db, staff_id("Nguyễn Văn A"), "Doctor") == 1      # his escalated case only, as before
+
+
+def test_take_over_lines_come_before_escalated_cases(db, staff_id, boundary_case):
+    """Nobody acts on a case the doctor may take over, so it comes first; his escalated cases follow in their order."""
+    db.execute("UPDATE STAFF SET availability = 'Away' WHERE full_name = 'Nguyễn Văn A'")   # BR-011: on duty answers
+    doctor = actions.escalate(db, boundary_case, staff_id("Trần Thị B"), NOW)
+    assert doctor == staff_id(ON_DUTY)
+    rows = notices.lines(db, doctor, "Doctor", NOW)
+    assert [r["takeover"] for r in rows] == [True, True, False]
+    assert rows[-1]["case_id"] == boundary_case
+
+
 # ---------------------------------------------------------------- DM-32
 
 def test_reading_the_list_stores_nothing(db, staff_id):

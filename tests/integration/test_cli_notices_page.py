@@ -3,6 +3,7 @@ from mb360 import ui
 from mb360.cli import actions
 
 from tests.cli_helpers import NOW
+from tests.integration.helpers import vi
 
 
 def test_nurse_has_no_bell_and_sees_the_count_on_the_case_list(client, db, staff_id):
@@ -54,3 +55,15 @@ def test_every_label_of_the_page_is_in_the_reference_table(client, db, staff_id,
     for sid in [r[0] for r in db.execute("SELECT staff_id FROM STAFF WHERE role = 'Doctor'")]:   # D-105: doctors only
         assert client.get(f"/staff/{sid}/notifications").status_code == 200
     assert ui.MISSING == set()
+
+
+def test_doctor_on_duty_page_lists_the_urgent_cases_nobody_acknowledged(client, staff_id):
+    """BR-020 (D-139, proposed): the seed C9 / C10 (Urgent, not acknowledged past `doctor_after_min`) are in the
+    Notifications list of the doctor on duty, marked like his take-over tab, and counted on his bell."""
+    doctor = staff_id("Vũ Minh Hải")
+    page = client.get(f"/staff/{doctor}/notifications").text
+    listed = page.split('class="notice-list"', 1)[1] if 'class="notice-list"' in page else ""
+    for case in ("5558445c-0fc4-5ad7-af53-26fd8ce33d2c", "4782e0dd-fd44-5536-a04d-f24675bb33d3"):
+        assert f"/staff/{doctor}/cases/{case}" in listed
+    assert listed.count(vi("Urgent, no nurse took it")) == 2
+    assert '<span class="badge">2</span>' in page

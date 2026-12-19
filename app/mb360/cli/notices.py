@@ -7,23 +7,35 @@ CASE_STATUS_HISTORY as they stand, exactly like the doctor's badge.
 Nurse: the cases waiting for a first look ("Not viewed" — the badge of S-061 #4, D-109), the ones that are
 above threshold (THRESHOLD_RULE, never a number written here) or carry an alarm symptom (PRD M3 list,
 D-73) on top. Doctor: the cases a nurse escalated to him (ALR FR-009; responsible doctor = active
-PATIENT_ASSIGNMENT, D-68), the one escalated longest ago and still without his answer on top.
+PATIENT_ASSIGNMENT, D-68), the one escalated longest ago and still without his answer on top. The doctor on
+duty also gets the cases he may take over (BR-020 as amended by D-139, proposed: "shows in his banner and his
+Notifications list") — the same cases as his take-over tab, first, since nobody acts on them.
 """
 import sqlite3
 from datetime import datetime
 
 from ..alr import thresholds
-from .. import ui
+from .. import clock, ui
 from . import dashboard, queue
 
 NOT_VIEWED, ESCALATED = "Not viewed", "Escalated to doctor"
 
 
 def count(conn: sqlite3.Connection, staff_id: str, role: str) -> int:
-    """The number on the bell (S-061 #4): cases waiting for a first look, or escalated to this doctor."""
+    """The number on the bell (S-061 #4): cases waiting for a first look, or escalated to this doctor; for the doctor
+    on duty, also the cases he may take over (BR-020, D-139 proposed) — the same lines as `lines()`."""
     if role == "Nurse":
         return conn.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = ?", (NOT_VIEWED,)).fetchone()[0]
-    return queue.doctor_badge(conn, staff_id)
+    return queue.doctor_badge(conn, staff_id) + len(takeover(conn, staff_id, clock.now()))
+
+
+def takeover(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[str]:
+    """BR-020 (D-131; D-139, proposed): the cases the doctor on duty may take over, as his take-over tab lists them
+    (same visibility, same rule); none for a doctor who is not on duty."""
+    row = conn.execute("SELECT on_duty FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    if not row or not row["on_duty"]:
+        return []
+    return [r["case_id"] for r in queue.list_cases(conn, None, viewer=staff_id) if queue.takeover_due(conn, r, now)]
 
 
 def escalation(conn: sqlite3.Connection, case_id: str) -> dict | None:
@@ -43,14 +55,18 @@ def lines(conn: sqlite3.Connection, staff_id: str, role: str, now: datetime) -> 
         rows = [c for c in dashboard.cases(conn, now) if c["status"] == NOT_VIEWED]
         for c in rows:
             c["urgent"] = c["label"] == thresholds.ABOVE or c["alarm"]
-            c["escalation"] = None
+            c["escalation"], c["takeover"] = None, False
         rows.sort(key=lambda c: (not c["urgent"], c["created_at"]))
         return rows
     # his own escalated cases, plus the fail-safe ones with no single assignee (BR-011 step 4, BR-010)
     rows = [c for c in dashboard.cases(conn, now, viewer=staff_id)
             if c["status"] == ESCALATED and c["assigned_doctor_id"] in (staff_id, None)]
+    due = set(takeover(conn, staff_id, now))
+    if due:          # seen as on his take-over tab (BR-020), not only his own mothers
+        rows += [c for c in dashboard.cases(conn, now) if c["case_id"] in due]
     for c in rows:
         c["urgent"] = c["label"] == thresholds.ABOVE or c["alarm"]
-        c["escalation"] = escalation(conn, c["case_id"])
-    rows.sort(key=lambda c: (c["doctor_answered"], (c["escalation"] or {}).get("at") or c["created_at"]))
+        c["takeover"] = c["case_id"] in due
+        c["escalation"] = None if c["takeover"] else escalation(conn, c["case_id"])
+    rows.sort(key=lambda c: (not c["takeover"], c["doctor_answered"], (c["escalation"] or {}).get("at") or c["created_at"]))
     return rows

@@ -15,6 +15,7 @@
     {% for r in rows %}
     <div class="notice{% if r.urgent %} urgent{% endif %}">
       <p class="notice-head">
+        {% if r.takeover %}<span class="tag above" data-notice-takeover>{{ _("Urgent, no nurse took it") }}</span>{% endif %}
         {% if r.urgent %}<span class="tag above">{{ _("Needs attention") }}</span>{% endif %}
         {% if r.escalation %}<span class="caption">{{ _("Escalated by Nurse {name} · {time}", name=r.escalation.by, time=r.escalation.at | show_time) if r.escalation.role == "Nurse" else _("Escalated {time}", time=r.escalation.at | show_time) }}</span>
         {% else %}<span class="caption">{{ _("Sent {time}", time=r.created_at | show_time) }}</span>{% endif %}
