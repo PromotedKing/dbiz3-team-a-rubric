@@ -20,6 +20,17 @@
       <div class="caption">{{ r.case_source | t }} · {{ _("waiting {t}", t=r.waiting | waited) }}{% if r.owner %} · {{ _("Taken by: {name}", name=r.owner | display_name) }}{% endif %}</div>
     </div>
     {% if r.nurses %}
+    {#- D-144 (proposed): the suggestion is the first nurse of the list — the one who follows this mother (BR-022), else
+        the least loaded (FR-036); a case not moving goes to someone other than its holder; one tap assigns her, the
+        list below still lets the head nurse choose (BR-015) -#}
+    {% set others = r.nurses | rejectattr("staff_id", "equalto", r.claimed_by) | list %}
+    {% if others %}{% set pick = others[0] %}
+    <form class="inline assign-suggest" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/assign" data-suggest="{{ pick.staff_id }}">
+      <input type="hidden" name="back" value="assign"><input type="hidden" name="nurse_id" value="{{ pick.staff_id }}">
+      <span class="caption">{{ _("Suggested: {name}", name=pick.full_name | display_name) }} · {{ _("{n} open", n=pick.total) }}{% if pick.her_nurse %} · {{ _("follows this mother") }}{% endif %}</span>
+      <button class="btn sm">{{ _("Assign to {name}", name=pick.full_name | display_name) }}</button>
+    </form>
+    {% endif %}
     <form class="inline assign" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/assign">
       <input type="hidden" name="back" value="assign">
       <select name="nurse_id" aria-label="{{ _('Assign to') }}">{% for n in r.nurses %}<option value="{{ n.staff_id }}"{% if n.staff_id == r.claimed_by %} selected{% endif %}>{{ n.full_name | display_name }} · {{ _("{n} open", n=n.total) }}{% if n.urgent %} ({{ _("{n} urgent", n=n.urgent) }}){% endif %}{% if n.her_nurse %} · {{ _("follows this mother") }}{% endif %}</option>{% endfor %}</select>

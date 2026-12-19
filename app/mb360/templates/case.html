@@ -5,6 +5,20 @@
     Layout: the case and what to do with it on the left, the mother's context on the right. Look only: no new data or rule. -#}
 {% set nurse = me.role == "Nurse" %}
 {% set urgent = label in ('Above threshold', 'Below threshold') or alarm %}
+<div class="case-split{% if side %} has-side{% endif %}">
+{#- D-144 (proposed): on a wide screen the queue stays beside the open case (R2); below 1280 px it is hidden -#}
+{% if side %}
+<aside class="side-queue" aria-label="{{ _('Your queue') }}" data-side-queue>
+  <h2>{{ _("Your queue") }} <span class="caption">{{ side | length }}</span></h2>
+  {% for r in side %}
+  <a class="sq-row lv-{{ r.level | lower }}{% if r.case_id == case.case_id %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"{% if r.case_id == case.case_id %} aria-current="page"{% endif %} data-side-case="{{ r.case_id }}">
+    <span class="sq-top"><strong>{{ r.mother }}</strong><span class="tag level level-{{ r.level | lower }}">{{ r.level | t }}</span></span>
+    <span class="sq-mid caption">{{ r.case_source | t }}{% if r.value %} · {{ r.value | t_known }}{% endif %}</span>
+    <span class="sq-bot"><span class="tag status {{ r.status | status_class }}">{{ r.status | t }}</span>{% if r.overdue %}<span class="due late">{{ _("late") }}</span>{% endif %}<span class="caption sq-wait">{{ r.waiting | waited }}</span></span>
+  </a>
+  {% endfor %}
+</aside>
+{% endif %}
 <div class="case-page">
 <p><a class="link" href="/staff/{{ me.staff_id }}/cases">← {{ _("Cases to handle") }}</a></p>
 {#- 19/12/2026 (UI): every action says what it did; "Take case" and "Hand back" can be undone at once -#}
@@ -212,6 +226,7 @@
 </section>
 
 </aside>
+</div>
 </div>
 </div>
 {% endblock %}

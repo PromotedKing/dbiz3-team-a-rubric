@@ -812,3 +812,38 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 ::view-transition-new(staff-top), ::view-transition-new(staff-nav) { animation: none; }
 ::view-transition-old(staff-top), ::view-transition-old(staff-nav) { display: none; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ---------- D-144 (proposed, 19/12/2026): UI/UX redesign — docs/build/ux-redesign-proposal.md ---------- */
+/* Who is signed in, as a role chip (the role marker was an open observation in cli-flow-ui-handover.md §3) */
+.staff-top .role-name { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #E9F7EF; color: #06402A; font-weight: 700; }
+/* One queue, two views */
+.queue-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.queue-head h1 { margin-right: auto; }
+.dash-head .view-toggle { margin-left: auto; align-self: center; }
+.view-toggle { display: inline-flex; background: #E8ECEA; border-radius: 10px; padding: 3px; }
+.view-toggle a { min-width: 92px; height: 32px; padding: 0 14px; display: inline-grid; place-items: center; border-radius: 8px; font-size: 13px; font-weight: 600; color: #55625B; }
+.view-toggle a.on { background: #fff; color: #17201B; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.queue-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; max-width: 640px; }
+.queue-summary > div { background: #fff; border: 1px solid #E2E7E4; border-radius: 10px; padding: 8px 12px; }
+.queue-summary b { display: block; font-size: 22px; line-height: 28px; }
+.queue-summary .qs-u b, .queue-summary .qs-late b { color: #B3261E; }
+.queue-summary .qs-h b { color: #B45F06; }
+/* The queue beside the open case (R2): wide screens only */
+.side-queue { display: none; }
+@media (min-width: 1280px) {
+  .case-split.has-side { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .case-split.has-side .side-queue { display: block; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto;
+    background: #fff; border: 1px solid #E2E7E4; border-radius: 12px; }
+  .side-queue h2 { font-size: 15px; padding: 12px 14px; border-bottom: 1px solid #E2E7E4; position: sticky; top: 0; background: #fff; z-index: 1; }
+  .sq-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px 10px 16px; border-bottom: 1px solid #EEF1EF; color: inherit; position: relative; }
+  .sq-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #DDE3E0; }
+  .sq-row.lv-urgent::before { background: #B3261E; } .sq-row.lv-high::before { background: #E8891C; }
+  .sq-row:hover { background: #F6F8F7; }
+  .sq-row.on { background: #F1F8F4; box-shadow: inset 0 0 0 2px #2FB36B; }
+  .sq-top, .sq-bot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sq-top strong { font-size: 14px; }
+  .sq-wait { margin-left: auto; }
+}
+/* Assign: the suggested nurse in one tap (BR-022, FR-036); the list stays for another choice (BR-015) */
+.assign-suggest { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 6px; padding: 8px 10px; border-radius: 10px; background: #E9F7EF; }
+.assign-suggest .caption { color: #06402A; font-weight: 600; }

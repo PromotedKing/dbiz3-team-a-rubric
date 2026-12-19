@@ -1,7 +1,16 @@
 {% extends "staff_base.html" %}
 {% block content %}
 <div class="clinical-overview">
-<h1>{{ _("Cases to handle") }}</h1>
+<div class="queue-head"><h1>{{ _("Cases to handle") }}</h1>
+{#- D-144 (proposed): the list and the board are two views of one queue (R1, R9) -#}
+<nav class="view-toggle" aria-label="{{ _('Show as') }}"><a href="/staff/{{ me.staff_id }}/cases"{% if nav == 'cases' %} class="on" aria-current="page"{% endif %}>{{ _("List") }}</a><a href="/staff/{{ me.staff_id }}/board"{% if nav == 'board' %} class="on" aria-current="page"{% endif %}>{{ _("Columns") }}</a></nav></div>
+{#- D-144 (proposed): the open cases of this tab by level, and how many are past their limit (RESPONSE_RULE) -#}
+<div class="queue-summary" aria-label="{{ _('Open cases in this tab') }}" data-summary>
+  <div class="qs-u"><span class="caption">{{ "Urgent" | t }}</span><b>{{ summary.Urgent }}</b></div>
+  <div class="qs-h"><span class="caption">{{ "High" | t }}</span><b>{{ summary.High }}</b></div>
+  <div class="qs-r"><span class="caption">{{ "Routine" | t }}</span><b>{{ summary.Routine }}</b></div>
+  <div class="qs-late"><span class="caption">{{ _("Past the limit") }}</span><b>{{ summary.late }}</b></div>
+</div>
 {#- D-134 (proposed): tabs by who holds the case, each with its number of open cases; the doctor on duty has a tab for
     the urgent cases no nurse took (BR-020) -#}
 {% if tabs %}

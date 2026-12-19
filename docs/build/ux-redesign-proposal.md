@@ -58,7 +58,18 @@ Giữ nguyên: 5 tab của app (D-80), chuyển trang của D-142, các nhãn c�
 4. Gợi ý người nhận có cần thêm quy tắc mới, hay chỉ là cách hiển thị BR-022 và tải ca?
 5. Trang chủ mẹ (thay đổi 7) chạm vào phần Hải Anh vừa làm (D-136, D-137, D-140): Hải Anh quyết có theo hay không.
 
-## 5. Cách làm tiếp
+## 5. Phần đã làm trên nhánh demo (19/12/2026)
+
+Đã có trong code, không đổi quy tắc hay dữ liệu:
+- Thay đổi 1 (một phần): nút chuyển Danh sách / Cột giữa danh sách ca và bảng xử lý; dải đếm ca đang mở theo mức và số ca quá hạn.
+- Thay đổi 2: hàng đợi nằm bên cạnh trang ca khi màn rộng từ 1280 px; ca đang mở luôn có trong hàng đợi và được đánh dấu.
+- Thay đổi 4: bác sĩ đăng nhập vào thẳng danh sách ca của mình.
+- Thay đổi 5: gợi ý người nhận, phân công bằng một chạm.
+- Tên và vai trò người đăng nhập hiện thành nhãn trên đầu trang.
+
+Chưa làm, vì cần chủ spec duyệt trước: thay đổi 3, 6, 7, 8. Thay đổi 9 – 10 đã gần đúng với app hiện tại.
+
+## 6. Cách làm tiếp
 
 1. Chủ spec xem bản Figma và ghi ý kiến ngay trên khung.
 2. Với mỗi thay đổi được duyệt: sửa spec và screen spec trước (đúng chuỗi trong AGENTS.md §3 quy tắc 4), rồi làm code theo từng thay đổi, mỗi thay đổi có test riêng.

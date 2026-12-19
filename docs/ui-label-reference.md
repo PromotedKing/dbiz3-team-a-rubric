@@ -1213,6 +1213,14 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to a nurse | Đã giao cho y tá |
 | Reference review UI 19/12 (proposed D-141) | Go to actions | Đến phần xử lý |
+| UI/UX redesign 19/12 (proposed D-144) | Show as | Xem dạng |
+| UI/UX redesign 19/12 (proposed D-144) | List | Danh sách |
+| UI/UX redesign 19/12 (proposed D-144) | Columns | Cột |
+| UI/UX redesign 19/12 (proposed D-144) | Open cases in this tab | Ca đang mở trong tab này |
+| UI/UX redesign 19/12 (proposed D-144) | Past the limit | Quá hạn |
+| UI/UX redesign 19/12 (proposed D-144) | Your queue | Hàng đợi của bạn |
+| UI/UX redesign 19/12 (proposed D-144) | Suggested: {name} | Gợi ý: {name} |
+| UI/UX redesign 19/12 (proposed D-144) | Assign to {name} | Phân công cho {name} |
 
 ## Proposed S-106 labels
 
