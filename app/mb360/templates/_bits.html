@@ -2,7 +2,7 @@
 {% import "_icons.html" as icon %}
 {#- The hotline number is pending from the hospital (BOT Q8): the button stays, no dialler opens on an invented number. -#}
 {% macro hotline(label, cls="btn acc full") %}<a class="{{ cls }}" href="#" data-hotline-pending="{{ _('The hospital will confirm this number before launch: {hotline}.', hotline='1900 xxxx') }}">{{ icon.phone() }}{{ label }}</a>{% endmacro %}
-{#- D-135 level 3 (proposed): the most urgent state fills the screen in red; the 115 call comes before anything else -#}
+{#- D-137 level 3 (proposed): the most urgent state fills the screen in red; the 115 call comes before anything else -#}
 {% macro emergency(text, attrs="data-alarm-card") %}<section class="emergency" aria-live="assertive" data-emergency {{ attrs | safe }}>
   <p class="t-cap em-tag">{{ icon.warn(16, "currentColor") }}{{ _("Signs that need medical attention") }}</p>
   <p class="em-title">{{ _("You need to be checked right away") }}</p>

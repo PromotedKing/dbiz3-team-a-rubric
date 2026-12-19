@@ -67,7 +67,7 @@ def validate(form: dict, now: datetime, ranges: dict | None = None, earliest: da
 
 
 def check(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> tuple[dict, list]:
-    """Errors and rows without writing: the diary form checks its metrics before it saves anything (D-134, proposed)."""
+    """Errors and rows without writing: the diary form checks its metrics before it saves anything (D-136, proposed)."""
     edd = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()
     earliest = datetime.combine(date.fromisoformat(edd[0]) - timedelta(days=280), datetime.min.time()) if edd else None
     return validate(form, now, thresholds.valid_ranges(conn), earliest)

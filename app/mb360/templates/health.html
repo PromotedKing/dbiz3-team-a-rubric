@@ -9,7 +9,7 @@
 {% endblock %}
 {% block content %}
 {% if refreshed %}<div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Data updated.") }}</p></div>{% endif %}
-{#- D-134 (proposed, lecturer review 09/12 point 14): the metrics her doctor asked her to watch come first, newest value,
+{#- D-136 (proposed, lecturer review 09/12 point 14): the metrics her doctor asked her to watch come first, newest value,
     coloured by their THRESHOLD_RULE label, each with its next step -#}
 {% if d.instructions %}
 <div class="bl8" data-watched>
@@ -66,7 +66,7 @@
   </a>
 </div>
 
-{#- D-134 (proposed): weight, temperature, heart rate and sleep are written in the diary; this page keeps the metrics a nurse acts on -#}
+{#- D-136 (proposed): weight, temperature, heart rate and sleep are written in the diary; this page keeps the metrics a nurse acts on -#}
 <div class="card bl8" data-diary-moved>
   <p class="t-body b">{{ _("Weight, temperature, heart rate and sleep") }}</p>
   <p class="t-cap">{{ _("You now note these with your diary, day by day.") }}</p>

@@ -19,7 +19,7 @@ def test_health_metrics_page(client, user_id):
               vi("{n} reports being handled", n=2), vi("Metrics your doctor asked you to watch"), vi("Send a new value"),
               vi("Weight, temperature, heart rate and sleep"), vi("Write today's diary")):
         assert t in page, t
-    assert "36.8 °C" not in page and 'data-watched-metric="Blood pressure"' in page   # D-134: light metrics live in the diary
+    assert "36.8 °C" not in page and 'data-watched-metric="Blood pressure"' in page   # D-136: light metrics live in the diary
     assert f'href="/m/{lan}/instructions"' in page and f'href="/m/{lan}/my-reports"' in page
     assert "<input" not in page                                     # visit values are read-only (BR-001)
     assert "alert" not in text(page).lower()
@@ -37,7 +37,7 @@ def test_no_visit_empty_state(client, db):
 
 def test_self_tracked_form(client, user_id):
     lan = user_id("tci-000123")
-    old = client.get(f"/m/{lan}/self-tracked")                       # D-134: the old form now lands on the diary
+    old = client.get(f"/m/{lan}/self-tracked")                       # D-136: the old form now lands on the diary
     assert old.status_code == 303 and old.headers["location"] == f"/m/{lan}/diary/new"
     page = client.get(old.headers["location"]).text
     for t in map(vi, ("Today's metrics", "Weight", "Temperature", "Heart rate", "Bedtime", "Wake-up time", "Save diary entry")):

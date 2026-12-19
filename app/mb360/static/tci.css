@@ -586,7 +586,7 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 /* D-128 (proposed, lecturer review 09/12): UI convention for the mother's app — body 17 px, nothing under 14 px,
    tap targets at least 44 px high with at least 8 px between them (docs/ui-label-reference.md §1, §4) */
 
-/* D-134 / D-135 (proposed, lecturer review 09/12): diary metrics, watched metrics, three alert levels */
+/* D-136 / D-137 (proposed, lecturer review 09/12): diary metrics, watched metrics, three alert levels */
 fieldset.diary-metrics{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:10px}
 .warn-card{align-self:stretch;background:var(--al-bg);border:1.5px solid #F6B78C;box-shadow:none;display:flex;flex-direction:column;gap:10px;margin:8px 0}
 .watched{display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--un);border-radius:16px}

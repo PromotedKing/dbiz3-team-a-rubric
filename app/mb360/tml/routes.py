@@ -13,7 +13,7 @@ from .. import clock
 from ..hlt import dashboard, self_tracked
 from . import diary, journey, weeks
 
-DIARY_METRICS = ("weight", "temperature", "heart_rate", "bedtime", "wakeup")   # D-134: HLT Group 1, entered with the diary
+DIARY_METRICS = ("weight", "temperature", "heart_rate", "bedtime", "wakeup")   # D-136: HLT Group 1, entered with the diary
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
 
@@ -76,7 +76,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/m/{user_id}/diary", response_class=HTMLResponse)
     async def diary_save(request: Request, user_id: str):
-        """D-134 (proposed): the diary also takes today's light metrics (HLT Group 1); either part may be left empty, not both."""
+        """D-136 (proposed): the diary also takes today's light metrics (HLT Group 1); either part may be left empty, not both."""
         user = mother(user_id)
         form = await request.form()
         photos = [(f.filename, data) for f in form.getlist("photos") if hasattr(f, "read") and (data := await f.read())]
@@ -105,7 +105,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/m/{user_id}/diary/saved", response_class=HTMLResponse)
     def diary_saved(request: Request, user_id: str):
-        """D-134, D-135 level 1 (proposed): what she entered today and what comes next, so a value never ends on a blank page."""
+        """D-136, D-137 level 1 (proposed): what she entered today and what comes next, so a value never ends on a blank page."""
         user, now = mother(user_id), clock.now()
         today = [r for r in dashboard.load(conn, user_id, now)["self_tracked"] if r["at"][:10] == now.date().isoformat()]
         return page(request, "diary_saved.html", user=user, rows=today)

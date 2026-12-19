@@ -139,6 +139,6 @@ Use second-level headings for the report summary, handling progress, responses a
 
 Separate the instruction from the latest result with a thin divider. Show the measurement date and time together on their own line below the value.
 
-## Proposed D-135 — same emergency block (19/12/2026)
+## Proposed D-137 — same emergency block (19/12/2026)
 
 spec-ALR BR-018. The alarm card of D-122 becomes the red level-3 block with "Call emergency 115" first, then the hospital hotline.

@@ -17,7 +17,7 @@
 <div class="ovl"></div>
 <div class="sheet{% if alarm %} sheet-emergency{% endif %}" role="alertdialog" aria-labelledby="alert-title" style="gap:14px">
   <div class="grab"></div>
-  {#- D-123 (QA BUG-08) and D-135 level 3 (proposed): a severe-range value (THRESHOLD_RULE "Severe check") or an alarm
+  {#- D-123 (QA BUG-08) and D-137 level 3 (proposed): a severe-range value (THRESHOLD_RULE "Severe check") or an alarm
       symptom fills the sheet in red, the 115 call first; the label stays "Above threshold" -#}
   {% if alarm %}{{ bits.emergency(none) }}{% endif %}
   <div style="display:flex;gap:12px;align-items:center">

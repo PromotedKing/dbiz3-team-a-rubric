@@ -10,7 +10,7 @@
 ## 19/12/2026: lecturer review 09/12 — mother side: diary metrics, watched metrics, three alert levels, onboarding (Hải Anh, with Claude Code)
 
 - **Base**: branch `haianh/mother-feedback` from `sang/lecturer-review` (975c3c4), so Sang's booking, routine-visit and colour work (D-126 – D-129) is kept as is.
-- **Decisions**: D-133 – D-136 proposed (`docs/decisions.md`). Left for the team with Sang: the routine schedule source (WHO 2016 in `visit_plan.py` vs the Ministry of Health schedule) and the Home check question (weekly weight vs a daily "How are you today?").
+- **Decisions**: D-135 – D-138 proposed (`docs/decisions.md`). Left for the team with Sang: the routine schedule source (WHO 2016 in `visit_plan.py` vs the Ministry of Health schedule) and the Home check question (weekly weight vs a daily "How are you today?").
 - **Chain**: spec-TML BR-009, spec-HLT BR-009 (Q20 answered), spec-ALR BR-018, spec-ACC BR-008 (Q20) → screens S-008, S-023, S-024, S-026, S-028, S-051, S-104 → `docs/ui-label-reference.md` (26 labels) → `tml/routes.py`, `hlt/routes.py`, `hlt/self_tracked.py` (`check`), `alr/my_reports.py` (`open_alert`), `acc/routes.py`, templates, `tci.css`. No schema or seed change.
 - **Tests**: new `tests/integration/test_mother_feedback_1209.py` (11); updated tests that encoded the old S-023 / S-024 / S-104 / account list behaviour (`test_hlt_pages.py`, `test_lecturer_review_1209.py`, `test_app_shell.py`, `test_acc_onboarding_flow.py`, `test_appointment_demo.py`).
 

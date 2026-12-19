@@ -107,7 +107,7 @@ Note: the "[Rule] … [Error] … [S-053] …" box on the drawing is an annotati
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
 
-## Proposed D-134 — today's metrics in the diary (19/12/2026)
+## Proposed D-136 — today's metrics in the diary (19/12/2026)
 
 spec-TML BR-009.
 - Optional block "Today's metrics" between the text and the photos: weight (kg), temperature (°C), heart rate (bpm), bedtime and wake-up time; a line says blood pressure and blood glucose go through "Report metric".

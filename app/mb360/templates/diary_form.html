@@ -19,7 +19,7 @@
       <label for="text">{{ _("Content") }}</label>
       <textarea id="text" class="inp" style="height:140px" name="text" placeholder="{{ _('When the baby kicked, something tasty, or a note for your baby…') }}">{{ form.get('text', '') }}</textarea>{{ err("text") }}
     </div>
-    {#- D-134 (proposed): today's light metrics live in the diary; blood pressure, glucose and urine protein stay in "Report metric" -#}
+    {#- D-136 (proposed): today's light metrics live in the diary; blood pressure, glucose and urine protein stay in "Report metric" -#}
     <fieldset class="fld diary-metrics" data-diary-metrics>
       <legend class="lbl">{{ _("Today's metrics") }} <span class="opt">{{ _("(optional)") }}</span></legend>
       <p class="t-cap">{{ _("Fill in what you measured today. Blood pressure and blood glucose go through \"Report metric\" so a nurse sees them.") }}</p>
