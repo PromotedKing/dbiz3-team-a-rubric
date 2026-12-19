@@ -38,8 +38,12 @@ def test_nurse_queue_header_and_default_filter(client, db, staff_id):
     assert vi("Nurse: {name}", name="Trần Thị B") in page
     assert 'data-active-filter="Not viewed"' in page
     assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
-    page = client.get(f"/staff/{nurse}/cases", params={"status": "All"}).text
+    page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text      # D-125: "Whole ward"
     assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
+    # BR-014 (D-125, proposed): by default a case another nurse took leaves her list
+    page = client.get(f"/staff/{nurse}/cases", params={"status": "All"}).text
+    assert page.count(vi("View report") + " ›") == db.execute(
+        "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by IS NULL OR claimed_by = ?", (nurse,)).fetchone()[0]
 
 
 def test_doctor_default_filter_and_notifications(client, staff_id):

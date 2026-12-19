@@ -31,7 +31,7 @@ Out of the model on purpose: data owned by the TCI app (appointments, slots — 
 
 ## 2. Entity catalogue
 
-26 stored entities, all declared in spec §6 (none is "discovered here"); 4 more are declared in §6 but not stored. Definitions are one sentence each (gate S1).
+28 stored entities, all declared in spec §6 (none is "discovered here"); 4 more are declared in §6 but not stored. Definitions are one sentence each (gate S1).
 
 | Entity | Definition | THING / EVENT | Owner module | Origin | Aliases | Citation |
 |---|---|---|---|---|---|---|
@@ -54,6 +54,8 @@ Out of the model on purpose: data owned by the TCI app (appointments, slots — 
 | GUIDANCE_TEMPLATE | A ready-made guidance text of the hospital; one is the default. | THING | ALR | spec §6 | Guidance template | ALR §6 Guidance Template; D-24 |
 | THRESHOLD_RULE | One configured threshold (or display-only reference range) for one metric, with its confirmation status. | THING | ALR | spec §6 | Threshold | ALR §6 Threshold Rule; ALR §5.2 BR-004; D-52 |
 | STAFF | A nurse or doctor who uses the clinical web. | THING | CLI | spec §6 | Clinical staff, Nurse, Doctor | CLI §6 Staff; D-49 |
+| STAFF_SHIFT | One recurring shift of a nurse (weekdays, start and end time) that says when she is on shift. | THING | CLI | spec §6 | Shift, roster | CLI §6 Staff Shift; CLI BR-019; D-131 (proposed) |
+| RESPONSE_RULE | The time limits of one case level: take, move on, doctor take-over, and whether it interrupts. | THING | CLI | spec §6 | Response time, time limit | CLI §6 Response Rule; CLI BR-017; D-130 (proposed) |
 | PATIENT_ASSIGNMENT | A doctor being responsible for a mother over a period. | EVENT | CLI | spec §6 | Responsible doctor | CLI §6 Patient Assignment; ALR §5.1 FR-009 |
 | DIARY_ENTRY | One pregnancy diary entry, linked to the gestational week at saving time. | EVENT | TML | spec §6 | Diary | TML §6 Diary Entry; TML §5.1 FR-008 – FR-010 |
 | DIARY_IMAGE | One photo attached to a diary entry (at most 5). | THING | TML | spec §6 | Photo | TML §6 Diary Image; D-46 |
@@ -306,7 +308,9 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | STAFF_RESPONSE | CLI FR-024 | ALR FR-005, FR-007; BOT FR-012 | — | — |
 | GUIDANCE_TEMPLATE | — (seed data — DM-10) | ALR FR-007, FR-016; CLI FR-024, FR-025; BOT FR-012 | — | — |
 | THRESHOLD_RULE | — (configuration — D-52) | HLT FR-001, FR-009; ALR FR-005, FR-021; CLI FR-002, FR-008 | — | — |
-| STAFF | — (seed data — DM-10) | CLI FR-001, FR-024 | — | — |
+| STAFF | — (seed data — DM-10) | CLI FR-001, FR-024, FR-034 | — | — |
+| STAFF_SHIFT | — (seed data — D-131, CLI §10 Q30) | CLI FR-029, FR-030, FR-033, FR-034, FR-035 | — | — |
+| RESPONSE_RULE | — (configuration — D-130, CLI §10 Q29) | CLI FR-031, FR-032, FR-035, FR-037 | — | — |
 | PATIENT_ASSIGNMENT | — (seed data — DM-10, D-68) | ALR FR-009; CLI FR-019 | — | — |
 | DIARY_ENTRY | TML FR-008, FR-009, FR-010 | TML FR-003, FR-004; BOT FR-012 | — | — |
 | DIARY_IMAGE | TML FR-009 | TML FR-003 | — | — |
@@ -345,7 +349,7 @@ Kinds: 1 — no function creates the entity; 2 — created but never read; 3 —
 
 ## 4. Entity-relationship diagram
 
-Conceptual ERD: the 26 stored entities and 40 relationships; no types or keys (those are in §6 and the schema). `--` = identifying (the child's key contains the parent's key), `..` = non-identifying. THRESHOLD_RULE has no relationship: it is configuration read by the threshold check. Each relationship is read both ways in §4.1.
+Conceptual ERD: the 28 stored entities and 42 relationships; no types or keys (those are in §6 and the schema). `--` = identifying (the child's key contains the parent's key), `..` = non-identifying. THRESHOLD_RULE and RESPONSE_RULE have no relationship: they are configuration read by the threshold check and by the case levels (D-130). Each relationship is read both ways in §4.1.
 
 ```mermaid
 erDiagram
@@ -389,7 +393,10 @@ erDiagram
     VISIT |o..o{ NOTIFICATION : "is notified in"
     WATCH_FLAG |o..o{ NOTIFICATION : "is reminded in"
     DIARY_ENTRY ||..o{ DIARY_IMAGE : "has"
+    STAFF |o..o{ CARE_CASE : "takes"
+    STAFF ||..o{ STAFF_SHIFT : "works"
     THRESHOLD_RULE
+    RESPONSE_RULE
 ```
 
 ### 4.1 Relationships read both ways (gate S3)
@@ -436,6 +443,8 @@ erDiagram
 | R38 | VISIT — NOTIFICATION | `\|o..o{` | Each VISIT is notified in zero or many NOTIFICATIONs | Each NOTIFICATION targets zero or one VISIT | visit side: other notification types | ACC §6 Notification (target `visit_id`); ALR FR-019 |
 | R39 | WATCH_FLAG — NOTIFICATION | `\|o..o{` | Each WATCH_FLAG is reminded in zero or many NOTIFICATIONs | Each NOTIFICATION targets zero or one WATCH_FLAG | flag side: other notification types | ACC §6 Notification (target `watch_flag_id`); ALR FR-022 |
 | R40 | DIARY_ENTRY — DIARY_IMAGE | `\|\|..o{` | Each DIARY_ENTRY has zero or many DIARY_IMAGEs | Each DIARY_IMAGE belongs to exactly one DIARY_ENTRY | image side: no photo (at most 5 — D-46) | TML §6 Diary Entry "has 0..5 Diary Image" |
+| R41 | STAFF — CARE_CASE | `\|o..o{` | Each STAFF takes zero or many CARE_CASEs | Each CARE_CASE is taken by zero or one STAFF | staff side: nobody has taken the case yet | ALR §6 Case `claimed_by` (CLI BR-014, D-125 proposed) |
+| R42 | STAFF — STAFF_SHIFT | `\|\|..o{` | Each STAFF works zero or many STAFF_SHIFTs | Each STAFF_SHIFT belongs to exactly one STAFF | shift side: a doctor (doctors keep `on_duty`, D-97) | CLI §6 Staff Shift (D-131, proposed) |
 
 No many-to-many relationship is left: the only one, mother ↔ responsible doctor over time, is resolved by PATIENT_ASSIGNMENT (R13, R14).
 
@@ -445,12 +454,12 @@ Checked by `tools/check_data_model.py` (run from the repository root). The numbe
 
 | Check | Catalogue (§2 / §6) | ERD (§4) | Schema (`schema-MB360.sql`) | Agree? |
 |---|---|---|---|---|
-| Stored entities / tables | 26 | 26 | 26 | Yes |
-| Attributes / columns | 177 | — (conceptual) | 177 | Yes |
-| Relationships / foreign keys | 40 (foreign-key columns) | 40 | 40 | Yes |
-| Relationships read both ways (§4.1) | — | 40 of 40 | — | Yes |
-| Marker agrees with its forward and reverse sentence | — | 40 of 40 | — | Yes |
-| Seed files / tables | — | — | 26 tables, 26 files, 156 rows | Yes |
+| Stored entities / tables | 28 | 28 | 28 | Yes |
+| Attributes / columns | 193 | — (conceptual) | 193 | Yes |
+| Relationships / foreign keys | 42 (foreign-key columns) | 42 | 42 | Yes |
+| Relationships read both ways (§4.1) | — | 42 of 42 | — | Yes |
+| Marker agrees with its forward and reverse sentence | — | 42 of 42 | — | Yes |
+| Seed files / tables | — | — | 28 tables, 28 files, 163 rows | Yes |
 
 ## 6. Logical data model
 
@@ -686,6 +695,10 @@ Owner: ALR. Table name CARE_CASE because CASE is an SQL keyword (DM-03); the UI 
 | `created_at` | `created_at` | DATETIME | TEXT | Yes |  | ALR §6 Case |
 | `closed_at` | `closed_at` | DATETIME | TEXT | No |  | ALR §6 Case |
 | `closed_by` | `closed_by` | UUID | TEXT | No | FK → STAFF | ALR §6 Case |
+| `claimed_by` | `claimed_by` | UUID | TEXT | No — set when a nurse takes the case or the head nurse assigns it | FK → STAFF | ALR §6 Case; CLI BR-014, BR-015 (D-125, proposed) |
+| `claimed_at` | `claimed_at` | DATETIME | TEXT | Required when `claimed_by` is set | | ALR §6 Case; CLI BR-014 (D-125, proposed) |
+
+`claimed_by` and `claimed_at` are both empty or both filled: `CHECK ((claimed_by IS NULL) = (claimed_at IS NULL))`. A case that a nurse has moved past "Not viewed" has an owner (checked by the seed generator; the application writes it with the first nurse action, `cli/actions.py`).
 
 Natural key: none — `metric_report_id` or `chat_message_id` identifies the origin; `case_id` is used.
 
@@ -766,11 +779,41 @@ Owner: CLI. Separate from USER_ACCOUNT (DM-02 resolved).
 | `role` | `role` | ENUM (Nurse / Doctor) | TEXT | Yes |  | CLI §6 Staff; D-49 |
 | `login_account` | `login_account` | VARCHAR(100) — provisional (CLI §10 Q11) | VARCHAR(100) | Yes | UK | CLI §6 Staff |
 | `availability` | `availability` | ENUM (Available / Away) | TEXT | Doctors only | | CLI §6 Staff; D-97 (proposed) |
-| `on_duty` | `on_duty` | BOOLEAN | INTEGER | Doctors only | | CLI §6 Staff; D-97 (proposed) |
+| `on_duty` | `on_duty` | BOOLEAN | INTEGER | Yes — doctor: the doctor on duty (D-97); nurse: always false, her shifts are in STAFF_SHIFT (D-131, proposed) | | CLI §6 Staff; D-97, D-125 (proposed) |
+| `is_head_nurse` | `is_head_nurse` | BOOLEAN | INTEGER | Yes, default false; true only for a nurse | | CLI §6 Staff; BR-015, D-125 (proposed) |
 
 Natural key: `login_account`.
 
-`availability` and `on_duty` are read by CLI BR-010 (who sees which cases) and BR-011 (who receives an escalated case). CLI §6 declares both "Required; Doctors only; default Available / false", so the schema holds them for a doctor and leaves them empty for a nurse: `CHECK ((role = 'Doctor') = (availability IS NOT NULL AND on_duty IS NOT NULL))` (DM-40). Seed data in the MVP — no screen; later read from the hospital roster (CLI §10 Q22).
+`availability` and `on_duty` are read by CLI BR-010 (who sees which cases) and BR-011 (who receives an escalated case). `availability` is "Required; Doctors only; default Available", so the schema holds it for a doctor and leaves it empty for a nurse: `CHECK ((role = 'Doctor') = (availability IS NOT NULL))` (DM-40). Since D-125 (proposed) `on_duty` is required for every staff member: for a nurse it says she is on today's shift, the only time she may take and handle a case (CLI BR-014). `is_head_nurse` marks the head nurse who assigns cases (CLI BR-015): `CHECK (is_head_nurse = 0 OR role = 'Nurse')`. Seed data in the MVP — no screen; later read from the hospital roster (CLI §10 Q22).
+
+### STAFF_SHIFT
+
+Owner: CLI (D-131, proposed). Seed data standing in for the hospital roster (CLI §10 Q22, Q30); no screen. A nurse is on shift when one of her rows covers the current ISO weekday and time; a row whose `end_time` is before its `start_time` runs past midnight and counts for the weekday it starts on (CLI BR-019). Nurses only — checked by the seed generator, since a CHECK cannot read STAFF.
+
+| Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
+|---|---|---|---|---|---|---|
+| `shift_id` | `shift_id` | UUID | TEXT | Yes | PK | CLI §6 Staff Shift |
+| `staff_id` | `staff_id` | UUID | TEXT | Yes | FK → STAFF | CLI §6 Staff Shift ("a Staff with role Nurse") |
+| `weekdays` | `weekdays` | VARCHAR(7) — ISO weekday digits | VARCHAR(7) | Yes |  | CLI §6 Staff Shift |
+| `start_time` | `start_time` | TIME (HH:MM) | TEXT | Yes |  | CLI §6 Staff Shift |
+| `end_time` | `end_time` | TIME (HH:MM) | TEXT | Yes |  | CLI §6 Staff Shift (before `start_time` = past midnight) |
+
+Natural key: none needed — a nurse may have several shifts.
+
+### RESPONSE_RULE
+
+Owner: CLI (D-130, proposed). Configuration, like THRESHOLD_RULE: the time limits of the three case levels of CLI BR-016 are read only from here, never written in the code (BR-017); every row is Pending SME (CLI §10 Q29). `doctor_after_min` is for Urgent only (`ck_rule_doctor_urgent`, BR-020).
+
+| Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
+|---|---|---|---|---|---|---|
+| `level` | `level` | ENUM (Urgent / High / Routine) | TEXT | Yes | PK | CLI §6 Response Rule; BR-016 |
+| `take_within_min` | `take_within_min` | INT | INTEGER | Yes |  | CLI §6 Response Rule; BR-017 |
+| `act_within_min` | `act_within_min` | INT | INTEGER | Yes |  | CLI §6 Response Rule; BR-017 |
+| `doctor_after_min` | `doctor_after_min` | INT | INTEGER | No — Urgent only |  | CLI §6 Response Rule; BR-020 |
+| `interrupts` | `interrupts` | BOOLEAN | INTEGER | Yes |  | CLI §6 Response Rule; BR-021 |
+| `source` | `source` | VARCHAR(100) | VARCHAR(100) | Yes |  | CLI §6 Response Rule |
+| `confirmation_status` | `confirmation_status` | ENUM (Confirmed / Pending SME) | TEXT | Yes |  | CLI §6 Response Rule |
+| `effective_from` | `effective_from` | DATE | TEXT | Yes |  | CLI §6 Response Rule |
 
 ### PATIENT_ASSIGNMENT
 
@@ -952,6 +995,8 @@ erDiagram
     VISIT |o..o{ NOTIFICATION : "is notified in"
     WATCH_FLAG |o..o{ NOTIFICATION : "is reminded in"
     DIARY_ENTRY ||..o{ DIARY_IMAGE : "has"
+    STAFF |o..o{ CARE_CASE : "takes"
+    STAFF ||..o{ STAFF_SHIFT : "works"
     USER_ACCOUNT {
         uuid user_id PK
         string tci_account_ref UK
@@ -1086,6 +1131,8 @@ erDiagram
         datetime created_at
         datetime closed_at
         uuid closed_by FK
+        uuid claimed_by FK
+        datetime claimed_at
     }
     CASE_STATUS_HISTORY {
         uuid case_id PK, FK
@@ -1132,6 +1179,24 @@ erDiagram
         string login_account UK
         enum availability
         boolean on_duty
+        boolean is_head_nurse
+    }
+    STAFF_SHIFT {
+        uuid shift_id PK
+        uuid staff_id FK
+        string weekdays
+        time start_time
+        time end_time
+    }
+    RESPONSE_RULE {
+        enum level PK
+        int take_within_min
+        int act_within_min
+        int doctor_after_min
+        boolean interrupts
+        string source
+        enum confirmation_status
+        date effective_from
     }
     PATIENT_ASSIGNMENT {
         uuid user_id PK, FK
@@ -1230,6 +1295,8 @@ First normal form elsewhere: the multi-valued `symptoms[]` is the child table RE
 | BOT BR-002 / D-34 — case only after "Connect to nurse" | `ck_chat_handoff_risk`, `ck_chat_answer_fields`; UNIQUE `chat_message_id` | BOT FR-006 – FR-009 | case ⇔ Connect to nurse |
 | TML BR-002 / BR-005 / D-60 — diary date automatic, current week, read-only | NOT NULL `entry_date`, `gestational_week` | TML FR-008 – FR-010 (no update function) | week = week at saving |
 | gestational week 0 – 42 | `BETWEEN 0 AND 42` on every week column | ACC FR-004 | yes |
+| CLI BR-017 / D-130 (proposed) — time limits by level, never in the code | RESPONSE_RULE; `ck_rule_doctor_urgent` | CLI FR-032, FR-035, FR-037 (read from the table) | every row Pending SME; take ≤ act ≤ … |
+| CLI BR-019 / D-131 (proposed) — a nurse is on shift by her STAFF_SHIFT rows | `ck_staff_nurse_shift`; `ck_shift_not_empty` | CLI FR-034 | shifts are nurses' only; a head nurse is on shift at NOW; someone is on shift at night |
 
 ## 9. Physical model and schema
 

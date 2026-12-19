@@ -19,6 +19,23 @@ SUGGESTED = ("What can the chatbot do?",                                        
              "Trouble sleeping during pregnancy", "Should I exercise?", "Leg cramps")   # Màn 11
 LOG = logging.getLogger("mb360.bot")
 HOTLINE = chat.HOTLINE   # placeholder (BOT §10 Q8)
+NURSE_CHIP = "I want to talk to a nurse"     # D-117: a talk bubble's way to the nurse offer (a nurse request, D-93)
+CHECK_IN_CHOICES = (("good", "Happy and well"), ("okay", "Okay"), ("tired", "Tired"), ("low", "Sad or worried"))   # D-118
+
+
+def actions(user_id: str, text: str, kind: str, danger: bool, reason: str | None) -> list[tuple[str, str]]:
+    """FR-014 (D-116 proposed): next steps under a bubble — report a reading when the message names one (or a sign
+    measured at home), book a check-up after a symptom or when the message speaks of a visit. Never under a danger
+    notice (the hotline and the nurse come first) nor under distress (the nurse listens first)."""
+    if danger or reason in ("distress", "low_mood") or kind not in ("handoff", "answer", "talk"):
+        return []
+    cues = (classify._lists().get("companion") or {}).get("actions", {})
+    out = []
+    if kind in ("handoff", "answer") and classify.has_any(text, cues.get("report", [])):
+        out.append(("Report a reading", f"/m/{user_id}/report"))
+    if kind == "handoff" or classify.has_any(text, cues.get("booking", [])):
+        out.append(("Book a check-up", f"/m/{user_id}/appointments"))   # S-106 hands off to TCI booking (D-88)
+    return out
 
 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
@@ -42,19 +59,30 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     def bubbles(conversation_id: str, user_id: str) -> list[dict]:
         rows = conn.execute("SELECT * FROM CHAT_MESSAGE WHERE conversation_id = ? ORDER BY sent_at, rowid", (conversation_id,)).fetchall()
-        out, last_q = [], None
+        out, last_q, talks = [], None, 0
+        companion = classify._lists().get("companion") or {}
+        late_from, late_to = companion.get("late_hours", [23, 5])
         for m in rows:
             if m["sender"] == "Mother":
                 parsed = json.loads(m["parsed_intent"]) if m["parsed_intent"] else {}
                 last_q = {"row": m, "intent": parsed.get("intent"), "parsed": parsed,
                           "danger": chat.danger_of(m)}                     # stored when classified (D-101)
-                out.append({"kind": "question", "m": m})
+                out.append({"kind": "question", "m": m, "check_in": "check_in" in parsed})   # D-118: a check-in tap, shown translated
             else:
                 kind = {"needs_nurse": "handoff", "out_of_scope": "decline", "lookup": "lookup", "small_talk": "decline",
-                        "hospital_info": "decline"}.get(last_q["intent"] if last_q else None, "answer")
+                        "hospital_info": "decline", "talk": "talk", "check_in": "talk"}.get(last_q["intent"] if last_q else None, "answer")
                 if kind == "decline" and m["text"] == chat.HELP_TEXT:
                     kind = "help"                                          # D-111: the guide with tappable examples
+                parsed = last_q["parsed"] if last_q else {}
+                talks += kind == "talk"
+                hour = int(m["sent_at"][11:13])
                 out.append({"kind": kind, "m": m, "q": last_q["row"] if last_q else None, "danger": last_q["danger"] if last_q else False,
+                            "reason": parsed.get("reason"), "cluster": parsed.get("cluster"), "share": parsed.get("share"),
+                            "mood": parsed.get("mood"),
+                            "actions": actions(user_id, last_q["row"]["text"], kind, last_q["danger"], parsed.get("reason")) if last_q else [],
+                            # D-117 (BOT BR-007): a gentle word late at night, and after a long talk — never a reason to stay
+                            "late": kind == "talk" and (hour >= late_from or hour < late_to),
+                            "long": kind == "talk" and talks == companion.get("long_talk_turns", 6),
                             "case": case_of(last_q["row"]) if kind == "handoff" and last_q else None,
                             "link": lookup.link(user_id, last_q["parsed"]) if kind == "lookup" else None,
                             "danger_topic": kind == "answer" and last_q is not None and classify.danger_topic(last_q["row"]["text"]),
@@ -64,9 +92,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return out
 
     def page(request: Request, user, conversation_id: str | None, status: int = 200, error: str | None = None, text: str = ""):
+        found = bubbles(conversation_id, user["user_id"]) if conversation_id else []
+        for i, b in enumerate(found):          # the late-night word only once, on the last talk bubble
+            b["late"] = b.get("late") and not any(x["kind"] == "talk" for x in found[i + 1:])
         return TEMPLATES.TemplateResponse(request, "chat.html", {
-            "user": user, "conversation_id": conversation_id, "bubbles": bubbles(conversation_id, user["user_id"]) if conversation_id else [],
-            "suggested": SUGGESTED, "hotline": HOTLINE, "help_guide": chat.HELP_GUIDE, "error": error, "text": text}, status_code=status)
+            "user": user, "conversation_id": conversation_id, "bubbles": found,
+            "suggested": SUGGESTED, "hotline": HOTLINE, "help_guide": chat.HELP_GUIDE, "error": error, "text": text,
+            "nurse_chip": NURSE_CHIP, "check_in": chat.check_in_due(conn, user["user_id"], clock.now()),
+            "check_in_question": chat.CHECK_IN_QUESTION, "check_in_choices": CHECK_IN_CHOICES}, status_code=status)
 
     async def handle_ask(request: Request, user_id: str, conversation_id: str | None):
         user = mother(user_id)
@@ -100,6 +133,18 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     async def first_question(request: Request, user_id: str):
         return await handle_ask(request, user_id, None)
 
+    @app.post("/m/{user_id}/chat/check-in")
+    async def check_in(request: Request, user_id: str):
+        """FR-015 (D-118 proposed): one tap on the weekly check-in card."""
+        mother(user_id)
+        form = await request.form()
+        try:
+            async with serial.LOCK:
+                conversation_id = chat.check_in(conn, user_id, form.get("conversation_id") or None, form.get("mood") or "", clock.now())
+        except chat.ChatError as e:
+            raise HTTPException(e.status, e.message)
+        return RedirectResponse(f"/m/{user_id}/chat/{conversation_id}", status_code=303)
+
     @app.get("/m/{user_id}/chat/{conversation_id}", response_class=HTMLResponse)
     def conversation(request: Request, user_id: str, conversation_id: str):
         user = mother(user_id)
@@ -114,9 +159,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/m/{user_id}/chat/{conversation_id}/handoff/{message_id}")
     async def handoff(request: Request, user_id: str, conversation_id: str, message_id: str):
         mother(user_id)
-        choice = (await request.form()).get("choice") or ""
+        form = await request.form()
+        choice = form.get("choice") or ""
         try:
-            chat.handoff(conn, user_id, message_id, choice, clock.now())
+            chat.handoff(conn, user_id, message_id, choice, clock.now(), form.get("share") or "chat")   # D-117: what the nurse sees
         except chat.ChatError as e:
             if e.status != 409:                  # 409: already chosen, e.g. on another device → show the choice made (FR-008/009)
                 raise HTTPException(e.status, e.message)

@@ -1,5 +1,12 @@
 # Build Log
 
+## 19/12/2026: lecturer review 09/12 — mother side: diary metrics, watched metrics, three alert levels, onboarding (Hải Anh, with Claude Code)
+
+- **Base**: branch `haianh/mother-feedback` from `sang/lecturer-review` (975c3c4), so Sang's booking, routine-visit and colour work (D-126 – D-129) is kept as is.
+- **Decisions**: D-133 – D-136 proposed (`docs/decisions.md`). Left for the team with Sang: the routine schedule source (WHO 2016 in `visit_plan.py` vs the Ministry of Health schedule) and the Home check question (weekly weight vs a daily "How are you today?").
+- **Chain**: spec-TML BR-009, spec-HLT BR-009 (Q20 answered), spec-ALR BR-018, spec-ACC BR-008 (Q20) → screens S-008, S-023, S-024, S-026, S-028, S-051, S-104 → `docs/ui-label-reference.md` (26 labels) → `tml/routes.py`, `hlt/routes.py`, `hlt/self_tracked.py` (`check`), `alr/my_reports.py` (`open_alert`), `acc/routes.py`, templates, `tci.css`. No schema or seed change.
+- **Tests**: new `tests/integration/test_mother_feedback_1209.py` (11); updated tests that encoded the old S-023 / S-024 / S-104 / account list behaviour (`test_hlt_pages.py`, `test_lecturer_review_1209.py`, `test_app_shell.py`, `test_acc_onboarding_flow.py`, `test_appointment_demo.py`).
+
 ## 25/11/2026: proposed Vietnamese / English language preference (Hải Anh)
 
 - **Decision / scope**: proposed D-110 extends D-79 with a browser language preference for the mother's app and the shared clinical web. Vietnamese remains the default. User-authored and clinical free text stays as written; no automatic translation of patient or staff content.
@@ -1511,3 +1518,64 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Not changed**: `render.yaml` (plan stays free; a Blueprint sync could apply a paid plan), schema, seed, specs.
 - **Check**: `/readyz` of the hosted app answered 200 without the team password (17/12/2026). The workflow runs only once it is on `main`.
 - **Tests**: `tests/integration/test_server_restart.py` — new test for the reset line (shown after a fresh build, hidden when the file is kept); the fixture restores `ui.DATA_SINCE`. Full suite: 1077 passed, 1 xfailed, 1 failed (`test_profile_page`, failing on `main` before this change).
+
+## 18/12/2026: lecturer review of 09/12/2026 — one nurse per case, head nurse, urgent banner, booking, health feedback, UI type scale, routine visits; D-125 – D-129 proposed (Sang, branch `sang/lecturer-review`)
+
+- **User request**: analyse the lecturer's product review and improve the reasonable points. The user chose "Take case + head nurse" for the case model and "body 17 px, nothing under 14 px" for the type scale.
+- **Assessment**: point by point in `docs/build/lecturer-review-1209.md` (23 points). Chatbot points 17 – 21 were already handled on 17/12 (D-119, D-120). The points about meeting real users cannot be done by an agent: an interview kit was written instead, and no finding was invented.
+- **Change (chain spec → data model → schema → seed → code → screens)**:
+  - spec-CLI v1.11.0: BR-014 – BR-016, FR-029 – FR-031, E-6, E-7, permission rows, §6 Staff, §10 Q28 (Q27 note). spec-ALR v1.8.6: Case `claimed_by`, `claimed_at`. spec-APT v1.8.0: BR-004, BR-005, §10 Q12. spec-HLT v1.9.0: BR-008, §10 Q20.
+  - Data model §4 – §6: R41 STAFF takes CARE_CASE; STAFF `on_duty` required for every staff member, new `is_head_nurse`; CARE_CASE `claimed_by`, `claimed_at`. Schema to match. Seed generator: nurses' shifts, S05 head nurse, the owner of every case past "Not viewed" (checked). Seed run: OK, 156 rows; `tools/check_data_model.py`: OK.
+  - Code: `cli/actions.py` (take, assign, view-only rules), `cli/queue.py` (scope, level, urgent summary), `cli/routes.py` (scope, assign route, banner), staff templates and CSS; `persona.py` (demo cases get their nurse); `tci_booking.py` and booking templates; `hlt/dashboard.py` and `health.html`; new `visit_plan.py` and `home.html` cards; `tci.css` / `staff.css` type scale.
+  - Docs: `docs/decisions.md` D-125 – D-129, `docs/ui-label-reference.md` (§1, §4, 50 labels), screen specs S-061, S-064, S-023, S-008, new `docs/build/user-research-plan.md` and `docs/build/lecturer-review-1209.md`.
+- **Not changed**: `docs/function-list.md` (it has no rows for CLI-FR-026 – 028 either; owners Tâm + Hải Anh to add CLI-FR-026 – 031, APT and HLT rules); `render.yaml`; the developer-handover package on `sang/developer-handover` (its route table must gain `POST /staff/{staff_id}/cases/{case_id}/assign` after this merges).
+- **Not decided**: the hospital's real assignment process and access limits (CLI §10 Q28), its routine schedule (APT §10 Q12), a weight-gain rule (HLT §10 Q20).
+- **Tests**: new `tests/unit/test_cli_claim.py` (14) and `tests/integration/test_lecturer_review_1209.py` (10); 7 CLI test files updated for the new default list and the banner above `<main>`. Full suite: 1101 passed, 1 xfailed, 1 failed — the known `test_acc_profile_pages.py::test_profile_page`, failing on `main` before this change.
+
+## 09/12/2026: the chatbot as a companion, phases 0 – 2, D-116 – D-118 proposed (Sang, branch `sang/bot-companion`)
+
+- **User request**: turn the chatbot into a friend the mother can talk to, as many young women talk to AI. From natural conversation it should still notice danger, suggest booking a check-up, give advice and offer the nurse. It must be friendly for pregnant mothers and never controversial or dangerous. First study who has done this, then build phases 0, 1 and 2 in order.
+- **Research** (summary in the chat; sources in D-117): PROMPTS / UlizaMama (Jacaranda Health), MomConnect, MATRI, Rosie, Woebot for postpartum, Flo, and research on AI companions. Services that work put a safety check before the conversation and a nurse behind it. Companion apps bring short-term relief, but heavy users can become dependent and lonelier.
+- **Probe**: 29 natural messages through the classifier. Missed or wrong:
+  - "Hôm nay con đạp ít hơn mọi ngày" and "Từ sáng tới giờ chưa thấy con đạp" were declined as out of scope.
+  - "Chồng em đánh em" was declined.
+  - "Em muốn bỏ cái thai này" reached the LLM.
+  - "Em nhức đầu mấy hôm nay" was declined.
+  - Mild feelings got the nurse offer, and "mình muốn tâm sự" was declined.
+- **Change**:
+  - Phase 0, D-116: everyday danger phrases, "nhức đầu", next steps ("Report a reading", "Book a check-up" to S-106), a warmer decline.
+  - Phase 1, D-117: talk (FR-013, BR-007) with a companion prompt and local sample answers. Distress, violence and ending the pregnancy go to the nurse with their own card. A low mood on 3 days within 14 gets the nurse offer. Danger clusters work within one message and across 48 hours. The baby's sex is never guessed. The output check holds partner-like talk. At "Connect to nurse" she can send only this message.
+  - Phase 2, D-118: the weekly check-in (FR-015).
+  - Spec-BOT v1.19.0 (v1.20.0 after the merge of 19/12/2026), function list (BOT-FR-013 – 015), labels.
+  - No schema or seed change: everything new is a key of `CHAT_MESSAGE.parsed_intent`.
+- **Not decided** (BOT §10 Q20, Q21, for the SME and Client): the word lists, the 3-days rule, the cluster signs, the crisis path and out-of-hours cover, a screening scale (EPDS), a mood view for the nurse, the hotline number (Q8). The snapshot `specs/008-bot-chat/spec.md` already differed from spec-BOT before this change and is not refreshed here.
+- **Tests**:
+  - New: `tests/unit/test_bot_companion.py` (26) and `tests/integration/test_bot_companion_pages.py` (11). `bot_eval_set.json` gains 13 questions and the route "talk".
+  - Updated: "Em lo lắng quá" is now talk, and the warmer decline.
+  - Full suite: 1008 passed, 3 xfailed, 1 failed (`test_profile_page`, already failing on main).
+
+## 19/12/2026: the companion (D-116 – D-118) merged into `sang/lecturer-review` (Sang)
+
+- **User request**: merge the bot-companion work with the lecturer-review branch.
+- **Source**: the companion was never committed; it was kept in a stash ("bot-companion D-116..D-118") made from main before PR #74 – #78. The stash was applied, not dropped.
+- **Conflicts resolved** (9 files):
+  - `chat.py`: the weekly check-in (D-118) with the narrowed repeat rule of D-121 (`REPEAT_MINUTES = 0`); the classifier reads recent messages (D-117) before the double-send check of D-121; the knowledge base (D-119) serves general questions, talk keeps the companion prompt; the stored `parsed_intent` keeps both the D-117 keys and `source`.
+  - `llm.py`: talk answers first, then the sourced entry; `keywords.json`: the D-121 danger list plus "chưa thấy đạp".
+  - `chat.html`: the source line, the hotline line and the next steps under a general answer; the talk bubble.
+  - Docs: spec-BOT v1.20.0 (FR-013 – FR-015 and BR-007 next to FR-016 and BR-008; the note "missing until merged" removed); decisions (D-116 – D-118 before D-119, proposed list); function list renumbered (BOT-FR-013 – 016 = rows 89 – 92, 127 rows); labels.
+- **Noted, not changed**: the Home card of D-129 ("How are you this week?": weight and symptom) and the chatbot check-in of D-118 ("How are you feeling this week, Mom?": mood) share the Vietnamese "Tuần này mẹ thấy thế nào?"; they ask different things. Whether to join them is for the team.
+- **Tests**: full suite 1151 passed, 1 xfailed; `test_profile_page` deselected (already failing on main).
+
+## 19/12/2026: CLI work flow compared with clinical work-distribution software (Sang)
+
+- **User request**: analyse the CLI flow again, look at software that divides work among nurses and doctors, and compare.
+- **Change**: new `docs/build/cli-workflow-benchmark.md` — the flow as built, eight patterns from Epic In Basket pools, Vocera, TigerConnect, acuity-based assignment and remote-monitoring programmes (public sources, mostly vendor material), a comparison table and six gaps G1 – G6 with proposed changes. No code, spec or data change.
+- **Not decided**: every proposed change; the time limits per level need SME values; shift change needs Thu Cuc's roster rules (E-7).
+
+## 19/12/2026: CLI work distribution — time limits, shifts, hand back, the doctor on duty (D-130 – D-132, Sang)
+
+- **User request**: build G1, G2, G5 and the "time to take" measure; G3 (hand back, shift end, shifts from a roster); decide G4 from successful models; explain "interrupting a nurse" and which levels may; add the proposals on who answers for a case nobody takes.
+- **Chain**: spec-CLI v1.12.0 (BR-017 – BR-022, FR-032 – FR-037, §6 Response Rule and Staff Shift, §10 Q29 – Q31) → data model (28 tables, 193 columns, 42 relationships; R42 STAFF works STAFF_SHIFT) → schema (RESPONSE_RULE, STAFF_SHIFT added at the end, `ck_staff_nurse_shift`, `ck_rule_doctor_urgent`) → generator (roster and rules with checks; nurses' `on_duty` now 0) → seed (28 files, 163 rows).
+- **Code**: new `cli/duty.py` (who is on shift, the rules); `actions.py` (holder by shift, hand back, take, the doctor's take-over, who answers); `queue.py` (late and stalled by level, take-over list, workload, her nurse); routes `/take`, `/hand-back`, `/take-over`; templates (banner, case page, list, measures); `static/staff-urgent.js`; `kpi.py` (time to take); `persona.py` (the demo nurse works day and night); `demo_clinical.py` replays past events without today's roster; `server.py` rebuilds a local demo database made before a schema change (kept as `.old`).
+- **Not decided**: every value of RESPONSE_RULE (SME), the roster and handover rules (Client), continuity (interviews). Docs: decisions D-130 – D-132, `user-research-plan.md`, `cli-workflow-benchmark.md` §5, labels. `docs/function-list.md`: CLI rows FR-026 – FR-037 added (FR-026 – 028 were in the spec but missing), summary 139 FRs; owners Tâm and Hải Anh review it in the pull request.
+- **Tests**: new `tests/unit/test_cli_duty.py`; `test_cli_claim.py` moved to the roster; seed and table counts updated.

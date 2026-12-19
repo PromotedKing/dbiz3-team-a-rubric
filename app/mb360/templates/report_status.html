@@ -8,14 +8,7 @@
 {% block content %}
 {#- QA BUG-01 (D-122 proposed): a PRD M3 alarm symptom (D-73) gets the chatbot's danger card (D-47 wording), first on the
     page, instead of only the Safety note; the threshold label is unchanged and "Alert" stays on S-028 (ALR BR-010) -#}
-{% if alarm %}
-<div class="card danger" data-alarm-card>
-  <span class="tag al" style="align-self:flex-start">{{ icon.warn(14, "currentColor") }}{{ _("Signs that need medical attention") }}</span>
-  <p class="t-body b">{{ _("You need to be checked right away") }}</p>
-  <p class="t-body">{{ _("This needs a medical assessment. Please do not wait.") }}</p>
-  {{ bits.hotline(_("Call the emergency hotline")) }}
-</div>
-{% endif %}
+{% if alarm %}{{ bits.emergency(none) }}{% endif %}
 {#- QA BUG-25 (D-122 proposed): "sent" is not "handled" — no green tick beside "Not viewed"; the box says what that status means -#}
 {% if submitted %}<div class="sentbox" data-sent>{{ icon.o('<path d="M4 12 20 4l-6 16-3-7z"/>', 20, "currentColor") }}<div><p class="t-body b" style="color:inherit">{{ _("Report submitted") }}</p>
   {% if case and case.status == "Not viewed" %}<p class="t-cap" style="color:inherit">{{ _("\"Not viewed\" means clinical staff have not opened your report yet. You will get a notification when they do.") }}</p>{% endif %}</div></div>{% endif %}

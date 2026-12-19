@@ -109,9 +109,13 @@ def register(app, conn, page):
         if not reason or len(reason) > 200 or data.get("facility") != FACILITY or data.get("specialty") != SPECIALTY:
             raise FieldError("reason", "Kiểm tra cơ sở, chuyên khoa và lý do khám.")
         choices = doctors()
-        if data.get("mode") == "specialty" and choices:
+        # Lecturer review 09/12 (D-126, proposed): from Mẹ & Bé the specialty is always Obstetrics, so there is no
+        # "choose by doctor / by specialty" step — the mother picks an obstetrician or "any obstetrician" (empty value).
+        # "mode" is still read for an older form or link.
+        mode = data.get("mode") or ("doctor" if data.get("doctor") else "specialty")
+        if mode == "specialty" and choices:
             doctor = choices[0]
-        elif data.get("mode") == "doctor":
+        elif mode == "doctor":
             doctor = next((row for row in choices if row["staff_id"] == data.get("doctor")), None)
         else:
             doctor = None

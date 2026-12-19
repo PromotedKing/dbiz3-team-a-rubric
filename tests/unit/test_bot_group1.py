@@ -15,7 +15,7 @@ def ask(db, uid, q):
 
 
 @pytest.mark.parametrize("q, category, danger", [
-    ("Em lo lắng quá", "needs_nurse", False),
+    ("Em lo lắng quá", "talk", False),                        # D-117: a feeling → the companion; distress stays with the nurse
     ("Em buồn và hay khóc", "needs_nurse", False),
     ("Chồng em không quan tâm em", "needs_nurse", False),
     ("I keep crying every night", "needs_nurse", False),

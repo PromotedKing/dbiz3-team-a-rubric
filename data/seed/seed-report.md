@@ -14,7 +14,7 @@ The generated host fixture also contains week-indexed visits and diary plans for
 
 ## Load test (gate G3)
 
-The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 26 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 156 rows.
+The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 28 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 163 rows.
 
 | File | Table | Rows |
 |---|---|---|
@@ -44,6 +44,8 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | `24_CASE_STATUS_HISTORY.csv` | CASE_STATUS_HISTORY | 11 |
 | `25_NOTIFICATION.csv` | NOTIFICATION | 5 |
 | `26_STAFF_RESPONSE.csv` | STAFF_RESPONSE | 3 |
+| `27_RESPONSE_RULE.csv` | RESPONSE_RULE | 3 |
+| `28_STAFF_SHIFT.csv` | STAFF_SHIFT | 4 |
 
 ## Row kinds per table
 
@@ -75,7 +77,9 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | CASE_STATUS_HISTORY | 11 | 10 | 0 | 0 | 1 | boundary: Reduced show demo: kept history of show cases; automatic Viewed and doctor closure are exercised by CLI fixtures; empty: Reduced show demo: kept history of show cases; automatic Viewed and doctor closure are exercised by CLI fixtures |
 | NOTIFICATION | 5 | 4 | 0 | 0 | 1 | ordinary: Reduced show demo: kept notices linked to show accounts; retired notice variants are outside the show; boundary: Reduced show demo: kept notices linked to show accounts; retired notice variants are outside the show; empty: Reduced show demo: kept notices linked to show accounts; retired notice variants are outside the show |
 | STAFF_RESPONSE | 3 | 3 | 0 | 0 | 0 | ordinary: Reduced show demo: kept only responses linked to show cases; boundary: Reduced show demo: kept only responses linked to show cases; empty: Reduced show demo: kept only responses linked to show cases; exceptional: Reduced show demo: kept only responses linked to show cases |
-| **Total** | 156 | | | | | |
+| RESPONSE_RULE | 3 | 1 | 0 | 2 | 0 | ordinary: one row per level (three levels); boundary: configuration only; tests check the limits; exceptional: configuration only |
+| STAFF_SHIFT | 4 | 2 | 1 | 0 | 1 | ordinary: one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30); empty: every column is required (CLI §6 Staff Shift) |
+| **Total** | 163 | | | | | |
 
 ## Non-ordinary rows
 
@@ -115,6 +119,10 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | REPORT_SYMPTOM | exceptional | report-RPT-004 / No symptoms | "No symptoms" on an above-threshold report — the case is still opened (BR-008 branch 1, RPT-004) |
 | CASE_STATUS_HISTORY | exceptional | case-C1 / Resolved | Resolved straight after Viewed: the optional "Escalated to doctor" step is skipped (BR-012; C1) |
 | NOTIFICATION | exceptional | notif-N06 | ALR FR-022 Instruction reminder — Should until ALR §10 Q20; S-009 #11a "Reminder: measure and report Blood pressure" |
+| RESPONSE_RULE | empty | High | no doctor take-over (doctor_after_min empty) |
+| RESPONSE_RULE | empty | Routine | no doctor take-over; take limit = ALR SC-001 |
+| STAFF_SHIFT | boundary | shift-SH03 | the 100-character boundary nurse, day shift |
+| STAFF_SHIFT | exceptional | shift-SH04 | night shift: the end is before the start, so it runs past midnight |
 
 ## Edge-case register
 
@@ -241,6 +249,11 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | NOTIFICATION | `type` | Instruction reminder | notif-N06 | — |
 | STAFF_RESPONSE | `responder_role` | Nurse | resp-SR1 | — |
 | STAFF_RESPONSE | `responder_role` | Doctor | resp-SR3 | — |
+| RESPONSE_RULE | `level` | Urgent | Urgent | — |
+| RESPONSE_RULE | `level` | High | High | — |
+| RESPONSE_RULE | `level` | Routine | Routine | — |
+| RESPONSE_RULE | `confirmation_status` | Confirmed | — | D-130: no time limit is confirmed by the hospital yet (CLI §10 Q29) |
+| RESPONSE_RULE | `confirmation_status` | Pending SME | Urgent | — |
 
 ### Empty states
 
@@ -250,6 +263,8 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | GUIDANCE_TEMPLATE | tpl-G06 | no metric, no author |
 | HEALTH_METRIC_RECORD | hmr-H09 | glucose_context and visit_id empty |
 | WATCH_FLAG | flag-W07 | no visit, no note, no template, no custom text → S-028 uses the default template (BR-013) |
+| RESPONSE_RULE | High | no doctor take-over (doctor_after_min empty) |
+| RESPONSE_RULE | Routine | no doctor take-over; take limit = ALR SC-001 |
 
 ### Scenario coverage
 

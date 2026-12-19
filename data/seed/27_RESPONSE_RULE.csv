@@ -1,0 +1,4 @@
+level,take_within_min,act_within_min,doctor_after_min,interrupts,source,confirmation_status,effective_from
+High,15,30,,0,"Team draft D-130 (timed escalation, Vocera / TigerConnect); ALR SC-001 30 min",Pending SME,2026-12-19
+Routine,30,120,,0,"Team draft D-130 (timed escalation, Vocera / TigerConnect); ALR SC-001 30 min",Pending SME,2026-12-19
+Urgent,5,10,15,1,"Team draft D-130 (timed escalation, Vocera / TigerConnect); ALR SC-001 30 min",Pending SME,2026-12-19

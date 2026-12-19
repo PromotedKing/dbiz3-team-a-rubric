@@ -7,17 +7,22 @@
 {% set nurse = me.role == "Nurse" %}
 <div class="chips" style="margin:8px 0">
   {% for f in filters %}
-  <a class="chip{% if f == active %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases?status={{ f | urlencode }}{% if nurse %}&amp;sort={{ order | urlencode }}{% endif %}">{{ f | t }}{% if f == counted %} ({{ count }}){% endif %}</a>
+  <a class="chip{% if f == active %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases?status={{ f | urlencode }}{% if nurse %}&amp;sort={{ order | urlencode }}&amp;scope={{ scope }}{% endif %}">{{ f | t }}{% if f == counted %} ({{ count }}){% endif %}</a>
   {% endfor %}
   {% if nurse %}
   {#- D-104: "Priority" (default) or "Newest" -#}
   <form class="inline" method="get" action="/staff/{{ me.staff_id }}/cases" data-sort="{{ order }}" style="align-self:center">
-    <input type="hidden" name="status" value="{{ active }}">{% if flag %}<input type="hidden" name="flag" value="{{ flag }}">{% endif %}
+    <input type="hidden" name="status" value="{{ active }}"><input type="hidden" name="scope" value="{{ scope }}">{% if flag %}<input type="hidden" name="flag" value="{{ flag }}">{% endif %}
     <select name="sort" aria-label="{{ _('Sort') }}" onchange="this.form.submit()">
       {% for o in sorts %}<option value="{{ o }}"{% if o == order %} selected{% endif %}>{{ _("Sort: Priority") if o == "Priority" else _("Sort: Newest") }}</option>{% endfor %}
     </select>
     <noscript><button class="btn sm outline">{{ _("Sort") }}</button></noscript>
   </form>
+  {#- BR-014 (D-125, proposed): a case another nurse took leaves this nurse's list; "Whole ward" shows it again -#}
+  <span class="chips scope" data-scope="{{ scope }}">
+    <a class="chip{% if scope == 'mine' %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases?status={{ active | urlencode }}&amp;sort={{ order | urlencode }}&amp;scope=mine">{{ _("My cases and free cases") }}</a>
+    <a class="chip{% if scope == 'all' %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases?status={{ active | urlencode }}&amp;sort={{ order | urlencode }}&amp;scope=all">{{ _("Whole ward") }}</a>
+  </span>
   {% else %}
   <span class="caption" style="align-self:center">{{ _("Sort: Newest") }}</span>
   {% endif %}
@@ -25,7 +30,7 @@
 {% if rows %}
 <div class="card table-wrap" style="padding:4px 8px">
 <table data-active-filter="{{ active }}" class="{{ 'role-nurse' if nurse else 'role-doctor' }}">
-  <tr><th>{{ _("Mother") }}</th><th>{{ _("Gestational age") }}</th><th>{{ _("Case source") }}</th><th>{{ _("Content") }}</th><th>{{ _("Value") }}</th><th>{{ _("Submitted at") }}</th>{% if nurse %}<th>{{ _("Waiting") }}</th>{% else %}<th>{{ _("Responsible doctor") }}</th>{% endif %}<th>{{ _("Status") }}</th><th></th></tr>
+  <tr><th>{{ _("Mother") }}</th><th>{{ _("Gestational age") }}</th><th>{{ _("Case source") }}</th><th>{{ _("Content") }}</th><th>{{ _("Value") }}</th><th>{{ _("Submitted at") }}</th>{% if nurse %}<th>{{ _("Waiting") }}</th>{% else %}<th>{{ _("Responsible doctor") }}</th>{% endif %}<th>{{ _("Level") }}</th>{% if nurse %}<th>{{ _("Taken by") }}</th>{% endif %}<th>{{ _("Status") }}</th><th></th></tr>
   {% for r in rows %}
   {% set urgent = r.status != "Resolved" and (r.label in ("Above threshold", "Below threshold") or r.alarm) %}
   <tr class="{{ r.status | status_class }}{% if r.label == 'Above threshold' %} above-row{% endif %}{% if urgent %} urgent{% endif %}">
@@ -47,6 +52,8 @@
       {% if r.covering %}<br><span class="tag source" data-covering>{{ _("Covering") }}</span>{% endif %}
       {% else %}{{ _("No responsible doctor") }}{% endif %}</td>
     {% endif %}
+    <td><span class="tag level level-{{ r.level | lower }}" data-level="{{ r.level }}">{{ r.level | t }}</span></td>
+    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}">{% if r.owner %}{{ _("Me") if r.claimed_by == me.staff_id else r.owner | display_name }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Free") }}</span>{% endif %}</td>{% endif %}
     <td><span class="tag status {{ r.status | status_class }}{% if r.status == 'Resolved' %} done{% endif %}">{{ r.status | t }}</span></td>
     <td><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("View report") }} ›</a></td>
   </tr>

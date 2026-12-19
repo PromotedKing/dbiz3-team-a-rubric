@@ -26,18 +26,21 @@ BOUNDARY_FILLER = " sample text"
 
 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
-    def staff(staff_id: str) -> sqlite3.Row:
-        row = conn.execute("SELECT * FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
-        if row is None:
-            raise HTTPException(404, "Unknown staff member")
-        return row
+    def staff(staff_id: str) -> dict:
+        """The staff member with `on_duty` as it is now (a nurse's shifts — BR-019, D-131 proposed)."""
+        try:
+            return actions.staff_info(conn, staff_id)
+        except actions.ActionError as e:
+            raise HTTPException(e.status, e.message)
 
     def page(request: Request, name: str, **ctx) -> HTMLResponse:
+        if ctx.get("me") is not None and name != "staff_metrics.html":   # BR-016 (D-125): urgent cases on every page but Measures (no names there)
+            ctx.setdefault("urgent", queue.urgent_summary(conn, ctx["me"]))
         return TEMPLATES.TemplateResponse(request, name, ctx)
 
     @app.get("/staff", response_class=HTMLResponse)
     def staff_select(request: Request):
-        rows = conn.execute("SELECT staff_id, full_name, role FROM STAFF ORDER BY role DESC, full_name").fetchall()
+        rows = [actions.staff_info(conn, r[0]) for r in conn.execute("SELECT staff_id FROM STAFF ORDER BY role DESC, is_head_nurse DESC, full_name")]
         if ui.SHOWCASE:
             rows = [row for row in rows if BOUNDARY_FILLER not in row["full_name"]]
         return page(request, "staff_select.html", staff_rows=rows)
@@ -103,7 +106,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     sources=dashboard.SOURCES, badge=notices.count(conn, staff_id, me["role"]), nav="board")
 
     @app.get("/staff/{staff_id}/cases", response_class=HTMLResponse)
-    def cases(request: Request, staff_id: str, status: str = "", flag: str = "", sort: str = ""):
+    def cases(request: Request, staff_id: str, status: str = "", flag: str = "", sort: str = "", scope: str = ""):
         """S-061 (nurse) and S-061D (doctor): one page, the role view comes from STAFF.role (D-103, D-107)."""
         me = staff(staff_id)
         # D-104: the nurse sorts by "Priority" (default) or "Newest"; the doctor only "Newest" (S-061D #7, §9 Q1 open)
@@ -114,14 +117,19 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         if flag:                               # opened from "Needs attention" on the dashboard: every open case of that group
             active = "All"
             ids = dashboard.flagged_ids(dashboard.cases(conn, clock.now(), viewer=staff_id), flag)
-        rows = queue.list_cases(conn, None if active == "All" else active, viewer=staff_id, order=order)
+        # BR-014 (D-125, proposed): a nurse sees her own cases and the free ones; the head nurse sees everyone's by default
+        if me["role"] == "Nurse":
+            scope = scope if scope in (queue.MINE, queue.EVERYONE) else (queue.EVERYONE if me["is_head_nurse"] else queue.MINE)
+        else:
+            scope = queue.EVERYONE
+        rows = queue.list_cases(conn, None if active == "All" else active, viewer=staff_id, order=order, scope=scope)
         if flag:
             rows = [r for r in rows if r["case_id"] in ids]
         # the count sits on the role's own chip: nurse "Not viewed (n)" (S-061 #6), doctor "Escalated to doctor (n)" (S-061D #6)
         counted = "Escalated to doctor" if me["role"] == "Doctor" else "Not viewed"
         badge = notices.count(conn, staff_id, me["role"])
         return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted,
-                    count=len(queue.list_cases(conn, counted, viewer=staff_id)), badge=badge, order=order,
+                    count=len(queue.list_cases(conn, counted, viewer=staff_id, scope=scope)), badge=badge, order=order, scope=scope,
                     sorts=(queue.PRIORITY, queue.NEWEST), flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
 
     @app.get("/staff/{staff_id}/cases/{case_id}", response_class=HTMLResponse)
@@ -139,6 +147,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012
                     routing=actions.route_to(conn, case_row["user_id"], clock.now().date()),   # FR-026, FR-027
+                    owner=actions.owner_name(conn, actions._case(conn, case_id)),                  # BR-014
+                    blocked=actions.nurse_blocked(conn, actions._case(conn, case_id), me) if me["role"] == "Nurse" else None,
+                    nurses=queue.workload(conn, queue.find(conn, case_id)) if me["role"] == "Nurse" and me["is_head_nurse"] else [],   # BR-015, FR-036
+                    accountable=actions.accountable(conn, actions._case(conn, case_id)),                        # BR-018 (D-131)
+                    left_by=actions.last_holder_left(conn, actions._case(conn, case_id)),                       # BR-019
+                    her_nurse=queue.her_nurse(conn, queue.find(conn, case_id)),                                  # BR-022 (D-132)
                     covering=me["role"] == "Doctor" and case_row["assigned_doctor_id"] == staff_id   # S-064D 4B
                     and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
                     badge=notices.count(conn, staff_id, me["role"]), **data)
@@ -152,7 +166,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(404, "Unknown case")
         mine = actions.visible_users(conn, staff_id, clock.now().date())
         if mine is not None and case_row["user_id"] not in mine and case_row["assigned_doctor_id"] != staff_id and not (
-                queue.waits_for(conn, case_id, staff_id, clock.now())):          # D-122 (QA BUG-34)
+                queue.waits_for(conn, case_id, staff_id, clock.now())) and not (                # D-122 (QA BUG-34)
+                actions._takeover_due(conn, case_id, staff(staff_id))):                          # BR-020 (D-131)
             raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
         return case_row
 
@@ -179,6 +194,26 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/staff/{staff_id}/cases/{case_id}/close")
     def close(staff_id: str, case_id: str):
         return act(staff_id, case_id, actions.close_case)
+
+    @app.post("/staff/{staff_id}/cases/{case_id}/take")
+    def take(staff_id: str, case_id: str):
+        """BR-014 / BR-019: take a free case — not viewed yet, handed back, or left at the end of a shift."""
+        return act(staff_id, case_id, actions.take)
+
+    @app.post("/staff/{staff_id}/cases/{case_id}/hand-back")
+    def hand_back(staff_id: str, case_id: str):
+        """BR-019 (D-131, proposed): the nurse who holds the case gives it back."""
+        return act(staff_id, case_id, actions.hand_back)
+
+    @app.post("/staff/{staff_id}/cases/{case_id}/take-over")
+    def take_over(staff_id: str, case_id: str):
+        """BR-020 (D-131, proposed): the doctor on duty takes over an urgent case nobody took in time."""
+        return act(staff_id, case_id, actions.take_over)
+
+    @app.post("/staff/{staff_id}/cases/{case_id}/assign")
+    def assign(staff_id: str, case_id: str, nurse_id: str = Form(...)):
+        """BR-015 (D-125, proposed): the head nurse gives the case to a nurse on shift."""
+        return act(staff_id, case_id, actions.assign, nurse_id)
 
     @app.post("/staff/{staff_id}/cases/{case_id}/instructions")
     async def save_instruction(request: Request, staff_id: str, case_id: str):

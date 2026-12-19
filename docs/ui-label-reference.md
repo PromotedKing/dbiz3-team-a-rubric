@@ -14,11 +14,13 @@ Font family: the native system sans-serif (SF Pro on Apple devices). Sizes conve
 
 | Level | Size | Weight | Line height | Colour | Reference in the TCI app |
 |---|---|---|---|---|---|
-| Display (highlighted figure) | 22 | 700 | 28 | `color-primary` | "Member", "250" |
-| Page title | 18 | 700 | 24 | `color-text-primary` | the member's name; "Thu Cuc Health System – TCI" (in `color-primary`) |
-| Section title | 18 | 700 | 24 | `color-text-primary` | "Customer guide", "Profile", "Account & security" |
-| Body | 15 | 400 | 20 | `color-text-primary` | menu rows, article card titles |
-| Caption | 12 | 400 | 16 | `color-text-secondary` | tab-bar labels, "Member tier", "Available points" |
+| Display (highlighted figure) | 24 (was 22) | 700 | 28 | `color-primary` | "Member", "250" |
+| Page title | 19 (was 18) | 700 | 24 | `color-text-primary` | the member's name; "Thu Cuc Health System – TCI" (in `color-primary`) |
+| Section title | 19 (was 18) | 700 | 24 | `color-text-primary` | "Customer guide", "Profile", "Account & security" |
+| Body | 17 (was 15) | 400 | 24 | `color-text-primary` | menu rows, article card titles |
+| Caption | 14 (was 12) | 400 | 20 | `color-text-secondary` | tab-bar labels, "Member tier", "Available points" |
+
+**D-128 (proposed, lecturer review 09/12/2026: "a UI convention, at least about 18 px").** The mother's app (`tci.css`) uses the sizes above: body 17 px and **nothing under 14 px**, every former 10 – 13 px text is 14 px. The clinical web (`staff.css`) keeps its desktop sizes but **nothing under 13 px**. Checked by `tests/integration/test_lecturer_review_1209.py`. The lecturer's 18 px was weighed against a 390 px phone: 17 px body with 19 px titles keeps forms on one line; the team can raise the body to 18 px later in one place.
 
 The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `color-primary`; it is used only for brand subtitles.
 
@@ -88,6 +90,8 @@ Two card styles: **floating card** (white, `shadow-card`, no border) on a `color
 | Small – secondary | transparent, `color-border` border | `color-text-primary`, 13/400 | 36 px | `radius-button` |
 | Disabled (any type) | `#EEEEEE` | `color-text-disabled` | as above | as above |
 | Text link | none | `color-primary`, not underlined, with `›` | — | — |
+
+**Tap targets (D-128, proposed):** a button or row the mother taps is at least 44 px high (48 px for a main action), and two tap targets are at least 8 px apart; on a screen that ends with two actions they are stacked, full width, 12 px apart (booking confirmation, the next steps after "Save metrics"). Status colours are fixed: green = Normal / done, red = outside the threshold or urgent, amber = waiting, grey = not assessed.
 
 **Fixed CTAs** — each action always uses the same label:
 
@@ -1037,7 +1041,126 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group C (proposed D-123) | Report a symptom | Báo triệu chứng |
 | QA report group D (proposed D-124) | Demo data was reset at {time} when the server started; reports sent before that are gone. | Dữ liệu demo được đặt lại lúc {time}, khi máy chủ khởi động; các báo cáo gửi trước thời điểm này không còn. |
 | Chatbot knowledge base (proposed D-119) | General answers follow a short knowledge base written from named medical sources, shown under each answer; the hospital's doctors have not reviewed it yet. | Câu trả lời chung dựa trên một kho tài liệu ngắn được viết từ các nguồn y khoa có ghi tên, hiện dưới mỗi câu trả lời; bác sĩ của bệnh viện chưa duyệt kho tài liệu này. |
+| Chatbot next steps (proposed D-116) | I'd love to chat, Mom, but I can only help with your pregnancy, prenatal care, nutrition, postpartum wellness and how you are feeling. Is there something on your mind about that? | Mình rất muốn trò chuyện với mẹ, nhưng mình chỉ hỗ trợ về thai kỳ, chăm sóc trước sinh, dinh dưỡng, sức khỏe sau sinh và cảm xúc của mẹ thôi. Mẹ có điều gì muốn hỏi hay muốn kể về những chuyện đó không? |
+| Chatbot next steps (proposed D-116) | Report a reading | Báo cáo chỉ số |
+| Chatbot next steps (proposed D-116) | Book a check-up | Đặt lịch khám |
+| Chatbot companion (proposed D-117) | I am an AI assistant, not a doctor. If it feels like too much, a nurse can listen. | Mình là trợ lý AI, không phải bác sĩ. Nếu mẹ thấy quá sức, y tá luôn sẵn sàng lắng nghe. |
+| Chatbot companion (proposed D-117) | I'm listening, Mom. Tell me more if you like. If it feels like too much, a nurse can listen too. | Mình đang nghe đây, mẹ cứ kể tiếp nếu muốn nhé. Nếu thấy quá sức, mẹ có thể nói chuyện với y tá. |
+| Chatbot companion (proposed D-117) | Thank you for sharing with me, Mom. Talking with your husband, family or a friend can help too. | Cảm ơn mẹ đã chia sẻ với mình. Mẹ cũng thử tâm sự với chồng, người thân hoặc bạn bè nhé, điều đó cũng giúp ích nhiều. |
+| Chatbot companion (proposed D-117) | It's late, Mom. Rest is good for you and the baby; we can talk again tomorrow. | Khuya rồi mẹ ơi. Mẹ nghỉ ngơi cho mẹ và bé nhé, mai mình nói chuyện tiếp. |
+| Chatbot companion (proposed D-117) | I want to talk to a nurse | Mình muốn nói chuyện với y tá |
+| Chatbot companion (proposed D-117) | I can't guess the baby's sex, Mom. In Vietnam the baby's sex is not told before birth, to prevent sex selection. Boy or girl, a healthy pregnancy is what matters most, and I'm here for both of you. | Mình không đoán giới tính em bé được mẹ ạ. Ở Việt Nam, giới tính thai nhi không được thông báo trước khi sinh để tránh lựa chọn giới tính. Dù là trai hay gái, một thai kỳ khỏe mạnh mới là điều quan trọng nhất, và mình luôn ở đây cùng mẹ và bé. |
+| Chatbot companion (proposed D-117) | Together with what you told me earlier, these signs need a medical check right away. | Cùng với những gì mẹ kể trước đó, các dấu hiệu này cần được khám ngay. |
+| Chatbot companion (proposed D-117) | You don't have to carry this alone. | Mẹ không phải một mình đối mặt với chuyện này. |
+| Chatbot companion (proposed D-117) | A nurse can listen and help you. If you agree, your message will be sent to a nurse. | Y tá có thể lắng nghe và hỗ trợ mẹ. Nếu mẹ đồng ý, tin nhắn sẽ được chuyển cho y tá. |
+| Chatbot companion (proposed D-117) | You have felt low on several days lately. A nurse can listen and help you. If you agree, your message will be sent to a nurse. | Mấy hôm nay mẹ đã buồn nhiều lần. Y tá có thể lắng nghe và hỗ trợ mẹ. Nếu mẹ đồng ý, tin nhắn sẽ được chuyển cho y tá. |
+| Chatbot companion (proposed D-117) | Send only this message, not the rest of our chat | Chỉ gửi tin nhắn này, không gửi cả đoạn trò chuyện |
+| Chatbot companion (proposed D-117) | with this message only | chỉ kèm tin nhắn này |
+| Chatbot check-in (proposed D-118) | How are you feeling this week, Mom? | Tuần này mẹ thấy thế nào? |
+| Chatbot check-in (proposed D-118) | Happy and well | Vui vẻ, khỏe |
+| Chatbot check-in (proposed D-118) | Okay | Bình thường |
+| Chatbot check-in (proposed D-118) | Sad or worried | Buồn hoặc lo lắng |
+| Chatbot check-in (proposed D-118) | This week I feel: happy and well | Tuần này mình thấy: vui vẻ, khỏe |
+| Chatbot check-in (proposed D-118) | This week I feel: okay | Tuần này mình thấy: bình thường |
+| Chatbot check-in (proposed D-118) | This week I feel: tired | Tuần này mình thấy: mệt mỏi |
+| Chatbot check-in (proposed D-118) | This week I feel: sad or worried | Tuần này mình thấy: buồn hoặc lo lắng |
+| Chatbot check-in (proposed D-118) | That's lovely to hear, Mom! Keep the little routines that help you. Is there anything you'd like to ask or share this week? | Thật vui khi nghe mẹ nói vậy! Mẹ cứ giữ những thói quen nhỏ giúp mẹ thấy dễ chịu nhé. Tuần này mẹ có điều gì muốn hỏi hay muốn kể không? |
+| Chatbot check-in (proposed D-118) | Thank you for telling me, Mom. If anything is on your mind this week, I'm here to listen or answer a pregnancy question. | Cảm ơn mẹ đã cho mình biết. Tuần này nếu có điều gì bận lòng, mình luôn ở đây để lắng nghe hoặc trả lời câu hỏi về thai kỳ. |
+| Chatbot check-in (proposed D-118) | Feeling tired is common in pregnancy, Mom. Try to rest when you can, eat regular meals and drink enough water. If the tiredness comes with dizziness, headache, swelling or shortness of breath, tell a nurse. | Mệt mỏi khi mang thai là điều thường gặp mẹ ạ. Mẹ cố gắng nghỉ ngơi khi có thể, ăn đúng bữa và uống đủ nước. Nếu mệt kèm chóng mặt, đau đầu, phù hoặc khó thở, mẹ báo cho y tá nhé. |
+| Chatbot check-in (proposed D-118) | I'm sorry you're feeling this way, Mom. You don't have to carry it alone: would you like to tell me what's on your mind? Talking with your husband, family or a nurse can help too. | Mình rất tiếc khi mẹ đang thấy như vậy. Mẹ không phải chịu một mình đâu: mẹ có muốn kể cho mình nghe điều gì đang làm mẹ bận lòng không? Tâm sự với chồng, người thân hoặc y tá cũng sẽ giúp mẹ nhẹ lòng hơn. |
 
+| Lecturer review 09/12 (proposed D-125) | Take case | Nhận ca |
+| Lecturer review 09/12 (proposed D-125) | Taken by: {name} | Người nhận ca: {name} |
+| Lecturer review 09/12 (proposed D-125) | Nobody has taken this case yet | Chưa có y tá nhận ca này |
+| Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view this case. | Bạn không trong ca trực: chỉ được xem ca này. |
+| Lecturer review 09/12 (proposed D-125) | Another nurse answers for this case: you can only view it. | Ca này đã có y tá khác nhận và chịu trách nhiệm: bạn chỉ được xem. |
+| Lecturer review 09/12 (proposed D-125) | Assign to | Giao cho |
+| Lecturer review 09/12 (proposed D-125) | Assign | Giao ca |
+| Lecturer review 09/12 (proposed D-125) | My cases and free cases | Ca của tôi và ca chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | Whole ward | Toàn khoa |
+| Lecturer review 09/12 (proposed D-125) | Level | Mức độ |
+| Lecturer review 09/12 (proposed D-125) | Taken by | Người nhận |
+| Lecturer review 09/12 (proposed D-125) | Me | Tôi |
+| Lecturer review 09/12 (proposed D-125) | Free | Chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | Urgent | Khẩn |
+| Lecturer review 09/12 (proposed D-125) | High | Cao |
+| Lecturer review 09/12 (proposed D-125) | Routine | Thường |
+| Lecturer review 09/12 (proposed D-125) | Head nurse: {name} | Điều dưỡng trưởng: {name} |
+| Lecturer review 09/12 (proposed D-125) | On shift | Đang trực |
+| Lecturer review 09/12 (proposed D-125) | Off shift | Ngoài ca trực |
+| Lecturer review 09/12 (proposed D-125) | {n} urgent cases are waiting for you | {n} ca khẩn đang chờ bác sĩ xử lý |
+| Lecturer review 09/12 (proposed D-125) | {n} urgent cases nobody has taken | {n} ca khẩn chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | {n} high-level cases nobody has taken | {n} ca mức cao chưa ai nhận |
+| Lecturer review 09/12 (proposed D-125) | {n} cases not taken within {m} min: assign them | {n} ca quá {m} phút chưa ai nhận: hãy giao ca |
+| Lecturer review 09/12 (proposed D-125) | Open now | Xem ngay |
+| Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view cases | Bạn không trong ca trực: chỉ được xem ca |
+| Lecturer review 09/12 (proposed D-125) | Another nurse has taken this case | Ca này đã có y tá khác nhận |
+| Lecturer review 09/12 (proposed D-125) | Only the head nurse can assign a case | Chỉ điều dưỡng trưởng được giao ca |
+| Lecturer review 09/12 (proposed D-125) | Choose a nurse who is on shift | Hãy chọn một y tá đang trực |
+| Lecturer review 09/12 (proposed D-127) | Your own entries let you and your doctor follow how you are between visits. The app does not judge them against a threshold and does not send them to a nurse. | Chỉ số mẹ tự nhập giúp mẹ và bác sĩ theo dõi sức khỏe giữa các lần khám. App không xét ngưỡng cho các chỉ số này và không gửi cho y tá. |
+| Lecturer review 09/12 (proposed D-127) | What next? | Mẹ có thể làm tiếp: |
+| Lecturer review 09/12 (proposed D-127) | I feel unwell: report a symptom | Mẹ thấy không khỏe: báo triệu chứng |
+| Lecturer review 09/12 (proposed D-127) | Ask the assistant | Hỏi trợ lý AI |
+| Lecturer review 09/12 (proposed D-127) | Book a visit | Đặt lịch khám |
+| Lecturer review 09/12 (proposed D-127) | Green: within the threshold | Xanh: trong ngưỡng |
+| Lecturer review 09/12 (proposed D-127) | Red: outside the threshold, your doctor needs to know | Đỏ: ngoài ngưỡng, bác sĩ cần biết |
+| Lecturer review 09/12 (proposed D-127) | Grey: not assessed | Xám: chưa đánh giá |
+| Lecturer review 09/12 (proposed D-127) | {delta} kg since your previous entry ({date}) | {delta} kg so với lần mẹ nhập trước ({date}) |
+| Lecturer review 09/12 (proposed D-127) | {delta} kg since your visit ({date}) | {delta} kg so với lần khám ({date}) |
+| Lecturer review 09/12 (proposed D-127) | Your own entries are for following your trend: no threshold is applied. If your weight changes quickly or your face or hands swell suddenly, report a symptom. | Chỉ số tự nhập dùng để mẹ theo dõi xu hướng, không xét ngưỡng. Nếu cân nặng thay đổi nhanh hoặc mặt, tay bỗng sưng phù, mẹ hãy báo triệu chứng. |
+| Lecturer review 09/12 (proposed D-129) | Routine pregnancy check-up | Mốc khám thai định kỳ |
+| Lecturer review 09/12 (proposed D-129) | Week {n} check-up | Khám thai tuần {n} |
+| Lecturer review 09/12 (proposed D-129) | this week | ngay tuần này |
+| Lecturer review 09/12 (proposed D-129) | in {n} weeks | còn {n} tuần |
+| Lecturer review 09/12 (proposed D-129) | Suggested from the {source}; your doctor may set another date. | Gợi ý theo {source}; bác sĩ có thể hẹn mẹ ngày khác. |
+| Lecturer review 09/12 (proposed D-129) | WHO 2016 antenatal care model | khuyến nghị khám thai của WHO (2016) |
+| Lecturer review 09/12 (proposed D-129) | Book this check-up | Đặt lịch khám mốc này |
+| Lecturer review 09/12 (proposed D-129) | How are you this week? | Tuần này mẹ thấy thế nào? |
+| Lecturer review 09/12 (proposed D-129) | You have not entered your weight this week. | Tuần này mẹ chưa nhập cân nặng. |
+| Lecturer review 09/12 (proposed D-129) | Enter my weight | Nhập cân nặng |
+| Lecturer review 09/12 (proposed D-129) | Something feels wrong: report a symptom | Có điều bất thường: báo triệu chứng |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Free: {name} has ended her shift | Chưa ai nhận: {name} đã hết ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Answering for it until someone takes it: head nurse {name} | Chịu trách nhiệm đến khi có người nhận: điều dưỡng trưởng {name} |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Answering for it until someone takes it: Dr. {name} (on duty) | Chịu trách nhiệm đến khi có người nhận: BS. {name} (trực) |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Her nurse today: {name} | Y tá đang theo mẹ hôm nay: {name} |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} open | {n} ca đang giữ |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} urgent | {n} khẩn |
+| CLI work flow 19/12 (proposed D-130 – D-132) | follows this mother | đang theo mẹ này |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Take over this case | Bác sĩ trực nhận ca này |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Hand back | Trả ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} urgent cases no nurse has taken: you can take them over | {n} ca khẩn chưa y tá nào nhận: bác sĩ có thể nhận |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} cases not taken in time: assign them | {n} ca quá hạn chưa ai nhận: hãy giao ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} taken cases with no action in time | {n} ca đã nhận nhưng quá hạn chưa xử lý |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Turn on sound for urgent cases | Bật âm báo cho ca khẩn |
+| CLI work flow 19/12 (proposed D-130 – D-132) | All cases: taken by a nurse | Mọi ca: thời gian đến khi y tá nhận |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {level}: taken within {m} min | {level}: nhận trong {m} phút |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Free (shift ended) | Chưa ai nhận (hết ca) |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Saved | Đã lưu |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Today's metrics | Chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Usual range | Trong khoảng thường gặp |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Keep an eye on this | Mẹ cần để ý |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Back to my diary | Về nhật ký |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | + Diary and today's metrics | + Nhật ký và chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Not sent yet | Mẹ chưa gửi lần nào |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to. | Ngoài ngưỡng: báo cáo của mẹ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ đã dặn. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Send a new value | Gửi chỉ số mới |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Weight, temperature, heart rate and sleep | Cân nặng, nhiệt độ, nhịp tim và giấc ngủ |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | You now note these with your diary, day by day. | Giờ mẹ ghi các chỉ số này cùng nhật ký, theo từng ngày. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Write today's diary | Viết nhật ký hôm nay |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Call emergency 115 | Gọi cấp cứu 115 |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | You reported {what}. Clinical staff have your report. | Mẹ đã báo {what}. Nhân viên y tế đã nhận báo cáo của mẹ. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Sent to clinical staff | Đã gửi nhân viên y tế |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Mother & Baby 360 is part of your TCI app | Mẹ & Bé 360 nằm ngay trong app TCI của mẹ |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again. | Kết quả mỗi lần khám ở Thu Cúc tự về đây: huyết áp, tim thai, ảnh siêu âm. Mẹ không cần nhập lại. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Never miss a check-up | Không lỡ lần khám nào |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap. | App nhắc mẹ các lần khám định kỳ theo tuần thai và các lần bác sĩ hẹn. Đặt lịch chỉ với một chạm. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Your diary and your metrics | Nhật ký và chỉ số của mẹ |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | When something feels wrong | Khi mẹ thấy bất thường |
+| Lecturer review 09/12, mother (proposed D-133 – D-136) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
 
 ## Proposed S-106 labels
 

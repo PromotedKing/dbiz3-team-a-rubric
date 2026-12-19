@@ -10,10 +10,10 @@ def test_case_page_has_the_case_on_the_left_and_the_mother_on_the_right(client, 
     page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}").text
     assert page.index("case-main") < page.index("case-report") < page.index("case-side")
     left, right = page.split('<aside class="case-side"')
-    assert vi("Mark as viewed") in left and vi("Escalate to doctor") in left and vi("Send guidance to the mother") in left
+    assert vi("Take case") in left and vi("Escalate to doctor") in left and vi("Send guidance to the mother") in left
     for text in (vi("Latest visit"), vi("Medical history"), vi("Obstetric history (PARA)"), vi("Visit history")):
         assert text in right, text
-    assert vi("Mark as viewed") not in right
+    assert vi("Take case") not in right
 
 
 def test_an_above_threshold_case_is_marked_urgent_and_a_normal_one_is_not(client, db, staff_id, boundary_case):
@@ -42,7 +42,7 @@ def test_the_page_shows_how_many_other_open_cases_the_mother_has(client, db, sta
 def test_doctor_keeps_the_same_page_with_the_instruction_form(client, db, staff_id, boundary_case):
     page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases/{case_by_code(db, RPT002)}").text
     assert "case-grid" in page and "data-instruction-form" in page and "data-responsible" in page
-    assert vi("Mark as viewed") not in page             # S-064D: no nurse buttons
+    assert vi("Take case") not in page                  # S-064D: no nurse buttons
 
 
 # ---------------------------------------------------------------- colour by stage (23/11 review): look only
@@ -50,8 +50,8 @@ def test_doctor_keeps_the_same_page_with_the_instruction_form(client, db, staff_
 def test_every_card_row_and_tag_carries_the_colour_of_its_stage(client, db, staff_id):
     nurse = staff_id("Trần Thị B")
     classes = {"Not viewed": "s-new", "Viewed": "s-seen", "Escalated to doctor": "s-esc", "Resolved": "s-done"}
-    board = client.get(f"/staff/{nurse}/board").text
-    listing = client.get(f"/staff/{nurse}/cases", params={"status": "All"}).text
+    board = client.get(f"/staff/{nurse}/board").text.split("<main>", 1)[1]                       # below the banner (D-125)
+    listing = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text.split("<main>", 1)[1]
     for case_id, status in db.execute("SELECT case_id, status FROM CARE_CASE"):
         for page in (board, listing):
             chunk = page[page.index(case_id) - 400: page.index(case_id) + 50]

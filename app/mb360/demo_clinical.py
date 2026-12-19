@@ -106,11 +106,18 @@ def install_case(conn, user, kind, lmp, now):
         assert thresholds.evaluate(conn, "Blood pressure", report["value"]) == "Above threshold"
         case = cases.open_case(conn, user, report["report_id"], "Metric report", measured)
         conn.commit()
-        actions.mark_viewed(conn, case, nurse, measured + timedelta(minutes=5))
-        actions.escalate(conn, case, nurse, measured + timedelta(minutes=10))
+        with actions.replaying():          # CLI BR-019: past events, not today's roster
+            actions.mark_viewed(conn, case, nurse, measured + timedelta(minutes=5))
+            actions.escalate(conn, case, nurse, measured + timedelta(minutes=10))
 
 def install_staff_notices(conn, user, ref, now):
-    """Replay demo staff events through the same handlers as the clinical web."""
+    """Replay demo staff events through the same handlers as the clinical web (past events: today's roster does not
+    apply to them — CLI BR-019)."""
+    with actions.replaying():
+        _install_staff_notices(conn, user, ref, now)
+
+
+def _install_staff_notices(conn, user, ref, now):
     if ref not in {"tci-000126", "tci-000128", "tci-000133"}:
         return
     nurse = conn.execute("SELECT staff_id FROM STAFF WHERE full_name='Trần Thị B'").fetchone()[0]

@@ -89,7 +89,7 @@ def test_out_of_scope_question_is_declined(db, user_id):
     conv = chat.ask(db, chat_mother(user_id), None, "How do I change a car tyre?", NOW, fake)
     msgs = messages(db, conv)
     assert fake.last_input is None and msgs[0]["is_risk"] == 0
-    assert msgs[1]["text"].startswith("I can only help with pregnancy, prenatal care, nutrition and postpartum wellness.")
+    assert msgs[1]["text"] == chat.DECLINE_TEXT_WARM      # D-116 (proposed)
 
 
 @pytest.mark.parametrize("text", ["", "   ", "x" * 501])

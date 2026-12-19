@@ -61,6 +61,9 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
             if hit:
                 self_tracked[-1]["advice"] = {"fever": metric == "Temperature" and hit[0]["operator"] == "≥",
                                               "limit": hit[0]["threshold_values"].replace(".", ","), "unit": hit[0]["unit"]}
+            if metric == "Weight":
+                self_tracked[-1]["changes"] = weight_changes(conn, user_id, r)
+
 
     # QA BUG-04 (D-122 proposed): a value the mother reported after the visit (Doctor-assigned, ALR) is newer than the
     # visit's; Home shows it first, with its own THRESHOLD_RULE label, time and source, and the visit's value under it.
@@ -77,3 +80,24 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
     return {"visit_date": visit["visit_date"] if visit else None, "visit_rows": visit_rows, "instructions": instructions,
             "handling": len(open_cases), "latest_status": open_cases[0]["status"] if open_cases else None,
             "self_tracked": self_tracked}
+
+
+def weight_changes(conn: sqlite3.Connection, user_id: str, latest: sqlite3.Row) -> list[dict]:
+    """Lecturer review 09/12 (D-127, proposed): after she enters her weight the mother sees how it moved — since her
+    previous entry and since the weight measured at her latest visit. Facts only: no label and no report (HLT BR-003);
+    a weight-gain rule needs a THRESHOLD_RULE row confirmed by the SME (spec-HLT §10)."""
+    out = []
+    for kind, row in (
+        ("previous", conn.execute("""SELECT value, measured_at FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = 'Weight'
+                                     AND source = 'Self-entered' AND measured_at < ? ORDER BY measured_at DESC LIMIT 1""",
+                                  (user_id, latest["measured_at"])).fetchone()),
+        ("visit", conn.execute("""SELECT value, measured_at FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = 'Weight'
+                                  AND source = 'From visit' ORDER BY measured_at DESC LIMIT 1""", (user_id,)).fetchone()),
+    ):
+        try:
+            delta = float(latest["value"]) - float(row["value"]) if row else None
+        except ValueError:
+            delta = None
+        if delta is not None:
+            out.append({"kind": kind, "delta": f"{delta:+.1f}", "at": row["measured_at"]})
+    return out

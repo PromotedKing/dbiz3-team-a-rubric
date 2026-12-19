@@ -41,6 +41,9 @@
     <div class="kv-row"><span>{{ _("Above-threshold cases: first response") }}</span><b>{{ mins(c.above_first_response_p50) }} · {{ mins(c.above_first_response_p95) }}</b></div>
     <div class="kv-row"><span>{{ _("All cases: first response") }}</span><b>{{ mins(c.first_response_p50) }} · {{ mins(c.first_response_p95) }}</b></div>
     <div class="kv-row"><span>{{ _("All cases: first opened by staff") }}</span><b>{{ mins(c.first_view_p50) }} · {{ mins(c.first_view_p95) }}</b></div>
+    {#- CLI FR-032 (D-130, proposed): time until a nurse takes the case, and the share taken in time per level (RESPONSE_RULE) -#}
+    <div class="kv-row" data-taken><span>{{ _("All cases: taken by a nurse") }}</span><b>{{ mins(c.taken_p50) }} · {{ mins(c.taken_p95) }}</b></div>
+    {% for level, t in c.taken_by_level.items() %}<div class="kv-row" data-taken-level="{{ level }}"><span>· {{ _("{level}: taken within {m} min", level=level | t, m=t.limit) }}</span><b>{{ t.within }} / {{ t.counted }} ({{ pct(t.pct) }})</b></div>{% endfor %}
   </section>
   <section class="card panel" data-section="chatbot">
     <h2>{{ _("Chatbot") }}</h2>

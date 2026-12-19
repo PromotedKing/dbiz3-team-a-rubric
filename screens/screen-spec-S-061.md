@@ -129,3 +129,11 @@ Note: the "[Role label] …" and "[Escalate to doctor] …" boxes in the mockup 
 ## Clinical web UI review — 11/11/2026
 
 User requested matching the Overview’s restrained desktop style on Case board and Case list, preserving status-column order and all table fields. Shared desktop margins and source/date filter layout; board uses neutral column borders, consistent headers/counts and card footers. List uses explicit column widths, no-wrap week/action cells, consistent compact status tags and local horizontal scrolling on smaller screens. Existing filters, targets, case ordering and clinical rules are unchanged. Downstream: `templates/staff_base.html`, `_staff_filters.html`, `staff_board.html`, `cases.html`, and `static/staff.css`. No data-model, schema or seed changes.
+
+## Proposed D-125 — one nurse per case, levels, urgent banner (18/12/2026)
+
+Lecturer review of 09/12/2026; spec-CLI BR-014 – BR-016.
+- New chips after the sort control: **"My cases and free cases"** (nurse default) and **"Whole ward"** (head nurse default). A case another nurse took is hidden from the first.
+- Two new columns: **"Level"** (Urgent / High / Routine, one colour each) and, for the nurse, **"Taken by"** ("Me", the nurse's name, or "Free").
+- Above the page, on every clinical-web page but "Measures": a banner with the free Urgent and High cases (nurse), the free cases older than 30 min for the head nurse ("… assign them"), or the urgent cases escalated to the doctor; at most three names with their waiting time and **"Open now"**. List pages reload every 60 s.
+- Sign-in list: "Head nurse: …" and "On shift" / "Off shift" for nurses.

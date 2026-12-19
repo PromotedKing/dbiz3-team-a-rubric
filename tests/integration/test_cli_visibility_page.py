@@ -9,7 +9,7 @@ TODAY = date(2026, 9, 27)
 
 
 def cases_on(client, staff, status="All"):
-    page = client.get(f"/staff/{staff}/cases?status={status}").text
+    page = client.get(f"/staff/{staff}/cases?status={status}&scope=all").text.split("<main>", 1)[1]   # D-125: whole ward
     return set(re.findall(r"/cases/([0-9a-f-]{36})", page))
 
 

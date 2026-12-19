@@ -6,7 +6,7 @@ from tests.integration.helpers import vi
 def test_doctor_page_has_no_nurse_buttons(client, db, staff_id):
     page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases/{case_by_code(db, RPT004)}").text
     assert vi("Dr. {name}", name="Nguyễn Văn A") in page
-    assert "Mark as viewed" not in page and "Escalate to doctor</button>" not in page
+    assert "Take case" not in page and "Escalate to doctor</button>" not in page
 
 
 def test_doctor_sends_guidance_then_closes_the_escalated_case(client, db, staff_id):

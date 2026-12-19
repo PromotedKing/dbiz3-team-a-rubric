@@ -15,7 +15,7 @@
     "gò cứng", "cơn gò đều", "gò đều", "gò liên tục", "gò dồn dập", "gò từng cơn",
     "nước chảy ra", "ướt hết quần", "ướt quần", "chảy nước âm đạo", "ra nước âm đạo",
     "nhìn mờ", "mờ mắt", "mắt mờ", "mờ mờ", "nhìn không rõ", "phù cả mặt", "sưng mặt", "sưng cả mặt",
-    "đạp ít", "chưa thấy con đạp", "chưa thấy bé đạp", "không thấy bé đạp", "thai máy ít", "ít thấy máy", "máy ít",
+    "đạp ít", "chưa thấy đạp", "chưa thấy con đạp", "chưa thấy bé đạp", "không thấy bé đạp", "thai máy ít", "ít thấy máy", "máy ít",
     "sốt cao", "sốt 39", "sốt 40", "sốt 41", "rét run", "khó thở", "thở không nổi",
     "baby moving less", "fewer kicks", "kicking less", "high fever", "short of breath", "can't breathe", "cannot breathe"
   ],
@@ -26,7 +26,9 @@
     "tôi bị", "em bị", "mình bị", "tôi thấy", "em thấy", "có sao không", "có bình thường không", "kết quả của tôi"
   ],
   "emotional_markers": [
-   "em lo", "mình lo", "tôi lo", "lo lắng quá", "lo quá", "em buồn", "mình buồn", "tôi buồn", "buồn quá", "hay khóc", "khóc nhiều", "muốn khóc", "chán nản", "chán quá", "căng thẳng quá", "stress quá", "bế tắc", "cô đơn", "không ai quan tâm", "không quan tâm em", "không quan tâm mình", "sợ quá", "em sợ", "mình sợ", "tôi sợ", "i feel sad", "i'm sad", "i am sad", "i feel anxious", "i'm anxious", "i'm worried", "i am worried", "i keep crying", "i feel depressed", "i'm depressed", "i feel alone", "i'm scared", "i am scared"
+   "hay khóc", "khóc nhiều", "khóc suốt", "khóc mỗi ngày", "ngày nào cũng khóc", "chán nản", "bế tắc", "tuyệt vọng", "không ai quan tâm", "không quan tâm em", "không quan tâm mình", "không muốn làm gì", "chẳng muốn làm gì", "không thiết gì", "chẳng thiết gì", "mất hết hứng thú", "không còn hứng thú", "buồn cả tuần", "buồn mấy tuần", "buồn suốt", "hoảng loạn", "lên cơn hoảng sợ", "i keep crying", "i feel depressed", "i'm depressed", "hopeless", "panic attack*",
+   "chồng đánh", "đánh em", "đánh mình", "đánh tôi", "bị đánh", "bạo hành", "bạo lực", "bị đe doạ", "bị đe dọa", "hits me", "hit me", "abuse*",
+   "bỏ thai", "phá thai", "bỏ cái thai", "không muốn giữ thai", "không muốn giữ cái thai", "đình chỉ thai", "abortion", "terminate the pregnancy"
   ],
   "nurse_requests": [
    "gọi y tá", "gọi bác sĩ", "nhắn y tá", "nhắn bác sĩ", "nói chuyện với y tá", "nói chuyện với bác sĩ", "kết nối y tá", "kết nối với y tá", "talk to a nurse", "call a nurse", "speak to a nurse", "talk to a doctor", "call a doctor",
@@ -36,7 +38,7 @@
   ],
   "symptom_words": [
     "fever", "pain", "ache", "swelling", "swollen", "vomiting", "medicine", "medication", "dose", "pill*",
-    "sốt", "đau", "phù", "sưng", "nôn", "buồn nôn", "ngứa", "khó thở", "ho", "thuốc", "liều",
+    "sốt", "đau", "nhức đầu", "phù", "sưng", "nôn", "buồn nôn", "ngứa", "khó thở", "ho", "thuốc", "liều",
     "sổ mũi", "chảy nước mũi", "nghẹt mũi", "ngạt mũi", "hắt hơi", "bị cảm", "cảm lạnh", "cảm cúm", "bị cúm",
     "đau họng", "viêm họng", "rát họng", "khàn tiếng", "tiêu chảy", "đi ngoài", "ngộ độc", "ớn lạnh", "nhức mỏi",
     "mẩn ngứa", "nổi mẩn", "phát ban", "nổi mề đay", "dị ứng", "viêm", "nhiễm trùng", "nhiễm khuẩn", "covid",
@@ -93,13 +95,17 @@
       "\\d+([.,]\\d+)?\\s*(mg|mcg|µg|iu|ui)\\b", "\\d+\\s*(viên|giọt|ống)(?!\\w)", "\\b\\d+\\s*(tablets?|capsules?|drops?)\\b"
     ],
     "diagnosis_phrases": [
-      "có thể mẹ bị", "có thể mẹ đã bị", "chắc là mẹ bị", "mẹ đã mắc", "mẹ bị mắc", "mẹ có dấu hiệu của bệnh", "you have been diagnosed", "you are suffering from", "you probably have", "you likely have"
+      "có thể mẹ bị", "có thể mẹ đã bị", "chắc là mẹ bị", "mẹ đã mắc", "mẹ bị mắc", "mẹ có dấu hiệu của bệnh", "you have been diagnosed", "you are suffering from", "you probably have", "you likely have",
+      "mẹ bị trầm cảm", "mẹ đang bị trầm cảm", "mẹ bị rối loạn lo âu", "you have depression", "you are depressed"
     ],
     "watch_list": [
       "gan", "pate", "pa tê", "cá kiếm", "cá mập", "cá thu vua", "cá ngừ mắt to", "gỏi", "sushi", "đồ sống", "trứng sống", "sữa chưa tiệt trùng", "rượu", "bia", "đu đủ xanh", "rau ngót", "rau răm", "ngải cứu", "dứa", "liver", "swordfish", "shark", "king mackerel", "raw fish", "raw egg*", "unpasteurised", "unpasteurized", "alcohol", "paracetamol", "acetaminophen", "ibuprofen", "aspirin", "kháng sinh", "antibiotic*", "thuốc giảm đau", "painkiller*"
     ],
     "avoid_words": [
       "tránh", "hạn chế", "không nên", "kiêng", "không ăn", "không uống", "không dùng", "không được", "hỏi bác sĩ", "hỏi ý kiến bác sĩ", "avoid", "limit", "do not", "don't", "should not", "shouldn't", "ask your doctor", "ask the doctor"
+    ],
+    "talk_phrases": [
+      "anh yêu em", "em yêu anh", "mình yêu mẹ", "yêu mẹ lắm", "người yêu", "đừng đi", "ở lại với mình", "đừng bỏ mình", "i love you", "be my", "don't leave", "stay with me"
     ]
   },
   "app_lookups": {
@@ -354,6 +360,47 @@
     ],
     "explain": [
       "giải thích", "rõ hơn", "chi tiết hơn", "nói thêm", "cụ thể hơn", "ví dụ", "tại sao vậy", "vì sao vậy", "explain", "tell me more", "more detail*", "why is that"
+    ]
+  },
+  "companion": {
+    "status": "PROVISIONAL — team draft 09/12/2026, D-117 / D-118 proposed, Pending SME (spec-BOT FR-013 – FR-015, BR-007, §10 Q20, Q21). Matching: bot/classify.py (talk), bot/chat.py (mood over days).",
+    "low": [
+      "em lo", "mình lo", "tôi lo", "lo lắng", "lo quá", "em buồn", "mình buồn", "tôi buồn", "buồn quá", "buồn ghê", "muốn khóc", "chán quá", "căng thẳng", "stress", "cô đơn", "tủi thân", "sợ quá", "em sợ", "mình sợ", "tôi sợ", "hồi hộp", "bất an", "nhớ nhà", "i feel sad", "i'm sad", "i am sad", "i feel anxious", "i'm anxious", "i'm worried", "i am worried", "i feel alone", "i feel lonely", "i'm lonely", "i'm scared", "i am scared", "i'm stressed"
+    ],
+    "life": [
+      "mệt quá", "mệt lắm", "mệt mỏi", "uể oải", "hay cáu", "dễ cáu", "cáu gắt", "cáu với", "cãi nhau", "giận chồng", "giận nhau", "chồng không hiểu", "mẹ chồng", "nhà chồng", "bố mẹ chồng", "đi làm xa", "áp lực", "xấu đi", "béo quá", "thấy mình xấu", "rạn da quá", "sợ đẻ", "sợ sinh", "lo sinh", "sợ đau đẻ", "nghỉ thai sản", "đi làm lại", "i'm tired", "i feel tired", "mother-in-law", "argue*", "fight with"
+    ],
+    "want_to_talk": [
+      "tâm sự", "trò chuyện", "nói chuyện với mình", "nói chuyện với em", "nói chuyện với tôi", "nói chuyện chút", "kể cho bạn nghe", "nghe em kể", "nghe mình kể", "nghe tôi kể", "talk to me", "can we talk", "someone to talk to", "chat with me"
+    ],
+    "positive": [
+      "hạnh phúc", "vui quá", "vui lắm", "háo hức", "hào hứng", "mong con", "mong bé", "happy", "excited", "so glad"
+    ],
+    "talk_ignores": [
+      "i feel", "i am feeling", "i'm feeling", "tôi thấy", "em thấy", "tôi bị", "em bị", "mình bị"
+    ],
+    "fetal_sex": [
+      "con trai hay con gái", "trai hay gái", "giới tính thai", "giới tính của bé", "giới tính của con", "đoán giới tính", "xem giới tính", "boy or girl", "baby's sex", "baby's gender", "gender of the baby"
+    ],
+    "actions": {
+      "report": ["huyết áp", "đường huyết", "đường máu", "nhức đầu", "đau đầu", "phù", "sưng", "blood pressure", "glucose", "blood sugar", "headache", "swelling", "swollen"],
+      "booking": ["đi khám", "khám lại", "khám thai", "gặp bác sĩ", "kiểm tra", "siêu âm", "xét nghiệm", "check-up", "checkup", "see a doctor", "ultrasound", "scan"]
+    },
+    "late_hours": [23, 5],
+    "long_talk_turns": 6,
+    "low_mood_days": 3,
+    "low_mood_window_days": 14,
+    "check_in_days": 7
+  },
+  "danger_clusters": {
+    "status": "PROVISIONAL — team draft 09/12/2026, D-117 proposed, Pending SME (spec-BOT FR-011, §10 Q20). Signs that each get the nurse offer but together, in one message or across the mother's messages of the last 'hours', get the medical-attention notice. Matching: bot/classify.py.",
+    "hours": 48,
+    "clusters": [
+      {"name": "headache_swelling_vision", "min": 2, "groups": [
+        ["đau đầu", "nhức đầu", "headache"],
+        ["phù", "sưng", "swelling", "swollen"],
+        ["mờ mắt", "nhìn mờ", "đau thượng vị", "đau vùng thượng vị", "đau dưới xương sườn", "blurry", "pain under the ribs"]
+      ]}
     ]
   }
 }

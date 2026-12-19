@@ -106,3 +106,9 @@ Note: the "[Rule] … [Error] … [S-053] …" box on the drawing is an annotati
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-134 — today's metrics in the diary (19/12/2026)
+
+spec-TML BR-009.
+- Optional block "Today's metrics" between the text and the photos: weight (kg), temperature (°C), heart rate (bpm), bedtime and wake-up time; a line says blood pressure and blood glucose go through "Report metric".
+- Text is required only when no metric is entered. After a save with metrics: feedback page "Diary entry saved" with today's values, weight change, "Usual range" or an amber level-1 card (ALR BR-018), and stacked next steps: "Back to my diary", "View metric history", "I feel unwell: report a symptom", "Ask the assistant", "Book a visit".
