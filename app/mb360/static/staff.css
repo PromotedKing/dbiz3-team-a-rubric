@@ -1122,3 +1122,48 @@ body.staff .urgent-banner.level-high > .btn { background: #fff; border: 1px soli
 .assign-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .assign-who > .caption { flex-basis: 100%; }
 .assign-who .due { margin-left: 0; }
+
+/* 20/12 redesign of the crowded spots (proposed D-144), found with an on-shift nurse, both languages, 320 – 1920 px */
+/* case list: the actions get a column of their own — waiting time on top, "Take it" and "View report" side by side
+   under it — instead of a button laid over the waiting time */
+body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(200px, auto); }
+body.cases-page tr[class] td.act-cell { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+body.cases-page tr[class] td.act-cell form { margin: 0; }
+body.cases-page tr[class] td.act-cell .btn.sm { height: 32px; padding: 0 14px; }
+body.cases-page table.role-nurse tr[class] td:nth-child(5) { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+@media (max-width: 900px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto; }
+  body.cases-page tr[class] td.act-cell { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  body.cases-page table.role-nurse tr[class] td:nth-child(5) { flex-direction: row; align-items: center; }
+}
+/* case page: three columns (queue, case, profile) only where they fit; below 1600 px the case and its profile
+   take the whole width and the queue stays one tap away in the menu */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .case-split.has-side { display: block; }
+  .case-split.has-side .side-queue { display: none; }
+}
+/* tables inside a card stay inside it: columns share the width and long cells wrap */
+.case-grid table { width: 100%; table-layout: fixed; }
+.case-grid th, .case-grid td { overflow-wrap: anywhere; }
+/* a tag may wrap rather than push past its card */
+.tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.kline, .kcard .kline { min-width: 0; overflow-wrap: anywhere; }
+.kcard .kbtn { max-width: 100%; white-space: normal; text-align: center; }
+/* overview filters: date fields never wider than their column; one column on a small phone */
+.clinical-overview .filters .inline-label, .clinical-overview .filters .dt-wrap { min-width: 0; max-width: 100%; width: 100%; }
+@media (max-width: 420px) { .clinical-overview .filters { grid-template-columns: minmax(0, 1fr); } }
+/* big numbers scale down on a small phone */
+@media (max-width: 480px) { .kpi-num, .clinical-overview .kpi-num { font-size: 26px; line-height: 32px; } }
+/* history tables on a phone: headings and source tags wrap inside their cell */
+.case-grid th, .case-grid td .tag { white-space: normal; }
+.clinical-overview .filters .dt-wrap input { box-sizing: border-box; max-width: 100%; }
+/* a five-item phone menu on a 320 px screen: a little less side padding so one-word labels keep whole */
+@media (max-width: 400px) {
+  body.staff .staff-nav { padding: 0 2px; }
+  body.staff .staff-nav a { padding-left: 1px; padding-right: 1px; }
+}
+.kcard .tag { white-space: normal; }

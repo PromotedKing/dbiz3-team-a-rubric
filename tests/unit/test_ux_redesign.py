@@ -202,3 +202,20 @@ def test_sizes_and_spacing_keep_bubbles_apart(client, staff_id, boundary_case):
     assert nav.count('<span class="nl">') == 5 and re.search(r'<span class="nl">[^<]*<span class="nav-count', nav)
     css = (pathlib.Path(__file__).parents[2] / "app/mb360/static/staff.css").read_text(encoding="utf-8")
     assert ".tag { height: auto; min-height: 22px;" in css and ".assign-who { display: flex; flex-wrap: wrap;" in css
+
+
+def test_take_it_sits_beside_view_report_not_over_the_waiting_time(client, staff_id):
+    """20/12 (proposed D-144): an on-shift nurse's "Take it" is in the row's action cell with "View report", in the flow,
+    instead of a button laid over the waiting time; the case page shows the queue beside it only from 1600 px."""
+    import pathlib
+    nurse = staff_id("Trần Thị B")
+    page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
+    rows = [r for r in page.split("<tr class=")[1:] if "data-row-take" in r]
+    assert rows
+    for row in rows:
+        mother = row[row.index('class="mother-cell"'):row.index("</td>")]
+        assert "data-row-take" not in mother
+        act = row[row.index('class="act-cell"'):]
+        assert act.index("data-row-take") < act.index(vi("View report"))
+    css = (pathlib.Path(__file__).parents[2] / "app/mb360/static/staff.css").read_text(encoding="utf-8")
+    assert "@media (min-width: 1280px) and (max-width: 1599px)" in css and "td.act-cell { display: flex;" in css
