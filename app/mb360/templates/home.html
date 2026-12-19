@@ -51,10 +51,10 @@
     a severe value or an alarm symptom shows the emergency block with the 115 call (level 3) -#}
 {% if open_alert %}
 {% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
-{% if open_alert.level == 3 %}{{ bits.emergency(_("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"') }}
-<a class="lnk" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" style="align-self:center">{{ _("View status") }} ›</a>
+{% if open_alert.level == 3 %}{{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"') }}
+<a class="lnk" href="{{ open_alert.href }}" style="align-self:center">{{ _("View status") }} ›</a>
 {% else %}
-<a class="card alert-pin" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" data-open-alert="2">
+<a class="card alert-pin" href="{{ open_alert.href }}" data-open-alert="2">
   <div class="sec"><span class="tag al">{{ icon.warn(14, "currentColor") }}{{ _("Sent to clinical staff") }}</span>{{ bits.case_status_tag(open_alert.status) }}</div>
   <p class="t-body b">{{ what }}</p>
   <p class="t-cap">{{ _("Outside the threshold. You will get a notification when a nurse responds.") }}</p>
@@ -174,13 +174,10 @@
   </a>
   {% endfor %}
 </div>
-<a href="/m/{{ user.user_id }}/diary/new" class="btn o full" data-diary-metrics-link>{{ _("+ Diary and today's metrics") }}</a>
-
-{% if not diary_today %}
-<a href="/m/{{ user.user_id }}/diary/new" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px">
+{#- D-140 (proposed): one way into the diary, where the light metrics are written too (D-136) -#}
+<a href="/m/{{ user.user_id }}/diary/new" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px" data-diary-metrics-link>
   <div class="ic40">{{ icon.pen() }}</div>
-  <div style="flex:1"><p class="t-body b">{{ _("No diary entry today yet") }}</p><p class="t-cap">{{ _("Note a feeling or a photo of your bump") }}</p></div>
+  <div style="flex:1"><p class="t-body b">{{ _("Diary and today's metrics") if diary_today else _("No diary entry today yet") }}</p><p class="t-cap">{{ _("A feeling, a photo of your bump, your weight or temperature") }}</p></div>
   <span class="lnk b">{{ _("Write") }}</span>
 </a>
-{% endif %}
 {% endblock %}

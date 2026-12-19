@@ -605,4 +605,5 @@ fieldset.diary-metrics{border:0;padding:0;margin:0;min-width:0;display:flex;flex
 .emergency .em-call{background:#fff;color:#C62828}
 .emergency .em-call:hover{background:#FDECEC;color:#B42318}
 .emergency .em-hot{background:transparent;border:1.5px solid #fff;color:#fff}
+.btn.em-call:not(.emergency *){background:#C62828;color:#fff}  /* D-139: the 115 call on the chatbot danger card */
 .sheet.sheet-emergency{top:0;max-height:100%;border-radius:0}

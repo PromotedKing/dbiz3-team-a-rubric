@@ -1,5 +1,11 @@
 # Build Log
 
+## 19/12/2026: chatbot danger shown on Home, one way into the diary (Hải Anh, with Claude Code)
+
+- **From the demo**: a danger question handed to a nurse in the chatbot left Home quiet, while an alarm symptom fills it in red; and Home had two entries to the same diary form.
+- **Change**: `alr/my_reports.open_alert` also reads open Chatbot cases with the danger flag (`bot.chat.danger_of`, as the nurse queue does) and returns the most urgent, then the newest, with a link (`href`); `home.html` uses it and has one diary card; `chat.html` adds "Call emergency 115" to the danger card. Proposed D-139, D-140; spec-ALR v1.9.1 BR-018; screen specs S-008, S-031; 3 labels.
+- **Tests**: 2 new in `test_mother_feedback_1209.py`; the level 2 test closes Lan's seeded chatbot danger case first. Full run: 1193 passed, 1 failed (`test_profile_page`, failing before), 1 xfailed.
+
 ## 19/12/2026: "←" no longer leads from Mẹ & Bé back into the TCI booking pages (Hải Anh, with Claude Code)
 
 - **Bug** (found on the demo): Mẹ & Bé "Lịch khám" → "Quản lý lịch ở TCI" (or booking) → "Về Mẹ & Bé 360" → "←" went back to the TCI appointment list instead of the sub-app, so the mother bounced between the two apps.

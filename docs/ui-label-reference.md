@@ -1187,7 +1187,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Usual range | Trong khoảng thường gặp |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Keep an eye on this | Mẹ cần để ý |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Back to my diary | Về nhật ký |
-| Lecturer review 09/12, mother (proposed D-135 – D-138) | + Diary and today's metrics | + Nhật ký và chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-139 – D-140) | Diary and today's metrics | Nhật ký và chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-139 – D-140) | A feeling, a photo of your bump, your weight or temperature | Cảm xúc, ảnh bụng bầu, cân nặng hay nhiệt độ |
+| Lecturer review 09/12, mother (proposed D-139 – D-140) | You told the chatbot about signs that need a medical check. A nurse has your message. | Mẹ đã kể với chatbot về dấu hiệu cần được khám. Y tá đã nhận tin nhắn của mẹ. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Not sent yet | Mẹ chưa gửi lần nào |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to. | Ngoài ngưỡng: báo cáo của mẹ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ đã dặn. |

@@ -103,3 +103,7 @@
 - [x] All five states are filled in, or marked "not applicable" with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-139 — demo review (19/12/2026)
+
+- On a question with the danger flag, the danger card shows "Call emergency 115" (`tel:115`) before "Call the emergency hotline". After "Connect to nurse", the case is pinned on S-008 Home as level 3 (ALR BR-018) until it is Resolved.

@@ -164,3 +164,8 @@ Lecturer review of 09/12/2026; spec-APT BR-005.
 Lecturer review of 09/12/2026, mother side; spec-ALR BR-018, spec-TML BR-009.
 - Under the week card: her newest open report outside the threshold is pinned in red (level 2: value, status, "View status"); a severe value or an alarm symptom shows the red emergency block with "Call emergency 115" first (level 3). It disappears when the case is Resolved.
 - "+ Enter self-tracked metrics" becomes "+ Diary and today's metrics" (S-051); the weight tile opens the weight history, or the diary when no weight exists; the weekly check's "Enter my weight" opens S-051.
+
+## Proposed D-139 – D-140 — demo review (19/12/2026)
+
+- **D-139:** the level 3 block also shows for an open Chatbot case whose question has the danger flag; text "You told the chatbot about signs that need a medical check. A nurse has your message.", "View status" opens her chat.
+- **D-140:** one diary card replaces the "+ Diary and today's metrics" button and the "No diary entry today yet" card; title "No diary entry today yet" or, once written today, "Diary and today's metrics"; subtitle "A feeling, a photo of your bump, your weight or temperature".
