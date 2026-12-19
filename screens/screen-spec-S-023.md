@@ -129,3 +129,9 @@ Lecturer review of 09/12/2026; spec-HLT BR-008.
 - After "Save metrics" (`?saved=1`): a card with "Metrics saved", what self-entered values are for, and four stacked buttons — "View metric history", "I feel unwell: report a symptom", "Ask the assistant", "Book a visit".
 - Visit results: a green (Normal) or red (Above / Below threshold) bar and value colour, and a key under the card.
 - Weight: "+x kg since your previous entry (date)" and "+x kg since your visit (date)"; a note under the self-tracked card says no threshold is applied and when to report a symptom.
+
+## Proposed D-134 — watched metrics first, light metrics in the diary (19/12/2026)
+
+spec-HLT BR-009.
+- New first section "Metrics your doctor asked you to watch": one card per active Watch-Flag metric, newest value, red (outside) or green (normal) left bar and label, "Send a new value" (S-025A). "Not sent yet" when there is no value.
+- The self-tracked section and the `?saved=1` next-steps card (D-127) are removed; a card "Weight, temperature, heart rate and sleep" points to S-051 and the metric history.

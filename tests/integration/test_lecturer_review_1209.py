@@ -34,7 +34,9 @@ def test_any_obstetrician_books_the_first_doctor(host, db, user_id):
 
 def test_after_saving_the_mother_is_told_what_next(client, user_id):
     u = user_id("tci-000126")
-    page = client.get(f"/m/{u}/health?saved=1").text
+    r = client.post(f"/m/{u}/diary", data={"weight": "60"})       # D-134: metrics are saved from the diary
+    assert r.status_code == 303 and r.headers["location"] == f"/m/{u}/diary/saved"
+    page = client.get(r.headers["location"]).text
     assert "data-next-steps" in page
     for label in ("What next?", "View metric history", "I feel unwell: report a symptom", "Ask the assistant", "Book a visit"):
         assert vi(label) in page, label
@@ -42,9 +44,9 @@ def test_after_saving_the_mother_is_told_what_next(client, user_id):
 
 def test_weight_change_is_shown_after_an_entry(client, user_id):
     u = user_id("tci-000123")                         # seed: an earlier self-entered weight and a visit weight
-    r = client.post(f"/m/{u}/self-tracked", data={"weight": "87", "weight_at": "2026-09-27T09:00"})
+    r = client.post(f"/m/{u}/diary", data={"weight": "87"})       # D-134: entered with the diary
     assert r.status_code == 303
-    page = client.get(f"/m/{u}/health").text
+    page = client.get(r.headers["location"]).text
     changes = dict(re.findall(r'data-change="(\w+)">([^<]*)<', page))
     assert set(changes) == {"previous", "visit"}
     assert all(text.startswith("+") for text in changes.values())

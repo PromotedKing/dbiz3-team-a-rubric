@@ -47,6 +47,21 @@
   </div>
 </a>
 
+{#- D-135 (proposed): an open report outside the threshold stays pinned in red until the case is resolved (level 2);
+    a severe value or an alarm symptom shows the emergency block with the 115 call (level 3) -#}
+{% if open_alert %}
+{% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
+{% if open_alert.level == 3 %}{{ bits.emergency(_("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"') }}
+<a class="lnk" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" style="align-self:center">{{ _("View status") }} ›</a>
+{% else %}
+<a class="card alert-pin" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" data-open-alert="2">
+  <div class="sec"><span class="tag al">{{ icon.warn(14, "currentColor") }}{{ _("Sent to clinical staff") }}</span>{{ bits.case_status_tag(open_alert.status) }}</div>
+  <p class="t-body b">{{ what }}</p>
+  <p class="t-cap">{{ _("Outside the threshold. You will get a notification when a nurse responds.") }}</p>
+  <span class="lnk b">{{ _("View status") }} ›</span>
+</a>
+{% endif %}
+{% endif %}
 {% include "_requested_visit.html" %}
 {#- D-129 (proposed, lecturer review 09/12): the next routine visit comes from her week, with its source (Pending SME) -#}
 {% if routine_visit and days_left >= 0 %}
@@ -63,7 +78,7 @@
   <p class="t-body b">{{ _("How are you this week?") }}</p>
   <p class="t-cap">{{ _("You have not entered your weight this week.") }}</p>
   <div class="stack-actions">
-    <a class="btn o full" href="/m/{{ user.user_id }}/self-tracked">{{ _("Enter my weight") }}</a>
+    <a class="btn o full" href="/m/{{ user.user_id }}/diary/new">{{ _("Enter my weight") }}</a>
     <a class="btn o full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Something feels wrong: report a symptom") }}</a>
   </div>
 </section>
@@ -148,18 +163,18 @@
   {% endfor %}{% endfor %}
   {% for r in d.self_tracked if r.metric == "Weight" %}
   {% set parts = r.value.split(" ", 1) %}
-  <a href="/m/{{ user.user_id }}/health" class="tile">
+  <a href="/m/{{ user.user_id }}/history?metric=Weight" class="tile">
     <div class="sec"><p class="t-cap">{{ r.metric | t }}</p>{{ icon.chev() }}</div>
     <p class="val">{{ parts[0] }}</p>
     <p class="t-cap">{{ parts[1] }} · {{ _("Self-entered") }} · {{ r.at | show_time }}</p>
   </a>
   {% else %}
-  <a href="/m/{{ user.user_id }}/health" class="tile">
+  <a href="/m/{{ user.user_id }}/diary/new" class="tile">
     <div class="sec"><p class="t-cap">{{ _("Weight") }}</p>{{ icon.chev() }}</div><p class="val" style="color:#B4B4B4">—</p>
   </a>
   {% endfor %}
 </div>
-<a href="/m/{{ user.user_id }}/self-tracked" class="btn o full">{{ _("+ Enter self-tracked metrics") }}</a>
+<a href="/m/{{ user.user_id }}/diary/new" class="btn o full" data-diary-metrics-link>{{ _("+ Diary and today's metrics") }}</a>
 
 {% if not diary_today %}
 <a href="/m/{{ user.user_id }}/diary/new" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px">

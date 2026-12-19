@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from .. import appointment_demo, clock, persona, tci_booking, tci_feed, ui, visit_plan, webguard
+from ..alr import my_reports
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
 from ..hlt import dashboard
@@ -21,10 +22,11 @@ IDENTITY = ("tci_account_ref", "full_name", "date_of_birth", "sex", "phone", "re
 # BUG-32 (D-121 proposed): the forms of the simulated TCI app carry a signature of the identity they post
 TEMPLATES.env.globals["identity_sig"] = lambda values, **over: webguard.sign_identity(
     IDENTITY, {**{k: (values[k] if k in values.keys() else "") for k in IDENTITY}, **over})
-GUIDE_PAGES = [   # 3 pages, as Màn 13 of the UI package; text pending (spec-ACC §10 Q20)
-    ("Follow your pregnancy with Thu Cuc doctors", "Visit results update on their own. Report a metric or symptom and clinical staff will view and respond."),
-    ("Keep every moment of your pregnancy", "Your visits, ultrasound images and diary, week by week, ready to keep as an album."),
-    ("Answers whenever you need them", "Ask the chatbot general questions about pregnancy. For anything about your own health, it passes you to a nurse."),
+GUIDE_PAGES = [   # D-136 (proposed, lecturer review 09/12): one page per thing the sub-app does for her (spec-ACC §10 Q20)
+    ("Mother & Baby 360 is part of your TCI app", "Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again."),
+    ("Never miss a check-up", "The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap."),
+    ("Your diary and your metrics", "Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention."),
+    ("When something feels wrong", "Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time."),
 ]
 
 
@@ -69,7 +71,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/tci/accounts", response_class=HTMLResponse)
     def tci_accounts(request: Request):
         """Test tool: open the sub-app as another TCI account (spec-ACC §10 Q9 is still open)."""
-        accounts = conn.execute("SELECT * FROM USER_ACCOUNT ORDER BY full_name").fetchall()
+        # D-133 (proposed): the demo lists only the full-journey persona and the appointment-reminder mother; the other seed mothers stay for tests
+        accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?) ORDER BY full_name", (persona.TCI_REF, "tci-000133")).fetchall()
         return page(request, "tci_accounts.html", accounts=accounts, fields=IDENTITY)
 
     @app.post("/tci/open", response_class=HTMLResponse)
@@ -167,7 +170,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
                     flags=[m for m in GROUP2 if m in {f["metric"] for f in flags}], handling=handling, unread_count=ui.unread(user_id),
                     appointment=appointment, latest_notice=notices.home_notice(conn, user_id),
-                    requested_visits=notices.requested_visits(conn, user_id, clock.now()),
+                    requested_visits=notices.requested_visits(conn, user_id, clock.now()), open_alert=my_reports.open_alert(conn, user_id),
                     diary_today=conn.execute("SELECT 1 FROM DIARY_ENTRY WHERE user_id = ? AND entry_date = ?",
                                              (user_id, today.isoformat())).fetchone() is not None,
                     d=health, last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)

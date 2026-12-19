@@ -1,0 +1,111 @@
+"""Lecturer review 09/12, mother side (D-133 – D-136, proposed): demo list, metrics in the diary, watched metrics,
+three alert levels, four onboarding pages."""
+from mb360.alr import my_reports
+from tests.integration.helpers import bp_form, latest_report, vi
+
+
+def _count(db, table, uid):
+    return db.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ?", (uid,)).fetchone()[0]
+
+
+# ---------------------------------------------------------------- D-133 demo list
+
+def test_demo_lists_only_two_mothers(client):
+    page = client.get("/tci/accounts").text
+    assert "tci-000133" in page
+    for hidden in ("tci-000123", "tci-000126", "tci-000128"):
+        assert hidden not in page, hidden
+
+
+# ---------------------------------------------------------------- D-134 metrics in the diary
+
+def test_diary_saves_text_and_metrics_then_shows_them(client, db, user_id):
+    u = user_id("tci-000126")
+    diaries, records = _count(db, "DIARY_ENTRY", u), _count(db, "HEALTH_METRIC_RECORD", u)
+    r = client.post(f"/m/{u}/diary", data={"text": "Bé đạp nhiều", "weight": "61.2", "temperature": "36.7"})
+    assert r.status_code == 303 and r.headers["location"] == f"/m/{u}/diary/saved"
+    assert _count(db, "DIARY_ENTRY", u) == diaries + 1 and _count(db, "HEALTH_METRIC_RECORD", u) == records + 2
+    page = client.get(r.headers["location"]).text
+    assert "61.2 kg" in page and "36.7 °C" in page and 'data-usual="Temperature"' in page
+    assert vi("Diary entry saved") in page and "data-next-steps" in page
+
+
+def test_metrics_alone_need_no_diary_text(client, db, user_id):
+    u = user_id("tci-000126")
+    diaries = _count(db, "DIARY_ENTRY", u)
+    r = client.post(f"/m/{u}/diary", data={"heart_rate": "80"})
+    assert r.status_code == 303 and _count(db, "DIARY_ENTRY", u) == diaries
+
+
+def test_a_bad_metric_saves_nothing(client, db, user_id):
+    u = user_id("tci-000126")
+    before = (_count(db, "DIARY_ENTRY", u), _count(db, "HEALTH_METRIC_RECORD", u))
+    r = client.post(f"/m/{u}/diary", data={"text": "Hôm nay ổn", "weight": "abc"})
+    assert r.status_code == 422 and 'data-error-for="weight"' in r.text and "Hôm nay ổn" in r.text
+    assert (_count(db, "DIARY_ENTRY", u), _count(db, "HEALTH_METRIC_RECORD", u)) == before
+
+
+def test_empty_diary_still_asks_for_text(client, user_id):
+    r = client.post(f"/m/{user_id('tci-000126')}/diary", data={})
+    assert r.status_code == 422 and 'data-error-for="text"' in r.text
+
+
+def test_diary_form_has_no_doctor_watched_metric(client, user_id):
+    page = client.get(f"/m/{user_id('tci-000126')}/diary/new").text
+    assert "data-diary-metrics" in page and 'name="weight"' in page
+    for absent in ('name="systolic"', 'name="glucose"', 'name="urine'):
+        assert absent not in page
+
+
+# ---------------------------------------------------------------- D-135 three alert levels
+
+def test_level_1_fever_is_an_amber_hint_not_a_report(client, db, user_id):
+    u = user_id("tci-000126")
+    reports = _count(db, "METRIC_REPORT", u)
+    page = client.get(client.post(f"/m/{u}/diary", data={"temperature": "38.5"}).headers["location"]).text
+    assert 'data-level="1"' in page and "warn-card" in page and "data-emergency" not in page
+    assert _count(db, "METRIC_REPORT", u) == reports                  # HLT BR-003: no report
+
+
+def test_level_2_is_pinned_on_home_until_resolved(client, db, user_id):
+    u = user_id("tci-000123")
+    client.post(f"/m/{u}/report", data=bp_form(150, 95, ["No symptoms"]))
+    rep = latest_report(db, u)
+    alert = my_reports.open_alert(db, u)
+    assert alert["report_id"] == rep["report_id"] and alert["level"] == 2
+    home = client.get(f"/m/{u}/home").text
+    assert 'data-open-alert="2"' in home and f'/reports/{rep["report_id"]}' in home
+    db.execute("""UPDATE CARE_CASE SET status = 'Resolved', closed_at = '2026-09-27 10:30',
+                  closed_by = (SELECT staff_id FROM STAFF LIMIT 1) WHERE user_id = ?""", (u,))
+    assert my_reports.open_alert(db, u) is None
+    assert "data-open-alert" not in client.get(f"/m/{u}/home").text
+
+
+def test_level_3_fills_the_screen_with_the_115_call_first(client, db, user_id):
+    u = user_id("tci-000123")
+    r = client.post(f"/m/{u}/report", data=bp_form(165, 112, ["No symptoms"]))
+    alert_page = client.get(r.headers["location"]).text
+    assert "sheet-emergency" in alert_page and 'href="tel:115"' in alert_page
+    assert alert_page.index('href="tel:115"') < alert_page.index(vi("Call the emergency hotline"))
+    home = client.get(f"/m/{u}/home").text
+    assert 'data-open-alert="3"' in home and 'href="tel:115"' in home
+
+
+def test_watched_metric_is_red_when_its_newest_value_is_outside(client, user_id):
+    u = user_id("tci-000123")
+    client.post(f"/m/{u}/report", data=bp_form(150, 95, ["No symptoms"]))
+    page = client.get(f"/m/{u}/health").text
+    card = page[page.index('data-watched-metric="Blood pressure"') - 60:]
+    assert "watched-al" in card[:200] and "150/95" in card
+
+
+# ---------------------------------------------------------------- D-136 onboarding
+
+def test_onboarding_has_four_pages_one_per_feature(client, user_id):
+    u = user_id("tci-000126")
+    titles = ("Mother & Baby 360 is part of your TCI app", "Never miss a check-up", "Your diary and your metrics",
+              "When something feels wrong")
+    for n, title in enumerate(titles, start=1):
+        page = client.get(f"/m/{u}/guide", params={"page": n}).text
+        assert vi(title) in page and f"{n} / 4" in page
+    assert vi("Get started") in page

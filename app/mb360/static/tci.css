@@ -585,3 +585,20 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 
 /* D-128 (proposed, lecturer review 09/12): UI convention for the mother's app — body 17 px, nothing under 14 px,
    tap targets at least 44 px high with at least 8 px between them (docs/ui-label-reference.md §1, §4) */
+
+/* D-134 / D-135 (proposed, lecturer review 09/12): diary metrics, watched metrics, three alert levels */
+fieldset.diary-metrics{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.warn-card{align-self:stretch;background:var(--al-bg);border:1.5px solid #F6B78C;box-shadow:none;display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.watched{display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--un);border-radius:16px}
+.watched-ok{border-left-color:var(--ok)}
+.watched-al{border-left-color:var(--err);background:#FDECEC}
+.watched-al .val{color:#B42318}
+.alert-pin{display:flex;flex-direction:column;gap:6px;border:2px solid var(--err);background:#FDECEC}
+.emergency{background:#C62828;color:#fff;border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.emergency .t-body,.emergency .t-cap{color:#fff}
+.emergency .em-tag{display:flex;gap:6px;align-items:center;font-weight:700}
+.emergency .em-title{font-size:22px;line-height:28px;font-weight:700;margin:0}
+.emergency .em-call{background:#fff;color:#C62828}
+.emergency .em-call:hover{background:#FDECEC;color:#B42318}
+.emergency .em-hot{background:transparent;border:1.5px solid #fff;color:#fff}
+.sheet.sheet-emergency{top:0;max-height:100%;border-radius:0}

@@ -138,3 +138,7 @@ Replace the S-027 link from S-026 with one “Chỉ dẫn theo dõi đang áp d�
 Use second-level headings for the report summary, handling progress, responses and instructions. Within the instructions, each metric has a third-level heading, the latest reported value and measurement time when available, its threshold label when applicable, and a link to that metric's history. Reporting actions stay on S-027.
 
 Separate the instruction from the latest result with a thin divider. Show the measurement date and time together on their own line below the value.
+
+## Proposed D-135 — same emergency block (19/12/2026)
+
+spec-ALR BR-018. The alarm card of D-122 becomes the red level-3 block with "Call emergency 115" first, then the hospital hotline.

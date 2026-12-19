@@ -9,18 +9,24 @@
 {% endblock %}
 {% block content %}
 {% if refreshed %}<div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Data updated.") }}</p></div>{% endif %}
-{% if saved %}
-{#- Lecturer review 09/12 (D-127, proposed): after saving, say what the entry is for and where to go next -#}
-<div class="card next-steps" data-next-steps>
-  <div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Metrics saved") }}</p></div>
-  <p class="t-body">{{ _("Your own entries let you and your doctor follow how you are between visits. The app does not judge them against a threshold and does not send them to a nurse.") }}</p>
-  <p class="t-body b">{{ _("What next?") }}</p>
-  <div class="stack-actions">
-    <a class="btn o full" href="/m/{{ user.user_id }}/history">{{ _("View metric history") }}</a>
-    <a class="btn o full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("I feel unwell: report a symptom") }}</a>
-    <a class="btn o full" href="/m/{{ user.user_id }}/chat">{{ _("Ask the assistant") }}</a>
-    <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book a visit") }}</a>
+{#- D-134 (proposed, lecturer review 09/12 point 14): the metrics her doctor asked her to watch come first, newest value,
+    coloured by their THRESHOLD_RULE label, each with its next step -#}
+{% if d.instructions %}
+<div class="bl8" data-watched>
+  <div class="sec"><p class="t-title">{{ _("Metrics your doctor asked you to watch") }}</p></div>
+  {% for metric in d.instructions %}{% set r = (d.visit_rows | selectattr("metric", "eq", metric) | list or [None])[0] %}
+  {% set newest = (r.reported if r and r.reported else ({"value": r.value, "label": r.label, "at": d.visit_date, "source": "From visit"} if r and r.value else None)) %}
+  {% set bad = newest and newest.label in ("Above threshold", "Below threshold") %}
+  <div class="card watched{% if bad %} watched-al{% elif newest and newest.label == 'Normal' %} watched-ok{% endif %}" data-watched-metric="{{ metric }}">
+    <div class="sec"><p class="t-body b">{{ metric | t }}</p>{% if newest and newest.label %}{{ bits.label_tag(newest.label) }}{% endif %}</div>
+    {% if newest %}
+    <p class="val">{{ newest.value | t_known }}</p>
+    <p class="t-cap">{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>
+    {% else %}<p class="t-cap">{{ _("Not sent yet") }}</p>{% endif %}
+    {% if bad %}<p class="t-body" data-bad-note>{{ _("Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to.") }}</p>{% endif %}
+    <a class="btn {{ '' if bad or not newest else 'o ' }}full" href="/m/{{ user.user_id }}/report?metric={{ metric | urlencode }}">{{ _("Send a new value") }}</a>
   </div>
+  {% endfor %}
 </div>
 {% endif %}
 
@@ -60,26 +66,11 @@
   </a>
 </div>
 
-<div class="bl8">
-  <div class="sec"><p class="t-title">{{ _("Self-tracked metrics") }}</p><span class="tag src">{{ _("Self-entered") }}</span></div>
-  <div class="card" style="padding:12px 16px">
-    {% for r in d.self_tracked %}
-    <div class="kv"><span class="k">{{ r.metric | t }}<br><span class="t-cap">{{ r.at | show_time }}</span></span><span class="b">{{ r.value | t_known }}</span></div>
-    {% for c in r.changes %}<p class="t-cap change" data-change="{{ c.kind }}">{{ _("{delta} kg since your previous entry ({date})", delta=c.delta, date=c.at | show_time) if c.kind == "previous" else _("{delta} kg since your visit ({date})", delta=c.delta, date=c.at[:10] | dmy) }}</p>{% endfor %}
-    {% if r.advice %}{#- D-123 (proposed, QA BUG-09): THRESHOLD_RULE "Advice" row; no label, no report (HLT BR-003) -#}
-    <div class="card danger" data-advice="{{ r.metric }}" style="margin:8px 0">
-      <p class="t-body b">{{ _("A temperature of {limit} {unit} or higher is a fever in pregnancy.", limit=r.advice.limit, unit=r.advice.unit) if r.advice.fever
-          else _("This value is outside the usual range at rest.") }}</p>
-      <p class="t-body">{{ _("Rest and measure again. If it stays the same, report a symptom or call the hospital.") }}</p>
-      <a class="btn full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Report a symptom") }}</a>
-      {{ bits.hotline(_("Call hotline / nurse")) }}
-    </div>{% endif %}
-    {% else %}
-    <p class="t-body" style="color:#6F6F6F">{{ _("No self-tracked metrics yet.") }}</p>
-    {% endfor %}
-    {% if d.self_tracked %}<p class="t-cap" data-self-note>{{ _("Your own entries are for following your trend: no threshold is applied. If your weight changes quickly or your face or hands swell suddenly, report a symptom.") }}</p>{% endif %}
-  </div>
-  <a class="btn full" href="/m/{{ user.user_id }}/self-tracked">{{ _("+ Enter self-tracked metrics") }}</a>
+{#- D-134 (proposed): weight, temperature, heart rate and sleep are written in the diary; this page keeps the metrics a nurse acts on -#}
+<div class="card bl8" data-diary-moved>
+  <p class="t-body b">{{ _("Weight, temperature, heart rate and sleep") }}</p>
+  <p class="t-cap">{{ _("You now note these with your diary, day by day.") }}</p>
+  <a class="btn o full" href="/m/{{ user.user_id }}/diary/new">{{ _("Write today's diary") }}</a>
   <a class="btn o full" href="/m/{{ user.user_id }}/history">{{ _("View metric history") }}</a>
 </div>
 {% endblock %}

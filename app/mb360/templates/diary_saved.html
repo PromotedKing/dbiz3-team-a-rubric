@@ -1,0 +1,39 @@
+{#- D-134 / D-135 level 1 (proposed, lecturer review 09/12 points 15–16): after the diary saves today's metrics the mother
+    sees each value, a hint where a THRESHOLD_RULE "Advice" row is met, and where to go next. No label, no report (HLT BR-003). -#}
+{% extends "base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_bits.html" as bits %}
+{% set page_title = "Saved" %}
+{% set back_url = "/m/" ~ user.user_id ~ "/timeline" %}
+{% block content %}
+<div class="okbox" data-saved>{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Diary entry saved") }}</p></div>
+<div class="card bl8" data-today-metrics>
+  <p class="t-title">{{ _("Today's metrics") }}</p>
+  {% for r in rows %}
+  <div class="kv"><span class="k">{{ r.metric | t }}<br><span class="t-cap">{{ r.at | show_time }}</span></span>
+    <span style="display:flex;gap:8px;align-items:center"><span class="b">{{ r.value | t_known }}</span>
+    {%- if r.metric in ("Temperature", "Heart rate") and not r.advice %}<span class="tag ok" data-usual="{{ r.metric }}">{{ _("Usual range") }}</span>{% endif %}</span></div>
+  {% for c in r.changes %}<p class="t-cap change" data-change="{{ c.kind }}">{{ _("{delta} kg since your previous entry ({date})", delta=c.delta, date=c.at | show_time) if c.kind == "previous" else _("{delta} kg since your visit ({date})", delta=c.delta, date=c.at[:10] | dmy) }}</p>{% endfor %}
+  {% if r.advice %}
+  <div class="card warn-card" data-advice="{{ r.metric }}" data-level="1">
+    <span class="tag al" style="align-self:flex-start">{{ icon.warn(14, "currentColor") }}{{ _("Keep an eye on this") }}</span>
+    <p class="t-body b">{{ _("A temperature of {limit} {unit} or higher is a fever in pregnancy.", limit=r.advice.limit, unit=r.advice.unit) if r.advice.fever
+        else _("This value is outside the usual range at rest.") }}</p>
+    <p class="t-body">{{ _("Rest and measure again. If it stays the same, report a symptom or call the hospital.") }}</p>
+    <a class="btn full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Report a symptom") }}</a>
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="t-body" style="color:#6F6F6F">{{ _("No self-tracked metrics yet.") }}</p>
+  {% endfor %}
+  <p class="t-cap" data-self-note>{{ _("Your own entries are for following your trend: no threshold is applied. If your weight changes quickly or your face or hands swell suddenly, report a symptom.") }}</p>
+</div>
+<p class="t-body b">{{ _("What next?") }}</p>
+<div class="stack-actions" data-next-steps>
+  <a class="btn full" href="/m/{{ user.user_id }}/timeline">{{ _("Back to my diary") }}</a>
+  <a class="btn o full" href="/m/{{ user.user_id }}/history">{{ _("View metric history") }}</a>
+  <a class="btn o full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("I feel unwell: report a symptom") }}</a>
+  <a class="btn o full" href="/m/{{ user.user_id }}/chat">{{ _("Ask the assistant") }}</a>
+  <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book a visit") }}</a>
+</div>
+{% endblock %}

@@ -37,7 +37,7 @@ def test_the_five_root_screens_have_the_tab_bar(client, user_id):
 
 def test_child_screens_have_back_and_no_tab_bar(client, db, user_id):
     lan = user_id("tci-000123")
-    for path in ("health", "self-tracked", "instructions", "report?metric=Blood%20pressure", "my-reports", "diary/new",
+    for path in ("health", "diary/saved", "instructions", "report?metric=Blood%20pressure", "my-reports", "diary/new",
                  f"reports/{report_id(db, RPT002)}"):
         page = client.get(f"/m/{lan}/{path}").text
         assert "data-tabbar" not in page and "data-back" in page, path
@@ -78,7 +78,7 @@ def test_word_alert_only_on_s028(client, db, user_id):
     alert_page = client.get(client.post(f"/m/{u09}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]).text
     assert alert_word in alert_page
     status_url = client.post(f"/m/{u09}/report", data=bp_form(120, 80, ["Palpitations"])).headers["location"]
-    for path in ("home", "timeline", "chat", "notices", "profile", "health", "self-tracked", "instructions",
+    for path in ("home", "timeline", "chat", "notices", "profile", "health", "diary/saved", "instructions",
                  "report?metric=Blood%20pressure", "my-reports", "diary/new"):
         page = client.get(f"/m/{u09}/{path}")
         assert page.status_code == 200 and alert_word not in page.text, path
