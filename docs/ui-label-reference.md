@@ -1075,7 +1075,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view this case. | Bạn không trong ca trực: chỉ được xem ca này. |
 | Lecturer review 09/12 (proposed D-125) | Another nurse answers for this case: you can only view it. | Ca này đã có y tá khác nhận và chịu trách nhiệm: bạn chỉ được xem. |
 | Lecturer review 09/12 (proposed D-125) | Assign to | Giao cho |
-| Lecturer review 09/12 (proposed D-125) | Assign | Giao ca |
+| Lecturer review 09/12 (proposed D-125) | Assign | Phân công |
 | Lecturer review 09/12 (proposed D-125) | My cases and free cases | Ca của tôi và ca chưa ai nhận |
 | Lecturer review 09/12 (proposed D-125) | Whole ward | Toàn khoa |
 | Lecturer review 09/12 (proposed D-125) | Level | Mức độ |
@@ -1091,11 +1091,11 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-125) | {n} urgent cases are waiting for you | {n} ca khẩn đang chờ bác sĩ xử lý |
 | Lecturer review 09/12 (proposed D-125) | {n} urgent cases nobody has taken | {n} ca khẩn chưa ai nhận |
 | Lecturer review 09/12 (proposed D-125) | {n} high-level cases nobody has taken | {n} ca mức cao chưa ai nhận |
-| Lecturer review 09/12 (proposed D-125) | {n} cases not taken within {m} min: assign them | {n} ca quá {m} phút chưa ai nhận: hãy giao ca |
+| Lecturer review 09/12 (proposed D-125) | {n} cases not taken within {m} min: assign them | {n} ca quá {m} phút chưa ai nhận: hãy phân công |
 | Lecturer review 09/12 (proposed D-125) | Open now | Xem ngay |
 | Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view cases | Bạn không trong ca trực: chỉ được xem ca |
 | Lecturer review 09/12 (proposed D-125) | Another nurse has taken this case | Ca này đã có y tá khác nhận |
-| Lecturer review 09/12 (proposed D-125) | Only the head nurse can assign a case | Chỉ điều dưỡng trưởng được giao ca |
+| Lecturer review 09/12 (proposed D-125) | Only the head nurse can assign a case | Chỉ điều dưỡng trưởng được phân công ca |
 | Lecturer review 09/12 (proposed D-125) | Choose a nurse who is on shift | Hãy chọn một y tá đang trực |
 | Lecturer review 09/12 (proposed D-127) | Your own entries let you and your doctor follow how you are between visits. The app does not judge them against a threshold and does not send them to a nurse. | Chỉ số mẹ tự nhập giúp mẹ và bác sĩ theo dõi sức khỏe giữa các lần khám. App không xét ngưỡng cho các chỉ số này và không gửi cho y tá. |
 | Lecturer review 09/12 (proposed D-127) | What next? | Mẹ có thể làm tiếp: |
@@ -1129,7 +1129,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI work flow 19/12 (proposed D-130 – D-132) | Take over this case | Bác sĩ trực nhận ca này |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Hand back | Trả ca |
 | CLI work flow 19/12 (proposed D-130 – D-132) | {n} urgent cases no nurse has taken: you can take them over | {n} ca khẩn chưa y tá nào nhận: bác sĩ có thể nhận |
-| CLI work flow 19/12 (proposed D-130 – D-132) | {n} cases not taken in time: assign them | {n} ca quá hạn chưa ai nhận: hãy giao ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} cases not taken in time: assign them | {n} ca quá hạn chưa ai nhận: hãy phân công |
 | CLI work flow 19/12 (proposed D-130 – D-132) | {n} taken cases with no action in time | {n} ca đã nhận nhưng quá hạn chưa xử lý |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Turn on sound for urgent cases | Bật âm báo cho ca khẩn |
 | CLI work flow 19/12 (proposed D-130 – D-132) | All cases: taken by a nurse | Mọi ca: thời gian đến khi y tá nhận |
@@ -1149,7 +1149,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI 19/12 (proposed D-133) | You took over this case. | Bạn đã nhận ca này. |
 | Case flow UI 19/12 (proposed D-133) | Case escalated to the doctor. | Đã chuyển ca cho bác sĩ. |
 | Case flow UI 19/12 (proposed D-133) | Case closed. | Đã đóng ca. |
-| Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã giao ca. |
+| Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã phân công ca. |
 | Case flow UI 19/12 (proposed D-133) | Guidance sent to the mother. | Đã gửi hướng dẫn cho mẹ. |
 | Case flow UI part 2 19/12 (proposed D-134) | Mine and free | Của tôi và chưa ai nhận |
 | Case flow UI part 2 19/12 (proposed D-134) | Only mine | Chỉ ca của tôi |
@@ -1164,7 +1164,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI part 2 19/12 (proposed D-134) | On shift until {time} | Đang trực đến {time} |
 | Case flow UI part 2 19/12 (proposed D-134) | Your shift ends at {time} and you still hold {n} cases: hand them back or ask the head nurse to reassign them. | Ca trực của bạn kết thúc lúc {time} và bạn còn giữ {n} ca: hãy trả ca hoặc nhờ điều dưỡng trưởng giao lại. |
 | Case flow UI part 2 19/12 (proposed D-134) | See my cases | Xem ca của tôi |
-| Case flow UI part 2 19/12 (proposed D-134) | Assign cases | Giao ca |
+| Case flow UI part 2 19/12 (proposed D-134) | Assign cases | Phân công ca |
 | Case flow UI part 2 19/12 (proposed D-134) | Cases that need a nurse, late ones first. Each nurse on shift is shown with the cases she holds now. | Các ca cần y tá, ca trễ hạn lên trước. Mỗi y tá đang trực kèm các ca chị đang giữ. |
 | Case flow UI part 2 19/12 (proposed D-134) | Needs a nurse | Cần y tá nhận |
 | Case flow UI part 2 19/12 (proposed D-134) | No nurse is on shift. | Không có y tá nào đang trực. |
@@ -1209,6 +1209,10 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | When something feels wrong | Khi mẹ thấy bất thường |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
+| Reference review UI 19/12 (proposed D-141) | Assigned to you · not taken yet | Được giao cho bạn · chưa nhận |
+| Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |
+| Reference review UI 19/12 (proposed D-141) | Assigned to a nurse | Đã giao cho y tá |
+| Reference review UI 19/12 (proposed D-141) | Go to actions | Đến phần xử lý |
 
 ## Proposed S-106 labels
 

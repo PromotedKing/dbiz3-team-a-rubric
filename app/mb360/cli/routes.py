@@ -206,6 +206,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     left_by=actions.last_holder_left(conn, actions._case(conn, case_id)),                       # BR-019
                     her_nurse=queue.her_nurse(conn, queue.find(conn, case_id)),                                  # BR-022 (D-132)
                     timeline=case_detail.timeline(conn, case_id),                                                # D-134
+                    level=(queue.find(conn, case_id) or {}).get("level"),                                        # D-141: level in the case head
                     covering=me["role"] == "Doctor" and case_row["assigned_doctor_id"] == staff_id   # S-064D 4B
                     and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
                     badge=notices.count(conn, staff_id, me["role"]), **data)

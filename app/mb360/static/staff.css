@@ -720,3 +720,81 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 .case-timeline li.ev-escalated-to-doctor::before { border-color: #3B7DD8; }
 .case-timeline li.ev-case-closed::before { background: var(--color-primary); }
 .case-timeline .what { font-weight: 700; }
+
+/* ---------- D-141 (proposed, 19/12/2026 UI): after the reference review (docs/build/cli-flow-ui-handover.md §3) ----------
+   Three tag families that no longer look alike (NHS tag guidance, R5): the LEVEL is the only solid fill and says its
+   name, the STATUS is an outline with a coloured dot, a FINDING (threshold label, alarm, danger, severe) is a square
+   tint, a DEADLINE is red text with a clock, never a pill. The list fits without scrolling sideways (R1); rows are
+   tinted by level (R9); the case head stays on top while the page scrolls (R6). Look only: no rule or data changes. */
+.staff .tag { height: auto; min-height: 22px; line-height: 16px; padding: 3px 10px; white-space: nowrap; }
+.staff .tag.level { border-radius: 6px; font-weight: 700; letter-spacing: .01em; }
+.staff .tag.level-urgent { background: #B3261E; color: #fff; }
+.staff .tag.level-high { background: #F4A23A; color: #2E1A00; }
+.staff .tag.level-routine { background: #E3E7EB; color: #2F3B45; }
+.staff .tag.status, .cases-page td .tag.status { background: #fff; color: var(--color-text-primary); border: 1px solid var(--color-border); border-radius: 999px; font-weight: 600; gap: 6px; }
+.staff .tag.status.s-new, .staff .tag.status.s-seen, .staff .tag.status.s-esc, .staff .tag.status.s-done, .staff .tag.status.done { background: #fff; color: var(--color-text-primary); }
+.staff .tag.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9AA5B1; flex: none; }
+.staff .tag.status.s-new::before { background: #C4520A; }
+.staff .tag.status.s-seen::before { background: #3B7DD8; }
+.staff .tag.status.s-esc::before { background: #7B3FBF; }
+.staff .tag.status.s-done::before { background: #00873F; }
+.staff .tag.above, .cases-page td.source-cell .tag.flag { border-radius: 4px; background: #FDECEA; color: #8E1C14; border: 0; font-weight: 600; white-space: normal; }
+.staff .tag.normal { border-radius: 4px; }
+.staff .due, .staff [data-overdue] { display: block; margin: 4px 0 0; padding: 0; background: none; color: #B3261E; font-size: 13px; font-weight: 700; }
+.staff .due::before, .staff [data-overdue]::before { content: "◷ "; }
+.urgent-banner .due, .assign-who .due { display: inline; margin-left: 6px; background: none; color: inherit; }
+.urgent-banner .due.late, .assign-who .due.late { background: none; color: #B3261E; }
+
+/* the list: 7 – 8 columns, no sideways scroll on a desktop, one card per case on a phone */
+.cases-page .table-wrap { overflow-x: visible; }
+.cases-page table, .cases-page table.role-nurse, .cases-page table.role-doctor { width: 100%; min-width: 0; table-layout: fixed; }
+.cases-page table.role-nurse th:nth-child(1) { width: 14%; } .cases-page table.role-nurse th:nth-child(2) { width: 11%; }
+.cases-page table.role-nurse th:nth-child(3) { width: 21%; } .cases-page table.role-nurse th:nth-child(4) { width: 12%; }
+.cases-page table.role-nurse th:nth-child(5) { width: 12%; } .cases-page table.role-nurse th:nth-child(6) { width: 10%; }
+.cases-page table.role-nurse th:nth-child(7) { width: 12%; } .cases-page table.role-nurse th:nth-child(8) { width: 8%; }
+.cases-page table.role-doctor th:nth-child(1) { width: 16%; } .cases-page table.role-doctor th:nth-child(2) { width: 12%; }
+.cases-page table.role-doctor th:nth-child(3) { width: 24%; } .cases-page table.role-doctor th:nth-child(4) { width: 13%; }
+.cases-page table.role-doctor th:nth-child(5) { width: 15%; } .cases-page table.role-doctor th:nth-child(6) { width: 12%; }
+.cases-page table.role-doctor th:nth-child(7) { width: 8%; }
+.cases-page td:nth-child(2) { white-space: normal; }
+.cases-page td .tag { overflow-wrap: normal; word-break: normal; border-radius: 4px; }
+.cases-page td .tag.status, .cases-page td .tag.status.s-new, .cases-page td .tag.status.s-seen, .cases-page td .tag.status.s-esc, .cases-page td .tag.status.s-done, .cases-page td .tag.status.done { white-space: normal; background: #fff; color: var(--color-text-primary); border: 1px solid var(--color-border); border-radius: 8px; text-align: left; }
+.cases-page td .tag.level { margin-top: 0; }
+.cases-page tr.s-done, .cases-page tr.s-done.lv-urgent, .cases-page tr.s-done.lv-high { background: #fff; }
+.cases-page tr.s-done[class] td:first-child { box-shadow: inset 5px 0 0 #CFD6DD; }
+.cases-page td:last-child .link { white-space: normal; }
+.cases-page th, .cases-page td { padding: 10px 10px; vertical-align: top; }
+.cases-page td .sub { display: block; margin-top: 4px; }
+.cases-page td.mother-cell .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 13px; }
+.cases-page tr.lv-urgent { background: #FFF6F5; }
+.cases-page tr.lv-high { background: #FFFBF3; }
+.cases-page tr.lv-routine { background: #fff; }
+.cases-page tr.lv-urgent td:first-child { box-shadow: inset 5px 0 0 #B3261E; }
+.cases-page tr.lv-high td:first-child { box-shadow: inset 5px 0 0 #F4A23A; }
+.cases-page tr.lv-routine td:first-child { box-shadow: inset 5px 0 0 #CFD6DD; }
+.cases-page tr.s-done td { color: var(--color-text-secondary); }
+@media (max-width: 760px) {
+  .cases-page table, .cases-page tbody, .cases-page tr, .cases-page td { display: block; }
+  .cases-page tr:first-child:not([class]) { display: none; }
+  .cases-page tr[class] { margin: 0 0 10px; padding: 8px 6px 8px 12px; border: 1px solid var(--color-border); border-radius: 12px; }
+  .cases-page tr[class] td { border: 0; padding: 3px 0; }
+  .cases-page tr[class] td:first-child { box-shadow: none; }
+  .cases-page tr.lv-urgent { border-left: 5px solid #B3261E; }
+  .cases-page tr.lv-high { border-left: 5px solid #F4A23A; }
+  .cases-page td:empty { display: none; }
+  .cases-page td.content-cell { max-width: none; }
+}
+
+/* the case head stays on top while the page scrolls */
+.case-head { position: sticky; top: 0; z-index: 15; margin: 0 -24px 16px; padding: 10px 24px; background: rgba(245,245,245,.96); border-bottom: 1px solid var(--color-border); backdrop-filter: blur(4px); }
+.case-head .case-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.case-head h1 { margin: 0 4px 0 0; }
+.case-head .jump { margin-left: auto; font-size: 14px; }
+.owner-chip.assigned { background: #FFF8E1; color: #6B4E00; border-color: #F0D58A; }
+#case-actions { scroll-margin-top: 120px; }
+@media (max-width: 600px) { .case-head { margin: 0 -16px 12px; padding: 8px 16px; } .case-head .jump { margin-left: 0; } }
+
+/* the header: who on the first line, shift and "change" on the second */
+.staff-top .who > span:last-child { line-height: 18px; }
+.staff-top .who .shift { white-space: nowrap; }
+

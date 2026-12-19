@@ -32,32 +32,32 @@
 {% if rows %}
 <div class="card table-wrap" style="padding:4px 8px">
 <table data-active-filter="{{ active }}" class="{{ 'role-nurse' if nurse else 'role-doctor' }}">
-  <tr><th>{{ _("Mother") }}</th><th>{{ _("Gestational age") }}</th><th>{{ _("Case source") }}</th><th>{{ _("Content") }}</th><th>{{ _("Value") }}</th><th>{{ _("Submitted at") }}</th>{% if nurse %}<th>{{ _("Waiting") }}</th>{% else %}<th>{{ _("Responsible doctor") }}</th>{% endif %}<th>{{ _("Level") }}</th>{% if nurse %}<th>{{ _("Taken by") }}</th>{% endif %}<th>{{ _("Status") }}</th><th></th></tr>
+  {#- D-141 (proposed, 19/12/2026 UI): one triage row of 7 – 8 columns that fits without scrolling sideways — the week and
+      the level sit with the mother, the submission time with the content (R1 of docs/build/cli-flow-ui-handover.md) -#}
+  <tr><th>{{ _("Mother") }}</th><th>{{ _("Case source") }}</th><th>{{ _("Content") }}</th><th>{{ _("Value") }}</th>{% if nurse %}<th>{{ _("Waiting") }}</th>{% else %}<th>{{ _("Responsible doctor") }}</th>{% endif %}{% if nurse %}<th>{{ _("Taken by") }}</th>{% endif %}<th>{{ _("Status") }}</th><th></th></tr>
   {% for r in rows %}
   {% set urgent = r.status != "Resolved" and (r.label in ("Above threshold", "Below threshold") or r.alarm) %}
-  <tr class="{{ r.status | status_class }}{% if r.label == 'Above threshold' %} above-row{% endif %}{% if urgent %} urgent{% endif %}">
+  <tr class="{{ r.status | status_class }} lv-{{ r.level | lower }}{% if r.label == 'Above threshold' %} above-row{% endif %}{% if urgent %} urgent{% endif %}">
     <td class="mother-cell"><strong>{{ r.mother }}</strong>
+      <span class="sub">{% if r.week is not none %}{{ _("Week {n}", n=r.week) }} {% endif %}<span class="tag level level-{{ r.level | lower }}" data-level="{{ r.level }}">{{ r.level | t }}</span></span>
       {#- D-134 (proposed): take a free case from the list, without opening it first (BR-014); the doctor on duty takes over (BR-020) -#}
       {%- if nurse and me.on_duty and r.claimed_by is none and r.status in ("Not viewed", "Viewed") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/take"><button class="btn sm" data-row-take>{{ _("Take it") }}</button></form>
       {%- elif scope == "takeover" %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm" data-row-take-over>{{ _("Take over") }}</button></form>{% endif %}</td>
-    <td>{% if r.week is not none %}{{ _("Week {n}", n=r.week) }}{% endif %}</td>
     {#- 08/12 (team): at most one red flag, matching the source: the bot's danger flag (D-101) for a Chatbot case, the
         PRD M3 alarm symptoms (D-73) for a symptom or metric report -#}
     <td class="source-cell">{{ r.case_source | t }}
       {%- if r.danger %}<br><span class="tag above flag" data-danger>{{ _("Signs that need medical attention") }}</span>
       {%- elif r.severe %}<br><span class="tag above flag" data-severe>{{ _("Severe range") }}</span>
       {%- elif r.alarm %}<br><span class="tag above flag" data-alarm>{{ _("Alarm symptoms") }}</span>{% endif %}</td>
-    <td>{{ r.content | t_list if r.case_source == "Symptom" else (r.content | t if r.case_source == "Metric report" else r.content) }}</td>
+    <td class="content-cell">{{ r.content | t_list if r.case_source == "Symptom" else (r.content | t if r.case_source == "Metric report" else r.content) }}<span class="sub caption">{{ r.submitted_at | show_time }}</span></td>
     <td>{{ r.value | t_known or "—" }} <span class="tag {{ 'above' if r.label in ('Above threshold', 'Below threshold') else 'normal' if r.label == 'Normal' else '' }}">{{ r.label | t }}</span></td>
-    <td>{{ r.submitted_at | show_time }}</td>
     {% if nurse %}
-    <td data-waiting="{{ r.waiting if r.waiting is not none else '' }}">{{ r.waiting | waited }}{% if r.overdue %}<br><span class="tag above" data-overdue>{{ _("No response after {n} min", n=response_target) }}</span>{% endif %}</td>
+    <td data-waiting="{{ r.waiting if r.waiting is not none else '' }}">{{ r.waiting | waited }}{% if r.overdue %}<span class="due late" data-overdue>{{ _("No response after {n} min", n=response_target) }}</span>{% endif %}</td>
     {% else %}
     <td>{% if r.responsible %}{{ _("Dr. {name}", name=r.responsible.name) }}{% if r.responsible.availability %} · <strong>{{ r.responsible.availability | t }}</strong>{% endif %}
       {% if r.covering %}<br><span class="tag source" data-covering>{{ _("Covering") }}</span>{% endif %}
       {% else %}{{ _("No responsible doctor") }}{% endif %}</td>
     {% endif %}
-    <td><span class="tag level level-{{ r.level | lower }}" data-level="{{ r.level }}">{{ r.level | t }}</span></td>
     {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}">{% if r.owner %}{{ _("Me") if r.claimed_by == me.staff_id else r.owner | display_name }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Free") }}</span>{% endif %}</td>{% endif %}
     <td><span class="tag status {{ r.status | status_class }}{% if r.status == 'Resolved' %} done{% endif %}">{{ r.status | t }}</span></td>
     <td><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("View report") }} ›</a></td>
