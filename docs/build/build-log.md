@@ -1641,3 +1641,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **User request**: hand over more work to Antigravity: the clinical-web UI (P1 – P2 of `cli-flow-ui-handover.md` §4) and draft screen specs for the owners to review; the unfinished D-141 / D-142 work stays uncommitted for Antigravity to check and finish.
 - **Written**: `docs/build/antigravity-handover.md` (Vietnamese) — what to read first, the state of the branch at handover (D-141 and the unfinished D-142 uncommitted; 1189 tests passed), task 1 finish and commit only with Sang's approval, task 2 UI by screen (what D-133 – D-141 already did and what is left), task 3 draft updates of S-061 / S-061D / S-064 / S-064D and a draft spec for "Phân công ca" without a screen ID, how to run and check, the rules the tests enforce, the open questions not to decide, how to report.
 - **Not changed**: code, data, labels, rules.
+
+## 19/12/2026: UI/UX redesign proposal in Figma (D-144 proposed, Sang)
+
+- **User request**: redesign the UI/UX of the clinical web and the mother app in Figma, including the flows; flow changes are proposals for the spec owners.
+- **Written**: `docs/design/ux-redesign-d144.html` (one self-contained page, 13 frames: cover, design system, proposed flows, nurse queue with side panel, doctor inbox, assign with suggestions, shift handover, six mother screens), imported into a new Figma file with `html_to_figma`; `docs/build/ux-redesign-proposal.md` (Vietnamese): principles, the ten changes with the screens, specs and reviewers each affects, open questions, next steps. Sample data only; medical text is illustrative and not hospital-approved.
+- **Not changed**: code, data, labels, rules, specs, screen specs. **Decision**: D-144 proposed.
+- **Tests**: none needed (design and documentation only). Checked in the browser that no frame overflows, and the Figma import against a screenshot of the nurse-queue frame. Mobbin references were not used (paid plan required).

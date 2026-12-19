@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẹ & Bé 360 — Thiết kế lại UI/UX (đề xuất D-144)</title>
+<style>
+:root{
+  --g9:#06402A;--g8:#006B34;--g7:#00803F;--g5:#2FB36B;--g2:#CDEFD9;--g1:#E9F7EF;
+  --bg:#F3F5F4;--sf:#FFFFFF;--bd:#E2E7E4;--bd2:#CFD7D2;--t1:#17201B;--t2:#55625B;--t3:#8A958F;
+  --urg:#B3261E;--urg-bg:#FDECEA;--high:#E8891C;--high-bg:#FFF3E3;--rout:#DDE3E0;
+  --s-new:#C2410C;--s-seen:#2563EB;--s-esc:#7C3AED;--s-done:#15803D;
+  --info:#2563EB;--info-bg:#EAF1FE;--amber:#B45309;--amber-bg:#FFF6E0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:#D9DEDB;padding:48px;display:flex;flex-direction:column;gap:64px;align-items:flex-start;-webkit-font-smoothing:antialiased}
+.frame{background:var(--bg);overflow:hidden;position:relative;flex:none}
+.w{width:1440px;height:900px}
+.m{width:390px;height:844px;border-radius:0}
+.doc{width:1440px;background:#fff;padding:64px}
+.row{display:flex;gap:12px;align-items:center}
+.col{display:flex;flex-direction:column}
+h1,h2,h3,h4{font-weight:700;letter-spacing:-.01em}
+.cap{font-size:12px;line-height:16px;color:var(--t2)}
+.small{font-size:13px;line-height:18px}
+.muted{color:var(--t2)}
+.b{font-weight:600}
+/* tags */
+.lv{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:700;line-height:1}
+.lv.u{background:var(--urg);color:#fff}.lv.h{background:var(--high);color:#2A1600}.lv.r{background:var(--rout);color:#33403A}
+.st{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--bd2);color:var(--t1);white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.new::before{background:var(--s-new)}.st.seen::before{background:var(--s-seen)}.st.esc::before{background:var(--s-esc)}.st.done::before{background:var(--s-done)}
+.fd{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:2px;font-size:12px;font-weight:600;background:var(--urg-bg);color:var(--urg)}
+.fd.ok{background:var(--g1);color:var(--g8)}
+.due{font-size:12px;font-weight:600;color:var(--urg);white-space:nowrap}
+.due::before{content:"◷ "}
+.who{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 4px;border-radius:999px;background:var(--g1);color:var(--g8);font-size:12px;font-weight:600}
+.who i{width:18px;height:18px;border-radius:50%;background:var(--g7);color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center}
+.who.none{background:#F1F2F2;color:var(--t2)}
+.who.asg{background:#FFF6D6;color:#7A5200}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid transparent;background:var(--g7);color:#fff;white-space:nowrap}
+.btn.o{background:#fff;border-color:var(--bd2);color:var(--t1)}
+.btn.t{background:transparent;color:var(--g8);padding:0 8px}
+.btn.d{background:var(--urg)}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.lg{height:52px;font-size:16px;border-radius:14px;width:100%}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px}
+.new-badge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;background:#EDE7FE;color:#5B21B6;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+/* ---------- clinical web ---------- */
+.top{height:56px;background:#fff;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:16px;padding:0 20px}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,var(--g5),var(--g8));display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.brand{font-size:15px;font-weight:700;color:var(--g8)}
+.role{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:var(--g1);font-size:13px;font-weight:600;color:var(--g9)}
+.role b{font-weight:700}
+.shift{font-size:12px;color:var(--g8);font-weight:600}
+.sp{flex:1}
+.toggle{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--bd2);border-radius:8px;font-size:12px;font-weight:600;background:#fff}
+.toggle .sw{width:26px;height:16px;border-radius:999px;background:var(--g7);position:relative}
+.toggle .sw::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.body-w{display:flex;height:844px;overflow:hidden}
+.rail{width:84px;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:4px}
+.ri{width:72px;padding:10px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--t2);position:relative}
+.ri .ic{width:22px;height:22px;border-radius:6px;border:2px solid currentColor}
+.ri.on{background:var(--g1);color:var(--g8)}
+.ri .ct{position:absolute;top:4px;right:10px;min-width:18px;height:18px;border-radius:9px;background:var(--urg);color:#fff;font-size:10px;display:grid;place-items:center;padding:0 4px}
+.banner{height:44px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--urg);color:#fff;font-size:13px}
+.banner .pill{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-weight:600}
+.banner .btn{height:28px;background:#fff;color:var(--urg);font-size:12px;padding:0 12px;border-radius:6px}
+.queue{width:540px;overflow:hidden;border-right:1px solid var(--bd);background:#fff;display:flex;flex-direction:column}
+.qh{padding:16px 16px 0}
+.qh h2{font-size:20px}
+.sum{display:flex;gap:8px;margin:12px 0}
+.sum div{flex:1;border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.sum b{display:block;font-size:20px;line-height:24px}
+.sum .u b{color:var(--urg)}.sum .h b{color:#B45F06}.sum .l b{color:var(--urg)}
+.tabs-q{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:0 -16px;padding:0 16px}
+.tabs-q span{padding:10px 7px;font-size:12.5px;white-space:nowrap;font-weight:600;color:var(--t2);border-bottom:2px solid transparent}
+.tabs-q span.on{color:var(--g8);border-color:var(--g7)}
+.tabs-q em{font-style:normal;background:#EEF1EF;border-radius:999px;padding:1px 7px;margin-left:4px;font-size:11px}
+.fl{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--bd);align-items:center}
+.chip{height:28px;padding:0 10px;border:1px solid var(--bd2);border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;background:#fff}
+.chip.on{background:var(--g1);border-color:#A9D3B9;color:var(--g8)}
+.qi{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd);position:relative}
+.qi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.qi.u::before{background:var(--urg)}.qi.h::before{background:var(--high)}.qi.r::before{background:var(--rout)}
+.qi.u{background:#FFFAF9}
+.qi.sel{background:#F1F8F4;box-shadow:inset 0 0 0 2px var(--g5)}
+.qi .main{flex:1;min-width:0}
+.qi .l1{display:flex;align-items:center;gap:8px}
+.qi .nm{font-size:14px;font-weight:700}
+.qi .l2{font-size:13px;line-height:18px;margin:4px 0 6px;color:var(--t1)}
+.qi .l3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qi .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:112px;flex:none}
+.wait{font-size:13px;font-weight:700}
+.detail{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.pb{background:#fff;border-bottom:1px solid var(--bd);padding:14px 24px;display:flex;gap:16px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;background:#E3EEE8;display:grid;place-items:center;font-weight:700;color:var(--g8)}
+.pb h3{font-size:18px}
+.pb .meta{font-size:12px;color:var(--t2);margin-top:2px}
+.actbar{background:#fff;border-bottom:1px solid var(--bd);padding:10px 24px;display:flex;gap:8px;align-items:center}
+.dgrid{flex:1;display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px 24px;overflow:hidden}
+.sec{padding:16px}
+.sec h4{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.val{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.th{font-size:12px;color:var(--t2)}
+.spark{height:56px;display:flex;align-items:flex-end;gap:6px;margin-top:10px}
+.spark i{flex:1;background:#D7E4DC;border-radius:3px 3px 0 0}
+.spark i.x{background:var(--urg)}
+.tl{display:flex;flex-direction:column;gap:12px}
+.tl div{display:flex;gap:10px;font-size:13px;line-height:18px}
+.tl div::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--g7);margin-top:4px;flex:none}
+.tl div.next::before{border-style:dashed;border-color:var(--t3)}
+.composer{border:1px solid var(--bd2);border-radius:10px;padding:10px;font-size:13px;color:var(--t3);height:84px}
+.tpl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #F0F2F1}
+.kv:last-child{border:0}
+.note{font-size:12px;line-height:17px;color:#5B21B6;background:#F5F1FF;border:1px dashed #C4B5FD;border-radius:8px;padding:8px 10px}
+/* ---------- mother app ---------- */
+.m .st-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:14px;font-weight:600}
+.m .hdr{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px}
+.m .hdr h1{font-size:18px;flex:1}
+.m .ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--t1)}
+.m .scroll{position:absolute;top:96px;bottom:84px;left:0;right:0;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.m .scroll.full{bottom:0}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid var(--bd);display:flex;padding:8px 4px 0}
+.tabbar span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--t2)}
+.tabbar span i{width:24px;height:24px;border-radius:7px;border:2px solid currentColor}
+.tabbar span.on{color:var(--g7)}
+.tabbar span.on i{background:var(--g2)}
+.hero{border-radius:20px;padding:18px;background:linear-gradient(135deg,#CDEFD9,#8FD3B0 60%,#4FAF85);color:var(--g9);position:relative}
+.hero .wk{font-size:13px;font-weight:600}
+.hero .big{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:2px 0 8px}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.55)}
+.bar i{display:block;height:100%;width:80%;border-radius:999px;background:var(--g8)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700}
+.qa div i{width:32px;height:32px;border-radius:10px;background:var(--g1);display:block}
+.qa div.rep i{background:var(--urg-bg)}
+.qa small{font-size:12px;font-weight:500;color:var(--t2)}
+.now{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.now.appt{background:#fff;border:1px solid var(--bd)}
+.now.l2{background:var(--urg-bg);border:1px solid #F5C2BD}
+.now.l3{background:var(--urg);color:#fff}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.steps{display:flex;gap:4px;margin-top:4px}
+.steps div{flex:1;font-size:11px;font-weight:600;color:var(--t2)}
+.steps div::before{content:"";display:block;height:4px;border-radius:999px;background:#E3C7C3;margin-bottom:6px}
+.steps div.on{color:var(--t1)}.steps div.on::before{background:var(--urg)}
+.steps.g div.on::before{background:var(--g7)}.steps.g div::before{background:#D6E5DC}
+.list{background:#fff;border:1px solid var(--bd);border-radius:14px}
+.li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #EFF2F0;font-size:14px}
+.li:last-child{border:0}
+.li .r{margin-left:auto;text-align:right}
+.seg{display:flex;background:#E8ECEA;border-radius:10px;padding:3px}
+.seg span{flex:1;text-align:center;height:34px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--t2);border-radius:8px}
+.seg span.on{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.num{display:flex;gap:10px}
+.num div{flex:1;background:#fff;border:1.5px solid var(--bd2);border-radius:14px;padding:10px 14px}
+.num div.f{border-color:var(--g7);box-shadow:0 0 0 3px rgba(0,128,63,.12)}
+.num b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sym{display:flex;flex-wrap:wrap;gap:8px}
+.sym span{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--bd2);background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.sym span.on{background:var(--urg-bg);border-color:#F5C2BD;color:var(--urg)}
+.hint{border-radius:12px;padding:10px 12px;font-size:13px;line-height:18px;background:var(--info-bg);color:#1E3A8A}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 28px;background:#fff;border-top:1px solid var(--bd)}
+.bub{max-width:280px;padding:10px 12px;border-radius:16px;font-size:14px;line-height:20px}
+.bub.me{align-self:flex-end;background:var(--g7);color:#fff;border-bottom-right-radius:4px}
+.bub.bot{align-self:flex-start;background:#fff;border:1px solid var(--bd);border-bottom-left-radius:4px}
+.wkchips{display:flex;gap:8px}
+.wkchips span{width:44px;height:56px;border-radius:12px;background:#fff;border:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.wkchips span small{font-size:10px;color:var(--t2);font-weight:600}
+.wkchips span.on{background:var(--g7);color:#fff;border-color:var(--g7)}
+.wkchips span.on small{color:#DDF3E6}
+/* ---------- doc frames ---------- */
+.doc h1{font-size:40px;line-height:48px;color:var(--g9)}
+.doc h2{font-size:24px;margin:40px 0 16px;color:var(--g9)}
+.doc p{font-size:16px;line-height:24px;color:var(--t2);max-width:920px}
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.pr div{border:1px solid var(--bd);border-radius:14px;padding:18px}
+.pr b{display:block;font-size:16px;margin-bottom:6px;color:var(--t1)}
+.pr span{font-size:14px;line-height:20px;color:var(--t2)}
+.sw-row{display:flex;gap:12px;flex-wrap:wrap}
+.swc{width:150px}
+.swc i{display:block;height:64px;border-radius:10px;border:1px solid rgba(0,0,0,.06)}
+.swc b{display:block;font-size:13px;margin-top:6px}
+.swc span{font-size:12px;color:var(--t2)}
+.tok{display:grid;grid-template-columns:200px 1fr;gap:10px 24px;align-items:center}
+.flow{display:flex;align-items:stretch;gap:0;margin:12px 0 8px}
+.fn{width:180px;border:1.5px solid var(--bd2);border-radius:12px;padding:10px 12px;font-size:13px;line-height:18px;background:#fff;flex:none}
+.fn b{display:block;font-size:13px;margin-bottom:2px}
+.fn.chg{border-color:#A78BFA;background:#F8F5FF}
+.fn.dec{border-style:dashed}
+.fa{width:28px;display:grid;place-items:center;color:var(--t3);font-size:18px;flex:none}
+.lane{font-size:14px;font-weight:700;color:var(--g8);margin-top:20px}
+table.ch{border-collapse:collapse;width:100%;font-size:13px;line-height:18px}
+table.ch th,table.ch td{border-bottom:1px solid var(--bd);padding:10px 12px;text-align:left;vertical-align:top}
+table.ch th{background:#F6F8F7;color:var(--t2);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- F0 COVER -->
+<section class="frame doc" id="f0" style="height:900px">
+  <div class="row" style="gap:14px"><div class="logo" style="width:44px;height:44px;font-size:18px;border-radius:12px">M</div><span class="brand" style="font-size:20px">Mẹ &amp; Bé 360 · Thu Cúc</span></div>
+  <h1 style="margin-top:40px">Thiết kế lại UI/UX<br>web lâm sàng và app của mẹ</h1>
+  <p style="margin-top:16px">Bản đề xuất <b style="color:var(--t1)">D-144 (Proposed)</b>, Sang, 19/12/2026. Dựng từ code đang chạy trên nhánh <code>sang/lecturer-review</code> và các mẫu tham khảo R1 – R12 (<code>docs/build/cli-flow-ui-handover.md</code> §3). Dữ liệu trong màn là dữ liệu mẫu, không phải người thật; nội dung y khoa (kích thước bé, câu trả lời chatbot, mẫu hướng dẫn) chỉ để minh hoạ, chưa được bệnh viện duyệt. Ô viền tím <span class="new-badge">Đổi luồng</span> là chỗ đổi luồng: cần sửa spec trước khi làm (chủ spec duyệt), không tự làm.</p>
+  <div class="pr">
+    <div><b>1. Một nơi để phân loại</b><span>Y tá mở một "Hàng đợi" xếp theo mức rủi ro; bấm một ca thì ca mở ở khung bên, danh sách vẫn nằm đó (R1, R2).</span></div>
+    <div><b>2. Mỗi màn một việc chính</b><span>Nút chính đổi theo trạng thái ca và luôn ở đầu khung; các việc phụ để nút viền (R6, VA: tối đa 2 hành động chính).</span></div>
+    <div><b>3. Nhãn có nghĩa cố định</b><span>Mức là nhãn đặc duy nhất, trạng thái là nhãn trắng có chấm, kết quả là ô vuông nhạt, hạn là chữ đỏ có đồng hồ (R5, D-141).</span></div>
+    <div><b>4. Mẹ thấy việc cần làm ngay</b><span>Trang chủ đặt một thẻ "Bây giờ" theo 3 mức khẩn (D-137); 4 nút nhanh cho việc mẹ làm nhiều nhất.</span></div>
+    <div><b>5. Gửi xong biết chuyện gì tiếp theo</b><span>Mỗi báo cáo có thanh tiến trình Đã gửi → Y tá đã xem → Có phản hồi, nối với thông báo (S-026).</span></div>
+    <div><b>6. An toàn trước, đẹp sau</b><span>Không chữ "Cảnh báo" ở trang nhân viên; ngưỡng chỉ từ THRESHOLD_RULE; chatbot không chẩn đoán và luôn có đường tới y tá và 115.</span></div>
+  </div>
+  <p style="margin-top:28px;font-size:14px">Khung trong file: 0 Bìa · 1 Bộ thiết kế · 2 Luồng đề xuất · W1 Hàng đợi y tá · W2 Hộp ca của bác sĩ · W3 Phân công ca · W4 Bàn giao ca trực · M1 – M6 App của mẹ.</p>
+</section>
+
+<!-- F1 DESIGN SYSTEM -->
+<section class="frame doc" id="f1" style="height:1320px">
+  <h1 style="font-size:32px">Bộ thiết kế chung (web và app)</h1>
+  <p style="margin-top:8px">Một bộ màu, chữ, nhãn và nút cho cả hai phía. Màu chính giữ xanh Thu Cúc ở mức đạt WCAG AA (QA BUG-24). Chữ: Inter (Figma), hệ thống (code).</p>
+  <h2>Màu</h2>
+  <div class="sw-row">
+    <div class="swc"><i style="background:#00803F"></i><b>Primary 700</b><span>#00803F · nút, link</span></div>
+    <div class="swc"><i style="background:#006B34"></i><b>Primary 800</b><span>#006B34 · chữ nhấn</span></div>
+    <div class="swc"><i style="background:#E9F7EF"></i><b>Primary 50</b><span>#E9F7EF · nền chọn</span></div>
+    <div class="swc"><i style="background:#F3F5F4"></i><b>Nền</b><span>#F3F5F4</span></div>
+    <div class="swc"><i style="background:#17201B"></i><b>Chữ chính</b><span>#17201B</span></div>
+    <div class="swc"><i style="background:#55625B"></i><b>Chữ phụ</b><span>#55625B</span></div>
+    <div class="swc"><i style="background:#E2E7E4"></i><b>Viền</b><span>#E2E7E4</span></div>
+  </div>
+  <div class="sw-row" style="margin-top:16px">
+    <div class="swc"><i style="background:#B3261E"></i><b>Khẩn</b><span>#B3261E · mức, hạn</span></div>
+    <div class="swc"><i style="background:#E8891C"></i><b>Cao</b><span>#E8891C · chữ tối</span></div>
+    <div class="swc"><i style="background:#DDE3E0"></i><b>Thường</b><span>#DDE3E0</span></div>
+    <div class="swc"><i style="background:#C2410C"></i><b>Chưa xem</b><span>chấm trạng thái</span></div>
+    <div class="swc"><i style="background:#2563EB"></i><b>Đã xem</b><span>chấm trạng thái</span></div>
+    <div class="swc"><i style="background:#7C3AED"></i><b>Đã chuyển bác sĩ</b><span>chấm trạng thái</span></div>
+    <div class="swc"><i style="background:#15803D"></i><b>Đã xử lý</b><span>chấm trạng thái</span></div>
+  </div>
+  <h2>Chữ</h2>
+  <div class="tok">
+    <span class="cap">Display 30 / 36 · 800</span><span style="font-size:30px;font-weight:800;letter-spacing:-.03em">Tuần 32 + 4 ngày</span>
+    <span class="cap">Title 20 / 28 · 700</span><span style="font-size:20px;font-weight:700">Hàng đợi</span>
+    <span class="cap">Body 14 – 17 / 20 – 24 · 400</span><span style="font-size:15px">Mẹ đo lại huyết áp sau 15 phút nghỉ ngơi.</span>
+    <span class="cap">Label 13 / 18 · 600</span><span style="font-size:13px;font-weight:600">Chờ 12 phút</span>
+    <span class="cap">Caption 12 / 16 · 400</span><span class="cap">11/12/2026 · 09:05 · TC-00123</span>
+  </div>
+  <p class="cap" style="margin-top:8px">App của mẹ: chữ thân tối thiểu 15 px (D-128); web: 13 – 14 px cho bảng dày.</p>
+  <h2>Bốn loại nhãn — không bao giờ lẫn nhau</h2>
+  <div class="tok">
+    <span class="cap">Mức (đặc, vuông góc 4)</span><span class="row"><span class="lv u">Khẩn</span><span class="lv h">Cao</span><span class="lv r">Thường</span></span>
+    <span class="cap">Trạng thái (trắng, chấm màu)</span><span class="row"><span class="st new">Chưa xem</span><span class="st seen">Đã xem</span><span class="st esc">Đã chuyển bác sĩ</span><span class="st done">Đã xử lý</span></span>
+    <span class="cap">Kết quả (ô vuông nền nhạt)</span><span class="row"><span class="fd">Vượt ngưỡng</span><span class="fd">Có triệu chứng báo động</span><span class="fd ok">Trong ngưỡng</span></span>
+    <span class="cap">Hạn (chữ đỏ, đồng hồ)</span><span class="row"><span class="due">Quá hạn 2 phút</span><span class="due">Chưa phản hồi sau 30 phút</span></span>
+    <span class="cap">Người giữ ca</span><span class="row"><span class="who"><i>PL</i>Phạm Thị Lan</span><span class="who asg"><i style="background:#B7791F">TB</i>Đã giao Trần Thị B · chưa nhận</span><span class="who none">Chưa ai nhận</span></span>
+  </div>
+  <h2>Nút và thẻ</h2>
+  <div class="row" style="gap:12px;flex-wrap:wrap">
+    <span class="btn">Nhận ca</span><span class="btn o">Chuyển bác sĩ</span><span class="btn t">Xem lịch sử</span><span class="btn d">Gọi 115</span><span class="btn sm">Phân công</span><span class="btn sm o">Hoàn tác</span>
+    <span class="card small" style="padding:12px 14px;width:320px">Thẻ: nền trắng, viền 1 px #E2E7E4, bo 12 (web) / 14 – 16 (app). Không đổ bóng, trừ khung nổi.</span>
+  </div>
+  <p class="cap" style="margin-top:16px">Lưới 4 px; khoảng cách 8 / 12 / 16 / 24. Vùng chạm ≥ 44 px trên app. Mọi chữ mới phải có dòng Anh – Việt trong <code>docs/ui-label-reference.md</code>.</p>
+</section>
+
+<!-- F2 FLOWS -->
+<section class="frame doc" id="f2" style="height:1340px">
+  <h1 style="font-size:32px">Luồng đề xuất</h1>
+  <p style="margin-top:8px">Ô thường: giữ như code hiện tại. <span class="new-badge">Đổi luồng</span> ô viền tím: đổi luồng hoặc màn, cần sửa spec (ghi chủ duyệt). Ô viền đứt: lựa chọn.</p>
+  <div class="lane">Y tá (CLI)</div>
+  <div class="flow">
+    <div class="fn chg"><b>Hàng đợi</b>Gộp "Bảng xử lý" và "Danh sách ca"; xem dạng danh sách hoặc cột</div><div class="fa">→</div>
+    <div class="fn chg"><b>Mở ca ở khung bên</b>Danh sách vẫn nằm đó (≥ 1280 px)</div><div class="fa">→</div>
+    <div class="fn"><b>Nhận ca</b>BR-014; ca được giao thì "Nhận" (D-141)</div><div class="fa">→</div>
+    <div class="fn"><b>Xem báo cáo</b>Giá trị so ngưỡng, xu hướng 7 lần, lần khám gần nhất</div><div class="fa">→</div>
+    <div class="fn dec"><b>Quyết định</b>Gửi hướng dẫn · Chuyển bác sĩ · Đóng ca (BR-012: ca phải chuyển thì không có "Đóng")</div>
+  </div>
+  <div class="flow">
+    <div class="fn chg"><b>Gửi hướng dẫn trên ca "Chưa xem"</b>Tự ghi "Đã xem", như chuyển / đóng (D-43). Hỏi Trung (BR-008)</div><div class="fa">→</div>
+    <div class="fn chg"><b>Bàn giao ca trực</b>15 phút cuối ca: 3 nhóm ca, ghi chú cho ca sau (R8). Màn mới, chờ spec</div>
+  </div>
+  <div class="lane">Điều dưỡng trưởng</div>
+  <div class="flow">
+    <div class="fn"><b>Phân công ca</b>Ca cần y tá: trễ và đứng yên lên trước (BR-017)</div><div class="fa">→</div>
+    <div class="fn chg"><b>Gợi ý người nhận</b>Y tá của mẹ trước (BR-022), rồi người ít ca nhất; chị vẫn chọn (BR-015)</div><div class="fa">→</div>
+    <div class="fn"><b>Phân công</b>Y tá thấy "Được giao · chưa nhận"</div><div class="fa">→</div>
+    <div class="fn"><b>Theo dõi tải</b>Thanh tải từng y tá (FR-036)</div>
+  </div>
+  <div class="lane">Bác sĩ</div>
+  <div class="flow">
+    <div class="fn chg"><b>Hộp "Ca chuyển đến tôi"</b>Là trang đầu của bác sĩ thay cho Tổng quan</div><div class="fa">→</div>
+    <div class="fn"><b>Đọc ghi chú y tá</b>Lý do chuyển ở đầu ca</div><div class="fa">→</div>
+    <div class="fn dec"><b>Quyết định</b>Gửi chỉ dẫn cho mẹ · Hẹn mẹ khám sớm · Đóng ca</div><div class="fa">→</div>
+    <div class="fn"><b>Bác sĩ trực nhận thay</b>"Khẩn, chưa y tá nào nhận" (BR-020)</div>
+  </div>
+  <div class="lane">Mẹ (app)</div>
+  <div class="flow">
+    <div class="fn chg"><b>Trang chủ: thẻ "Bây giờ"</b>Một thẻ theo mức D-137: 115 › ca đang mở › lịch khám › tuần thai</div><div class="fa">→</div>
+    <div class="fn chg"><b>Báo cáo</b>Một màn: Chỉ số | Triệu chứng; nhập số lớn; gợi ý ngưỡng trực tiếp</div><div class="fa">→</div>
+    <div class="fn"><b>Gửi</b>Ngoài ngưỡng hoặc có triệu chứng → y tá (BR-002, BR-004)</div><div class="fa">→</div>
+    <div class="fn chg"><b>Theo dõi báo cáo</b>Đã gửi → Y tá đã xem → Có phản hồi; ghim trên trang chủ tới khi xong</div><div class="fa">→</div>
+    <div class="fn"><b>Thông báo, đọc phản hồi</b>Mở thẳng phản hồi (S-009)</div>
+  </div>
+  <h2 style="margin-top:28px">Chỗ đổi luồng và ai duyệt</h2>
+  <table class="ch">
+    <tr><th style="width:28%">Thay đổi</th><th>Ảnh hưởng</th><th style="width:22%">Người duyệt</th></tr>
+    <tr><td>Gộp Bảng xử lý + Danh sách ca thành Hàng đợi; mở ca ở khung bên</td><td>Màn S-061 / S-061D, S-064 / S-064D; không đổi quy tắc</td><td>Ánh, Chi (screens); Trung</td></tr>
+    <tr><td>Gửi hướng dẫn trên ca "Chưa xem" tự ghi "Đã xem"</td><td>spec-CLI BR-008, D-43; lịch sử trạng thái</td><td>Trung (CLI)</td></tr>
+    <tr><td>Màn Bàn giao ca trực</td><td>FR mới trong spec-CLI; chưa có mã màn</td><td>Trung; Ánh, Chi; SME điều dưỡng</td></tr>
+    <tr><td>Gợi ý người nhận trên Phân công ca</td><td>BR-015, BR-022; chỉ gợi ý, không tự giao</td><td>Trung</td></tr>
+    <tr><td>Bác sĩ vào thẳng "Ca chuyển đến tôi"</td><td>S-059 / S-061D; điều hướng theo vai</td><td>Ánh, Chi; Trung</td></tr>
+    <tr><td>Trang chủ mẹ: thẻ "Bây giờ" + 4 nút nhanh; Báo cáo một màn; theo dõi báo cáo ghim</td><td>S-008, S-023, S-024, S-026; spec-ALR, spec-HLT; phần mẹ của Hải Anh (D-135 – D-140)</td><td>Hải Anh; Tâm (ALR); Ánh (HLT)</td></tr>
+  </table>
+</section>
+
+<!-- W1 NURSE QUEUE -->
+<section class="frame w" id="w1">
+  <div class="top"><div class="logo">M</div><span class="brand">Mẹ &amp; Bé 360 · Web lâm sàng</span><span class="sp"></span>
+    <span class="toggle">Âm báo ca Khẩn <span class="sw"></span></span><span class="role">Y tá <b>Phạm Thị Lan</b></span><span class="shift">Đang trực đến 19:00</span><span class="btn sm o">Tiếng Anh</span></div>
+  <div class="body-w">
+    <div class="rail"><div class="ri on"><span class="ic"></span>Hàng đợi<span class="ct">2</span></div><div class="ri"><span class="ic"></span>Ca của tôi</div><div class="ri"><span class="ic"></span>Chỉ số</div></div>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div class="banner"><b>2 ca Khẩn chưa ai nhận</b><span class="pill">Nguyễn Thị An Nhiên · chờ 12 phút · quá hạn 2 phút</span><span class="pill">Đỗ Thị Hương · chờ 4 phút</span><span class="sp"></span><span class="btn">Xem ca Khẩn</span></div>
+      <div style="flex:1;display:flex;min-height:0">
+        <div class="queue">
+          <div class="qh"><div class="row"><h2>Hàng đợi</h2><span class="new-badge">Đổi luồng</span><span class="sp"></span><span class="seg" style="width:180px"><span class="on">Danh sách</span><span>Cột</span></span></div>
+            <div class="sum"><div class="u"><span class="cap">Khẩn</span><b>2</b></div><div class="h"><span class="cap">Cao</span><b>3</b></div><div><span class="cap">Thường</span><b>4</b></div><div class="l"><span class="cap">Quá hạn</span><b>1</b></div></div>
+            <div class="tabs-q"><span class="on">Của tôi và chưa ai nhận<em>5</em></span><span>Chỉ của tôi<em>3</em></span><span>Chưa ai nhận<em>2</em></span><span>Toàn khoa<em>9</em></span></div>
+          </div>
+          <div class="fl"><span class="chip on">Đang mở</span><span class="chip">Chưa xem</span><span class="chip">Đã xem</span><span class="chip">Đã chuyển bác sĩ</span><span class="sp"></span><span class="cap">Xếp: ưu tiên</span></div>
+          <div class="qi u"><div class="main"><div class="l1"><span class="nm">Nguyễn Thị An Nhiên</span><span class="lv u">Khẩn</span><span class="cap">Tuần 6</span></div><div class="l2">Chatbot · "Em thấy ra máu và muốn hỏi y tá."</div><div class="l3"><span class="fd">Dấu hiệu cần chú ý y tế</span><span class="st new">Chưa xem</span><span class="who none">Chưa ai nhận</span></div></div><div class="rt"><span class="wait">12 phút</span><span class="due">Quá hạn 2 phút</span><span class="btn sm">Nhận</span></div></div>
+          <div class="qi u sel"><div class="main"><div class="l1"><span class="nm">Nguyễn Thị Lan</span><span class="lv u">Khẩn</span><span class="cap">Tuần 32</span></div><div class="l2">Huyết áp <b>150/95 mmHg</b> · đau đầu dữ dội, hoa mắt</div><div class="l3"><span class="fd">Vượt ngưỡng</span><span class="fd">Có triệu chứng báo động</span><span class="st seen">Đã xem</span><span class="who"><i>PL</i>Tôi</span></div></div><div class="rt"><span class="wait">8 phút</span><span class="cap">còn 7 phút</span><span class="btn sm o">Mở</span></div></div>
+          <div class="qi h"><div class="main"><div class="l1"><span class="nm">Nguyễn Thị Mai</span><span class="lv h">Cao</span><span class="cap">Tuần 24</span></div><div class="l2">Huyết áp <b>146/94 mmHg</b></div><div class="l3"><span class="fd">Vượt ngưỡng</span><span class="st new">Chưa xem</span><span class="who asg"><i style="background:#B7791F">PL</i>Được giao cho bạn · chưa nhận</span></div></div><div class="rt"><span class="wait">21 phút</span><span class="cap">còn 9 phút</span><span class="btn sm">Nhận</span></div></div>
+          <div class="qi h"><div class="main"><div class="l1"><span class="nm">Phạm Ngọc Mai</span><span class="lv h">Cao</span><span class="cap">Tuần 13</span></div><div class="l2">Đường huyết sau ăn <b>9,4 mmol/L</b></div><div class="l3"><span class="fd">Vượt ngưỡng</span><span class="st seen">Đã xem</span><span class="who"><i>PL</i>Tôi</span></div></div><div class="rt"><span class="wait">1 giờ 05</span><span class="due">Chưa xử lý đúng hạn</span><span class="btn sm o">Mở</span></div></div>
+          <div class="qi r"><div class="main"><div class="l1"><span class="nm">Đỗ Thị Hương</span><span class="lv r">Thường</span><span class="cap">Tuần 39</span></div><div class="l2">Chatbot · "Em thấy đau bụng dưới khi đi lại có sao không?"</div><div class="l3"><span class="st new">Chưa xem</span><span class="who none">Chưa ai nhận</span></div></div><div class="rt"><span class="wait">40 phút</span><span class="cap">còn 1 giờ 20</span><span class="btn sm">Nhận</span></div></div>
+        </div>
+        <div class="detail">
+          <div class="pb"><div class="av">NL</div><div style="flex:1"><div class="row" style="gap:10px"><h3>Nguyễn Thị Lan</h3><span class="lv u">Khẩn</span><span class="st seen">Đã xem</span><span class="who"><i>PL</i>Ca của bạn · nhận 16:20</span></div><div class="meta">TC-00123 · Tuần 32 + 4 ngày · Dự sinh 09/02/2027 · Bác sĩ phụ trách: BS. Nguyễn Văn A (có mặt) · Y tá của mẹ: Phạm Thị Lan</div></div><span class="new-badge">Khung bên</span></div>
+          <div class="actbar"><span class="btn">Chuyển bác sĩ</span><span class="btn o">Gửi hướng dẫn</span><span class="btn t">Trả ca</span><span class="sp"></span><span class="cap">Ca vượt ngưỡng: y tá không đóng, chỉ chuyển bác sĩ (BR-012)</span></div>
+          <div class="dgrid">
+            <div class="col" style="gap:16px;min-width:0">
+              <div class="card sec"><h4>Báo cáo BC-0927-022 <span class="cap">11/12/2026 · 09:05 · mẹ tự đo</span></h4>
+                <div class="row" style="align-items:flex-end;gap:24px"><div><div class="val" style="color:var(--urg)">150/95</div><div class="th">mmHg · ngưỡng ≥ 140 / ≥ 90 (THRESHOLD_RULE)</div></div><div><span class="fd">Vượt ngưỡng</span> <span class="fd">Có triệu chứng báo động</span><div class="small" style="margin-top:6px">Đau đầu dữ dội · chóng mặt · hoa mắt</div></div></div>
+                <div class="spark"><i style="height:40%"></i><i style="height:44%"></i><i style="height:42%"></i><i style="height:48%"></i><i style="height:52%"></i><i style="height:58%"></i><i class="x" style="height:86%"></i></div><div class="cap" style="margin-top:4px">7 lần đo gần nhất · lần khám 08/12: 118/76</div></div>
+              <div class="card sec"><h4>Gửi hướng dẫn cho mẹ</h4><div class="tpl"><span class="chip">Nghỉ và đo lại sau 15 phút</span><span class="chip">Đến viện ngay</span><span class="chip">Bác sĩ sẽ gọi lại</span><span class="chip">+ Mẫu khác</span></div><div class="composer">Hoặc viết / sửa nội dung… Dòng bắt đầu bằng "- " hiện thành việc mẹ cần làm.</div><div class="row" style="margin-top:10px"><span class="cap" style="flex:1">Không tư vấn thuốc chưa được kê (BR-013). Bản nháp được giữ khi trang tự cập nhật.</span><span class="btn sm">Gửi hướng dẫn</span></div></div>
+            </div>
+            <div class="col" style="gap:16px">
+              <div class="card sec"><h4>Diễn biến ca</h4><div class="tl"><div><span><b>Ca được tạo</b><br><span class="cap">11/12 · 09:05</span></span></div><div><span><b>Y tá đã nhận</b> · Phạm Thị Lan<br><span class="cap">16:20</span></span></div><div class="next"><span class="muted">Hạn phản hồi Khẩn: 16:35</span></span></div></div></div>
+              <div class="card sec"><h4>Lần khám gần nhất · 08/12</h4><div class="kv"><span>Huyết áp</span><b>118/76</b></div><div class="kv"><span>Tim thai</span><b>144 bpm</b></div><div class="kv"><span>Protein niệu</span><b>Âm tính</b></div><div class="kv"><span>Cân nặng</span><b>59,0 kg</b></div></div>
+              <div class="note">Đề xuất: bấm một dòng ở hàng đợi thì ca mở ở khung này, không rời trang (R2). Dưới 1280 px vẫn mở trang riêng như hiện nay.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- W2 DOCTOR INBOX -->
+<section class="frame w" id="w2">
+  <div class="top"><div class="logo">M</div><span class="brand">Mẹ &amp; Bé 360 · Web lâm sàng</span><span class="sp"></span><span class="role">Bác sĩ <b>Phạm Quốc Dũng</b></span><span class="shift">Đang trực</span><span class="btn sm o">Tiếng Anh</span></div>
+  <div class="body-w">
+    <div class="rail"><div class="ri on"><span class="ic"></span>Ca chuyển đến<span class="ct">3</span></div><div class="ri"><span class="ic"></span>Khẩn chưa ai nhận</div><div class="ri"><span class="ic"></span>Chỉ số</div></div>
+    <div class="queue" style="width:460px">
+      <div class="qh"><div class="row"><h2>Ca chuyển đến tôi</h2><span class="new-badge">Đổi luồng</span></div><p class="cap" style="margin:6px 0 12px">Trang đầu của bác sĩ. Ca mới nhất y tá chuyển, xếp theo mức.</p>
+        <div class="tabs-q"><span class="on">Chờ tôi<em>3</em></span><span>Đã trả lời<em>6</em></span></div></div>
+      <div class="qi u sel"><div class="main"><div class="l1"><span class="nm">Đỗ Thị Hương</span><span class="lv u">Khẩn</span><span class="cap">Tuần 39</span></div><div class="l2">Không cảm nhận được cử động thai, ra máu âm đạo</div><div class="l3"><span class="st esc">Đã chuyển bác sĩ</span><span class="cap">Y tá Trần Thị B chuyển 6 phút trước</span></div></div><div class="rt"><span class="wait">6 phút</span><span class="cap">còn 9 phút</span></div></div>
+      <div class="qi h"><div class="main"><div class="l1"><span class="nm">Phạm Ngọc Mai</span><span class="lv h">Cao</span><span class="cap">Tuần 13</span></div><div class="l2">Huyết áp 145/92 mmHg</div><div class="l3"><span class="st esc">Đã chuyển bác sĩ</span><span class="cap">Trần Thị B · 2 giờ</span></div></div><div class="rt"><span class="wait">2 giờ</span><span class="due">Quá hạn</span></div></div>
+      <div class="qi h"><div class="main"><div class="l1"><span class="nm">Nguyễn Thị Mai</span><span class="lv h">Cao</span><span class="cap">Tuần 24</span></div><div class="l2">Huyết áp 146/94 mmHg</div><div class="l3"><span class="st esc">Đã chuyển bác sĩ</span><span class="cap">Phạm Thị Lan · 32 giờ</span></div></div><div class="rt"><span class="wait">32 giờ</span><span class="due">Quá hạn</span></div></div>
+    </div>
+    <div class="detail">
+      <div class="pb"><div class="av">ĐH</div><div style="flex:1"><div class="row" style="gap:10px"><h3>Đỗ Thị Hương</h3><span class="lv u">Khẩn</span><span class="st esc">Đã chuyển bác sĩ</span></div><div class="meta">TC-00131 · Tuần 39 + 2 ngày · Dự sinh 23/12/2026 · Bác sĩ phụ trách: BS. Phạm Quốc Dũng</div></div></div>
+      <div class="actbar"><span class="btn">Gửi chỉ dẫn cho mẹ</span><span class="btn o">Hẹn mẹ khám sớm</span><span class="btn t">Đóng ca</span></div>
+      <div class="dgrid">
+        <div class="col" style="gap:16px">
+          <div class="card sec" style="border-color:#C4B5FD;background:#FBF9FF"><h4>Y tá chuyển vì</h4><p class="small">"Mẹ báo không thấy thai máy từ sáng và có ra máu. Đã hướng dẫn mẹ đến viện ngay, gọi 115 nếu đau bụng nhiều." <span class="cap">— Trần Thị B, 16:31</span></p></div>
+          <div class="card sec"><h4>Báo cáo triệu chứng <span class="cap">18/12/2026 · 06:30</span></h4><div class="row"><span class="fd">Có triệu chứng báo động</span></div><div class="small" style="margin-top:8px">Không cảm nhận được cử động thai · Ra máu âm đạo</div></div>
+          <div class="card sec"><h4>Chỉ dẫn cho mẹ</h4><div class="composer">Viết chỉ dẫn… mẹ sẽ đọc đúng những gì bác sĩ viết.</div></div>
+        </div>
+        <div class="col" style="gap:16px">
+          <div class="card sec"><h4>Diễn biến ca</h4><div class="tl"><div><span><b>Ca được tạo</b><br><span class="cap">06:30</span></span></div><div><span><b>Y tá đã nhận</b> · Trần Thị B<br><span class="cap">16:24</span></span></div><div><span><b>Đã gửi hướng dẫn</b><br><span class="cap">16:29</span></span></div><div><span><b>Đã chuyển bác sĩ</b><br><span class="cap">16:31</span></span></div></div></div>
+          <div class="note">Đề xuất: bác sĩ vào thẳng hộp này thay cho Tổng quan; hai việc chính luôn ở đầu (VA: tối đa 2 hành động chính).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- W3 ASSIGN -->
+<section class="frame w" id="w3">
+  <div class="top"><div class="logo">M</div><span class="brand">Mẹ &amp; Bé 360 · Web lâm sàng</span><span class="sp"></span><span class="toggle">Âm báo ca Khẩn <span class="sw"></span></span><span class="role">Điều dưỡng trưởng <b>Hoàng Thị Yến</b></span><span class="shift">Đang trực đến 19:00</span></div>
+  <div class="body-w">
+    <div class="rail"><div class="ri"><span class="ic"></span>Hàng đợi</div><div class="ri on"><span class="ic"></span>Phân công<span class="ct">3</span></div><div class="ri"><span class="ic"></span>Bàn giao</div><div class="ri"><span class="ic"></span>Chỉ số</div></div>
+    <div style="flex:1;padding:24px 28px;display:grid;grid-template-columns:1fr 420px;gap:24px;align-content:start">
+      <div class="col" style="gap:12px">
+        <div class="row"><h2 style="font-size:22px">Phân công ca</h2><span class="cap">Ca cần y tá nhận, trễ và đứng yên lên trước (BR-017)</span></div>
+        <div class="card" style="padding:16px"><div class="row"><span class="b">Nguyễn Thị An Nhiên</span><span class="lv u">Khẩn</span><span class="cap">Chatbot · chờ 12 phút</span><span class="due">Quá hạn 2 phút</span><span class="sp"></span><span class="who none">Chưa ai nhận</span></div>
+          <div class="row" style="margin-top:12px"><span class="chip on">Gợi ý: Trần Thị B · y tá của mẹ · 3 ca</span><span class="chip">Nguyễn Thị Minh Châu · 0 ca</span><span class="chip">Người khác…</span><span class="sp"></span><span class="btn sm">Phân công</span></div><div class="cap" style="margin-top:8px"><span class="new-badge">Đổi luồng</span> Gợi ý theo BR-022 rồi theo tải; chị vẫn là người chọn (BR-015).</div></div>
+        <div class="card" style="padding:16px"><div class="row"><span class="b">Nguyễn Thị Lan</span><span class="lv u">Khẩn</span><span class="cap">Triệu chứng · chờ 8 ngày 8 giờ</span><span class="due">Chưa xử lý đúng hạn</span><span class="sp"></span><span class="who"><i>PL</i>Phạm Thị Lan</span></div>
+          <div class="row" style="margin-top:12px"><span class="chip on">Gợi ý: Nguyễn Thị Minh Châu · 0 ca</span><span class="chip">Trần Thị B · 3 ca</span><span class="sp"></span><span class="btn sm o">Giao lại</span></div></div>
+        <div class="card" style="padding:16px"><div class="row"><span class="b">Đỗ Thị Hương</span><span class="lv r">Thường</span><span class="cap">Chatbot · chờ 40 phút</span><span class="sp"></span><span class="who none">Chưa ai nhận</span></div>
+          <div class="row" style="margin-top:12px"><span class="chip on">Gợi ý: Phạm Thị Lan · y tá của mẹ · 3 ca</span><span class="chip">Nguyễn Thị Minh Châu · 0 ca</span><span class="sp"></span><span class="btn sm">Phân công</span></div></div>
+      </div>
+      <div class="card" style="padding:18px;align-self:start"><h4 style="font-size:16px;margin-bottom:12px">Y tá đang trực</h4>
+        <div class="col" style="gap:14px">
+          <div><div class="row"><span class="b small">Phạm Thị Lan</span><span class="sp"></span><span class="cap">3 ca · <b style="color:var(--urg)">2 Khẩn</b></span></div><div style="height:8px;border-radius:999px;background:#EEF1EF;margin-top:6px;display:flex;overflow:hidden"><i style="width:40%;background:var(--urg)"></i><i style="width:20%;background:var(--high)"></i></div></div>
+          <div><div class="row"><span class="b small">Trần Thị B</span><span class="sp"></span><span class="cap">3 ca · 1 Khẩn</span></div><div style="height:8px;border-radius:999px;background:#EEF1EF;margin-top:6px;display:flex;overflow:hidden"><i style="width:20%;background:var(--urg)"></i><i style="width:40%;background:var(--high)"></i></div></div>
+          <div><div class="row"><span class="b small">Nguyễn Thị Minh Châu</span><span class="sp"></span><span class="cap">0 ca</span></div><div style="height:8px;border-radius:999px;background:#EEF1EF;margin-top:6px"></div></div>
+          <div><div class="row"><span class="b small">Lê Thị Hạnh</span><span class="sp"></span><span class="cap">Ca đêm · vào 19:00</span></div></div>
+        </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- W4 SHIFT HANDOVER (proposal) -->
+<section class="frame w" id="w4">
+  <div class="top"><div class="logo">M</div><span class="brand">Mẹ &amp; Bé 360 · Web lâm sàng</span><span class="sp"></span><span class="role">Y tá <b>Phạm Thị Lan</b></span><span class="shift" style="color:var(--urg)">Hết ca lúc 19:00 · còn 14 phút</span></div>
+  <div class="body-w">
+    <div class="rail"><div class="ri"><span class="ic"></span>Hàng đợi</div><div class="ri"><span class="ic"></span>Ca của tôi</div><div class="ri on"><span class="ic"></span>Bàn giao</div></div>
+    <div style="flex:1;padding:24px 28px">
+      <div class="row"><h2 style="font-size:22px">Bàn giao ca trực</h2><span class="new-badge">Màn mới · chờ spec</span><span class="sp"></span><span class="btn o">Trả tất cả về hàng đợi</span><span class="btn">Bàn giao cho ca đêm</span></div>
+      <p class="cap" style="margin:6px 0 18px">Bạn còn giữ 3 ca. Ghi một dòng cho người ca sau; ca trả lại về hàng đợi với ghi chú này (R8). Câu chữ và mốc 15 phút chờ SME điều dưỡng.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div class="card" style="padding:16px"><div class="row"><span class="b">Chờ xem</span><span class="cap">1</span></div>
+          <div class="card" style="padding:12px;margin-top:10px;background:#FFFAF9"><div class="row"><span class="b small">Nguyễn Thị Mai</span><span class="lv h">Cao</span></div><div class="cap" style="margin:4px 0 8px">Huyết áp 146/94 · chưa xem</div><div class="composer" style="height:56px">Ghi chú cho ca sau…</div></div></div>
+        <div class="card" style="padding:16px"><div class="row"><span class="b">Đang dở</span><span class="cap">1</span></div>
+          <div class="card" style="padding:12px;margin-top:10px"><div class="row"><span class="b small">Nguyễn Thị Lan</span><span class="lv u">Khẩn</span></div><div class="cap" style="margin:4px 0 8px">Đã gửi hướng dẫn 16:20 · chờ mẹ đo lại</div><div class="composer" style="height:56px;color:var(--t1)">Mẹ đo lại lúc 18:30 vẫn 148/94; nếu còn cao thì chuyển BS. Văn A.</div></div></div>
+        <div class="card" style="padding:16px"><div class="row"><span class="b">Đã xử lý trong ca</span><span class="cap">4</span></div>
+          <div class="col" style="gap:8px;margin-top:10px" ><div class="kv"><span>Nguyễn Thị Lan · Huyết áp</span><span class="st done">Đã xử lý</span></div><div class="kv"><span>Nguyễn Thị Mai · Chatbot</span><span class="st done">Đã xử lý</span></div><div class="kv"><span>Phạm Ngọc Mai · Đường huyết</span><span class="st esc">Đã chuyển bác sĩ</span></div><div class="kv"><span>Đỗ Thị Hương · Huyết áp</span><span class="st esc">Đã chuyển bác sĩ</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- M1 HOME -->
+<section class="frame m" id="m1">
+  <div class="st-bar"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><div class="logo">M</div><h1>Mẹ &amp; Bé 360</h1><span class="ib">✕</span></div>
+  <div class="scroll">
+    <div class="hero"><div class="wk">Chào mẹ Mai · Tuần 24 + 4 ngày</div><div class="big">Còn 108 ngày</div><div class="bar"><i style="width:60%"></i></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="cap" style="color:var(--g9)">Dự sinh 06/04/2027</span><span class="cap" style="color:var(--g9)">Tam cá nguyệt 2</span></div></div>
+    <div class="now appt"><div class="row"><span class="lbl" style="color:var(--g8)">Bây giờ</span><span class="new-badge">Đổi luồng</span></div><div class="b" style="font-size:16px">Bác sĩ hẹn mẹ khám sớm hơn</div><div class="small muted">Thứ Hai 21/12 · 08:00. Lịch này chưa được đặt.</div><span class="btn">Đặt lịch khám này</span></div>
+    <div class="qa"><div class="rep"><i></i>Báo cáo<small>Chỉ số hoặc triệu chứng</small></div><div><i></i>Hỏi chatbot<small>Câu hỏi chung</small></div><div><i></i>Nhật ký<small>Cân nặng, cảm xúc</small></div><div><i></i>Lịch khám<small>Thứ Bảy 26/12</small></div></div>
+    <div class="list"><div class="li"><span class="b">Bác sĩ dặn theo dõi</span></div><div class="li">Huyết áp<span class="r"><b>132/84</b><br><span class="cap">hôm qua · trong ngưỡng</span></span></div><div class="li">Đường huyết lúc đói<span class="r"><span class="cap">Mẹ chưa gửi lần nào</span></span></div></div>
+  </div>
+  <div class="tabbar"><span class="on"><i></i>Trang chủ</span><span><i></i>Thai kỳ</span><span><i></i>Chatbot</span><span><i></i>Thông báo</span><span><i></i>Hồ sơ</span></div>
+</section>
+
+<!-- M2 HOME, open report (level 2) -->
+<section class="frame m" id="m2">
+  <div class="st-bar"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><div class="logo">M</div><h1>Mẹ &amp; Bé 360</h1><span class="ib">✕</span></div>
+  <div class="scroll">
+    <div class="now l2"><div class="row"><span class="lbl" style="color:var(--urg)">Báo cáo đang chờ y tá</span><span class="sp"></span><span class="cap">Mức 2</span></div><div class="b" style="font-size:17px">Huyết áp 150/95 mmHg</div><div class="small">Chỉ số ngoài ngưỡng. Y tá Phạm Thị Lan đang xem báo cáo của mẹ.</div>
+      <div class="steps"><div class="on">Đã gửi</div><div class="on">Y tá đã xem</div><div>Có phản hồi</div></div>
+      <div class="row" style="margin-top:4px"><span class="btn sm o" style="flex:1">Xem báo cáo</span><span class="btn sm d" style="flex:1">Gọi cấp cứu 115</span></div>
+      <div class="cap">Nếu mẹ thấy nặng hơn, đừng chờ: gọi 115 hoặc đến viện ngay.</div></div>
+    <div class="hero" style="padding:14px"><div class="wk">Tuần 32 + 4 ngày</div><div class="big" style="font-size:24px;margin:0">Còn 52 ngày</div></div>
+    <div class="qa"><div class="rep"><i></i>Báo cáo<small>Chỉ số hoặc triệu chứng</small></div><div><i></i>Hỏi chatbot<small>Câu hỏi chung</small></div><div><i></i>Nhật ký<small>Hôm nay chưa viết</small></div><div><i></i>Lịch khám<small>Thứ Bảy 26/12</small></div></div>
+  </div>
+  <div class="tabbar"><span class="on"><i></i>Trang chủ</span><span><i></i>Thai kỳ</span><span><i></i>Chatbot</span><span><i></i>Thông báo</span><span><i></i>Hồ sơ</span></div>
+</section>
+
+<!-- M3 REPORT -->
+<section class="frame m" id="m3">
+  <div class="st-bar"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><span class="ib">←</span><h1>Báo cáo</h1><span class="new-badge">Một màn</span></div>
+  <div class="scroll full" style="bottom:96px">
+    <div class="seg"><span class="on">Chỉ số</span><span>Triệu chứng</span></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip on">Huyết áp</span><span class="chip">Đường huyết</span><span class="chip">Protein niệu</span></div>
+    <div><div class="b" style="margin-bottom:8px">Huyết áp (mmHg)</div><div class="num"><div class="f"><span class="cap">Tâm thu</span><b>150</b></div><div><span class="cap">Tâm trương</span><b>95</b></div></div></div>
+    <div class="hint" style="background:var(--urg-bg);color:#7F1D1D">Ngoài ngưỡng: báo cáo của mẹ sẽ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ dặn.</div>
+    <div class="list"><div class="li">Đo lúc<span class="r b">Hôm nay · 09:05</span></div></div>
+    <div><div class="b" style="margin-bottom:8px">Mẹ có thấy gì kèm theo không?</div><div class="sym"><span class="on">Đau đầu dữ dội</span><span class="on">Hoa mắt</span><span>Phù mặt, tay</span><span>Đau vùng thượng vị</span><span>Không có</span><span>Khác</span></div></div>
+  </div>
+  <div class="foot"><span class="btn lg">Gửi cho y tá</span></div>
+</section>
+
+<!-- M4 REPORT SENT / STATUS -->
+<section class="frame m" id="m4">
+  <div class="st-bar"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><span class="ib">←</span><h1>Báo cáo của tôi</h1></div>
+  <div class="scroll full">
+    <div class="card" style="padding:16px;border-radius:16px"><div class="row"><span class="fd">Ngoài ngưỡng</span><span class="sp"></span><span class="cap">09:05 hôm nay</span></div><div class="val" style="margin-top:8px">150/95 <span style="font-size:15px;font-weight:600" class="muted">mmHg</span></div><div class="small muted">Kèm: đau đầu dữ dội, hoa mắt</div></div>
+    <div class="card" style="padding:16px;border-radius:16px"><div class="b" style="margin-bottom:12px">Chuyện gì tiếp theo</div>
+      <div class="tl"><div><span><b>Đã gửi y tá</b><br><span class="cap">09:05</span></span></div><div><span><b>Y tá Phạm Thị Lan đang xem</b><br><span class="cap">09:13</span></span></div><div class="next"><span class="muted">Mẹ sẽ nhận thông báo khi y tá phản hồi</span></div></div></div>
+    <div class="now l3"><div class="b" style="font-size:16px">Nếu mẹ thấy nặng hơn, đừng chờ</div><div class="small" style="opacity:.9">Đau đầu tăng, nhìn mờ, đau bụng nhiều, ra máu: gọi cấp cứu ngay.</div><span class="btn" style="background:#fff;color:var(--urg)">Gọi cấp cứu 115</span></div>
+    <span class="btn lg o">Về trang chủ</span>
+    <p class="cap">Không hứa thời gian phản hồi khi RESPONSE_RULE còn chờ SME (D-134).</p>
+  </div>
+</section>
+
+<!-- M5 PREGNANCY -->
+<section class="frame m" id="m5">
+  <div class="st-bar"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><h1 style="padding-left:6px">Thai kỳ</h1><span class="btn sm o">Album</span></div>
+  <div class="scroll">
+    <div class="wkchips"><span><small>Tuần</small>22</span><span><small>Tuần</small>23</span><span class="on"><small>Tuần</small>24</span><span><small>Tuần</small>25</span><span><small>Tuần</small>26</span><span><small>Tuần</small>27</span></div>
+    <div class="card" style="padding:16px;border-radius:16px;display:flex;gap:14px;align-items:center"><div style="width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE3C2,#F5B27A);flex:none"></div><div><div class="b" style="font-size:16px">Bé to bằng bắp ngô</div><div class="small muted">khoảng 30 cm, 600 g. Bé bắt đầu nghe được giọng mẹ.</div></div></div>
+    <div class="card" style="padding:14px;border-radius:16px"><div class="b" style="margin-bottom:8px">Tuần này mẹ nên</div><div class="li" style="padding:8px 0">☐ Xét nghiệm đường huyết (tuần 24 – 28)</div><div class="li" style="padding:8px 0">☐ Đo huyết áp 2 lần mỗi ngày theo bác sĩ dặn</div></div>
+    <div class="card" style="padding:14px;border-radius:16px"><div class="row"><span class="b">Nhật ký</span><span class="sp"></span><span class="btn sm t">+ Viết hôm nay</span></div><div class="small muted" style="margin-top:6px">Thứ Sáu 18/12 · Vui · 58,4 kg — "Bé đạp nhiều buổi tối."</div></div>
+  </div>
+  <div class="tabbar"><span><i></i>Trang chủ</span><span class="on"><i></i>Thai kỳ</span><span><i></i>Chatbot</span><span><i></i>Thông báo</span><span><i></i>Hồ sơ</span></div>
+</section>
+
+<!-- M6 CHATBOT -->
+<section class="frame m" id="m6">
+  <div class="st-bar"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hdr"><h1 style="padding-left:6px">Chatbot</h1><span class="btn sm o">Cuộc mới</span></div>
+  <div class="scroll" style="bottom:150px">
+    <div class="hint">Chatbot trả lời câu hỏi chung, không chẩn đoán và không xem hồ sơ của mẹ. Câu hỏi về sức khoẻ của riêng mẹ sẽ được chuyển cho y tá.</div>
+    <div class="bub me">Ăn dứa khi mang thai có sao không?</div>
+    <div class="bub bot">Mẹ ăn dứa vừa phải như một phần của bữa ăn đa dạng thường không có vấn đề. Nếu mẹ có tiểu đường thai kỳ, hỏi bác sĩ về lượng trái cây phù hợp.<div class="cap" style="margin-top:6px">Câu trả lời mẫu · nguồn lấy từ kho kiến thức đã duyệt (D-119)</div></div>
+    <div class="bub me">Em thấy ra máu và đau bụng</div>
+    <div class="now l2" style="padding:12px"><div class="b">Đây là dấu hiệu cần y tá xem ngay</div><div class="small">Chatbot không trả lời câu này. Mẹ kết nối y tá, hoặc gọi 115 nếu đau nhiều.</div><div class="row"><span class="btn sm" style="flex:1">Kết nối y tá</span><span class="btn sm d" style="flex:1">Gọi 115</span></div></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:84px;padding:8px 16px;background:var(--bg)"><div class="row" style="gap:6px;margin-bottom:8px"><span class="chip">Tuần này bé thế nào?</span><span class="chip">Ăn gì tốt?</span></div><div class="row"><div style="flex:1;height:44px;border-radius:22px;background:#fff;border:1px solid var(--bd2);padding:0 16px;display:flex;align-items:center" class="muted small">Hỏi chatbot…</div><span class="btn" style="width:44px;height:44px;border-radius:50%;padding:0">↑</span></div></div>
+  <div class="tabbar"><span><i></i>Trang chủ</span><span><i></i>Thai kỳ</span><span class="on"><i></i>Chatbot</span><span><i></i>Thông báo</span><span><i></i>Hồ sơ</span></div>
+</section>
+
+</body>
+</html>
