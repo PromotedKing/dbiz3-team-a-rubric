@@ -1,7 +1,10 @@
 """D-125 (proposed, lecturer review 09/12/2026): one nurse answers for one case.
 
 spec-CLI BR-014 (take a case; only a nurse on shift acts), BR-015 (the head nurse assigns), BR-016 (urgent cases pushed by level).
+A nurse is on shift by her STAFF_SHIFT rows (BR-019, D-131): at NOW (Sunday 10:00) the day nurses are, Lê Thị Hạnh (night) is not.
 """
+import uuid
+
 import pytest
 
 from mb360.cli import actions, queue
@@ -10,7 +13,18 @@ from tests.integration.helpers import vi
 
 
 def staff(db, staff_id, name):
-    return db.execute("SELECT * FROM STAFF WHERE staff_id = ?", (staff_id(name),)).fetchone()
+    return actions.staff_info(db, staff_id(name))
+
+
+def day_shift(db, nurse):
+    """Put a nurse on the day shift too (07:00 – 19:00, every day)."""
+    db.execute("INSERT INTO STAFF_SHIFT VALUES (?, ?, '1234567', '07:00', '19:00')", (str(uuid.uuid4()), nurse))
+    db.commit()
+
+
+def off_shift(db, nurse):
+    db.execute("DELETE FROM STAFF_SHIFT WHERE staff_id = ?", (nurse,))
+    db.commit()
 
 
 def test_taking_a_case_makes_the_nurse_its_owner(db, staff_id, boundary_case):
@@ -22,6 +36,7 @@ def test_taking_a_case_makes_the_nurse_its_owner(db, staff_id, boundary_case):
 
 def test_another_nurse_can_only_look_at_a_taken_case(db, staff_id, boundary_case):
     first, second = staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh")
+    day_shift(db, second)
     actions.mark_viewed(db, boundary_case, first, NOW)
     assert actions.allowed(db, boundary_case, second) == set()
     with pytest.raises(actions.ActionError) as e:
@@ -32,13 +47,14 @@ def test_another_nurse_can_only_look_at_a_taken_case(db, staff_id, boundary_case
 
 def test_the_first_action_on_a_free_case_takes_it(db, staff_id, boundary_case):
     nurse = staff_id("Lê Thị Hạnh")
+    day_shift(db, nurse)
     actions.escalate(db, boundary_case, nurse, NOW)
     assert case_row(db, boundary_case)["claimed_by"] == nurse
 
 
 def test_a_nurse_off_shift_can_only_look(db, staff_id, boundary_case):
     nurse = staff_id("Trần Thị B")
-    db.execute("UPDATE STAFF SET on_duty = 0 WHERE staff_id = ?", (nurse,))
+    off_shift(db, nurse)
     assert actions.allowed(db, boundary_case, nurse) == set()
     with pytest.raises(actions.ActionError) as e:
         actions.mark_viewed(db, boundary_case, nurse, NOW)
@@ -48,6 +64,7 @@ def test_a_nurse_off_shift_can_only_look(db, staff_id, boundary_case):
 
 def test_the_head_nurse_assigns_and_reassigns(db, staff_id, boundary_case):
     head, first, second = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh")
+    day_shift(db, second)
     actions.assign(db, boundary_case, head, NOW, first)
     assert case_row(db, boundary_case)["claimed_by"] == first
     assert case_row(db, boundary_case)["status"] == "Not viewed"          # assigning does not change the status
@@ -62,7 +79,7 @@ def test_only_the_head_nurse_assigns_and_only_to_a_nurse_on_shift(db, staff_id, 
     with pytest.raises(actions.ActionError) as e:
         actions.assign(db, boundary_case, nurse, NOW, nurse)
     assert e.value.status == 403
-    db.execute("UPDATE STAFF SET on_duty = 0 WHERE staff_id = ?", (nurse,))
+    off_shift(db, nurse)
     with pytest.raises(actions.ActionError) as e:
         actions.assign(db, boundary_case, head, NOW, nurse)
     assert e.value.status == 422
@@ -100,8 +117,9 @@ def test_urgent_summary_lists_free_urgent_cases_until_someone_takes_them(db, sta
 
 def test_the_head_nurse_is_told_which_free_cases_waited_too_long(db, staff_id):
     head = staff(db, staff_id, "Hoàng Thị Yến")
+    rules = {r["level"]: r["take_within_min"] for r in db.execute("SELECT * FROM RESPONSE_RULE")}
     late = queue.urgent_summary(db, head)["unowned_late"]
-    assert late and all(r["claimed_by"] is None and r["waiting"] >= actions.RESPONSE_TARGET_MIN for r in late)
+    assert late and all(r["claimed_by"] is None and r["waiting"] >= rules[r["level"]] for r in late)
 
 
 # ---------------------------------------------------------------- pages
@@ -114,8 +132,9 @@ def test_banner_on_the_list_and_not_on_measures(client, staff_id):
     assert "urgent-banner" not in client.get(f"/staff/{nurse}/metrics").text
 
 
-def test_case_page_shows_the_owner_and_view_only_reason(client, staff_id, boundary_case):
+def test_case_page_shows_the_owner_and_view_only_reason(client, db, staff_id, boundary_case):
     first, second, head = staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh"), staff_id("Hoàng Thị Yến")
+    day_shift(db, second)
     assert vi("Nobody has taken this case yet") in client.get(f"/staff/{first}/cases/{boundary_case}").text
     assert client.post(f"/staff/{first}/cases/{boundary_case}/view").status_code == 303
     page = client.get(f"/staff/{second}/cases/{boundary_case}").text
@@ -131,8 +150,7 @@ def test_case_page_shows_the_owner_and_view_only_reason(client, staff_id, bounda
 
 def test_a_post_from_a_nurse_off_shift_is_refused(client, db, staff_id, boundary_case):
     nurse = staff_id("Trần Thị B")
-    db.execute("UPDATE STAFF SET on_duty = 0 WHERE staff_id = ?", (nurse,))
-    db.commit()
+    off_shift(db, nurse)
     assert client.post(f"/staff/{nurse}/cases/{boundary_case}/escalate").status_code == 403
     assert 'data-blocked="off_shift"' in client.get(f"/staff/{nurse}/cases/{boundary_case}").text
 

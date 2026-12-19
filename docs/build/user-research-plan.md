@@ -45,6 +45,9 @@ answers are for a course project.
 4. How do you hand over at the end of a shift?
 5. Who may look at patient data, from where (home, own phone), outside working hours? What does the hospital forbid?
 6. *(App shown at the end)* "Take case", the head nurse's "Assign", the urgent banner: would this fit your shift, what is missing, what is wrong?
+7. For a remote report, how soon must it be taken and acted on, for each level (urgent, high, routine)? Which ones may interrupt you while you are with a patient, and how (sound, phone)? (D-130, CLI §10 Q29)
+8. What are the real shifts, is there a person in charge on every shift (also at night), and what happens to open work at shift change? (D-131, §10 Q30)
+9. Do you follow the same mothers, or take what comes from a shared list? When the head nurse gives out work, does she go by count, by skill or by mother? (D-132, §10 Q31)
 
 ### 3.3 Doctors (20 – 30 min)
 
@@ -74,6 +77,9 @@ changes or drops each proposed decision below, recorded in `docs/decisions.md`.
 | Decision | Hypothesis to test | Changes if contradicted |
 |---|---|---|
 | D-125 | Nurses on a shift would take cases one by one, a head nurse assigns and chases; one person answers for a case | spec-CLI BR-014 – BR-016 (e.g. assignment by roster or ward instead) |
+| D-130 | Time limits per level and "only urgent interrupts" match the hospital's practice | RESPONSE_RULE values (spec-CLI BR-017, BR-021) |
+| D-131 | Shifts are fixed day / night blocks with a person in charge; the doctor on duty is the last step for an urgent case | STAFF_SHIFT, spec-CLI BR-018 – BR-020 |
+| D-132 | Nurses work a shared queue; continuity with a mother helps but is not a rule | spec-CLI BR-022 |
 | D-125 E-7 | The hospital limits clinical access to its network, devices and shift hours | hosting and sign-in design |
 | D-126 | A mother booking from Mẹ & Bé always wants an obstetrician | spec-APT BR-004 |
 | D-127 | After entering a value she wants to know what it means and what to do next | spec-HLT BR-008 |

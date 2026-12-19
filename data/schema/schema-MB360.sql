@@ -12,12 +12,13 @@ CREATE TABLE STAFF (
     role TEXT NOT NULL CHECK (role IN ('Nurse', 'Doctor')),  -- ENUM (Nurse / Doctor)
     login_account VARCHAR(100) NOT NULL CHECK (length(login_account) <= 100),  -- VARCHAR(100) — provisional (CLI §10 Q11)
     availability TEXT CHECK (availability IN ('Available', 'Away')),  -- ENUM (Available / Away) — doctors only, default Available
-    on_duty INTEGER NOT NULL CHECK (on_duty IN (0, 1)),  -- BOOLEAN — doctor: the doctor on duty (D-97); nurse: on today's shift (D-125)
+    on_duty INTEGER NOT NULL CHECK (on_duty IN (0, 1)),  -- BOOLEAN — doctor: the doctor on duty (D-97); nurse: always 0, her shifts are in STAFF_SHIFT (D-131, proposed)
     is_head_nurse INTEGER NOT NULL DEFAULT 0 CHECK (is_head_nurse IN (0, 1)),  -- BOOLEAN — nurses only (D-125, proposed)
     PRIMARY KEY (staff_id),
     UNIQUE (login_account),
     CONSTRAINT ck_staff_doctor_fields CHECK ((role = 'Doctor') = (availability IS NOT NULL)),  -- CLI §6 Staff (D-97); DM-40
-    CONSTRAINT ck_staff_head_nurse CHECK (is_head_nurse = 0 OR role = 'Nurse')  -- CLI §6 Staff (D-125, proposed)
+    CONSTRAINT ck_staff_head_nurse CHECK (is_head_nurse = 0 OR role = 'Nurse'),  -- CLI §6 Staff (D-125, proposed)
+    CONSTRAINT ck_staff_nurse_shift CHECK (role = 'Doctor' OR on_duty = 0)  -- CLI §6 Staff (D-131, proposed): a nurse's shift is in STAFF_SHIFT
 );
 
 CREATE TABLE THRESHOLD_RULE (
@@ -366,6 +367,30 @@ CREATE TABLE STAFF_RESPONSE (
     CONSTRAINT ck_response_content CHECK (template_id IS NOT NULL OR custom_text IS NOT NULL)  -- ALR §6 Staff Response
 );
 
+CREATE TABLE RESPONSE_RULE (
+    level TEXT NOT NULL CHECK (level IN ('Urgent', 'High', 'Routine')),  -- ENUM (Urgent / High / Routine) — CLI BR-016
+    take_within_min INTEGER NOT NULL CHECK (take_within_min BETWEEN 1 AND 1440),  -- INT — a free case must be taken by then (CLI BR-017)
+    act_within_min INTEGER NOT NULL CHECK (act_within_min BETWEEN 1 AND 1440),  -- INT — a taken case must move on by then (CLI BR-017)
+    doctor_after_min INTEGER CHECK (doctor_after_min BETWEEN 1 AND 1440),  -- INT — Urgent only: the doctor on duty may take over (CLI BR-020)
+    interrupts INTEGER NOT NULL CHECK (interrupts IN (0, 1)),  -- BOOLEAN — CLI BR-021
+    source VARCHAR(100) NOT NULL CHECK (length(source) <= 100),  -- VARCHAR(100)
+    confirmation_status TEXT NOT NULL CHECK (confirmation_status IN ('Confirmed', 'Pending SME')),  -- ENUM (Confirmed / Pending SME)
+    effective_from TEXT NOT NULL CHECK (effective_from GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),  -- DATE
+    PRIMARY KEY (level),
+    CONSTRAINT ck_rule_doctor_urgent CHECK (doctor_after_min IS NULL OR level = 'Urgent')  -- CLI §6 Response Rule (D-130, proposed)
+);
+
+CREATE TABLE STAFF_SHIFT (
+    shift_id TEXT NOT NULL CHECK (length(shift_id) = 36),  -- UUID
+    staff_id TEXT NOT NULL CHECK (length(staff_id) = 36),  -- UUID
+    weekdays VARCHAR(7) NOT NULL CHECK (length(weekdays) BETWEEN 1 AND 7 AND weekdays NOT GLOB '*[^1-7]*'),  -- VARCHAR(7) — ISO weekday digits
+    start_time TEXT NOT NULL CHECK (start_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM)
+    end_time TEXT NOT NULL CHECK (end_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM) — before start_time: the shift runs past midnight
+    PRIMARY KEY (shift_id),
+    FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
+    CONSTRAINT ck_shift_not_empty CHECK (start_time <> end_time)  -- CLI §6 Staff Shift (D-131, proposed)
+);
+
 -- Indexes
 CREATE UNIQUE INDEX ux_assignment_one_active ON PATIENT_ASSIGNMENT (user_id) WHERE valid_to IS NULL;  -- CLI §6 ("at most 1 active responsible doctor")
 CREATE UNIQUE INDEX ux_watch_flag_one_active ON WATCH_FLAG (user_id, metric) WHERE active = 1;  -- DM-21 (default)
@@ -378,3 +403,4 @@ CREATE INDEX ix_hmr_history ON HEALTH_METRIC_RECORD (user_id, metric, measured_a
 CREATE INDEX ix_notification_list ON NOTIFICATION (user_id, created_at);  -- S-009 (ACC FR-025)
 CREATE INDEX ix_chat_conversation ON CHAT_MESSAGE (conversation_id, sent_at);  -- S-034 (BOT FR-002)
 CREATE INDEX ix_diary_week ON DIARY_ENTRY (user_id, gestational_week);  -- S-048 week view (TML FR-003)
+CREATE INDEX ix_shift_staff ON STAFF_SHIFT (staff_id);  -- CLI BR-019 (who is on shift)

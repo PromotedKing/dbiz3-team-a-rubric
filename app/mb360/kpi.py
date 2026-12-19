@@ -54,6 +54,24 @@ def care(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
     counted = len(answered_min) + len(overdue)         # still waiting but not yet late: not counted either way
     all_first = [_minutes(r["created_at"], first[r["case_id"]]) for r in rows if r["case_id"] in first]
     all_viewed = [_minutes(r["created_at"], viewed[r["case_id"]]) for r in rows if r["case_id"] in viewed]
+    # CLI FR-032 (D-130, proposed): time until a nurse takes the case — her first status change, or the head nurse's
+    # assignment when it came first — and, per level, the share taken within RESPONSE_RULE.take_within_min
+    claimed = dict(conn.execute("SELECT case_id, claimed_at FROM CARE_CASE WHERE claimed_at IS NOT NULL").fetchall())
+    taken_at = {r["case_id"]: min(t for t in (viewed.get(r["case_id"]), claimed.get(r["case_id"])) if t)
+                for r in rows if viewed.get(r["case_id"]) or claimed.get(r["case_id"])}
+    taken = {cid: _minutes(r["created_at"], taken_at[cid]) for r in rows if (cid := r["case_id"]) in taken_at}
+    from .cli import duty, queue
+    levels, rules = {r["case_id"]: r["level"] for r in queue.list_cases(conn)}, duty.rules(conn)
+    by_level = {}
+    for level in (queue.URGENT, queue.HIGH, queue.ROUTINE):
+        limit = rules.get(level, {}).get("take_within_min")
+        mine = [r for r in rows if levels.get(r["case_id"]) == level]
+        late_open = [r for r in mine if r["case_id"] not in taken and r["status"] != "Resolved" and limit is not None
+                     and _minutes(r["created_at"], now_text) > limit]
+        ok = sum(1 for r in mine if r["case_id"] in taken and limit is not None and taken[r["case_id"]] <= limit)
+        level_counted = sum(1 for r in mine if r["case_id"] in taken) + len(late_open)
+        by_level[level] = {"limit": limit, "within": ok, "counted": level_counted, "pct": share(ok, level_counted),
+                           "p50": percentile([taken[r["case_id"]] for r in mine if r["case_id"] in taken], 50)}
     return {
         "cases": len(rows),
         "by_source": {s: sum(1 for r in rows if r["case_source"] == s) for s in dashboard.SOURCES},
@@ -72,6 +90,9 @@ def care(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
         "first_response_p95": percentile(all_first, 95),
         "first_view_p50": percentile(all_viewed, 50),
         "first_view_p95": percentile(all_viewed, 95),
+        "taken_p50": percentile(list(taken.values()), 50),
+        "taken_p95": percentile(list(taken.values()), 95),
+        "taken_by_level": by_level,
         "escalated_pct": share(conn.execute(
             "SELECT COUNT(DISTINCT case_id) FROM CASE_STATUS_HISTORY WHERE status = 'Escalated to doctor' AND case_id IN (%s)"
             % ",".join("?" * len(rows)), [r["case_id"] for r in rows]).fetchone()[0] if rows else 0, len(rows)),

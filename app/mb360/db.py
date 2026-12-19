@@ -20,6 +20,15 @@ def build(path: str = ":memory:") -> sqlite3.Connection:
     return conn
 
 
+def schema_tables() -> set[str]:
+    """The tables the schema creates."""
+    probe = sqlite3.connect(":memory:")
+    probe.executescript(SCHEMA.read_text(encoding="utf-8"))
+    names = {r[0] for r in probe.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    probe.close()
+    return names
+
+
 def open_file(path: str) -> sqlite3.Connection:
     """An existing database file of mb360.server."""
     conn = sqlite3.connect(path, check_same_thread=False)

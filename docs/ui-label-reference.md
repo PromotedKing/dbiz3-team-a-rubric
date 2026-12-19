@@ -1119,6 +1119,22 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-129) | You have not entered your weight this week. | Tuần này mẹ chưa nhập cân nặng. |
 | Lecturer review 09/12 (proposed D-129) | Enter my weight | Nhập cân nặng |
 | Lecturer review 09/12 (proposed D-129) | Something feels wrong: report a symptom | Có điều bất thường: báo triệu chứng |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Free: {name} has ended her shift | Chưa ai nhận: {name} đã hết ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Answering for it until someone takes it: head nurse {name} | Chịu trách nhiệm đến khi có người nhận: điều dưỡng trưởng {name} |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Answering for it until someone takes it: Dr. {name} (on duty) | Chịu trách nhiệm đến khi có người nhận: BS. {name} (trực) |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Her nurse today: {name} | Y tá đang theo mẹ hôm nay: {name} |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} open | {n} ca đang giữ |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} urgent | {n} khẩn |
+| CLI work flow 19/12 (proposed D-130 – D-132) | follows this mother | đang theo mẹ này |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Take over this case | Bác sĩ trực nhận ca này |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Hand back | Trả ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} urgent cases no nurse has taken: you can take them over | {n} ca khẩn chưa y tá nào nhận: bác sĩ có thể nhận |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} cases not taken in time: assign them | {n} ca quá hạn chưa ai nhận: hãy giao ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} taken cases with no action in time | {n} ca đã nhận nhưng quá hạn chưa xử lý |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Turn on sound for urgent cases | Bật âm báo cho ca khẩn |
+| CLI work flow 19/12 (proposed D-130 – D-132) | All cases: taken by a nurse | Mọi ca: thời gian đến khi y tá nhận |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {level}: taken within {m} min | {level}: nhận trong {m} phút |
+| CLI work flow 19/12 (proposed D-130 – D-132) | Free (shift ended) | Chưa ai nhận (hết ca) |
 
 ## Proposed S-106 labels
 

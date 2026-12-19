@@ -78,8 +78,12 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
 
     conn.execute(tci_feed.DDL)
     conn.execute("""INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty)
-                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 1)""",
+                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 0)""",
                  (DOCTOR, NURSE))
+    # CLI BR-019 (D-131, proposed): a nurse is on shift by her STAFF_SHIFT rows. The demo nurse works a day and a night
+    # shift so the demo can be shown at any hour; the seed nurses show a plain day / night roster.
+    conn.executemany("INSERT INTO STAFF_SHIFT (shift_id, staff_id, weekdays, start_time, end_time) VALUES (?, ?, '1234567', ?, ?)",
+                     [(_id("shift/day"), NURSE, "07:00", "19:00"), (_id("shift/night"), NURSE, "19:00", "07:00")])
     conn.execute("""INSERT INTO USER_ACCOUNT (user_id, tci_account_ref, full_name, phone, date_of_birth, sex, record_code, role)
                     VALUES (?, ?, 'Nguyễn Thị Mai', '0912000678', '1996-04-12', 'Female', 'TC-00200', 'Mother')""", (USER, TCI_REF))
     conn.execute("INSERT INTO NOTIFICATION_PREFERENCE (user_id, report_response, new_visit_result, appointment_reminder, watch_flag_reminder, updated_at) VALUES (?, 1, 1, 1, 0, ?)", (USER, at(116, "08:00")))

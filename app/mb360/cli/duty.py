@@ -1,0 +1,54 @@
+"""Who is on shift (spec-CLI BR-019, D-131 proposed) and the time limits of each case level (BR-017, D-130 proposed).
+
+A nurse is on shift when one of her STAFF_SHIFT rows covers the current ISO weekday and time; a shift whose end is
+before its start runs past midnight and belongs to the weekday it starts on. Doctors keep STAFF.on_duty (D-97).
+The limits are read from RESPONSE_RULE only — like thresholds, never written here (every row Pending SME, §10 Q29)."""
+import sqlite3
+from datetime import datetime, timedelta
+
+
+def covers(shift, when: datetime) -> bool:
+    t, day = when.strftime("%H:%M"), str(when.isoweekday())
+    before = str((when - timedelta(days=1)).isoweekday())
+    start, end, days = shift["start_time"], shift["end_time"], shift["weekdays"]
+    if start < end:
+        return day in days and start <= t < end
+    return (day in days and t >= start) or (before in days and t < end)
+
+
+def shifts(conn: sqlite3.Connection, staff_id: str) -> list:
+    return conn.execute("SELECT weekdays, start_time, end_time FROM STAFF_SHIFT WHERE staff_id = ? ORDER BY start_time",
+                        (staff_id,)).fetchall()
+
+
+def on_shift(conn: sqlite3.Connection, staff_id: str, when: datetime) -> bool:
+    row = conn.execute("SELECT role, on_duty FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    if row is None:
+        return False
+    if row["role"] == "Doctor":
+        return row["on_duty"] == 1
+    return any(covers(s, when) for s in shifts(conn, staff_id))
+
+
+def shift_text(conn: sqlite3.Connection, staff_id: str) -> str:
+    """"07:00 – 19:00" (several shifts joined by " · "); "" when she has none."""
+    return " · ".join(f"{s['start_time']} – {s['end_time']}" for s in shifts(conn, staff_id))
+
+
+def nurses_on_shift(conn: sqlite3.Connection, when: datetime) -> list:
+    rows = conn.execute("SELECT staff_id, full_name, is_head_nurse FROM STAFF WHERE role = 'Nurse' ORDER BY full_name").fetchall()
+    return [r for r in rows if on_shift(conn, r["staff_id"], when)]
+
+
+def head_nurse_on_shift(conn: sqlite3.Connection, when: datetime):
+    return next((r for r in nurses_on_shift(conn, when) if r["is_head_nurse"]), None)
+
+
+def doctor_on_duty(conn: sqlite3.Connection):
+    return conn.execute("SELECT staff_id, full_name FROM STAFF WHERE role = 'Doctor' AND on_duty = 1 "
+                        "AND availability = 'Available' ORDER BY full_name").fetchone()
+
+
+def rules(conn: sqlite3.Connection) -> dict[str, dict]:
+    """RESPONSE_RULE by level: take_within_min, act_within_min, doctor_after_min (Urgent only), interrupts."""
+    return {r["level"]: dict(r) for r in conn.execute("SELECT * FROM RESPONSE_RULE")}

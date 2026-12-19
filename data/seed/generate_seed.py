@@ -82,19 +82,68 @@ def add(table, _kind, _note='', **row):
 
 # ---- STAFF (S01 / S02 keep the placeholder names drawn in the wireframes)
 S = {k: uid('staff-' + k) for k in ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07']}
-# D-125 (proposed): a nurse's on_duty = on today's shift (only then may she take a case, CLI BR-014); S05 is the head nurse (BR-015)
+# D-125 (proposed): S05 is the head nurse (BR-015). D-131 (proposed): a nurse's on_duty is always 0 — whether she is on shift
+# comes from her STAFF_SHIFT rows below (CLI BR-019); doctors keep on_duty (D-97)
 for k, kind, note, name, role, login, availability, on_duty, head in [
-    ('S01', 'ordinary', 'nurse drawn on S-061 / S-026 (wireframe placeholder name); on shift', 'Trần Thị B', 'Nurse', 'nurse.tranthib', None, 1, 0),
+    ('S01', 'ordinary', 'nurse drawn on S-061 / S-026 (wireframe placeholder name); day shift', 'Trần Thị B', 'Nurse', 'nurse.tranthib', None, 0, 0),
     ('S02', 'ordinary', 'doctor drawn on S-064 / S-009 (wireframe placeholder name); Available, not on duty', 'Nguyễn Văn A', 'Doctor', 'dr.nguyenvana', 'Available', 0, 0),
-    ('S03', 'ordinary', 'on shift', 'Lê Thị Hạnh', 'Nurse', 'nurse.lethihanh', None, 1, 0),
+    ('S03', 'ordinary', 'night shift (D-131)', 'Lê Thị Hạnh', 'Nurse', 'nurse.lethihanh', None, 0, 0),
     ('S04', 'exceptional', 'responsible doctor marked Away: his mothers route to the on-duty doctor (CLI BR-011 step 2)', 'Phạm Quốc Dũng', 'Doctor', 'dr.phamquocdung', 'Away', 0, 0),
-    ('S05', 'ordinary', 'head nurse on shift: assigns cases and follows the ones nobody took (CLI BR-015, D-125)', 'Hoàng Thị Yến', 'Nurse', 'nurse.hoangthiyen', None, 1, 1),
-    ('S06', 'boundary', 'full_name and login_account exactly 100 characters (VARCHAR(100))', text_of_len('Nguyễn Thị Minh Châu', 100), 'Nurse', text_of_len('nurse.long', 100), None, 1, 0),
+    ('S05', 'ordinary', 'head nurse on the day shift: assigns cases and follows the ones nobody took (CLI BR-015, D-125)', 'Hoàng Thị Yến', 'Nurse', 'nurse.hoangthiyen', None, 0, 1),
+    ('S06', 'boundary', 'full_name and login_account exactly 100 characters (VARCHAR(100))', text_of_len('Nguyễn Thị Minh Châu', 100), 'Nurse', text_of_len('nurse.long', 100), None, 0, 0),
     ('S07', 'ordinary', 'the doctor on duty: he has no mother of his own, and covers the mothers of an Away doctor (CLI BR-010, BR-011)', 'Vũ Minh Hải', 'Doctor', 'dr.vuminhhai', 'Available', 1, 0),
 ]:
     add('STAFF', kind, note, staff_id=S[k], full_name=name, role=role, login_account=login,
         availability=availability, on_duty=on_duty, is_head_nurse=head)
 STAFF_ROLE = {r['staff_id']: r['role'] for r in T['STAFF']}
+
+# ---- STAFF_SHIFT (D-131, proposed — CLI BR-019): seed data standing in for Thu Cuc's roster (CLI §10 Q22, Q30).
+# Day 07:00 – 19:00 (S01, the head nurse S05, S06), night 19:00 – 07:00 (S03, no head nurse: BR-018 falls back to the
+# doctor on duty). NOW = Sunday 10:00, so the day nurses are on shift and S03 is not.
+for k, staff, kind, note, days, start, end in [
+    ('SH01', 'S01', 'ordinary', 'day shift, every day', '1234567', '07:00', '19:00'),
+    ('SH02', 'S05', 'ordinary', 'the head nurse, day shift', '1234567', '07:00', '19:00'),
+    ('SH03', 'S06', 'boundary', 'the 100-character boundary nurse, day shift', '1234567', '07:00', '19:00'),
+    ('SH04', 'S03', 'exceptional', 'night shift: the end is before the start, so it runs past midnight', '1234567', '19:00', '07:00'),
+]:
+    add('STAFF_SHIFT', kind, note, shift_id=uid('shift-' + k), staff_id=S[staff], weekdays=days, start_time=start, end_time=end)
+
+
+def on_shift_at(staff_id, when):
+    """CLI BR-019: one of her shifts covers this weekday and time (a shift whose end is before its start runs past midnight)."""
+    t, day = when.strftime('%H:%M'), str(when.isoweekday())
+    before = str((when - timedelta(days=1)).isoweekday())
+    for r in T['STAFF_SHIFT']:
+        if r['staff_id'] != staff_id:
+            continue
+        if r['start_time'] < r['end_time']:
+            if day in r['weekdays'] and r['start_time'] <= t < r['end_time']:
+                return True
+        elif (day in r['weekdays'] and t >= r['start_time']) or (before in r['weekdays'] and t < r['end_time']):
+            return True
+    return False
+
+
+for r in T['STAFF_SHIFT']:
+    assert STAFF_ROLE[r['staff_id']] == 'Nurse', 'CLI §6 Staff Shift: nurses only (doctors keep on_duty, D-97)'
+    assert len(set(r['weekdays'])) == len(r['weekdays']) and r['weekdays'] == ''.join(sorted(r['weekdays'])), 'weekdays: each digit once, in order'
+for r in T['STAFF']:
+    assert r['role'] == 'Doctor' or r['on_duty'] == 0, 'D-131: a nurse is on shift by STAFF_SHIFT, never by on_duty'
+assert any(on_shift_at(r['staff_id'], NOW) and r['is_head_nurse'] for r in T['STAFF']), 'BR-018: the seed has a head nurse on shift at NOW'
+assert any(on_shift_at(r['staff_id'], NOW.replace(hour=23)) for r in T['STAFF']), 'BR-019: some nurse is on shift at night'
+
+# ---- RESPONSE_RULE (D-130, proposed — CLI BR-017, BR-020, BR-021): team draft, every row Pending SME (CLI §10 Q29)
+RULE_SOURCE = 'Team draft D-130 (timed escalation, Vocera / TigerConnect); ALR SC-001 30 min'
+for level, kind, note, take, act, doctor, interrupts in [
+    ('Urgent', 'ordinary', 'the only level that interrupts; the doctor on duty may take over after 15 min (BR-020)', 5, 10, 15, 1),
+    ('High', 'empty', 'no doctor take-over (doctor_after_min empty)', 15, 30, None, 0),
+    ('Routine', 'empty', 'no doctor take-over; take limit = ALR SC-001', 30, 120, None, 0),
+]:
+    add('RESPONSE_RULE', kind, note, level=level, take_within_min=take, act_within_min=act, doctor_after_min=doctor,
+        interrupts=interrupts, source=RULE_SOURCE, confirmation_status='Pending SME', effective_from=date(2026, 12, 19))
+for r in T['RESPONSE_RULE']:
+    assert r['confirmation_status'] == 'Pending SME', 'D-130: no time limit counts as a clinical decision'
+    assert r['take_within_min'] <= r['act_within_min'] and (r['doctor_after_min'] is None or r['take_within_min'] <= r['doctor_after_min'])
 
 # ---- USER_ACCOUNT (mothers only — DM-02 default)
 U = {k: uid('user-' + k) for k in ['U01', 'U02', 'U03', 'U04', 'U05', 'U06', 'U07', 'U08', 'U09', 'U10']}
@@ -877,6 +926,8 @@ NA = {
     'DIARY_IMAGE': {'empty': 'every column is required'},
     'FAMILY_MESSAGE': {'empty': 'every column is required (TML §6)'},
     'STAFF': {'empty': 'every column is required (CLI §6)'},
+    'STAFF_SHIFT': {'ordinary': 'one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30)', 'empty': 'every column is required (CLI §6 Staff Shift)'},
+    'RESPONSE_RULE': {'ordinary': 'one row per level (three levels)', 'boundary': 'configuration only; tests check the limits', 'exceptional': 'configuration only'},
     'THRESHOLD_RULE': {'boundary': 'the configuration holds only the rows of ALR BR-004 and BR-004a; boundary values are exercised in HEALTH_METRIC_RECORD (140/90, 6.7)'},
 }
 # Explicit per-table exceptions for the reduced show dataset.
@@ -1010,6 +1061,7 @@ SHOW_ENUM_EXCEPTIONS = {
     ('CASE_STATUS_HISTORY', 'role', 'Doctor'): 'covered by tests/unit/test_alr_status.py::test_escalated_then_closed_by_a_doctor',
 }
 ENUM_NA.update({key: 'Reduced demo for the show; ' + reason for key, reason in SHOW_ENUM_EXCEPTIONS.items()})
+ENUM_NA[('RESPONSE_RULE', 'confirmation_status', 'Confirmed')] = 'D-130: no time limit is confirmed by the hospital yet (CLI §10 Q29)'
 lines += ['', '## Edge-case register', '', '### Every enumerated value', '',
           'One row per value of every ENUM column (parsed from the CHECK constraints of the schema).', '',
           '| Table | Column | Value | First row with it | Not applicable (reason) |', '|---|---|---|---|---|']

@@ -3,10 +3,13 @@
 Every action checks the role and the current status, then writes CARE_CASE + CASE_STATUS_HISTORY
 (or STAFF_RESPONSE) in one transaction; a refused action writes nothing (research R2)."""
 import sqlite3
+from contextlib import contextmanager
 import uuid
 from datetime import date, datetime
 
+from .. import clock
 from ..alr import notifications, thresholds
+from . import duty
 
 DB_TIME = "%Y-%m-%d %H:%M"
 RESPONSE_TARGET_MIN = 30           # ALR SC-001: a first response within 30 minutes
@@ -109,16 +112,71 @@ CLOSE_REFUSED = {   # BR-012 reasons (D-98; "alarm" and "below" from D-123, prop
 NO_REPLY_YET = "Send guidance to the mother before closing the case"
 
 
-def staff_info(conn: sqlite3.Connection, staff_id: str) -> sqlite3.Row:
-    row = conn.execute("SELECT staff_id, full_name, role, on_duty, is_head_nurse FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+_REPLAY = []
+
+
+@contextmanager
+def replaying():
+    """For the demo build only (demo_clinical): it replays past staff events through these handlers at their own times,
+    so the roster of today is not applied to them. The clinical web never uses this."""
+    _REPLAY.append(True)
+    try:
+        yield
+    finally:
+        _REPLAY.pop()
+
+
+def _on_shift(conn, staff_id: str) -> bool:
+    return bool(_REPLAY) or duty.on_shift(conn, staff_id, clock.now())
+
+
+def staff_info(conn: sqlite3.Connection, staff_id: str) -> dict:
+    """The staff member, with `on_duty` as it is now: a doctor's stored flag (D-97), a nurse's STAFF_SHIFT rows
+    (BR-019, D-131 proposed), and `shift`, her shift times."""
+    row = conn.execute("SELECT * FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
     if row is None:
         raise ActionError(404, "Unknown staff member")
-    return row
+    me = dict(row)
+    me["on_duty"] = 1 if (me["role"] == "Nurse" and _on_shift(conn, staff_id)) or (me["role"] == "Doctor" and me["on_duty"]) else 0
+    me["shift"] = duty.shift_text(conn, staff_id) if me["role"] == "Nurse" else ""
+    return me
+
+
+def holder(conn: sqlite3.Connection, case) -> str | None:
+    """BR-014 / BR-019: the nurse who holds the case now — None when nobody took it, or when the nurse who took it is no
+    longer on shift (her open cases are free again; `claimed_by` keeps her as the last holder)."""
+    who = case["claimed_by"]
+    return who if who is not None and _on_shift(conn, who) else None
 
 
 def owner_name(conn: sqlite3.Connection, case: sqlite3.Row) -> str | None:
-    """BR-014 (D-125, proposed): the nurse who took the case, by name; None while nobody has."""
-    if case["claimed_by"] is None:
+    """BR-014 (D-125, proposed): the nurse who holds the case, by name; None while it is free."""
+    who = holder(conn, case)
+    return None if who is None else conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (who,)).fetchone()[0]
+
+
+def accountable(conn: sqlite3.Connection, case) -> dict | None:
+    """BR-018 (D-131, proposed): who answers for the case now — its nurse while she is on shift; when it is free, the
+    head nurse on shift; when no head nurse is on shift, the doctor on duty. None for a resolved case or when nobody is
+    there at all (the mother still has the hotline)."""
+    if case["status"] == RESOLVED:
+        return None
+    if case["status"] == ESCALATED and case["assigned_doctor_id"]:
+        row = conn.execute("SELECT staff_id, full_name FROM STAFF WHERE staff_id = ?", (case["assigned_doctor_id"],)).fetchone()
+        return {"staff_id": row["staff_id"], "name": row["full_name"], "why": "doctor"}
+    who = holder(conn, case)
+    if who is not None:
+        return {"staff_id": who, "name": owner_name(conn, case), "why": "holder"}
+    head = duty.head_nurse_on_shift(conn, clock.now())
+    if head is not None:
+        return {"staff_id": head["staff_id"], "name": head["full_name"], "why": "head_nurse"}
+    doctor = duty.doctor_on_duty(conn)
+    return {"staff_id": doctor["staff_id"], "name": doctor["full_name"], "why": "doctor_on_duty"} if doctor else None
+
+
+def last_holder_left(conn: sqlite3.Connection, case) -> str | None:
+    """BR-019: the name of the nurse who took the case and whose shift has ended — None otherwise."""
+    if case["claimed_by"] is None or holder(conn, case) is not None or case["status"] == RESOLVED:
         return None
     return conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (case["claimed_by"],)).fetchone()[0]
 
@@ -128,7 +186,7 @@ def nurse_blocked(conn: sqlite3.Connection, case: sqlite3.Row, me: sqlite3.Row) 
     "taken" (another nurse took it) — or None when she may act. One nurse answers for one case."""
     if not me["on_duty"]:
         return "off_shift"
-    if case["claimed_by"] not in (None, me["staff_id"]):
+    if holder(conn, case) not in (None, me["staff_id"]):
         return "taken"
     return None
 
@@ -149,6 +207,14 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
     if role == "Nurse" and nurse_blocked(conn, case, me):                     # BR-014 (D-125): view only
         return set()
     can = _by_status(role, case["status"])
+    if role == "Nurse" and case["status"] != RESOLVED:
+        mine = holder(conn, case)
+        if mine is None and case["status"] == VIEWED:
+            can = can | {"take"}                                                # BR-019: a case handed back or left at shift end
+        if mine == staff_id:
+            can = can | {"hand_back"}                                           # BR-019 (D-131)
+    if role == "Doctor" and _takeover_due(conn, case_id, me):
+        can = can | {"take_over"}                                               # BR-020 (D-131)
     if role == "Nurse" and "close" in can and must_escalate(conn, case_id):   # BR-012: escalating is the only way on
         can = can - {"close"}
     if "close" in can and not answered(conn, case_id):                       # D-123: never closed without a reply to her
@@ -178,10 +244,54 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
 
 
 def _claim(conn, case_id: str, staff_id: str, role: str, at: str) -> None:
-    """BR-014 (D-125, proposed): the first nurse who acts on a case nobody has taken becomes its owner."""
-    if role == "Nurse":
-        conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ? AND claimed_by IS NULL",
-                     (staff_id, at, case_id))
+    """BR-014 (D-125, proposed): the first nurse who acts on a free case becomes its holder — free also when the nurse
+    who took it has left her shift (BR-019, D-131)."""
+    if role == "Nurse" and holder(conn, _case(conn, case_id)) is None:
+        conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ?", (staff_id, at, case_id))
+
+
+def take(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> None:
+    """"Take case" (BR-014): a case not viewed yet is marked viewed; a free case already viewed (handed back, or left at
+    the end of a shift — BR-019) is only taken over by this nurse."""
+    if _case(conn, case_id)["status"] == NOT_VIEWED:
+        return mark_viewed(conn, case_id, staff_id, now)
+    role, _ = _check(conn, case_id, staff_id, "take", nurse_only=True)
+    _run(conn, lambda: _claim(conn, case_id, staff_id, role, now.strftime(DB_TIME)))
+
+
+def hand_back(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> None:
+    """BR-019 (D-131, proposed): the nurse who holds the case gives it back; it is free again, the status does not change."""
+    _check(conn, case_id, staff_id, "hand_back", nurse_only=True)
+    _run(conn, lambda: conn.execute("UPDATE CARE_CASE SET claimed_by = NULL, claimed_at = NULL WHERE case_id = ?", (case_id,)))
+
+
+def _takeover_due(conn, case_id: str, me) -> bool:
+    if me["role"] != "Doctor" or not me["on_duty"]:
+        return False
+    from .queue import takeover_due, find      # local import: queue imports this module
+    row = find(conn, case_id)
+    return row is not None and takeover_due(conn, row, clock.now())
+
+
+def take_over(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> None:
+    """BR-020 (D-131, proposed): the doctor on duty takes over a free Urgent case nobody took in time (or while no nurse is
+    on shift): it is escalated to him, with the skipped "Viewed" step recorded under his name (D-43)."""
+    me, case = staff_info(conn, staff_id), _case(conn, case_id)
+    if me["role"] != "Doctor":
+        raise ActionError(403, "Only the doctor on duty can take over a case")
+    if case["status"] not in (NOT_VIEWED, VIEWED):
+        raise ActionError(409, f"Not possible while the case is {case['status']}")
+    if not _takeover_due(conn, case_id, me):
+        raise ActionError(403, "Only the doctor on duty can take over an urgent case nobody has taken in time")
+    at = now.strftime(DB_TIME)
+
+    def write():
+        if case["status"] == NOT_VIEWED:
+            _history(conn, case_id, VIEWED, staff_id, "Doctor", at)
+        conn.execute("UPDATE CARE_CASE SET status = ?, assigned_doctor_id = ? WHERE case_id = ?", (ESCALATED, staff_id, case_id))
+        _history(conn, case_id, ESCALATED, staff_id, "Doctor", at)
+        notifications.notify(conn, case_id, ESCALATED, now)
+    _run(conn, write)
 
 
 def assign(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime, nurse_id: str) -> None:
@@ -192,10 +302,10 @@ def assign(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime,
         raise ActionError(403, "Only the head nurse can assign a case")
     if case["status"] == RESOLVED:
         raise ActionError(409, "Not possible while the case is Resolved")
-    target = conn.execute("SELECT role, on_duty FROM STAFF WHERE staff_id = ?", (nurse_id,)).fetchone()
-    if target is None or target["role"] != "Nurse" or not target["on_duty"]:
+    target = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (nurse_id,)).fetchone()
+    if target is None or target["role"] != "Nurse" or not duty.on_shift(conn, nurse_id, now):
         raise ActionError(422, "Choose a nurse who is on shift")
-    if case["claimed_by"] == nurse_id:
+    if holder(conn, case) == nurse_id:
         return
 
     def write():
@@ -205,7 +315,7 @@ def assign(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime,
 
 
 def nurses_on_shift(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    return conn.execute("SELECT staff_id, full_name, is_head_nurse FROM STAFF WHERE role = 'Nurse' AND on_duty = 1 ORDER BY full_name").fetchall()
+    return duty.nurses_on_shift(conn, clock.now())
 
 
 def _history(conn, case_id: str, status: str, staff_id: str, role: str, at: str) -> None:

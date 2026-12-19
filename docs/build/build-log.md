@@ -1558,3 +1558,17 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - Docs: spec-BOT v1.20.0 (FR-013 – FR-015 and BR-007 next to FR-016 and BR-008; the note "missing until merged" removed); decisions (D-116 – D-118 before D-119, proposed list); function list renumbered (BOT-FR-013 – 016 = rows 89 – 92, 127 rows); labels.
 - **Noted, not changed**: the Home card of D-129 ("How are you this week?": weight and symptom) and the chatbot check-in of D-118 ("How are you feeling this week, Mom?": mood) share the Vietnamese "Tuần này mẹ thấy thế nào?"; they ask different things. Whether to join them is for the team.
 - **Tests**: full suite 1151 passed, 1 xfailed; `test_profile_page` deselected (already failing on main).
+
+## 19/12/2026: CLI work flow compared with clinical work-distribution software (Sang)
+
+- **User request**: analyse the CLI flow again, look at software that divides work among nurses and doctors, and compare.
+- **Change**: new `docs/build/cli-workflow-benchmark.md` — the flow as built, eight patterns from Epic In Basket pools, Vocera, TigerConnect, acuity-based assignment and remote-monitoring programmes (public sources, mostly vendor material), a comparison table and six gaps G1 – G6 with proposed changes. No code, spec or data change.
+- **Not decided**: every proposed change; the time limits per level need SME values; shift change needs Thu Cuc's roster rules (E-7).
+
+## 19/12/2026: CLI work distribution — time limits, shifts, hand back, the doctor on duty (D-130 – D-132, Sang)
+
+- **User request**: build G1, G2, G5 and the "time to take" measure; G3 (hand back, shift end, shifts from a roster); decide G4 from successful models; explain "interrupting a nurse" and which levels may; add the proposals on who answers for a case nobody takes.
+- **Chain**: spec-CLI v1.12.0 (BR-017 – BR-022, FR-032 – FR-037, §6 Response Rule and Staff Shift, §10 Q29 – Q31) → data model (28 tables, 193 columns, 42 relationships; R42 STAFF works STAFF_SHIFT) → schema (RESPONSE_RULE, STAFF_SHIFT added at the end, `ck_staff_nurse_shift`, `ck_rule_doctor_urgent`) → generator (roster and rules with checks; nurses' `on_duty` now 0) → seed (28 files, 163 rows).
+- **Code**: new `cli/duty.py` (who is on shift, the rules); `actions.py` (holder by shift, hand back, take, the doctor's take-over, who answers); `queue.py` (late and stalled by level, take-over list, workload, her nurse); routes `/take`, `/hand-back`, `/take-over`; templates (banner, case page, list, measures); `static/staff-urgent.js`; `kpi.py` (time to take); `persona.py` (the demo nurse works day and night); `demo_clinical.py` replays past events without today's roster; `server.py` rebuilds a local demo database made before a schema change (kept as `.old`).
+- **Not decided**: every value of RESPONSE_RULE (SME), the roster and handover rules (Client), continuity (interviews). Docs: decisions D-130 – D-132, `user-research-plan.md`, `cli-workflow-benchmark.md` §5, labels. `docs/function-list.md`: CLI rows FR-026 – FR-037 added (FR-026 – 028 were in the spec but missing), summary 139 FRs; owners Tâm and Hải Anh review it in the pull request.
+- **Tests**: new `tests/unit/test_cli_duty.py`; `test_cli_claim.py` moved to the roster; seed and table counts updated.

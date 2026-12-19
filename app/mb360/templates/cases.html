@@ -53,7 +53,7 @@
       {% else %}{{ _("No responsible doctor") }}{% endif %}</td>
     {% endif %}
     <td><span class="tag level level-{{ r.level | lower }}" data-level="{{ r.level }}">{{ r.level | t }}</span></td>
-    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}">{% if r.owner %}{{ _("Me") if r.claimed_by == me.staff_id else r.owner | display_name }}{% else %}<span class="caption">{{ _("Free") }}</span>{% endif %}</td>{% endif %}
+    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}">{% if r.owner %}{{ _("Me") if r.claimed_by == me.staff_id else r.owner | display_name }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Free") }}</span>{% endif %}</td>{% endif %}
     <td><span class="tag status {{ r.status | status_class }}{% if r.status == 'Resolved' %} done{% endif %}">{{ r.status | t }}</span></td>
     <td><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("View report") }} ›</a></td>
   </tr>

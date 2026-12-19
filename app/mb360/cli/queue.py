@@ -11,7 +11,7 @@ from datetime import date, datetime
 from ..alr import thresholds
 from ..alr.reports import gestational_week
 from ..clock import now
-from . import actions
+from . import actions, duty
 
 SYMPTOM_LABELS = {
     "Waters breaking or fluid leakage": "Waters breaking / fluid leakage",
@@ -90,7 +90,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     rows = conn.execute(
         """SELECT c.case_id, c.status, c.case_source, c.created_at, c.user_id, c.assigned_doctor_id, u.full_name, p.edd,
                   r.report_id, r.metric, r.submitted_at, h.value, h.unit, h.glucose_context, m.text AS question,
-                  m.text, m.is_risk, m.parsed_intent, c.claimed_by, o.full_name AS owner
+                  m.text, m.is_risk, m.parsed_intent, c.claimed_by, c.claimed_at, o.full_name AS owner
            FROM CARE_CASE c
            LEFT JOIN STAFF o ON o.staff_id = c.claimed_by
            JOIN USER_ACCOUNT u ON u.user_id = c.user_id
@@ -107,11 +107,18 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     mine = actions.visible_users(conn, viewer, today) if viewer else None
     me = conn.execute("SELECT role, on_duty FROM STAFF WHERE staff_id = ?", (viewer,)).fetchone() if viewer else None
     covers = me is not None and me["role"] == "Doctor" and me["on_duty"] == 1
+    shift = {}                                                            # BR-019 (D-131): is the nurse who took it still on shift?
+
+    def holder(who):
+        if who is None:
+            return None
+        if who not in shift:
+            shift[who] = duty.on_shift(conn, who, at)
+        return who if shift[who] else None
     result = []
     for row in rows:
-        if mine is not None and row["user_id"] not in mine and not waits_for(conn, row["case_id"], viewer, at):   # BR-010
-            continue
-        if scope == MINE and row["claimed_by"] not in (None, viewer):                                         # BR-014
+        held = holder(row["claimed_by"])
+        if scope == MINE and held not in (None, viewer):                                                       # BR-014
             continue
         if row["case_source"] == "Chatbot":
             content, value, label = row["question"], None, thresholds.NOT_ASSESSED
@@ -133,9 +140,15 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger or severe,     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
             "waiting": waiting_minutes(row["submitted_at"] or row["created_at"], row["status"], at),
             "overdue": row["status"] != "Resolved" and actions.overdue(conn, row["case_id"], row["created_at"], at),   # D-122
-            "claimed_by": row["claimed_by"], "owner": row["owner"],                                               # BR-014
+            "claimed_by": held, "owner": row["owner"] if held else None,                                        # BR-014
+            "claimed_at": row["claimed_at"] if held else None, "user_id": row["user_id"],
+            "left_by": row["owner"] if row["claimed_by"] and not held and row["status"] != "Resolved" else None,   # BR-019
         })
         result[-1]["level"] = level_of(result[-1])
+        if mine is not None and row["user_id"] not in mine and not waits_for(conn, row["case_id"], viewer, at) and not (
+                covers and takeover_due(conn, result[-1], at)):                                              # BR-010, BR-020
+            result.pop()
+            continue
         if me is not None and me["role"] == "Doctor":      # S-061D #14: whose mother, and is he here
             doc = responsible(conn, row["user_id"], today)
             result[-1]["responsible"] = doc
@@ -157,17 +170,88 @@ def doctor_badge(conn: sqlite3.Connection, staff_id: str) -> int:
     return sum(1 for case_id in ids if waits_for(conn, case_id, staff_id, at))
 
 
+def find(conn: sqlite3.Connection, case_id: str) -> dict | None:
+    """One case as the list shows it, without any visibility filter."""
+    return next((r for r in list_cases(conn) if r["case_id"] == case_id), None)
+
+
+def takeover_due(conn: sqlite3.Connection, row: dict, at: datetime) -> bool:
+    """BR-020 (D-131, proposed): a free Urgent case, not escalated yet, that waited past RESPONSE_RULE.doctor_after_min —
+    or any free Urgent case while no nurse is on shift. The doctor on duty may take it over."""
+    if row["level"] != URGENT or row["status"] not in ("Not viewed", "Viewed") or row["claimed_by"] is not None:
+        return False
+    limit = duty.rules(conn).get(URGENT, {}).get("doctor_after_min")
+    return (limit is not None and (row["waiting"] or 0) >= limit) or not duty.nurses_on_shift(conn, at)
+
+
+def _minutes_since(text: str, at: datetime) -> int:
+    return max(0, int((at - datetime.strptime(text[:16], DB_TIME)).total_seconds() // 60))
+
+
+def late(conn: sqlite3.Connection, row: dict, at: datetime, rules: dict) -> str | None:
+    """BR-017 (D-130, proposed): "not_taken" — a free case past the take limit of its level; "stalled" — a case assigned
+    and not accepted within the take limit, or taken and given no guidance, escalation or closing within the act limit.
+    None otherwise. Escalated and resolved cases are the doctor's (D-122)."""
+    rule = rules.get(row["level"])
+    if rule is None or row["status"] in ("Escalated to doctor", "Resolved"):
+        return None
+    if row["claimed_by"] is None:
+        return "not_taken" if (row["waiting"] or 0) >= rule["take_within_min"] else None
+    since = row["claimed_at"]
+    if row["status"] == "Not viewed":
+        return "stalled" if _minutes_since(since, at) >= rule["take_within_min"] else None
+    moved = conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ? AND sent_at >= ?", (row["case_id"], since[:16])).fetchone()
+    return "stalled" if moved is None and _minutes_since(since, at) >= rule["act_within_min"] else None
+
+
+def workload(conn: sqlite3.Connection, case_row: dict | None) -> list[dict]:
+    """FR-036 (D-130, D-132 proposed): for the head nurse's assign form — every nurse on shift, her open cases by level, and
+    whether she already holds another open case of this mother (BR-022). Her nurse first, then the least loaded."""
+    rows = [r for r in list_cases(conn) if r["status"] != "Resolved" and r["claimed_by"]]
+    out = []
+    for n in duty.nurses_on_shift(conn, now()):
+        held = [r for r in rows if r["claimed_by"] == n["staff_id"]]
+        out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "is_head_nurse": n["is_head_nurse"],
+                    "urgent": sum(r["level"] == URGENT for r in held), "high": sum(r["level"] == HIGH for r in held),
+                    "routine": sum(r["level"] == ROUTINE for r in held), "total": len(held),
+                    "her_nurse": case_row is not None and any(r["user_id"] == case_row["user_id"] and r["case_id"] != case_row["case_id"] for r in held)})
+    return sorted(out, key=lambda n: (not n["her_nurse"], n["total"], n["full_name"]))
+
+
+def her_nurse(conn: sqlite3.Connection, case_row: dict | None) -> str | None:
+    """BR-022 (D-132, proposed): the nurse on shift who holds another open case of the same mother, by name."""
+    if case_row is None:
+        return None
+    other = next((r for r in list_cases(conn) if r["user_id"] == case_row["user_id"] and r["case_id"] != case_row["case_id"]
+                  and r["status"] != "Resolved" and r["claimed_by"]), None)
+    return other["owner"] if other else None
+
+
 def urgent_summary(conn: sqlite3.Connection, me) -> dict | None:
-    """BR-016 (D-125, proposed): what the banner on every clinical-web page pushes to this staff member, so an urgent case
-    is seen as soon as she opens the system, without looking for it. Nurse: open cases nobody has taken, by level.
-    Head nurse, also: cases nobody took within RESPONSE_TARGET_MIN, for her to assign (BR-015). Doctor: urgent cases
-    escalated and waiting for him. None when there is nothing to push."""
+    """BR-016 – BR-021 (D-125, D-130, D-131 proposed): what the banner on every clinical-web page pushes to this staff
+    member, so an urgent case is seen as soon as she opens the system. Nurse: free cases by level. Head nurse, also:
+    free cases past the take limit of their level and cases taken but not moving (BR-017). Doctor: urgent cases escalated
+    to him; the doctor on duty, also: urgent cases he may take over (BR-020), and the late cases when no head nurse is on
+    shift (BR-018). `interrupt` counts the cases of an interrupting level (BR-021). None when there is nothing to push."""
+    at = now()
+    rules = duty.rules(conn)
     rows = [r for r in list_cases(conn, None, viewer=me["staff_id"], order=PRIORITY) if r["status"] != "Resolved"]
+    loud = {level for level, rule in rules.items() if rule["interrupts"]}
+    out = {"role": me["role"], "urgent": [], "high": [], "unowned_late": [], "stalled": [], "takeover": []}
+    lead = (me["role"] == "Nurse" and me["is_head_nurse"] and me["on_duty"]) or (
+        me["role"] == "Doctor" and me["on_duty"] and duty.head_nurse_on_shift(conn, at) is None)
+    if lead:
+        marks = {r["case_id"]: late(conn, r, at, rules) for r in rows}
+        out["unowned_late"] = [r for r in rows if marks[r["case_id"]] == "not_taken"]
+        out["stalled"] = [r for r in rows if marks[r["case_id"]] == "stalled"]
     if me["role"] == "Doctor":
-        mine = [r for r in rows if r["status"] == "Escalated to doctor" and r["level"] == URGENT]
-        return {"role": "Doctor", "urgent": mine, "high": [], "unowned_late": []} if mine else None
-    free = [r for r in rows if r["claimed_by"] is None]
-    out = {"role": "Nurse", "urgent": [r for r in free if r["level"] == URGENT],
-           "high": [r for r in free if r["level"] == HIGH],
-           "unowned_late": [r for r in free if me["is_head_nurse"] and (r["waiting"] or 0) >= actions.RESPONSE_TARGET_MIN]}
-    return out if out["urgent"] or out["high"] or out["unowned_late"] else None
+        out["urgent"] = [r for r in rows if r["status"] == "Escalated to doctor" and r["level"] == URGENT]
+        if me["on_duty"]:
+            out["takeover"] = [r for r in rows if takeover_due(conn, r, at)]
+    else:
+        free = [r for r in rows if r["claimed_by"] is None]
+        out["urgent"] = [r for r in free if r["level"] == URGENT]
+        out["high"] = [r for r in free if r["level"] == HIGH]
+    out["interrupt"] = len({r["case_id"] for r in out["urgent"] + out["high"] + out["takeover"] if r["level"] in loud})
+    out["rules"] = rules
+    return out if any(out[k] for k in ("urgent", "high", "unowned_late", "stalled", "takeover")) else None

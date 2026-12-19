@@ -1,0 +1,231 @@
+"""D-130 – D-132 (proposed, 19/12/2026): shifts, hand back, who answers for a free case, the doctor on duty taking over an
+urgent case, time limits by level from RESPONSE_RULE, workload in the assign form, time until a nurse takes the case.
+
+spec-CLI BR-017 – BR-022, FR-032 – FR-037. Seed roster: day 07:00 – 19:00 (Trần Thị B, the head nurse Hoàng Thị Yến, the
+boundary nurse), night 19:00 – 07:00 (Lê Thị Hạnh). NOW = Sunday 27/09/2026 10:00.
+"""
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+
+import pytest
+
+from mb360 import clock, kpi
+from mb360.cli import actions, duty, queue
+from tests.cli_helpers import NOW, case_row, open_boundary_case
+from tests.integration.helpers import vi
+
+NIGHT = NOW.replace(hour=20)
+
+
+@contextmanager
+def at(when):
+    clock.set(when)
+    try:
+        yield
+    finally:
+        clock.reset()
+
+
+def shift(days, start, end):
+    return {"weekdays": days, "start_time": start, "end_time": end}
+
+
+# ---------------------------------------------------------------- roster (BR-019)
+
+def test_a_shift_covers_its_hours_and_a_night_shift_runs_past_midnight():
+    sunday, monday = datetime(2026, 9, 27), datetime(2026, 9, 28)
+    day = shift("1234567", "07:00", "19:00")
+    assert duty.covers(day, sunday.replace(hour=7)) and not duty.covers(day, sunday.replace(hour=19))
+    night = shift("7", "19:00", "07:00")                                   # starts on Sunday only
+    assert duty.covers(night, sunday.replace(hour=23)) and duty.covers(night, monday.replace(hour=6, minute=59))
+    assert not duty.covers(night, monday.replace(hour=7)) and not duty.covers(night, monday.replace(hour=23))
+    assert not duty.covers(shift("123456", "07:00", "19:00"), sunday.replace(hour=10))
+
+
+def test_the_seed_roster_has_day_and_night_nurses(db, staff_id):
+    names = lambda when: {r["full_name"] for r in duty.nurses_on_shift(db, when) if len(r["full_name"]) < 40}
+    assert names(NOW) == {"Trần Thị B", "Hoàng Thị Yến"}
+    assert names(NIGHT) == {"Lê Thị Hạnh"}
+    assert duty.head_nurse_on_shift(db, NOW)["full_name"] == "Hoàng Thị Yến"
+    assert duty.head_nurse_on_shift(db, NIGHT) is None
+    assert actions.staff_info(db, staff_id("Lê Thị Hạnh"))["on_duty"] == 0
+    assert actions.staff_info(db, staff_id("Lê Thị Hạnh"))["shift"] == "19:00 – 07:00"
+
+
+def test_a_nurse_on_duty_flag_is_refused_by_the_schema(db, staff_id):
+    with pytest.raises(Exception):
+        db.execute("UPDATE STAFF SET on_duty = 1 WHERE staff_id = ?", (staff_id("Trần Thị B"),))
+
+
+# ---------------------------------------------------------------- hand back, shift end (BR-019), who answers (BR-018)
+
+def test_hand_back_frees_the_case_and_another_nurse_takes_it(db, staff_id, boundary_case):
+    first, head = staff_id("Trần Thị B"), staff_id("Hoàng Thị Yến")
+    actions.mark_viewed(db, boundary_case, first, NOW)
+    assert "hand_back" in actions.allowed(db, boundary_case, first)
+    with pytest.raises(actions.ActionError) as e:
+        actions.hand_back(db, boundary_case, head, NOW)                     # only the nurse who holds it
+    assert e.value.status == 409
+    actions.hand_back(db, boundary_case, first, NOW)
+    row = case_row(db, boundary_case)
+    assert (row["status"], row["claimed_by"], row["claimed_at"]) == ("Viewed", None, None)
+    assert "take" in actions.allowed(db, boundary_case, head)
+    actions.take(db, boundary_case, head, NOW)
+    assert case_row(db, boundary_case)["claimed_by"] == head
+
+
+def test_when_her_shift_ends_her_case_is_free_and_the_night_nurse_takes_it(db, staff_id, boundary_case):
+    day_nurse, night_nurse = staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh")
+    actions.mark_viewed(db, boundary_case, day_nurse, NOW)
+    with at(NIGHT):
+        case = actions._case(db, boundary_case)
+        assert actions.holder(db, case) is None and actions.last_holder_left(db, case) == "Trần Thị B"
+        assert actions.allowed(db, boundary_case, day_nurse) == set()        # off shift: view only
+        assert "take" in actions.allowed(db, boundary_case, night_nurse)
+        who = actions.accountable(db, case)                                  # no head nurse at night
+        assert (who["why"], who["name"]) == ("doctor_on_duty", "Vũ Minh Hải")
+        actions.escalate(db, boundary_case, night_nurse, NIGHT)              # acting takes it over
+    assert case_row(db, boundary_case)["claimed_by"] == night_nurse
+
+
+def test_a_free_case_is_answered_for_by_the_head_nurse_on_shift(db, boundary_case):
+    who = actions.accountable(db, actions._case(db, boundary_case))
+    assert (who["why"], who["name"]) == ("head_nurse", "Hoàng Thị Yến")
+
+
+# ---------------------------------------------------------------- the doctor on duty takes over (BR-020)
+
+def _free_urgent(db):
+    return [r for r in queue.list_cases(db) if r["level"] == queue.URGENT and r["claimed_by"] is None
+            and r["status"] in ("Not viewed", "Viewed")]
+
+
+def test_the_doctor_on_duty_takes_over_a_late_urgent_case(db, staff_id):
+    on_duty, other = staff_id("Vũ Minh Hải"), staff_id("Nguyễn Văn A")
+    limit = duty.rules(db)["Urgent"]["doctor_after_min"]
+    late = [r for r in _free_urgent(db) if r["waiting"] >= limit]
+    assert late
+    summary = queue.urgent_summary(db, actions.staff_info(db, on_duty))
+    assert {r["case_id"] for r in late} <= {r["case_id"] for r in summary["takeover"]}
+    case_id = late[0]["case_id"]
+    with pytest.raises(actions.ActionError) as e:
+        actions.take_over(db, case_id, other, NOW)                          # not the doctor on duty
+    assert e.value.status == 403
+    actions.take_over(db, case_id, on_duty, NOW)
+    row = case_row(db, case_id)
+    assert (row["status"], row["assigned_doctor_id"]) == ("Escalated to doctor", on_duty)
+    roles = [r[0] for r in db.execute("SELECT role FROM CASE_STATUS_HISTORY WHERE case_id = ? AND changed_at = ?",
+                                      (case_id, NOW.strftime("%Y-%m-%d %H:%M")))]
+    assert roles and set(roles) == {"Doctor"}
+
+
+def test_a_high_case_is_never_taken_over_by_the_doctor(db, staff_id, boundary_case):
+    with pytest.raises(actions.ActionError) as e:
+        actions.take_over(db, boundary_case, staff_id("Vũ Minh Hải"), NOW)
+    assert e.value.status == 403
+
+
+def test_the_doctor_limit_is_read_from_response_rule(db, staff_id):
+    db.execute("UPDATE RESPONSE_RULE SET doctor_after_min = 1440 WHERE level = 'Urgent'")
+    summary = queue.urgent_summary(db, actions.staff_info(db, staff_id("Vũ Minh Hải")))
+    assert summary is None or summary["takeover"] == []
+
+
+# ---------------------------------------------------------------- time limits by level (BR-017)
+
+def test_an_assigned_case_not_accepted_in_time_returns_to_the_head_nurse(db, staff_id, boundary_case):
+    head, nurse = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B")
+    actions.assign(db, boundary_case, head, NOW, nurse)
+    take = duty.rules(db)["High"]["take_within_min"]
+    me = lambda: actions.staff_info(db, head)
+    stalled = lambda: {r["case_id"] for r in (queue.urgent_summary(db, me()) or {}).get("stalled", [])}
+    with at(NOW + timedelta(minutes=take - 1)):
+        assert boundary_case not in stalled()
+    with at(NOW + timedelta(minutes=take)):
+        assert boundary_case in stalled()
+
+
+def test_a_taken_case_with_no_guidance_in_time_returns_to_the_head_nurse(db, staff_id, boundary_case):
+    head, nurse = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B")
+    actions.mark_viewed(db, boundary_case, nurse, NOW)
+    act = duty.rules(db)["High"]["act_within_min"]
+    stalled = lambda: {r["case_id"] for r in (queue.urgent_summary(db, actions.staff_info(db, head)) or {}).get("stalled", [])}
+    with at(NOW + timedelta(minutes=act)):
+        assert boundary_case in stalled()
+    template = db.execute("SELECT template_id FROM GUIDANCE_TEMPLATE LIMIT 1").fetchone()[0]
+    actions.send_guidance(db, boundary_case, nurse, NOW + timedelta(minutes=5), template_id=template)
+    with at(NOW + timedelta(minutes=act)):
+        assert boundary_case not in stalled()
+
+
+def test_the_take_limit_is_read_from_response_rule(db, staff_id, boundary_case):
+    head = actions.staff_info(db, staff_id("Hoàng Thị Yến"))
+    assert boundary_case in {r["case_id"] for r in queue.urgent_summary(db, head)["unowned_late"]}
+    db.execute("UPDATE RESPONSE_RULE SET take_within_min = 1440, act_within_min = 1440 WHERE level = 'High'")
+    assert boundary_case not in {r["case_id"] for r in queue.urgent_summary(db, head)["unowned_late"]}
+
+
+def test_only_an_interrupting_level_counts(db, staff_id):
+    nurse = actions.staff_info(db, staff_id("Trần Thị B"))
+    summary = queue.urgent_summary(db, nurse)
+    assert summary["interrupt"] == len(summary["urgent"]) > 0
+    db.execute("UPDATE RESPONSE_RULE SET interrupts = 0 WHERE level = 'Urgent'")
+    assert queue.urgent_summary(db, nurse)["interrupt"] == 0
+
+
+# ---------------------------------------------------------------- workload and her nurse (FR-036, BR-022)
+
+def test_the_assign_form_puts_her_nurse_first_with_the_open_counts(db, staff_id, assigned_mother, boundary_case):
+    nurse = staff_id("Trần Thị B")
+    second = open_boundary_case(db, assigned_mother)
+    actions.mark_viewed(db, boundary_case, nurse, NOW)
+    rows = queue.workload(db, queue.find(db, second))
+    assert rows[0]["staff_id"] == nurse and rows[0]["her_nurse"] and rows[0]["total"] >= 1
+    assert all(not r["her_nurse"] for r in rows[1:])
+    assert queue.her_nurse(db, queue.find(db, second)) == "Trần Thị B"
+
+
+# ---------------------------------------------------------------- time until a nurse takes the case (FR-032)
+
+def test_time_to_take_is_measured_by_level(db, staff_id, boundary_case):
+    before = kpi.care(db, NOW, 0)
+    actions.mark_viewed(db, boundary_case, staff_id("Trần Thị B"), NOW)
+    after = kpi.care(db, NOW, 0)
+    assert after["taken_p50"] is not None
+    assert set(after["taken_by_level"]) == {"Urgent", "High", "Routine"}
+    assert after["taken_by_level"]["High"]["limit"] == duty.rules(db)["High"]["take_within_min"]
+    assert after["taken_by_level"]["High"]["counted"] >= before["taken_by_level"]["High"]["counted"]
+
+
+# ---------------------------------------------------------------- pages
+
+def test_case_page_hand_back_and_who_answers(client, staff_id, boundary_case):
+    nurse = staff_id("Trần Thị B")
+    page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
+    assert vi("Answering for it until someone takes it: head nurse {name}", name="Hoàng Thị Yến") in page
+    assert client.post(f"/staff/{nurse}/cases/{boundary_case}/view").status_code == 303
+    assert vi("Hand back") in client.get(f"/staff/{nurse}/cases/{boundary_case}").text
+    assert client.post(f"/staff/{nurse}/cases/{boundary_case}/hand-back").status_code == 303
+    page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
+    assert vi("Hand back") not in page and "/take\"" in page
+
+
+def test_head_nurse_assign_form_shows_open_counts(client, staff_id, boundary_case):
+    page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases/{boundary_case}").text
+    assert "data-open=" in page and vi("{n} open", n=0) in page
+
+
+def test_the_doctor_on_duty_sees_take_over_and_the_banner(client, db, staff_id):
+    doctor = staff_id("Vũ Minh Hải")
+    case_id = [r for r in _free_urgent(db) if r["waiting"] >= duty.rules(db)["Urgent"]["doctor_after_min"]][0]["case_id"]
+    page = client.get(f"/staff/{doctor}/cases").text
+    assert "data-takeover" in page and 'data-interrupt="' in page and "/static/staff-urgent.js" in page
+    page = client.get(f"/staff/{doctor}/cases/{case_id}").text
+    assert vi("Take over this case") in page
+    assert client.post(f"/staff/{doctor}/cases/{case_id}/take-over").status_code == 303
+    assert case_row(db, case_id)["status"] == "Escalated to doctor"
+
+
+def test_measures_show_time_to_take(client, staff_id):
+    page = client.get(f"/staff/{staff_id('Trần Thị B')}/metrics").text
+    assert vi("All cases: taken by a nurse") in page and 'data-taken-level="Urgent"' in page

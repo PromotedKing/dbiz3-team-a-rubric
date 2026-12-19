@@ -54,21 +54,28 @@
   </p>
   {% endif %}
   {#- BR-014 / BR-015 (D-125, proposed): one nurse answers for one case; the head nurse assigns it -#}
-  <p class="caption owner" data-owner="{{ case.claimed_by or '' }}">{% if owner %}{{ _("Taken by: {name}", name=owner | display_name) }} · {{ case.claimed_at | show_time }}{% else %}{{ _("Nobody has taken this case yet") }}{% endif %}</p>
+  <p class="caption owner" data-owner="{{ case.claimed_by or '' }}">{% if owner %}{{ _("Taken by: {name}", name=owner | display_name) }} · {{ case.claimed_at | show_time }}{% elif left_by %}{{ _("Free: {name} has ended her shift", name=left_by | display_name) }}{% else %}{{ _("Nobody has taken this case yet") }}{% endif %}
+  {#- BR-018 (D-131, proposed): someone answers for every open case -#}
+  {%- if accountable and accountable.why in ("head_nurse", "doctor_on_duty") %} · <span data-accountable="{{ accountable.why }}">{{ _("Answering for it until someone takes it: head nurse {name}", name=accountable.name | display_name) if accountable.why == "head_nurse" else _("Answering for it until someone takes it: Dr. {name} (on duty)", name=accountable.name | display_name) }}</span>{% endif %}
+  {%- if her_nurse and not owner %} · <span data-her-nurse>{{ _("Her nurse today: {name}", name=her_nurse | display_name) }}</span>{% endif %}</p>
   {% if blocked == "off_shift" %}<p class="caption routing warn" data-blocked="off_shift">{{ _("You are not on shift: you can only view this case.") }}</p>
   {% elif blocked == "taken" %}<p class="caption routing warn" data-blocked="taken">{{ _("Another nurse answers for this case: you can only view it.") }}</p>{% endif %}
   {% if nurses and case.status != "Resolved" %}
+  {#- FR-036 (D-130, D-132 proposed): the head nurse sees each nurse's open cases and who already follows this mother -#}
   <form class="inline assign" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/assign" data-assign>
-    <label class="inline-label">{{ _("Assign to") }} <select name="nurse_id">{% for n in nurses %}<option value="{{ n.staff_id }}"{% if n.staff_id == case.claimed_by %} selected{% endif %}>{{ n.full_name | display_name }}</option>{% endfor %}</select></label>
+    <label class="inline-label">{{ _("Assign to") }} <select name="nurse_id">{% for n in nurses %}<option value="{{ n.staff_id }}" data-open="{{ n.total }}"{% if n.staff_id == case.claimed_by %} selected{% endif %}>{{ n.full_name | display_name }} · {{ _("{n} open", n=n.total) }}{% if n.urgent %} ({{ _("{n} urgent", n=n.urgent) }}){% endif %}{% if n.her_nurse %} · {{ _("follows this mother") }}{% endif %}</option>{% endfor %}</select></label>
     <button class="btn sm outline">{{ _("Assign") }}</button>
   </form>
   {% endif %}
   <div class="actions case-actions">
     {% if "view" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/view"><button class="btn sm" data-take>{{ _("Take case") }}</button></form>{% endif %}
+    {% if "take" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take"><button class="btn sm" data-take>{{ _("Take case") }}</button></form>{% endif %}
+    {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over"><button class="btn sm" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
     {% if "escalate" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/escalate"><button class="btn sm">{{ _("Escalate to doctor") }}</button></form>{% endif %}
     {% if "close" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/close"><button class="btn sm outline">{{ _("Close case") }}</button></form>
     {#- S-064 #17 (BR-012, D-98): must-escalate → "Close case" disabled with its reason -#}
     {% elif nurse and must_escalate and case.status in ("Not viewed", "Viewed") %}<button class="btn sm" disabled data-close-disabled title="{{ _('This case must be escalated to a doctor') }}">{{ _("Close case") }}</button>{% endif %}
+    {% if "hand_back" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/hand-back"><button class="btn sm outline" data-hand-back>{{ _("Hand back") }}</button></form>{% endif %}
   </div>
   {#- BR-012 (D-98, proposed): the nurse sees why "Close case" is disabled, so she escalates instead -#}
   {% if must_escalate and nurse and case.status != "Escalated to doctor" and case.status != "Resolved" %}
