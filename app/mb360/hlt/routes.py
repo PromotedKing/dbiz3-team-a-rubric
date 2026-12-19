@@ -28,9 +28,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return TEMPLATES.TemplateResponse(request, name, ctx, status_code=status)
 
     @app.get("/m/{user_id}/health", response_class=HTMLResponse)
-    def health(request: Request, user_id: str, refreshed: int = 0, saved: int = 0):
-        return page(request, "health.html", user=mother(user_id), d=dashboard.load(conn, user_id, clock.now()),
-                    refreshed=refreshed, saved=saved)
+    def health(request: Request, user_id: str, refreshed: int = 0):
+        return page(request, "health.html", user=mother(user_id), d=dashboard.load(conn, user_id, clock.now()), refreshed=refreshed)
 
     @app.get("/m/{user_id}/history", response_class=HTMLResponse)
     def metric_history(request: Request, user_id: str, metric: str = "", context: str = "",
@@ -51,11 +50,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def form_page(request: Request, user, form: dict, errors: dict, status: int = 200):
         return page(request, "self_tracked.html", status, user=user, form=form, errors=errors)
 
-    @app.get("/m/{user_id}/self-tracked", response_class=HTMLResponse)
-    def self_tracked_form(request: Request, user_id: str):
-        now = clock.now().strftime(self_tracked.FORM_TIME)   # "Measured at" prefilled with now (S-024 #6)
-        form = {"weight_at": now, "temperature_at": now, "heart_rate_at": now}
-        return form_page(request, mother(user_id), form, {})
+    @app.get("/m/{user_id}/self-tracked")
+    def self_tracked_form(user_id: str):
+        """D-136 (proposed): light metrics are entered in the diary now; old links land there."""
+        mother(user_id)
+        return RedirectResponse(f"/m/{user_id}/diary/new", status_code=303)
 
     @app.post("/m/{user_id}/self-tracked", response_class=HTMLResponse)
     async def self_tracked_save(request: Request, user_id: str):
@@ -65,4 +64,4 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             self_tracked.save(conn, user_id, form, clock.now())
         except self_tracked.EntryError as e:
             return form_page(request, user, form, e.errors, 422)
-        return RedirectResponse(f"/m/{user_id}/health?saved=1", status_code=303)
+        return RedirectResponse(f"/m/{user_id}/diary/saved", status_code=303)

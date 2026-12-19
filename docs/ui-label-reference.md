@@ -1181,6 +1181,32 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI part 2 19/12 (proposed D-134) | Your question is waiting for a nurse. You will get a notification when a nurse replies. | Câu hỏi của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
 | Case flow UI part 2 19/12 (proposed D-134) | If you feel worse while you wait, do not wait for a reply. | Nếu bạn thấy mệt hơn trong lúc chờ, đừng đợi trả lời. |
 | Case flow UI part 2 19/12 (proposed D-134) | Case closed | Đã đóng ca |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Usual range | Trong khoảng thường gặp |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Keep an eye on this | Mẹ cần để ý |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Back to my diary | Về nhật ký |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | + Diary and today's metrics | + Nhật ký và chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Not sent yet | Mẹ chưa gửi lần nào |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to. | Ngoài ngưỡng: báo cáo của mẹ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ đã dặn. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Send a new value | Gửi chỉ số mới |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Weight, temperature, heart rate and sleep | Cân nặng, nhiệt độ, nhịp tim và giấc ngủ |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | You now note these with your diary, day by day. | Giờ mẹ ghi các chỉ số này cùng nhật ký, theo từng ngày. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Write today's diary | Viết nhật ký hôm nay |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Call emergency 115 | Gọi cấp cứu 115 |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | You reported {what}. Clinical staff have your report. | Mẹ đã báo {what}. Nhân viên y tế đã nhận báo cáo của mẹ. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Sent to clinical staff | Đã gửi nhân viên y tế |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Mother & Baby 360 is part of your TCI app | Mẹ & Bé 360 nằm ngay trong app TCI của mẹ |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again. | Kết quả mỗi lần khám ở Thu Cúc tự về đây: huyết áp, tim thai, ảnh siêu âm. Mẹ không cần nhập lại. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Never miss a check-up | Không lỡ lần khám nào |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap. | App nhắc mẹ các lần khám định kỳ theo tuần thai và các lần bác sĩ hẹn. Đặt lịch chỉ với một chạm. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Your diary and your metrics | Nhật ký và chỉ số của mẹ |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | When something feels wrong | Khi mẹ thấy bất thường |
+| Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
 
 ## Proposed S-106 labels
 

@@ -15,20 +15,15 @@
 {% endblock %}
 {% block overlay %}
 <div class="ovl"></div>
-<div class="sheet" role="alertdialog" aria-labelledby="alert-title" style="gap:14px">
+<div class="sheet{% if alarm %} sheet-emergency{% endif %}" role="alertdialog" aria-labelledby="alert-title" style="gap:14px">
   <div class="grab"></div>
+  {#- D-123 (QA BUG-08) and D-137 level 3 (proposed): a severe-range value (THRESHOLD_RULE "Severe check") or an alarm
+      symptom fills the sheet in red, the 115 call first; the label stays "Above threshold" -#}
+  {% if alarm %}{{ bits.emergency(none) }}{% endif %}
   <div style="display:flex;gap:12px;align-items:center">
     <div style="width:48px;height:48px;border-radius:24px;background:#FEEDE1;display:flex;align-items:center;justify-content:center;flex:none">{{ icon.warn(24) }}</div>
     <h2 id="alert-title" class="t-title">{{ _("Metric alert") }}</h2>
   </div>
-  {#- D-123 (proposed, QA BUG-08): a severe-range value (THRESHOLD_RULE "Severe check") or an alarm symptom gets the
-      danger card of D-122 first; the label stays "Above threshold" -#}
-  {% if alarm %}<div class="card danger" data-alarm-card>
-    <span class="tag al" style="align-self:flex-start">{{ icon.warn(14, "currentColor") }}{{ _("Signs that need medical attention") }}</span>
-    <p class="t-body b">{{ _("You need to be checked right away") }}</p>
-    <p class="t-body">{{ _("This needs a medical assessment. Please do not wait.") }}</p>
-    {{ bits.hotline(_("Call the emergency hotline")) }}
-  </div>{% endif %}
   <div class="card bd bl8" style="padding:12px 14px">
     <div class="sec"><p class="t-body b">{{ hmr.metric | t }}: {{ hmr.value | t_known }}{% if hmr.unit %} {{ hmr.unit }}{% endif %}</p><span class="tag al">{{ _("Above threshold") }}</span></div>
     <p class="t-cap">{{ _("Measured") }} {{ hmr.measured_at | show_time }} · {{ card | t }}{% set real = symptoms | reject("eq", "No symptoms") | list %}{% if real %} · {{ _("With:") }} {{ real | map("symptom_label") | map("t") | join(", ") }}{% endif %}</p>

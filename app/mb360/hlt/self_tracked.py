@@ -66,10 +66,16 @@ def validate(form: dict, now: datetime, ranges: dict | None = None, earliest: da
     return errors, rows
 
 
-def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> int:
+def check(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> tuple[dict, list]:
+    """Errors and rows without writing: the diary form checks its metrics before it saves anything (D-136, proposed)."""
     edd = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()
     earliest = datetime.combine(date.fromisoformat(edd[0]) - timedelta(days=280), datetime.min.time()) if edd else None
-    errors, rows = validate(form, now, thresholds.valid_ranges(conn), earliest)
+    return validate(form, now, thresholds.valid_ranges(conn), earliest)
+
+
+def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> int:
+    edd = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()
+    errors, rows = check(conn, user_id, form, now)
     if errors:
         raise EntryError(errors)
     week = gestational_week(date.fromisoformat(edd[0]), now.date()) if edd else None

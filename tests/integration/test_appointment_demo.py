@@ -25,11 +25,9 @@ def test_accounts_open_home_with_tomorrow_card_and_no_appointment_case(demo, db)
     assert accounts.status_code == 200
     expected = {'tci-000123', 'tci-000126', 'tci-000128', 'tci-000133', 'tci-000200'}
     assert {r[0] for r in db.execute('SELECT tci_account_ref FROM USER_ACCOUNT')} == expected
-    assert all(ref in accounts.text for ref in expected)
-    for suffix in (124, 125, 127, 129, 130, 131, 132, 134):
-        assert f'tci-{suffix:06d}' not in accounts.text
+    shown = {'tci-000133', 'tci-000200'}           # D-135 (proposed): the other seed mothers are hidden from the demo list
+    assert all((ref in accounts.text) == (ref in shown) for ref in expected)
     for user, ref in ((mother, 'tci-000133'), (empty, 'tci-000126')):
-        assert ref in accounts.text
         identity = dict(db.execute('SELECT * FROM USER_ACCOUNT WHERE user_id=?', (user,)).fetchone())
         opened = client.post('/tci/open', data={k: v for k, v in identity.items() if v is not None})
         assert opened.status_code == 303 and opened.headers['location'] == f'/m/{user}/home'

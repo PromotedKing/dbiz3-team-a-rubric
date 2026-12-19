@@ -17,6 +17,8 @@
   var LAST = "mb360-last", LASTY = "mb360-last-y";
   var same = store(LAST) === location.pathname;
   (function record() {
+    /* A TCI host screen (booking, its appointment list) ends the sub-app's walk: "←" in Mẹ & Bé never leads back into TCI */
+    if (location.pathname.indexOf("/m/") !== 0) { stack([]); return; }
     var s = document.querySelector("[data-tabbar]") ? [] : stack();
     if (store(SENT)) { s.pop(); store(SENT, ""); }
     for (var i = 0; i < s.length; i++) if (pathOf(s[i]) === location.pathname) { s = s.slice(0, i); break; }

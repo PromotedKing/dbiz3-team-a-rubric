@@ -93,3 +93,7 @@ Not drawn yet. Until the image exists, this element inventory is the reference.
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-138 — four pages (19/12/2026)
+
+spec-ACC BR-008. One page per service: (1) "Mother & Baby 360 is part of your TCI app"; (2) "Never miss a check-up"; (3) "Your diary and your metrics"; (4) "When something feels wrong" (red illustration mark). Counter "n / 4"; Skip, Next and Get started unchanged. Texts in `docs/ui-label-reference.md`.

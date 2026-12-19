@@ -2,6 +2,14 @@
 {% import "_icons.html" as icon %}
 {#- The hotline number is pending from the hospital (BOT Q8): the button stays, no dialler opens on an invented number. -#}
 {% macro hotline(label, cls="btn acc full") %}<a class="{{ cls }}" href="#" data-hotline-pending="{{ _('The hospital will confirm this number before launch: {hotline}.', hotline='1900 xxxx') }}">{{ icon.phone() }}{{ label }}</a>{% endmacro %}
+{#- D-137 level 3 (proposed): the most urgent state fills the screen in red; the 115 call comes before anything else -#}
+{% macro emergency(text, attrs="data-alarm-card") %}<section class="emergency" aria-live="assertive" data-emergency {{ attrs | safe }}>
+  <p class="t-cap em-tag">{{ icon.warn(16, "currentColor") }}{{ _("Signs that need medical attention") }}</p>
+  <p class="em-title">{{ _("You need to be checked right away") }}</p>
+  <p class="t-body">{{ text or _("This needs a medical assessment. Please do not wait.") }}</p>
+  <a class="btn em-call full" href="tel:115">{{ icon.phone() }}{{ _("Call emergency 115") }}</a>
+  {{ hotline(_("Call the emergency hotline"), "btn em-hot full") }}
+</section>{% endmacro %}
 {% macro logo() %}<div class="logo"><img src="/static/icon.svg" alt="" width="40" height="40"></div>{% endmacro %}
 {% macro toast(text) %}<div class="toast" role="status">{{ icon.ok(20, "#48D07C") }}<p class="t-body" style="color:#fff;flex:1">{{ text }}</p></div>{% endmacro %}
 {% macro label_tag(l) %}<span class="tag {{ 'al' if l in ('Above threshold', 'Below threshold') else 'ok' if l == 'Normal' else 'un' }}">{{ l | t }}</span>{% endmacro %}

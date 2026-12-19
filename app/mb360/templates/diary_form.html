@@ -17,8 +17,26 @@
     </div>
     <div class="fld">
       <label for="text">{{ _("Content") }}</label>
-      <textarea id="text" class="inp" style="height:180px" name="text" placeholder="{{ _('When the baby kicked, something tasty, or a note for your baby…') }}">{{ form.get('text', '') }}</textarea>{{ err("text") }}
+      <textarea id="text" class="inp" style="height:140px" name="text" placeholder="{{ _('When the baby kicked, something tasty, or a note for your baby…') }}">{{ form.get('text', '') }}</textarea>{{ err("text") }}
     </div>
+    {#- D-136 (proposed): today's light metrics live in the diary; blood pressure, glucose and urine protein stay in "Report metric" -#}
+    <fieldset class="fld diary-metrics" data-diary-metrics>
+      <legend class="lbl">{{ _("Today's metrics") }} <span class="opt">{{ _("(optional)") }}</span></legend>
+      <p class="t-cap">{{ _("Fill in what you measured today. Blood pressure and blood glucose go through \"Report metric\" so a nurse sees them.") }}</p>
+      {{ err("form") }}
+      <div class="grid2">
+      {% for key, label, unit in [("weight", "Weight", "kg"), ("temperature", "Temperature", "°C"), ("heart_rate", "Heart rate", "bpm")] %}
+        <div class="fld"><label class="t-cap" for="{{ key }}">{{ _(label) }}</label>
+          <div class="unit"><input class="inp{% if errors.get(key) %} er{% endif %}" id="{{ key }}" name="{{ key }}" inputmode="decimal" value="{{ form.get(key, '') }}"><span>{{ unit }}</span></div>
+          {{ err(key) }}{{ err(key ~ "_at") }}</div>
+      {% endfor %}
+      </div>
+      <div class="grid2">
+        <div class="fld"><label class="t-cap" for="bedtime">{{ _("Bedtime") }}</label><input class="inp" id="bedtime" type="datetime-local" name="bedtime" value="{{ form.get('bedtime', '') }}" data-short></div>
+        <div class="fld"><label class="t-cap" for="wakeup">{{ _("Wake-up time") }}</label><input class="inp" id="wakeup" type="datetime-local" name="wakeup" value="{{ form.get('wakeup', '') }}" data-short></div>
+      </div>
+      {{ err("bedtime") }}{{ err("wakeup") }}
+    </fieldset>
     <div class="fld">
       <p class="lbl">{{ _("Photos") }} <span class="opt">{{ _("(optional)") }}</span></p>
       <div class="ph-row" data-photo-list>

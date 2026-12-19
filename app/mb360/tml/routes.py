@@ -10,8 +10,10 @@ from fastapi.templating import Jinja2Templates
 
 from .. import ui
 from .. import clock
+from ..hlt import dashboard, self_tracked
 from . import diary, journey, weeks
 
+DIARY_METRICS = ("weight", "temperature", "heart_rate", "bedtime", "wakeup")   # D-136: HLT Group 1, entered with the diary
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
 
@@ -74,14 +76,39 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/m/{user_id}/diary", response_class=HTMLResponse)
     async def diary_save(request: Request, user_id: str):
+        """D-136 (proposed): the diary also takes today's light metrics (HLT Group 1); either part may be left empty, not both."""
         user = mother(user_id)
         form = await request.form()
-        photos = [(f.filename, await f.read()) for f in form.getlist("photos") if hasattr(f, "read")]
+        photos = [(f.filename, data) for f in form.getlist("photos") if hasattr(f, "read") and (data := await f.read())]
+        text, mood, now = form.get("text") or "", form.get("mood") or None, clock.now()
+        metrics = {k: (form.get(k) or "").strip() for k in DIARY_METRICS}
+        has_metrics = any(metrics.values())
+        write_entry = bool(text.strip() or photos or mood) or not has_metrics
+        stamp = now.strftime(self_tracked.FORM_TIME)        # measured now: the diary has no time fields
+        metric_form = {**metrics, **{f"{k}_at": stamp for k in ("weight", "temperature", "heart_rate")}}
+        errors = diary.validate(text, mood, photos) if write_entry else {}
+        if has_metrics:
+            errors.update(self_tracked.check(conn, user_id, metric_form, now)[0])
+        if errors:
+            return form_page(request, user, {"text": text, "mood": mood or "", **metrics}, errors, 422)
         try:
-            diary.save(conn, user_id, form.get("text") or "", form.get("mood") or None, photos, clock.now())
-        except diary.DiaryError as e:
-            return form_page(request, user, {"text": form.get("text") or "", "mood": form.get("mood") or ""}, e.errors, 422)
+            if has_metrics:
+                self_tracked.save(conn, user_id, metric_form, now)
+                weeks.clear(user_id)
+            if write_entry:
+                diary.save(conn, user_id, text, mood, photos, now)
+        except (diary.DiaryError, self_tracked.EntryError) as e:
+            return form_page(request, user, {"text": text, "mood": mood or "", **metrics}, e.errors, 422)
+        if has_metrics:
+            return RedirectResponse(f"/m/{user_id}/diary/saved", status_code=303)
         return RedirectResponse(f"/m/{user_id}/timeline?saved=1", status_code=303)
+
+    @app.get("/m/{user_id}/diary/saved", response_class=HTMLResponse)
+    def diary_saved(request: Request, user_id: str):
+        """D-136, D-137 level 1 (proposed): what she entered today and what comes next, so a value never ends on a blank page."""
+        user, now = mother(user_id), clock.now()
+        today = [r for r in dashboard.load(conn, user_id, now)["self_tracked"] if r["at"][:10] == now.date().isoformat()]
+        return page(request, "diary_saved.html", user=user, rows=today)
 
     @app.get("/m/{user_id}/journey", response_class=HTMLResponse)
     def journey_page(request: Request, user_id: str, stage: str = ""):

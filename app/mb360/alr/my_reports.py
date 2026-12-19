@@ -35,3 +35,23 @@ def list_rows(conn: sqlite3.Connection, user_id: str, status: str | None = None,
         rows = [r for r in rows if r["title"] == type_]
     rows.sort(key=lambda r: r["sent_at"], reverse=True)   # newest first (S-029 §4; §10 Q17)
     return rows
+
+
+def open_alert(conn: sqlite3.Connection, user_id: str) -> dict | None:
+    """D-137 (proposed, lecturer review 09/12): her newest open report that is outside the threshold (level 2) or in the
+    severe range / with an alarm symptom (level 3), pinned on Home until the case is resolved. Labels come from THRESHOLD_RULE."""
+    from ..cli.dashboard import ALARM_SYMPTOMS          # PRD M3 alarm list (D-73, D-123)
+    for r in conn.execute(
+        """SELECT r.report_id, r.metric, h.value, h.unit, h.glucose_context, c.status FROM METRIC_REPORT r
+           JOIN CARE_CASE c ON c.metric_report_id = r.report_id
+           LEFT JOIN HEALTH_METRIC_RECORD h ON h.record_id = r.health_metric_record_id
+           WHERE r.user_id = ? AND c.status <> 'Resolved' ORDER BY r.submitted_at DESC""", (user_id,)):
+        syms = {x[0] for x in conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ?", (r["report_id"],))}
+        measured = r["value"] is not None
+        flagged = measured and thresholds.evaluate(conn, r["metric"], r["value"], r["glucose_context"]) in thresholds.FLAGGED
+        urgent = bool(ALARM_SYMPTOMS & syms) or (measured and thresholds.severe(conn, r["metric"], r["value"], r["glucose_context"]))
+        if flagged or urgent:
+            return {"report_id": r["report_id"], "metric": r["metric"], "status": r["status"], "level": 3 if urgent else 2,
+                    "value": (f"{r['value']} {r['unit']}" if r["unit"] else r["value"]) if measured else None,
+                    "symptoms": sorted(SYMPTOM_LABELS.get(x, x) for x in syms)}
+    return None
