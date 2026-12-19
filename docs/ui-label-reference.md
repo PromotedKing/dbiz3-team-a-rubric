@@ -1221,6 +1221,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | UI/UX redesign 19/12 (proposed D-144) | Your queue | Hàng đợi của bạn |
 | UI/UX redesign 19/12 (proposed D-144) | Suggested: {name} | Gợi ý: {name} |
 | UI/UX redesign 19/12 (proposed D-144) | Assign to {name} | Phân công cho {name} |
+| UI/UX redesign 19/12 (proposed D-144) | Last readings | Các lần đo gần nhất |
+| UI/UX redesign 19/12 (proposed D-144) | No template | Không dùng mẫu |
+| UI/UX redesign 19/12 (proposed D-144) | Pick a template | Chọn mẫu hướng dẫn |
 
 ## Proposed S-106 labels
 

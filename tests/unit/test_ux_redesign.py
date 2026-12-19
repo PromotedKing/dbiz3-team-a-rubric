@@ -48,3 +48,20 @@ def test_a_case_another_nurse_holds_is_still_marked_in_the_side_queue(client, st
     client.post(f"/staff/{head}/cases/{boundary_case}/take")             # another nurse holds it: not in "mine"
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
     assert f'data-side-case="{boundary_case}"' in page
+
+
+def test_the_case_page_puts_the_actions_under_its_head_and_the_value_large(client, staff_id, boundary_case):
+    page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}").text
+    head_end = page.index("</header>", page.index("data-sticky-head"))
+    assert head_end < page.index("case-actbar") < page.index('id="case-actions"') < page.index("case-report")
+    if "data-case-value" in page:                                          # a metric report: value against its threshold
+        assert 'class="big"' in page
+
+
+def test_guidance_templates_are_chips_and_no_template_is_the_default(client, staff_id, boundary_case):
+    page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}").text
+    if "data-template-chips" not in page:
+        return                                                             # no guidance form for this case at this time
+    chips = page[page.index("data-template-chips"):page.index("</fieldset>", page.index("data-template-chips"))]
+    assert 'name="template_id" value="" checked' in chips and vi("No template") in chips
+    assert chips.count('type="radio" name="template_id"') >= 2

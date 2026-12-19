@@ -847,3 +847,125 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 /* Assign: the suggested nurse in one tap (BR-022, FR-036); the list stays for another choice (BR-015) */
 .assign-suggest { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 6px; padding: 8px 10px; border-radius: 10px; background: #E9F7EF; }
 .assign-suggest .caption { color: #06402A; font-weight: 600; }
+
+/* ---------- D-144 (proposed): the look of the Figma file, frames W1 – W3 ---------- */
+:root { --color-primary: #00803F; --color-primary-pressed: #006B34; --color-primary-soft: #E9F7EF; --color-bg: #F3F5F4;
+  --color-text-primary: #17201B; --color-text-secondary: #55625B; --color-border: #E2E7E4; }
+body.staff { background: #F3F5F4; color: #17201B; }
+body.staff .card { border-color: #E2E7E4; border-radius: 12px; box-shadow: none; }
+body.staff .btn, body.staff button.btn { border-radius: 10px; }
+body.staff .btn.sm { height: 36px; border-radius: 8px; font-weight: 600; }
+/* header: one height on every page */
+body.staff .staff-top { height: 60px; }
+body.staff .staff-top .tci-name { font-weight: 700; color: #006B34; }
+body.staff .staff-top .avatar { background: #00803F; }
+/* menu: a rail on the left from 1100 px (W1), tabs on top below that */
+.staff-nav .ni { display: none; }
+@media (min-width: 1100px) {
+  body.staff { padding-left: 88px; }
+  body.staff .staff-top { margin-left: -88px; }
+  body.staff .staff-nav { position: fixed; left: 0; top: 60px; bottom: 0; width: 88px; z-index: 9; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; padding: 12px 0 !important; overflow-y: auto; border-bottom: 0; border-right: 1px solid #E2E7E4; background: #fff; }
+  body.staff .staff-nav a { width: 76px; padding: 10px 4px !important; border: 0; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; font-size: 13px !important; line-height: 16px; font-weight: 600; white-space: normal; text-align: center; color: #55625B; }
+  body.staff .staff-nav a:hover { background: #F3F5F4; }
+  body.staff .staff-nav a.on { background: #E9F7EF; color: #006B34; border: 0; }
+  body.staff .staff-nav .ni { display: block; line-height: 0; }
+  body.staff main { padding-top: 24px; }
+}
+body.staff:not(.overview-page) main { max-width: 1360px; }
+/* banner for urgent cases nobody took (W1): a red bar, one pill per mother, a white button */
+body.staff .urgent-banner.level-urgent { background: #B3261E; border-color: #B3261E; color: #fff; border-radius: 12px; }
+body.staff .urgent-banner.level-urgent .ub-text, body.staff .urgent-banner.level-urgent .ub-text * { color: #fff; }
+body.staff .urgent-banner.level-urgent ul { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+body.staff .urgent-banner.level-urgent li { background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 12px; }
+body.staff .urgent-banner.level-urgent .link { color: #fff; text-decoration: none; font-weight: 600; }
+body.staff .urgent-banner.level-urgent .due, body.staff .urgent-banner.level-urgent .due.late { color: #FFE1DD; background: none; }
+body.staff .urgent-banner.level-urgent .btn { background: #fff; color: #B3261E; border-color: #fff; }
+body.staff .urgent-banner.level-high { border-width: 1px; border-radius: 12px; }
+
+/* the queue (W1): each case is a card — who and how urgent, what she sent, where it stands; waiting time and the
+   next step on the right; a strip by level. The table stays underneath for screen readers and the tests. */
+body.cases-page .table-wrap { background: none; border: 0; box-shadow: none; padding: 0 !important; }
+body.cases-page .table-wrap table, body.cases-page .table-wrap tbody { display: block; }
+body.cases-page .table-wrap tr:first-child:not([class]) { display: none; }
+body.cases-page .table-wrap tr[class] { display: grid; position: relative; margin: 0 0 10px; padding: 12px 16px 12px 20px; gap: 6px 16px;
+  background: #fff; border: 1px solid #E2E7E4; border-radius: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) 150px; }
+body.cases-page .table-wrap tr[class]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 12px 0 0 12px; background: #DDE3E0; }
+body.cases-page .table-wrap tr.lv-urgent { background: #FFFAF9; }
+body.cases-page .table-wrap tr.lv-urgent::before { background: #B3261E; }
+body.cases-page .table-wrap tr.lv-high::before { background: #E8891C; }
+body.cases-page .table-wrap tr.s-done { background: #fff; opacity: .8; }
+body.cases-page .table-wrap tr.s-done::before { background: #CFD6DD; }
+body.cases-page .table-wrap tr[class] td { display: block; padding: 0; border: 0; box-shadow: none !important; min-width: 0; }
+body.cases-page .table-wrap tr[class] td .tag { margin-top: 0; }
+body.cases-page table.role-nurse tr[class] { grid-template-areas: "mother mother mother wait" "source content content wait" "value status owner link"; }
+body.cases-page table.role-doctor tr[class] { grid-template-areas: "mother mother mother resp" "source content content resp" "value status . link"; }
+body.cases-page tr[class] td:nth-child(1) { grid-area: mother; }
+body.cases-page tr[class] td:nth-child(2) { grid-area: source; color: #55625B; }
+body.cases-page tr[class] td:nth-child(3) { grid-area: content; }
+body.cases-page tr[class] td:nth-child(4) { grid-area: value; }
+body.cases-page table.role-nurse tr[class] td:nth-child(5) { grid-area: wait; text-align: right; font-weight: 700; font-size: 14px; }
+body.cases-page table.role-nurse tr[class] td:nth-child(6) { grid-area: owner; }
+body.cases-page table.role-nurse tr[class] td:nth-child(7) { grid-area: status; }
+body.cases-page table.role-nurse tr[class] td:nth-child(8) { grid-area: link; text-align: right; }
+body.cases-page table.role-doctor tr[class] td:nth-child(5) { grid-area: resp; text-align: right; font-size: 13px; }
+body.cases-page table.role-doctor tr[class] td:nth-child(6) { grid-area: status; }
+body.cases-page table.role-doctor tr[class] td:nth-child(7) { grid-area: link; text-align: right; }
+body.cases-page tr[class] td.mother-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+body.cases-page tr[class] td.mother-cell strong { font-size: 15px; }
+body.cases-page tr[class] td.mother-cell .sub { display: inline-flex; margin: 0; }
+body.cases-page tr[class] td.mother-cell form { position: absolute; right: 16px; top: 52px; }
+body.cases-page tr[class] td.content-cell .sub { display: inline; margin-left: 8px; }
+body.cases-page tr[class] td [data-overdue], body.cases-page tr[class] td .due { font-size: 13px; }
+body.cases-page tr[class] td:last-child .link { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid #CFD7D2;
+  border-radius: 8px; background: #fff; color: #17201B; font-weight: 600; text-decoration: none; }
+body.cases-page tr[class]:hover { border-color: #A9D3B9; }
+@media (max-width: 760px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mother wait" "source source" "content content" "value value" "status owner" "link link"; }
+  body.cases-page table.role-doctor tr[class] { grid-template-areas: "mother mother" "source source" "content content" "value value" "resp resp" "status link"; }
+  body.cases-page tr[class] td.mother-cell form { position: static; }
+  body.cases-page table.role-doctor tr[class] td:nth-child(5) { text-align: left; }
+}
+
+/* the case page (W1, W2): avatar and head, the actions right under it, the value large against its threshold */
+.case-head .case-av { width: 44px; height: 44px; font-size: 15px; background: #E3EEE8; color: #006B34; flex: none; }
+.case-head { background: rgba(255,255,255,.97); border-radius: 0 0 12px 12px; }
+.case-actbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; margin: 0 0 16px !important; }
+.case-actbar #case-actions { order: -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin: 0; }
+.case-actbar #case-actions .btn.sm { height: 40px; padding: 0 16px; font-size: 14px; }
+.case-actbar .caption { margin: 0; }
+.case-actbar form.assign { order: 0; }
+.case-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 4px; }
+.case-value .big { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -.02em; }
+.case-value.out .big { color: #B3261E; }
+.case-value .unit { font-size: 14px; color: #55625B; font-weight: 600; }
+.case-value .thr { flex-basis: 100%; }
+.spark { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin: 10px 0 4px; }
+.spark i { flex: 1; min-height: 4px; background: #D7E4DC; border-radius: 4px 4px 0 0; }
+.spark i.now { background: #00803F; }
+.case-value.out ~ .spark i.now { background: #B3261E; }
+.tpl-chips { border: 0; padding: 0; margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tpl-chips legend { padding: 0; margin-bottom: 6px; }
+.tpl-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border: 1px solid #CFD7D2; border-radius: 999px;
+  background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tpl-chip input { margin: 0; accent-color: #00803F; }
+.tpl-chip:has(input:checked) { background: #E9F7EF; border-color: #A9D3B9; color: #006B34; }
+.tpl-chip:focus-within { outline: 2px solid #2FB36B; outline-offset: 2px; }
+
+/* assign (W3): each case a card, the suggestion first, the nurses on shift with their load */
+.assign-page .assign-row { padding: 14px 16px; margin: 0 0 10px; border: 1px solid #E2E7E4; border-radius: 12px; background: #fff; }
+.assign-page .assign-row form.assign { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.assign-page .load-bar { height: 8px; border-radius: 999px; overflow: hidden; background: #EEF1EF; display: flex; }
+body.cases-page table.role-nurse tr[class] td:nth-child(6):not(:empty) { justify-self: start; align-self: center; padding: 3px 10px; border-radius: 999px;
+  background: #E9F7EF; color: #006B34; font-size: 13px; font-weight: 600; }
+body.cases-page table.role-nurse tr[class] td:nth-child(6):has(.caption) { background: #F1F2F2; }
+/* phone: the header wraps onto two lines instead of cutting off the sound and language buttons */
+@media (max-width: 760px) {
+  body.staff .staff-top { height: auto; min-height: 56px; flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
+  body.staff .staff-top .who { flex: 1 1 auto; min-width: 0; }
+  body.staff .staff-top .sound-toggle { order: 5; flex: 1 1 auto; }
+  body.staff .staff-top .language-switch { order: 6; }
+}

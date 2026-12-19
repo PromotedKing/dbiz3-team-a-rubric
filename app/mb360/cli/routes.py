@@ -1,4 +1,5 @@
 """Clinical web routes — specs/002-cli-core/contracts/http-routes.md (S-061, S-064)."""
+import re
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -100,6 +101,23 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             mine = next((r for r in rows if r["case_id"] == current), None) or queue.find(conn, current)
             top = ([mine] if mine else []) + top
         return top
+
+    def spark(history, record) -> list[dict]:
+        """D-144 (proposed): the last 7 readings of the case's metric as bars, the reported one marked (R3). Look only:
+        the first number of each value (systolic for blood pressure); no threshold is computed here."""
+        rows = list(history)[-7:]
+        nums = []
+        for h in rows:
+            m = re.match(r"\s*(\d+(?:[.,]\d+)?)", str(h["value"] or ""))
+            nums.append(float(m.group(1).replace(",", ".")) if m else None)
+        known = [n for n in nums if n is not None]
+        if len(known) < 2:
+            return []
+        lo, hi = min(known), max(known)
+        return [{"value": h["value"], "unit": h["unit"], "at": h["measured_at"],
+                 "height": 0 if n is None else round(20 + 80 * (n - lo) / ((hi - lo) or 1)),
+                 "current": record is not None and h["measured_at"] == record["measured_at"] and h["value"] == record["value"]}
+                for h, n in zip(rows, nums)]
 
     def filters(source: str, start: str, end: str) -> dict:
         def day(text):
@@ -228,7 +246,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     level=(queue.find(conn, case_id) or {}).get("level"),                                        # D-141: level in the case head
                     covering=me["role"] == "Doctor" and case_row["assigned_doctor_id"] == staff_id   # S-064D 4B
                     and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
-                    side=side_queue(me, case_id),                                                                # D-144
+                    side=side_queue(me, case_id), spark=spark(data["history"], data["record"]),                     # D-144
                     badge=notices.count(conn, staff_id, me["role"]), **data)
 
     def in_care(staff_id: str, case_id: str):
