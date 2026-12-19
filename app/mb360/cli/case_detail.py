@@ -72,3 +72,24 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
             "alarm_symptoms": bool(ALARM_SYMPTOMS.intersection(raw_symptoms)), "other_cases": [r["case_id"] for r in other_cases],
             "history_metric": metric, "history": history, "threshold": threshold,
             "responses": responses, "visits": visits, "latest_visit": latest_visit, "latest_values": latest_values}
+
+
+def timeline(conn: sqlite3.Connection, case_id: str) -> list[dict]:
+    """D-134 (proposed): what happened to the case, oldest first — opened, viewed, taken, guidance sent, escalated, closed —
+    with who did it. Read from CARE_CASE, CASE_STATUS_HISTORY and STAFF_RESPONSE; nothing new is stored. Only the
+    current (or last) holder is known: an earlier holder who handed the case back is not kept."""
+    case = conn.execute("SELECT created_at, claimed_by, claimed_at FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
+    if case is None:
+        return []
+    events = [{"at": case["created_at"], "what": "Case opened", "who": None, "role": None}]
+    names = {r["staff_id"]: r["full_name"] for r in conn.execute("SELECT staff_id, full_name FROM STAFF")}
+    words = {"Viewed": "Viewed", "Escalated to doctor": "Escalated to doctor", "Resolved": "Case closed"}
+    for h in conn.execute("SELECT status, changed_at, changed_by, role FROM CASE_STATUS_HISTORY WHERE case_id = ?", (case_id,)):
+        if h["status"] in words:
+            events.append({"at": h["changed_at"], "what": words[h["status"]], "who": names.get(h["changed_by"]), "role": h["role"]})
+    if case["claimed_by"] and case["claimed_at"]:
+        events.append({"at": case["claimed_at"], "what": "Taken by a nurse", "who": names.get(case["claimed_by"]), "role": "Nurse"})
+    for r in conn.execute("SELECT sent_at, responder_id, responder_role FROM STAFF_RESPONSE WHERE case_id = ?", (case_id,)):
+        events.append({"at": r["sent_at"], "what": "Guidance sent", "who": names.get(r["responder_id"]), "role": r["responder_role"]})
+    order = {"Case opened": 0, "Viewed": 1, "Taken by a nurse": 2, "Guidance sent": 3, "Escalated to doctor": 4, "Case closed": 5}
+    return sorted(events, key=lambda e: (e["at"][:16], order[e["what"]]))

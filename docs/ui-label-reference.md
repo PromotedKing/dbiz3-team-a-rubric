@@ -1151,6 +1151,36 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI 19/12 (proposed D-133) | Case closed. | Đã đóng ca. |
 | Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã giao ca. |
 | Case flow UI 19/12 (proposed D-133) | Guidance sent to the mother. | Đã gửi hướng dẫn cho mẹ. |
+| Case flow UI part 2 19/12 (proposed D-134) | Mine and free | Của tôi và chưa ai nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Only mine | Chỉ ca của tôi |
+| Case flow UI part 2 19/12 (proposed D-134) | Nobody has taken | Chưa ai nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | My cases | Ca của tôi |
+| Case flow UI part 2 19/12 (proposed D-134) | Urgent, no nurse took it | Ca khẩn chưa y tá nào nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Take it | Nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Take over | Nhận thay |
+| Case flow UI part 2 19/12 (proposed D-134) | Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it. | Bác sĩ nhận ca này? Ca sẽ chuyển cho bạn ở trạng thái đã chuyển bác sĩ, y tá không cần nhận nữa. |
+| Case flow UI part 2 19/12 (proposed D-134) | Sound for urgent cases: on | Âm báo ca khẩn: Bật |
+| Case flow UI part 2 19/12 (proposed D-134) | Sound for urgent cases: off | Âm báo ca khẩn: Tắt |
+| Case flow UI part 2 19/12 (proposed D-134) | On shift until {time} | Đang trực đến {time} |
+| Case flow UI part 2 19/12 (proposed D-134) | Your shift ends at {time} and you still hold {n} cases: hand them back or ask the head nurse to reassign them. | Ca trực của bạn kết thúc lúc {time} và bạn còn giữ {n} ca: hãy trả ca hoặc nhờ điều dưỡng trưởng giao lại. |
+| Case flow UI part 2 19/12 (proposed D-134) | See my cases | Xem ca của tôi |
+| Case flow UI part 2 19/12 (proposed D-134) | Assign cases | Giao ca |
+| Case flow UI part 2 19/12 (proposed D-134) | Cases that need a nurse, late ones first. Each nurse on shift is shown with the cases she holds now. | Các ca cần y tá, ca trễ hạn lên trước. Mỗi y tá đang trực kèm các ca chị đang giữ. |
+| Case flow UI part 2 19/12 (proposed D-134) | Needs a nurse | Cần y tá nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | No nurse is on shift. | Không có y tá nào đang trực. |
+| Case flow UI part 2 19/12 (proposed D-134) | Every case has a nurse. | Mọi ca đều đã có y tá nhận. |
+| Case flow UI part 2 19/12 (proposed D-134) | Nurses on shift | Y tá đang trực |
+| Case flow UI part 2 19/12 (proposed D-134) | Head nurse | Điều dưỡng trưởng |
+| Case flow UI part 2 19/12 (proposed D-134) | Case history | Diễn biến ca |
+| Case flow UI part 2 19/12 (proposed D-134) | Case opened | Ca được tạo |
+| Case flow UI part 2 19/12 (proposed D-134) | Taken by a nurse | Y tá đã nhận |
+| Case flow UI part 2 19/12 (proposed D-134) | Guidance sent | Đã gửi hướng dẫn |
+| Case flow UI part 2 19/12 (proposed D-134) | Nurse {name} is looking after your report. | Y tá {name} đang theo dõi báo cáo của bạn. |
+| Case flow UI part 2 19/12 (proposed D-134) | Nurse {name} is looking after your question. | Y tá {name} đang theo dõi câu hỏi của bạn. |
+| Case flow UI part 2 19/12 (proposed D-134) | Your report is waiting for a nurse. You will get a notification when a nurse replies. | Báo cáo của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
+| Case flow UI part 2 19/12 (proposed D-134) | Your question is waiting for a nurse. You will get a notification when a nurse replies. | Câu hỏi của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
+| Case flow UI part 2 19/12 (proposed D-134) | If you feel worse while you wait, do not wait for a reply. | Nếu bạn thấy mệt hơn trong lúc chờ, đừng đợi trả lời. |
+| Case flow UI part 2 19/12 (proposed D-134) | Case closed | Đã đóng ca |
 
 ## Proposed S-106 labels
 

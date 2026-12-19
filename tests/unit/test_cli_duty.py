@@ -4,6 +4,7 @@ urgent case, time limits by level from RESPONSE_RULE, workload in the assign for
 spec-CLI BR-017 – BR-022, FR-032 – FR-037. Seed roster: day 07:00 – 19:00 (Trần Thị B, the head nurse Hoàng Thị Yến, the
 boundary nurse), night 19:00 – 07:00 (Lê Thị Hạnh). NOW = Sunday 27/09/2026 10:00.
 """
+import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 
@@ -263,3 +264,71 @@ def test_case_page_shows_the_owner_chip_and_what_was_done(client, db, staff_id, 
     r = client.post(f"{base}/hand-back")
     page = client.get(r.headers["location"]).text
     assert 'data-done="hand_back"' in page and "data-undo" in page           # undo = take again
+
+
+# ---------------------------------------------------------------- case flow UI, part 2 (D-134, 19/12/2026)
+
+def test_shift_end_carries_on_through_back_to_back_shifts(db, staff_id):
+    assert duty.shift_end(db, staff_id("Trần Thị B"), NOW) == NOW.replace(hour=19)
+    assert duty.shift_end(db, staff_id("Lê Thị Hạnh"), NOW) is None                 # not on shift
+    rows = [shift("1234567", "07:00", "19:00"), shift("1234567", "19:00", "07:00")]
+    db.execute("DELETE FROM STAFF_SHIFT WHERE staff_id = ?", (staff_id("Lê Thị Hạnh"),))
+    for i, r in enumerate(rows):
+        db.execute("INSERT INTO STAFF_SHIFT (shift_id, staff_id, weekdays, start_time, end_time) VALUES (?, ?, ?, ?, ?)",
+                   (str(uuid.uuid4()), staff_id("Lê Thị Hạnh"), r["weekdays"], r["start_time"], r["end_time"]))
+    assert duty.shift_end(db, staff_id("Lê Thị Hạnh"), NOW) is None                 # day then night, every day: no end
+
+
+def test_list_tabs_split_mine_and_free(client, db, staff_id, boundary_case):
+    nurse = staff_id("Trần Thị B")
+    assert client.post(f"/staff/{nurse}/cases/{boundary_case}/take").status_code == 303
+    own = {r["case_id"] for r in queue.list_cases(db, None, viewer=nurse, scope=queue.OWN)}
+    free = {r["case_id"] for r in queue.list_cases(db, None, viewer=nurse, scope=queue.FREE)}
+    assert boundary_case in own and boundary_case not in free
+    assert all(r["claimed_by"] is None and r["status"] in ("Not viewed", "Viewed")
+               for r in queue.list_cases(db, None, viewer=nurse, scope=queue.FREE))
+    page = client.get(f"/staff/{nurse}/cases", params={"scope": "free", "status": "All"}).text
+    assert 'data-scope="free"' in page and "data-row-take" in page
+
+
+def test_assign_page_is_the_head_nurses_and_stays_after_assigning(client, db, staff_id, boundary_case):
+    head, nurse = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B")
+    assert client.get(f"/staff/{nurse}/assign").status_code == 403
+    page = client.get(f"/staff/{head}/assign").text
+    assert f'data-need="{boundary_case}"' in page and f'data-nurse="{nurse}"' in page
+    r = client.post(f"/staff/{head}/cases/{boundary_case}/assign", data={"nurse_id": nurse, "back": "assign"})
+    assert r.headers["location"] == f"/staff/{head}/assign?done=assign"
+    assert case_row(db, boundary_case)["claimed_by"] == nurse
+
+
+def test_case_page_shows_its_history(client, db, staff_id, boundary_case):
+    nurse = staff_id("Trần Thị B")
+    client.post(f"/staff/{nurse}/cases/{boundary_case}/take")
+    page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
+    assert "data-timeline" in page and vi("Case opened") in page and vi("Taken by a nurse") in page
+
+
+def test_end_of_shift_reminder_when_she_still_holds_cases(client, db, staff_id, boundary_case):
+    nurse = staff_id("Trần Thị B")
+    client.post(f"/staff/{nurse}/cases/{boundary_case}/take")
+    assert "data-shift-notice" not in client.get(f"/staff/{nurse}/cases").text      # 10:00, shift ends 19:00
+    with at(NOW.replace(hour=18, minute=50)):
+        page = client.get(f"/staff/{nurse}/cases").text
+    assert 'data-shift-notice="1"' in page and vi("On shift until {time}", time="19:00") in page
+
+
+def test_doctor_on_duty_has_a_take_over_tab_with_a_confirmation(client, db, staff_id):
+    doctor = actions.staff_info(db, staff_id("Vũ Minh Hải"))
+    with at(NIGHT):                                                    # no head nurse; Hạnh on shift
+        db.execute("DELETE FROM STAFF_SHIFT")                          # nobody on shift: every free urgent case may be taken over
+        page = client.get(f"/staff/{doctor['staff_id']}/cases", params={"scope": "takeover"}).text
+    assert 'data-tab="takeover"' in page and "data-row-take-over" in page and "data-confirm=" in page
+
+
+def test_mother_sees_who_looks_after_her_report(client, db, staff_id, boundary_case):
+    row = db.execute("SELECT user_id, metric_report_id FROM CARE_CASE WHERE case_id = ?", (boundary_case,)).fetchone()
+    url = f"/m/{row['user_id']}/reports/{row['metric_report_id']}"
+    assert 'data-care="waiting"' in client.get(url).text
+    client.post(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}/take")
+    page = client.get(url).text
+    assert 'data-care="nurse"' in page and vi("Nurse {name} is looking after your report.", name="Trần Thị B") in page

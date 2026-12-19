@@ -81,6 +81,7 @@ def responsible(conn: sqlite3.Connection, user_id: str, today: date) -> dict | N
 
 
 MINE, EVERYONE = "mine", "all"     # BR-014 (D-125, proposed): a nurse's list hides the cases another nurse has taken
+OWN, FREE = "own", "free"          # D-134 (proposed): the list's tabs "Only mine" and "Nobody has taken"
 
 
 def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str | None = None,
@@ -119,6 +120,8 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     for row in rows:
         held = holder(row["claimed_by"])
         if scope == MINE and held not in (None, viewer):                                                       # BR-014
+            continue
+        if (scope == OWN and held != viewer) or (scope == FREE and (held is not None or row["status"] not in ("Not viewed", "Viewed"))):   # D-134
             continue
         if row["case_source"] == "Chatbot":
             content, value, label = row["question"], None, thresholds.NOT_ASSESSED

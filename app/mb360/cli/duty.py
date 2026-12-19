@@ -35,6 +35,31 @@ def shift_text(conn: sqlite3.Connection, staff_id: str) -> str:
     return " · ".join(f"{s['start_time']} – {s['end_time']}" for s in shifts(conn, staff_id))
 
 
+# UI reminder only, not a clinical limit (D-134, proposed): how long before her shift ends a nurse who still holds open
+# cases is asked to hand them back or have them reassigned
+SHIFT_END_NOTICE_MIN = 15
+
+
+def shift_end(conn: sqlite3.Connection, staff_id: str, when: datetime) -> datetime | None:
+    """When the nurse's time on shift ends: the end of the shift that covers `when`, carried on while another of her
+    shifts starts right then (a day shift followed by a night shift is one stretch). None when she is not on shift,
+    or when her shifts never end within a week."""
+    rows = shifts(conn, staff_id)
+    at = when
+    for _ in range(14):
+        shift = next((s for s in rows if covers(s, at)), None)
+        if shift is None:
+            return None if at == when else at
+        h, m = (int(x) for x in shift["end_time"].split(":"))
+        end = at.replace(hour=h, minute=m, second=0, microsecond=0)
+        if end <= at:
+            end += timedelta(days=1)
+        if not any(covers(s, end) for s in rows):
+            return end
+        at = end
+    return None
+
+
 def nurses_on_shift(conn: sqlite3.Connection, when: datetime) -> list:
     rows = conn.execute("SELECT staff_id, full_name, is_head_nurse FROM STAFF WHERE role = 'Nurse' ORDER BY full_name").fetchall()
     return [r for r in rows if on_shift(conn, r["staff_id"], when)]

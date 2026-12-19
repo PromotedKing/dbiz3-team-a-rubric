@@ -27,6 +27,8 @@
   document.addEventListener("submit", function (e) {
     var form = e.target, post = (form.getAttribute("method") || "get").toLowerCase() === "post";
     if (post && form.dataset.sent) { e.preventDefault(); return; }
+    /* an action that hands a case on (the doctor's take-over) asks first */
+    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) { e.preventDefault(); return; }
     set(SCROLL, JSON.stringify({ path: location.pathname, action: pathOf(form.getAttribute("action")), y: window.scrollY, t: Date.now() }));
     if (post) {
       form.dataset.sent = "1";
@@ -78,16 +80,27 @@
     var on = store && store.getItem("mb360-sound") === "on";
     var last = parseInt((store && store.getItem("mb360-interrupt")) || "0", 10);
     if (store) store.setItem("mb360-interrupt", String(n));
-    var button = banner && banner.querySelector("[data-sound]");
-    if (button && !on) {
-      button.hidden = false;
-      button.addEventListener("click", function () {
-        if (store) store.setItem("mb360-sound", "on");
-        button.hidden = true;
-        beep();
-      });
-    }
+    sound(store);
     if (on && n > last) beep();
+  }
+  /* D-134 (proposed): the sound switch sits in the header, on every page, and says whether it is on */
+  function sound(store) {
+    var button = document.querySelector("[data-sound-toggle]");
+    if (!button || button.dataset.ready) return;
+    button.dataset.ready = "1";
+    var paint = function () {
+      var on = store && store.getItem("mb360-sound") === "on";
+      button.textContent = on ? button.dataset.on : button.dataset.off;
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    };
+    button.hidden = !store;
+    paint();
+    button.addEventListener("click", function () {
+      var on = store.getItem("mb360-sound") === "on";
+      store.setItem("mb360-sound", on ? "off" : "on");
+      paint();
+      if (!on) beep();
+    });
   }
   function beep() {
     try {

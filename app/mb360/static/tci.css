@@ -584,3 +584,8 @@ select.inp.history-select{appearance:none;-webkit-appearance:none;padding-right:
 
 /* D-128 (proposed, lecturer review 09/12): UI convention for the mother's app — body 17 px, nothing under 14 px,
    tap targets at least 44 px high with at least 8 px between them (docs/ui-label-reference.md §1, §4) */
+/* D-134 (proposed): who looks after the report now; an urgent case's "if you feel worse" line */
+.care-line{display:flex;flex-direction:column;gap:10px}
+.care-line .t-body{display:flex;gap:8px;align-items:center}
+.care-line[data-care=nurse] .t-body{color:var(--pd,#00873F)}
+.care-line.urgent{border:1.5px solid #F6B78C;box-shadow:none}

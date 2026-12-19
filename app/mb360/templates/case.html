@@ -88,7 +88,7 @@
   <div class="actions case-actions">
     {% if "view" in can %}{{ act_button("view", "view", _("Take case"), "data-take") }}{% endif %}
     {% if "take" in can %}{{ act_button("take", "take", _("Take case"), "data-take") }}{% endif %}
-    {% if "take_over" in can %}{{ act_button("take_over", "take-over", _("Take over this case"), "data-take-over") }}{% endif %}
+    {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
     {% if "close" in can %}{{ act_button("close", "close", _("Close case")) }}{% endif %}
     {% if "hand_back" in can %}{{ act_button("hand_back", "hand-back", _("Hand back"), "data-hand-back") }}{% endif %}
@@ -155,6 +155,13 @@
 
 </div>
 <aside class="case-side" aria-label="{{ _('Mother quick profile') }}">
+{#- D-134 (proposed): what happened to the case and who did it, oldest first -#}
+{% if timeline %}
+<section class="card case-timeline" data-timeline>
+  <h2>{{ _("Case history") }}</h2>
+  <ol>{% for e in timeline %}<li class="ev-{{ e.what | lower | replace(' ', '-') }}"><span class="what">{{ _(e.what) }}</span>{% if e.who %} · {{ (_("Dr. {name}", name=e.who | display_name) if e.role == "Doctor" else e.who | display_name) }}{% endif %}<br><span class="caption">{{ e.at | show_time }}</span></li>{% endfor %}</ol>
+</section>
+{% endif %}
 
 <section class="card">
   <div class="row"><h2 class="grow" style="margin:0">{{ _("Latest visit") }}{% if latest_visit %} {{ latest_visit.visit_date | show_date }}{% endif %}</h2>
