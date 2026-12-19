@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 from . import notifications
+from ..cli import assign
 from .reports import DB_TIME
 
 
@@ -20,6 +21,7 @@ def open_case(conn: sqlite3.Connection, user_id: str, report_id: str, case_sourc
         "INSERT INTO CASE_STATUS_HISTORY (case_id, status, changed_at, changed_by, role) VALUES (?, 'Not viewed', ?, NULL, 'System')",
         (case_id, at),
     )
+    assign.assign_new(conn, case_id, now)                  # spec-CLI FR-038, BR-023 (D-139, proposed): one nurse at once
     notifications.notify(conn, case_id, "created", now)   # FR-018
     return case_id
 
@@ -42,5 +44,6 @@ def open_chatbot_case(conn: sqlite3.Connection, user_id: str, chat_message_id: s
         "INSERT INTO CASE_STATUS_HISTORY (case_id, status, changed_at, changed_by, role) VALUES (?, 'Not viewed', ?, NULL, 'System')",
         (case_id, at),
     )
+    assign.assign_new(conn, case_id, now)                  # spec-CLI FR-038, BR-023 (D-139, proposed): one nurse at once
     notifications.notify(conn, case_id, "created", now)   # FR-018
     return case_id

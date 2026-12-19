@@ -54,9 +54,11 @@ def care(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
     counted = len(answered_min) + len(overdue)         # still waiting but not yet late: not counted either way
     all_first = [_minutes(r["created_at"], first[r["case_id"]]) for r in rows if r["case_id"] in first]
     all_viewed = [_minutes(r["created_at"], viewed[r["case_id"]]) for r in rows if r["case_id"] in viewed]
-    # CLI FR-032 (D-130, proposed): time until a nurse takes the case — her first status change, or the head nurse's
-    # assignment when it came first — and, per level, the share taken within RESPONSE_RULE.take_within_min
-    claimed = dict(conn.execute("SELECT case_id, claimed_at FROM CARE_CASE WHERE claimed_at IS NOT NULL").fetchall())
+    # CLI FR-032 (D-130; D-139 proposed): time until a nurse takes the case — her first acknowledgement or her first
+    # status change, whichever came first (CARE_CASE.claimed_at is now the time of the assignment, not of the taking) —
+    # and, per level, the share taken within RESPONSE_RULE.take_within_min
+    claimed = dict(conn.execute("SELECT case_id, MIN(acknowledged_at) FROM CASE_ASSIGNMENT WHERE acknowledged_at IS NOT NULL "
+                                "GROUP BY case_id").fetchall())
     taken_at = {r["case_id"]: min(t for t in (viewed.get(r["case_id"]), claimed.get(r["case_id"])) if t)
                 for r in rows if viewed.get(r["case_id"]) or claimed.get(r["case_id"])}
     taken = {cid: _minutes(r["created_at"], taken_at[cid]) for r in rows if (cid := r["case_id"]) in taken_at}

@@ -720,3 +720,16 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 .case-timeline li.ev-escalated-to-doctor::before { border-color: #3B7DD8; }
 .case-timeline li.ev-case-closed::before { background: var(--color-primary); }
 .case-timeline .what { font-weight: 700; }
+
+/* D-139 (proposed): header buttons for presence, the urgent pop-up only "Acknowledge" closes, the assignment history */
+.presence-actions { display: inline-flex; gap: 6px; align-items: center; margin-right: 8px; }
+.presence.away { color: #C4520A; font-weight: 600; }
+dialog.ack-popup { border: 0; border-top: 6px solid #B3261E; border-radius: 12px; padding: 20px 24px; max-width: 520px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+dialog.ack-popup::backdrop { background: rgba(20, 20, 20, .45); }
+dialog.ack-popup h2 { margin: 0 0 12px; color: #B3261E; }
+dialog.ack-popup ul { list-style: none; margin: 0; padding: 0; }
+dialog.ack-popup li { padding: 8px 0; border-top: 1px solid #eee; }
+.case-assignments ol { margin: 0; padding-left: 18px; }
+.case-assignments li { margin-bottom: 8px; }
+.case-assignments .handover { margin-top: 4px; padding: 6px 8px; background: #F7F4EF; border-radius: 6px; }
+.end-shift-page textarea { width: 100%; }

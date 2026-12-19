@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 
 from .. import clock, kpi, ui
 from . import actions, case_detail, dashboard, duty, instructions, notices, queue
+from . import assign as assigning     # D-139: `assign` below is the head nurse's route
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
@@ -36,7 +37,8 @@ TEMPLATES.env.filters["waited"] = waited
 # 19/12/2026 (UI): after an action the case page says what was done (`?done=`), in the staff member's language
 TAKEOVER = "takeover"     # D-134 (proposed): the doctor on duty's tab of urgent cases no nurse took (BR-020)
 
-DONE = {"view": "Case taken.", "take": "Case taken.", "hand_back": "Case handed back: other nurses can take it now.",
+DONE = {"view": "Case taken.", "take": "Case taken.", "acknowledge": "Case taken.",
+        "hand_back": "Case handed back: other nurses can take it now.",
         "take_over": "You took over this case.", "escalate": "Case escalated to the doctor.", "close": "Case closed.",
         "assign": "Case assigned.", "guidance": "Guidance sent to the mother."}
 FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
@@ -50,7 +52,9 @@ BOUNDARY_FILLER = " sample text"
 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def staff(staff_id: str) -> dict:
-        """The staff member with `on_duty` as it is now (a nurse's shifts — BR-019, D-131 proposed)."""
+        """The staff member with `on_duty` as it is now (a nurse's shifts — BR-019, D-131 proposed). D-139 (proposed):
+        every clinical-web request first writes the moves that fell due (BR-024, BR-025); a second read writes nothing."""
+        assigning.settle_all(conn, clock.now())
         try:
             return actions.staff_info(conn, staff_id)
         except actions.ActionError as e:
@@ -200,6 +204,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012
                     routing=actions.route_to(conn, case_row["user_id"], clock.now().date()),   # FR-026, FR-027
                     owner=actions.owner_name(conn, actions._case(conn, case_id)),                  # BR-014
+                    acknowledged=assigning.acknowledged(conn, actions._case(conn, case_id)),       # BR-024 (D-139)
+                    moves_in=assigning.left_to_backup(conn, actions._case(conn, case_id), clock.now()),   # BR-024 (a)
+                    assignments=assigning.rows(conn, case_id),                                     # FR-042 (D-139)
                     blocked=actions.nurse_blocked(conn, actions._case(conn, case_id), me) if me["role"] == "Nurse" else None,
                     nurses=queue.workload(conn, queue.find(conn, case_id)) if me["role"] == "Nurse" and me["is_head_nurse"] else [],   # BR-015, FR-036
                     accountable=actions.accountable(conn, actions._case(conn, case_id)),                        # BR-018 (D-131)
@@ -250,6 +257,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def close(staff_id: str, case_id: str):
         return act(staff_id, case_id, actions.close_case, done="close")
 
+    @app.post("/staff/{staff_id}/cases/{case_id}/acknowledge")
+    def acknowledge(staff_id: str, case_id: str):
+        """FR-039 (D-139, proposed): the nurse the case is assigned to accepts it ("Acknowledge")."""
+        return act(staff_id, case_id, actions.acknowledge, done="acknowledge")
+
     @app.post("/staff/{staff_id}/cases/{case_id}/take")
     def take(staff_id: str, case_id: str):
         """BR-014 / BR-019: take a free case — not viewed yet, handed back, or left at the end of a shift."""
@@ -289,6 +301,61 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             n["cases"] = [r for r in held if r["claimed_by"] == n["staff_id"]]
         return page(request, "staff_assign.html", me=me, need=need, board=board, done=done if done in DONE else "",
                     done_text=ui.t(DONE[done]) if done in DONE else "", badge=notices.count(conn, staff_id, me["role"]), nav="assign")
+
+    def back_to(staff_id: str, back: str) -> str:
+        return back if back.startswith(f"/staff/{staff_id}/") and "//" not in back else f"/staff/{staff_id}/dashboard"
+
+    @app.post("/staff/{staff_id}/presence")
+    def presence(staff_id: str, action: str = Form(...), back: str = Form("")):
+        """FR-041, BR-025 (D-139, proposed): "Step away" keeps her cases and gives her no new one; "I'm back" ends it."""
+        staff(staff_id)
+        try:
+            if action == "away":
+                assigning.away(conn, staff_id, clock.now())
+            elif action == "back":
+                assigning.back(conn, staff_id, clock.now())
+            else:
+                raise HTTPException(422, "Unknown action")
+        except actions.ActionError as e:
+            raise HTTPException(e.status, e.message)
+        return RedirectResponse(back_to(staff_id, back), status_code=303)
+
+    def end_shift_page(request: Request, me: dict, error: str = "", values: dict | None = None, status_code: int = 200):
+        rows = [r for r in queue.list_cases(conn, None, viewer=me["staff_id"], order=queue.PRIORITY, scope=queue.OWN)
+                if r["status"] in queue.OPEN]
+        response = page(request, "staff_end_shift.html", me=me, rows=rows, error=error, values=values or {},
+                        badge=notices.count(conn, me["staff_id"], me["role"]), nav="end_shift")
+        response.status_code = status_code
+        return response
+
+    def nurse_on_shift(staff_id: str) -> dict:
+        me = staff(staff_id)
+        if me["role"] != "Nurse":
+            raise HTTPException(403, "Only a nurse can do this")
+        if not me["on_duty"]:
+            raise HTTPException(403, "You are not on shift: you can only view cases")
+        return me
+
+    @app.get("/staff/{staff_id}/end-shift", response_class=HTMLResponse)
+    def end_shift_form(request: Request, staff_id: str):
+        """FR-041, BR-025 (D-139, proposed): a handover note for each open case she holds, then "End shift"."""
+        return end_shift_page(request, nurse_on_shift(staff_id))
+
+    @app.post("/staff/{staff_id}/end-shift")
+    async def end_shift(request: Request, staff_id: str):
+        """BR-025: refused (422, nothing written) while a note is missing or too long; then she is Off and each open case
+        goes to a nurse present with her note (BR-023, "Shift end")."""
+        me = nurse_on_shift(staff_id)
+        form = await request.form()
+        ids = assigning.open_case_ids(conn, staff_id)
+        values = {c: tuple(str(form.get(f"{k}_{c}") or "") for k in ("status", "done", "next")) for c in ids}
+        try:
+            assigning.end_shift(conn, staff_id, clock.now(), values)
+        except actions.ActionError as e:
+            if e.status != 422:
+                raise HTTPException(e.status, e.message)
+            return end_shift_page(request, me, error=e.message, values=values, status_code=422)
+        return RedirectResponse(f"/staff/{staff_id}/cases?status=All", status_code=303)
 
     @app.post("/staff/{staff_id}/cases/{case_id}/instructions")
     async def save_instruction(request: Request, staff_id: str, case_id: str):

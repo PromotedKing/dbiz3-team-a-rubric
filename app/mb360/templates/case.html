@@ -10,7 +10,7 @@
 {#- 19/12/2026 (UI): every action says what it did; "Take case" and "Hand back" can be undone at once -#}
 {% if done in done_labels %}<div class="case-toast" role="status" data-done="{{ done }}"><span>{{ done_labels[done] }}</span>
   {%- if done == "hand_back" and "take" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>
-  {%- elif done in ("take", "view") and "hand_back" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/hand-back"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>{% endif %}</div>{% endif %}
+  {%- elif done in ("take", "view") and "hand_back" in can and "acknowledge" not in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/hand-back"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>{% endif %}</div>{% endif %}
 {% if updated %}<p class="card" role="status" data-updated style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("This case was already updated, maybe on another screen. Its current status is shown below.") }}</p>{% endif %}
 {% if covering %}{#- S-064D 4B: the doctor on duty received this case because the responsible doctor is Away (BR-010, BR-011) -#}
 <p class="card" role="note" data-covering style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("This case was routed to you as the doctor on duty — the responsible doctor, Dr. {name}, is Away.", name=routing.responsible_name) }}</p>
@@ -18,11 +18,13 @@
 
 <header class="case-head">
   <div class="case-title"><h1>{{ mother.full_name }}</h1>
-  {#- BR-014, BR-019 (D-125, D-131 proposed): who holds the case, at a glance (19/12/2026, UI) -#}
+  {#- BR-014, BR-023 (D-125, D-139 proposed): the nurse the case is assigned to, at a glance; while she has not
+      acknowledged it, how long before it moves to a backup (BR-024 (a), RESPONSE_RULE) -#}
   {% if case.status in ("Not viewed", "Viewed") %}
-  <span class="owner-chip {{ 'mine' if case.claimed_by == me.staff_id and owner else 'held' if owner else 'free' }}" data-owner="{{ case.claimed_by or '' }}">
-    {%- if owner and case.claimed_by == me.staff_id %}{{ _("Your case") }}{% elif owner %}{{ _("Taken by: {name}", name=owner | display_name) }}{% elif left_by %}{{ _("Free: {name} has ended her shift", name=left_by | display_name) }}{% else %}{{ _("Nobody has taken this case yet") }}{% endif %}
-    {%- if owner and case.claimed_at %} · {{ case.claimed_at | show_time }}{% endif %}</span>
+  <span class="owner-chip {{ 'mine' if case.claimed_by == me.staff_id and owner else 'held' if owner else 'free' }}" data-owner="{{ case.claimed_by or '' }}" data-acknowledged="{{ 1 if acknowledged else 0 }}">
+    {%- if owner and case.claimed_by == me.staff_id %}{{ _("Assigned to you") }}{% elif owner %}{{ _("Assigned to: {name}", name=owner | display_name) }}{% elif left_by %}{{ _("Free: {name} has ended her shift", name=left_by | display_name) }}{% else %}{{ _("Nobody assigned") }}{% endif %}
+    {%- if owner and case.claimed_at %} · {{ case.claimed_at | show_time }}{% endif %}
+    {%- if owner and case.claimed_by == me.staff_id and not acknowledged and moves_in is not none %} · <span data-moves-in="{{ moves_in }}">{{ _("{t} left before it moves to a backup", t=moves_in | waited) }}</span>{% endif %}</span>
   {% endif %}</div>
   <p class="caption">{{ mother.record_code or "—" }}{% if week is not none %} · {{ _("Week {n}", n=week) }} · {{ _("Due date") }} {{ profile.edd | show_date }}{% endif %}
     {#- S-064 / S-064D 4A (FR-027): the mother's responsible doctor and whether he is here -#}
@@ -82,11 +84,12 @@
   {% endif %}
   {#- 19/12/2026 (UI): one main button for what comes next, the others outlined; a case that must go to a doctor shows
       no "Close case" at all — the line below says why (S-064 #17 allows hide or disable; BR-012, D-98) -#}
-  {% set first = "take" if "take" in can else "view" if "view" in can else "take_over" if "take_over" in can
+  {% set first = "acknowledge" if "acknowledge" in can else "take" if "take" in can else "take_over" if "take_over" in can
       else "escalate" if "escalate" in can and must_escalate else "close" if "close" in can and responses else "escalate" if "escalate" in can else "" %}
   {% macro act_button(key, path, label, attr="") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/{{ path }}"><button class="btn sm{% if key != first %} outline{% endif %}" {{ attr }}>{{ label }}</button></form>{% endmacro %}
   <div class="actions case-actions">
-    {% if "view" in can %}{{ act_button("view", "view", _("Take case"), "data-take") }}{% endif %}
+    {#- D-139 (proposed): "Acknowledge" for the nurse the case is assigned to; "Take case" only for a case nobody holds -#}
+    {% if "acknowledge" in can %}{{ act_button("acknowledge", "acknowledge", _("Acknowledge"), "data-acknowledge") }}{% endif %}
     {% if "take" in can %}{{ act_button("take", "take", _("Take case"), "data-take") }}{% endif %}
     {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
@@ -160,6 +163,24 @@
 <section class="card case-timeline" data-timeline>
   <h2>{{ _("Case history") }}</h2>
   <ol>{% for e in timeline %}<li class="ev-{{ e.what | lower | replace(' ', '-') }}"><span class="what">{{ _(e.what) }}</span>{% if e.who %} · {{ (_("Dr. {name}", name=e.who | display_name) if e.role == "Doctor" else e.who | display_name) }}{% endif %}<br><span class="caption">{{ e.at | show_time }}</span></li>{% endfor %}</ol>
+</section>
+{% endif %}
+
+{#- FR-042 (D-139, proposed): every assignment of the case — to whom, when, why, when she acknowledged it, and the
+    handover note of a shift end (or that there was none) -#}
+{% if assignments %}
+{% set reasons = {"New case": "New case", "Late": "Late", "Handed back": "Handed back", "Shift end": "Shift end",
+                  "Head nurse": "By the head nurse", "Taken": "Taken"} %}
+<section class="card case-assignments" data-case-assignments>
+  <h2>{{ _("Assignment history") }}</h2>
+  <ol>{% for a in assignments %}<li data-reason="{{ a.reason }}"><span class="what">{{ _(reasons[a.reason]) }}</span> · {% if a.name %}{{ a.name | display_name }}{% else %}<span data-nobody>{{ _("Nobody assigned") }}</span>{% endif %}{% if a.by_name %} ({{ a.by_name | display_name }}){% endif %}<br>
+    <span class="caption">{{ a.assigned_at | show_time }}{% if a.acknowledged_at %} · <span data-acknowledged-at>{{ _("Acknowledge") }} {{ a.acknowledged_at | show_time }}</span>{% endif %}</span>
+    {%- if a.reason == "Shift end" %}
+    {%- if a.handover_status %}<div class="handover" data-handover-note><strong>{{ _("Handover note") }}</strong>
+      <br><span class="caption">{{ _("Current status") }}:</span> {{ a.handover_status }}
+      <br><span class="caption">{{ _("What was done") }}:</span> {{ a.handover_done }}
+      <br><span class="caption">{{ _("What is next") }}:</span> {{ a.handover_next }}</div>
+    {%- else %}<br><span class="caption" data-no-note>{{ _("no handover note") }}</span>{% endif %}{% endif %}</li>{% endfor %}</ol>
 </section>
 {% endif %}
 

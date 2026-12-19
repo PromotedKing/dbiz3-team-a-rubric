@@ -7,7 +7,13 @@ NOW = datetime(2026, 9, 27, 10, 0)
 
 
 def open_boundary_case(db, user):
-    """A new above-threshold report with its initial clinical history."""
+    """A new above-threshold report with its initial clinical history.
+
+    D-139 (proposed): like the seed cases C9 / C10 — assigned at 07:02 (BR-023), moved to the head nurse at 07:32
+    because nobody acknowledged it (BR-024 (b), High: RESPONSE_RULE act_within_min), and given to Trần Thị B by the head
+    nurse at 09:50 (BR-015). At NOW it is B's, not acknowledged, and no longer moves by itself: the tests below act
+    as B, the nurse in charge of it."""
+    from mb360.cli import assign
     submitted = NOW.replace(hour=7, minute=2)
     report = reports.store_report(db, user, {
         "metric": "Blood pressure",
@@ -18,6 +24,13 @@ def open_boundary_case(db, user):
         "other_symptom_text": "x" * 100,
     }, submitted)
     case = cases.open_case(db, user, report["report_id"], "Metric report", submitted)
+    db.commit()
+    given = NOW.replace(hour=9, minute=50)
+    assign.settle(db, case, given)
+    nurse, head = (db.execute("SELECT staff_id FROM STAFF WHERE full_name = ?", (n,)).fetchone()[0]
+                   for n in ("Trần Thị B", "Hoàng Thị Yến"))
+    if db.execute("SELECT claimed_by FROM CARE_CASE WHERE case_id = ?", (case,)).fetchone()[0] != nurse:
+        assign.record(db, case, nurse, given, assign.HEAD_NURSE, by=head)
     db.commit()
     return case
 
@@ -70,3 +83,46 @@ def mild_case(db):
     """RPT010's mother (Lan) with a symptom that is not an alarm sign: RPT010 itself has one, so only a doctor closes it."""
     user = db.execute("SELECT user_id FROM METRIC_REPORT WHERE report_code = ?", (RPT010,)).fetchone()[0]
     return open_symptom_case(db, user)
+
+
+# ---------------------------------------------------------------- D-139 (proposed): automatic assignment (013-cli-auto-assign)
+
+def set_now(at):
+    """Move the app clock (pages, banner, lazy moves); the db fixture puts it back after the test."""
+    from mb360 import clock
+    clock.set(at)
+
+
+def assignments(db, case_id):
+    """CASE_ASSIGNMENT rows of a case, oldest first, with the nurse's name."""
+    return db.execute("""SELECT a.*, s.full_name AS name FROM CASE_ASSIGNMENT a LEFT JOIN STAFF s ON s.staff_id = a.staff_id
+                         WHERE a.case_id = ? ORDER BY a.assigned_at, a.rowid""", (case_id,)).fetchall()
+
+
+def present_nurses(db, at):
+    from mb360.cli import assign
+    return sorted(n["full_name"] for n in assign.nurses_present(db, at))
+
+
+def new_case(db, user, at, symptom="Palpitations"):
+    """A symptom report and its case created at `at` ("Palpitations": Routine; an alarm symptom such as
+    "Severe abdominal pain": Urgent — BR-016)."""
+    stamp = at.strftime("%Y-%m-%dT%H:%M")
+    report = reports.store_report(db, user, {"metric": "Symptom", "measured_at": stamp, "symptoms": [symptom]}, at)
+    case = cases.open_case(db, user, report["report_id"], "Symptom", at)
+    db.commit()
+    return case
+
+
+def make_present(db, staff):
+    """Remove an open Away row (the seed keeps the boundary nurse S06 Away from 07:00), so she is present on her shift."""
+    db.execute("DELETE FROM STAFF_PRESENCE WHERE staff_id = ? AND until IS NULL", (staff,))
+    db.commit()
+
+
+def make_away(db, staff, since="2026-09-27 07:00"):
+    """An open Away row: on shift, not present (BR-025)."""
+    import uuid
+    db.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'Away', ?, NULL)",
+               (str(uuid.uuid4()), staff, since))
+    db.commit()
