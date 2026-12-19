@@ -219,7 +219,7 @@ def test_the_doctor_on_duty_sees_take_over_and_the_banner(client, db, staff_id):
     doctor = staff_id("Vũ Minh Hải")
     case_id = [r for r in _free_urgent(db) if r["waiting"] >= duty.rules(db)["Urgent"]["doctor_after_min"]][0]["case_id"]
     page = client.get(f"/staff/{doctor}/cases").text
-    assert "data-takeover" in page and 'data-interrupt="' in page and "/static/staff-urgent.js" in page
+    assert "data-takeover" in page and 'data-interrupt="' in page and "/static/staff.js" in page
     page = client.get(f"/staff/{doctor}/cases/{case_id}").text
     assert vi("Take over this case") in page
     assert client.post(f"/staff/{doctor}/cases/{case_id}/take-over").status_code == 303

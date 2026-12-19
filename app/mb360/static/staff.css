@@ -647,3 +647,17 @@ form.inline { display: inline; }
 .urgent-banner .link{color:inherit;text-decoration:underline;font-weight:600}
 .assign{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px}
 .assign .inline-label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+/* ---------- Smooth pages (19/12/2026): no white flash between pages, the header and the banner stay still ---------- */
+@view-transition { navigation: auto; }
+.staff-top { view-transition-name: staff-top; }
+.staff-nav { view-transition-name: staff-nav; }
+.urgent-banner { view-transition-name: urgent-banner; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .12s; }
+::view-transition-group(staff-top), ::view-transition-group(staff-nav), ::view-transition-group(urgent-banner) { animation-duration: .12s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+/* A clicked button waits for the answer: a small spinner, no second send */
+.btn.busy { pointer-events: none; color: transparent !important; position: relative; }
+.btn.busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: staff-spin .7s linear infinite; }
+.btn.outline.busy::after { border-color: rgba(0,166,81,.3); border-top-color: var(--color-primary); }
+@keyframes staff-spin { to { transform: rotate(360deg); } }

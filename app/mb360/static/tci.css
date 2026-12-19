@@ -274,6 +274,7 @@ html[data-nav=push]::view-transition-new(screen){animation-name:vt-in-r}
 html[data-nav=push]::view-transition-old(screen){animation-name:vt-out-l}
 html[data-nav=pop]::view-transition-new(screen){animation-name:vt-in-l}
 html[data-nav=pop]::view-transition-old(screen){animation-name:vt-out-r}
+html[data-nav=same]::view-transition-old(screen),html[data-nav=same]::view-transition-new(screen),html[data-nav=same]::view-transition-group(screen){animation:none}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.sheet,.toast,.body>*{animation:none!important}}
 
 /* Wider than a phone: the column gets a soft edge; the demo panel sits beside it from 1000 px (local and hosted demo only) */
@@ -310,11 +311,9 @@ a.row:active{background:#F2F2F2}
 .inp.er:focus{box-shadow:0 0 0 3px rgba(214,69,69,.15)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--p);outline-offset:2px}
 
-/* Screens appear gently */
+/* Screens: the screen transition above is the only motion; the blocks of a screen no longer fade in one by one,
+   which made every screen (and every form sent back to the same screen) blink (19/12/2026) */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
-.body>*{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
-.body>*:nth-child(2){animation-delay:.03s}.body>*:nth-child(3){animation-delay:.06s}.body>*:nth-child(4){animation-delay:.09s}.body>*:nth-child(5){animation-delay:.12s}
-[data-chat]>*{animation:none}
 @keyframes grow{from{width:0}}
 
 /* Brand */

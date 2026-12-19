@@ -5,9 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
-  <link rel="stylesheet" href="/static/staff.css">
-  {#- BR-016 (D-125, proposed): list pages reload every minute, so a new urgent case reaches the banner without a click -#}
-  {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications'] %}<meta http-equiv="refresh" content="60">{% endif %}
+  <link rel="stylesheet" href="/static/staff.css?v=20261219">
+  {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
+      staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
+  {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications'] %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}
 </head>
 <body class="staff{% if nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'metrics'] %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' %} cases-page{% endif %}">
   <header class="staff-top">
@@ -50,8 +51,8 @@
     {% if urgent.interrupt %}<button type="button" class="btn sm outline" data-sound hidden>{{ _("Turn on sound for urgent cases") }}</button>{% endif %}
     <a class="btn sm" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }}</a>
   </div>
-  <script src="/static/staff-urgent.js" defer></script>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
+  <script src="/static/staff.js?v=20261219"></script>
 </body>
 </html>
