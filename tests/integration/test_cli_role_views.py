@@ -115,10 +115,10 @@ def test_case_page_shows_the_responsible_doctor_line_for_both_roles(client, staf
     assert line in client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}").text
 
 
-def test_nurse_close_is_disabled_with_its_reason_on_a_must_escalate_case(client, staff_id, boundary_case):
-    """S-064 #17 (BR-012, D-98)."""
+def test_nurse_close_is_hidden_with_its_reason_on_a_must_escalate_case(client, staff_id, boundary_case):
+    """S-064 #17 (BR-012, D-98): "hide / disable" — since 19/12/2026 hidden, the line below says why."""
     page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}").text
-    assert "data-close-disabled" in page and ui.t("This case must be escalated to a doctor") in page
+    assert "data-must-escalate=" in page and ui.t("Close case") + "</button>" not in page
     assert f'/cases/{boundary_case}/close"' not in page
 
 

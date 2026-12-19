@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from mb360 import clock, kpi
+from mb360 import clock, kpi, ui
 from mb360.cli import actions, duty, queue
 from tests.cli_helpers import NOW, case_row, open_boundary_case
 from tests.integration.helpers import vi
@@ -229,3 +229,37 @@ def test_the_doctor_on_duty_sees_take_over_and_the_banner(client, db, staff_id):
 def test_measures_show_time_to_take(client, staff_id):
     page = client.get(f"/staff/{staff_id('Trần Thị B')}/metrics").text
     assert vi("All cases: taken by a nurse") in page and 'data-taken-level="Urgent"' in page
+
+
+# ---------------------------------------------------------------- case flow UI (19/12/2026)
+
+def test_waiting_time_reads_in_days_from_two_days_on():
+    from mb360.cli.routes import waited
+    assert waited(55) == ui.t("{m} min", m=55)
+    assert waited(26 * 60 + 47) == ui.t("{h} h {m} min", h=26, m=47)          # S-061 mockup
+    assert waited(199 * 60 + 12) == ui.t("{d} days {h} h", d=8, h=7)          # not "199 h 12 min"
+
+
+def test_banner_has_one_line_per_mother_and_skips_the_open_case(db, staff_id):
+    nurse = actions.staff_info(db, staff_id("Trần Thị B"))
+    summary = queue.urgent_summary(db, nurse)
+    mothers = [line["mother"] for line in summary["listed"]]
+    assert len(mothers) == len(set(mothers))
+    first = summary["listed"][0]["case_id"]
+    skipped = queue.urgent_summary(db, nurse, skip=first)
+    assert skipped["interrupt"] == summary["interrupt"]                      # the title count stays whole (BR-021)
+    assert all(first != r["case_id"] for k in ("urgent", "high", "takeover", "unowned_late", "stalled") for r in skipped[k])
+
+
+def test_case_page_shows_the_owner_chip_and_what_was_done(client, db, staff_id, boundary_case):
+    nurse = staff_id("Trần Thị B")
+    base = f"/staff/{nurse}/cases/{boundary_case}"
+    assert 'owner-chip free' in client.get(base).text
+    r = client.post(f"{base}/take")
+    assert r.headers["location"] == f"{base}?done=take"
+    page = client.get(r.headers["location"]).text
+    assert 'owner-chip mine' in page and ui.t("Your case") in page
+    assert 'data-done="take"' in page and "data-undo" in page                # undo = hand back
+    r = client.post(f"{base}/hand-back")
+    page = client.get(r.headers["location"]).text
+    assert 'data-done="hand_back"' in page and "data-undo" in page           # undo = take again

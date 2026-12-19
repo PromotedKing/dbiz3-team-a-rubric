@@ -227,7 +227,7 @@ def her_nurse(conn: sqlite3.Connection, case_row: dict | None) -> str | None:
     return other["owner"] if other else None
 
 
-def urgent_summary(conn: sqlite3.Connection, me) -> dict | None:
+def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dict | None:
     """BR-016 – BR-021 (D-125, D-130, D-131 proposed): what the banner on every clinical-web page pushes to this staff
     member, so an urgent case is seen as soon as she opens the system. Nurse: free cases by level. Head nurse, also:
     free cases past the take limit of their level and cases taken but not moving (BR-017). Doctor: urgent cases escalated
@@ -254,4 +254,36 @@ def urgent_summary(conn: sqlite3.Connection, me) -> dict | None:
         out["high"] = [r for r in free if r["level"] == HIGH]
     out["interrupt"] = len({r["case_id"] for r in out["urgent"] + out["high"] + out["takeover"] if r["level"] in loud})
     out["rules"] = rules
-    return out if any(out[k] for k in ("urgent", "high", "unowned_late", "stalled", "takeover")) else None
+    if not any(out[k] for k in ("urgent", "high", "unowned_late", "stalled", "takeover")):
+        return None
+    # 19/12/2026 (UI): the page of a case does not push that same case again; the title count stays whole, so the
+    # sound does not play again when she goes back to the list
+    if skip:
+        for k in ("urgent", "high", "unowned_late", "stalled", "takeover"):
+            out[k] = [r for r in out[k] if r["case_id"] != skip]
+    out["listed"] = listed(out, rules)
+    return out
+
+
+def listed(summary: dict, rules: dict) -> list[dict]:
+    """The banner's lines: one line per mother (her most pressing case first, how many she has), and for each how it
+    stands against its time limit (BR-017): minutes left to take it, late, or taken and not moving."""
+    stalled = {r["case_id"] for r in summary["stalled"]}
+    lines: dict[str, dict] = {}
+    for r in summary["urgent"] + summary["high"] + summary["takeover"] + summary["unowned_late"] + summary["stalled"]:
+        line = lines.get(r["user_id"])
+        if line is None:
+            rule = rules.get(r["level"])
+            left = None
+            if r["case_id"] not in stalled and r["claimed_by"] is None and rule and r["waiting"] is not None:
+                left = rule["take_within_min"] - r["waiting"]
+            lines[r["user_id"]] = line = {"case_id": r["case_id"], "mother": r["mother"], "level": r["level"],
+                                          "waiting": r["waiting"], "left": left, "stalled": r["case_id"] in stalled,
+                                          "cases": set()}
+        line["cases"].add(r["case_id"])
+        if r["waiting"] is not None and (line["waiting"] is None or r["waiting"] > line["waiting"]):
+            line["waiting"] = r["waiting"]
+    out = list(lines.values())
+    for line in out:
+        line["n"] = len(line.pop("cases"))
+    return out

@@ -1135,6 +1135,22 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI work flow 19/12 (proposed D-130 – D-132) | All cases: taken by a nurse | Mọi ca: thời gian đến khi y tá nhận |
 | CLI work flow 19/12 (proposed D-130 – D-132) | {level}: taken within {m} min | {level}: nhận trong {m} phút |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Free (shift ended) | Chưa ai nhận (hết ca) |
+| Case flow UI 19/12 (proposed D-133) | {d} days {h} h | {d} ngày {h} giờ |
+| Case flow UI 19/12 (proposed D-133) | {n} cases | {n} ca |
+| Case flow UI 19/12 (proposed D-133) | waiting {t} | chờ {t} |
+| Case flow UI 19/12 (proposed D-133) | no action in time | chưa xử lý đúng hạn |
+| Case flow UI 19/12 (proposed D-133) | late | quá hạn nhận |
+| Case flow UI 19/12 (proposed D-133) | {t} left to take it | còn {t} để nhận |
+| Case flow UI 19/12 (proposed D-133) | and {n} more | và {n} mẹ khác |
+| Case flow UI 19/12 (proposed D-133) | Your case | Ca của bạn |
+| Case flow UI 19/12 (proposed D-133) | Undo | Hoàn tác |
+| Case flow UI 19/12 (proposed D-133) | Case taken. | Đã nhận ca. |
+| Case flow UI 19/12 (proposed D-133) | Case handed back: other nurses can take it now. | Đã trả ca: y tá khác có thể nhận ca này. |
+| Case flow UI 19/12 (proposed D-133) | You took over this case. | Bạn đã nhận ca này. |
+| Case flow UI 19/12 (proposed D-133) | Case escalated to the doctor. | Đã chuyển ca cho bác sĩ. |
+| Case flow UI 19/12 (proposed D-133) | Case closed. | Đã đóng ca. |
+| Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã giao ca. |
+| Case flow UI 19/12 (proposed D-133) | Guidance sent to the mother. | Đã gửi hướng dẫn cho mẹ. |
 
 ## Proposed S-106 labels
 

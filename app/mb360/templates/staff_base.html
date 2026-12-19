@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
-  <link rel="stylesheet" href="/static/staff.css?v=20261219">
+  <link rel="stylesheet" href="/static/staff.css?v=20261219d">
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
   {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications'] %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}
@@ -33,11 +33,12 @@
     <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}>{{ _("Measures") }}</a>
   </nav>
   {% endif %}
-  {% if urgent %}
+  {% if urgent and urgent.listed %}
   {#- BR-016 – BR-021 (D-125, D-130, D-131 proposed): urgent cases are pushed, by level, on every page — the nurse does not
-      have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021) -#}
-  {% set listed = (urgent.urgent + urgent.high + urgent.takeover + urgent.unowned_late + urgent.stalled) | unique(attribute="case_id") | list %}
+      have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021).
+      19/12/2026 (UI): one line per mother, how each stands against its limit; the open case is not pushed again on its own page -#}
   <div class="urgent-banner{% if urgent.urgent or urgent.takeover %} level-urgent{% else %} level-high{% endif %}" aria-live="assertive" data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}" data-interrupt="{{ urgent.interrupt }}">
+    <div class="ub-text">
     {% if urgent.role == "Doctor" %}
     {% if urgent.urgent %}<strong>{{ _("{n} urgent cases are waiting for you", n=urgent.urgent | length) }}</strong>{% endif %}
     {% if urgent.takeover %}<strong data-takeover>{{ _("{n} urgent cases no nurse has taken: you can take them over", n=urgent.takeover | length) }}</strong>{% endif %}
@@ -47,12 +48,20 @@
     {% endif %}
     {% if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time: assign them", n=urgent.unowned_late | length) }}</span>{% endif %}
     {% if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
-    <ul>{% for r in listed[:3] %}<li><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }} · {{ r.level | t }} · {% if r.waiting is not none %}{{ _("{m} min", m=r.waiting) if r.waiting < 60 else _("{h} h {m} min", h=r.waiting // 60, m=r.waiting % 60) }}{% endif %}</a></li>{% endfor %}</ul>
+    </div>
+    <ul>{% for r in urgent.listed[:3] %}<li><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}">{{ r.mother }}{% if r.n > 1 %} · {{ _("{n} cases", n=r.n) }}{% endif %} · {{ r.level | t }} · {{ _("waiting {t}", t=r.waiting | waited) }}</a>
+      {%- if r.stalled %} <span class="due late" data-due="stalled">{{ _("no action in time") }}</span>
+      {%- elif r.left is not none and r.left <= 0 %} <span class="due late" data-due="late">{{ _("late") }}</span>
+      {%- elif r.left is not none %} <span class="due" data-due="left">{{ _("{t} left to take it", t=r.left | waited) }}</span>{% endif %}</li>{% endfor %}
+      {%- if urgent.listed | length > 3 %}<li class="caption">{{ _("and {n} more", n=urgent.listed | length - 3) }}</li>{% endif %}</ul>
     {% if urgent.interrupt %}<button type="button" class="btn sm outline" data-sound hidden>{{ _("Turn on sound for urgent cases") }}</button>{% endif %}
     <a class="btn sm" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }}</a>
   </div>
+  {% elif urgent %}
+  {#- the open case was the only one: nothing to push, the title count stays (BR-021) -#}
+  <div class="urgent-banner" hidden data-interrupt="{{ urgent.interrupt }}"></div>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
-  <script src="/static/staff.js?v=20261219"></script>
+  <script src="/static/staff.js?v=20261219d"></script>
 </body>
 </html>

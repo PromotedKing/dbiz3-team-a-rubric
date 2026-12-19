@@ -661,3 +661,30 @@ form.inline { display: inline; }
 .btn.busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: staff-spin .7s linear infinite; }
 .btn.outline.busy::after { border-color: rgba(0,166,81,.3); border-top-color: var(--color-primary); }
 @keyframes staff-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Case flow UI (19/12/2026) ---------- */
+.urgent-banner[hidden] { display: none; }
+.urgent-banner .ub-text { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; }
+.urgent-banner ul { flex-direction: column; align-items: flex-start; }
+.urgent-banner .due { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.7); }
+.urgent-banner .due.late { background: #C62828; color: #fff; }
+.case-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.case-title h1 { margin: 0; }
+.owner-chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 1px solid transparent; }
+.owner-chip.mine { background: var(--status-normal-bg); color: var(--status-normal-fg); border-color: #9AD9B2; }
+.owner-chip.held { background: #EEF2F7; color: #3A4A5E; border-color: #D3DCE6; }
+.owner-chip.free { background: var(--status-alert-bg); color: var(--status-alert-fg); border-color: #F7C9A6; }
+/* floats at the bottom: it never pushes the page, so nothing moves when it goes */
+.case-toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: min(560px, calc(100vw - 32px)); padding: 10px 10px 10px 16px; border-radius: 12px; background: #212121; color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: case-toast 8s ease forwards; }
+.case-toast form { margin: 0; }
+.case-toast .btn.outline { color: #fff; border-color: rgba(255,255,255,.6); background: transparent; }
+.case-toast:hover { animation-play-state: paused; }
+@keyframes case-toast { 0% { opacity: 0; } 3%, 92% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .case-toast { animation: none; } }
+.dt-wrap { position: relative; display: block; width: 100%; align-self: stretch; cursor: pointer; }
+.dt-wrap input { width: 100%; }
+.dt-masked::-webkit-datetime-edit { opacity: 0; }
+.dt-masked::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+input.dt-masked { color: transparent; }
+.dt-show { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-text-primary); pointer-events: none; white-space: nowrap; }
+.dt-show.dt-empty { color: var(--color-text-disabled); }

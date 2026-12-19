@@ -3,6 +3,8 @@
    2. One click, one send: a button that was clicked waits, a second click sends nothing.
    3. List pages fetch themselves every minute and swap only what changed (no full reload, no lost scroll,
       nothing swapped while she is typing or choosing).
+   5. After an action the case page says what was done; the note leaves the address, so a reload does not repeat it.
+   6. D-27: date fields keep the browser's picker but always show dd/mm/yyyy.
    4. CLI BR-021 (D-130, proposed): only an interrupting level (RESPONSE_RULE.interrupts, today Urgent) interrupts —
       the page title shows how many; a short sound plays when the number grows, only after she switched it on. */
 (function () {
@@ -35,6 +37,35 @@
     document.querySelectorAll("form[data-sent]").forEach(function (f) { delete f.dataset.sent; });
     document.querySelectorAll(".busy").forEach(function (b) { b.classList.remove("busy"); });
   });
+
+  /* 5. What the action did */
+  if (/[?&]done=/.test(location.search) && history.replaceState) {
+    history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])done=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash);
+  }
+
+  /* 6. dd/mm/yyyy */
+  function dates(root) {
+    root.querySelectorAll('input[type="date"]:not(.dt-masked)').forEach(function (input) {
+      var wrap = document.createElement("span"), show = document.createElement("span");
+      wrap.className = "dt-wrap";
+      show.className = "dt-show";
+      show.setAttribute("aria-hidden", "true");
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      wrap.appendChild(show);
+      input.classList.add("dt-masked");
+      var paint = function () {
+        var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(input.value);
+        show.classList.toggle("dt-empty", !m);
+        show.textContent = m ? m[3] + "/" + m[2] + "/" + m[1] : "dd/mm/yyyy";
+      };
+      input.addEventListener("input", paint);
+      input.addEventListener("change", paint);
+      paint();
+      if (input.showPicker) wrap.addEventListener("click", function () { try { input.showPicker(); } catch (e) { input.focus(); } });
+    });
+  }
+  dates(document);
 
   /* 4. Urgent cases: title count and the opt-in sound */
   var title = document.title.replace(/^\(\d+\) /, "");
@@ -113,7 +144,7 @@
       swap(doc, ".staff-top .who");
       swap(doc, ".staff-nav");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
-      swap(doc, "main");
+      if (swap(doc, "main")) dates(document.querySelector("main"));
       window.scrollTo(0, y);
       if (changed) urgent();
     }, function () { running = false; });

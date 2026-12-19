@@ -8,8 +8,9 @@ def test_nurse_flow_on_rpt006(client, db, staff_id, boundary_case):
     base = f"/staff/{nurse}/cases/{case}"
 
     r = client.post(f"{base}/view")
-    assert r.status_code == 303 and r.headers["location"] == base
+    assert r.status_code == 303 and r.headers["location"] == f"{base}?done=view"     # the page says what was done (19/12/2026)
     assert case_row(db, case)["status"] == "Viewed"
+    assert 'data-done="view"' in client.get(r.headers["location"]).text
 
     r = client.post(f"{base}/guidance", data={"template_id": a_template(db), "custom_text": ""})
     assert r.status_code == 303
