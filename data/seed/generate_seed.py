@@ -94,7 +94,8 @@ for k, kind, note, name, role, login, availability, on_duty, head in [
     ('S07', 'ordinary', 'the doctor on duty: he has no mother of his own, and covers the mothers of an Away doctor (CLI BR-010, BR-011)', 'Vũ Minh Hải', 'Doctor', 'dr.vuminhhai', 'Available', 1, 0),
 ]:
     add('STAFF', kind, note, staff_id=S[k], full_name=name, role=role, login_account=login,
-        availability=availability, on_duty=on_duty, is_head_nurse=head)
+        availability=availability, on_duty=on_duty, is_head_nurse=head,
+        max_open_cases=8 if role == 'Nurse' else None)   # CLI BR-026 (D-139, proposed): team draft 8, nurses only
 STAFF_ROLE = {r['staff_id']: r['role'] for r in T['STAFF']}
 
 # ---- STAFF_SHIFT (D-131, proposed — CLI BR-019): seed data standing in for Thu Cuc's roster (CLI §10 Q22, Q30).
@@ -131,6 +132,31 @@ for r in T['STAFF']:
     assert r['role'] == 'Doctor' or r['on_duty'] == 0, 'D-131: a nurse is on shift by STAFF_SHIFT, never by on_duty'
 assert any(on_shift_at(r['staff_id'], NOW) and r['is_head_nurse'] for r in T['STAFF']), 'BR-018: the seed has a head nurse on shift at NOW'
 assert any(on_shift_at(r['staff_id'], NOW.replace(hour=23)) for r in T['STAFF']), 'BR-019: some nurse is on shift at night'
+
+# ---- STAFF_PRESENCE (D-139, proposed — CLI BR-025): Away (back with "I'm back") and Off (she ended her shift).
+# S06, the 100-character boundary nurse, is Away from the start of the day shift with no end, so the automatic
+# assignment never gives her a case (D-139: the demo keeps her out; she still shows in the staff lists).
+for k, staff, kind, note, status, since, until in [
+    ('PR01', 'S01', 'ordinary', 'a 20-minute break, back with "I\'m back"', 'Away', '2026-09-26 15:00', '2026-09-26 15:20'),
+    ('PR02', 'S03', 'exceptional', 'ends her night shift 10 minutes early with "End shift"; she holds no open case, so no handover note is asked', 'Off', '2026-09-27 06:50', '2026-09-27 07:00'),
+    ('PR03', 'S06', 'empty', '`until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139)', 'Away', '2026-09-27 07:00', None),
+]:
+    add('STAFF_PRESENCE', kind, note, presence_id=uid('presence-' + k), staff_id=S[staff], status=status,
+        since=dt(since), until=dt(until) if until else None)
+
+
+def present_at(staff_id, when):
+    """CLI BR-025: on shift (BR-019), not Away and not Off at this time."""
+    return on_shift_at(staff_id, when) and not any(
+        r['staff_id'] == staff_id and r['since'] <= when and (r['until'] is None or when < r['until'])
+        for r in T['STAFF_PRESENCE'])
+
+
+for r in T['STAFF_PRESENCE']:
+    assert STAFF_ROLE[r['staff_id']] == 'Nurse', 'CLI §6 Staff Presence: nurses only'
+for r in T['STAFF']:
+    assert (r['role'] == 'Nurse') == (r['max_open_cases'] is not None), 'CLI BR-026: the cap is for nurses only'
+assert not present_at(S['S06'], NOW), 'D-139: the boundary nurse is never assigned a case in the demo'
 
 # ---- RESPONSE_RULE (D-130, proposed — CLI BR-017, BR-020, BR-021): team draft, every row Pending SME (CLI §10 Q29)
 RULE_SOURCE = 'Team draft D-130 (timed escalation, Vocera / TigerConnect); ALR SC-001 30 min'
@@ -496,20 +522,30 @@ for k, cv, kind, note in [('LOG-001', 'CV-001', 'ordinary', ''), ('LOG-002', 'CV
 C = {}
 
 
-def care_case(k, u, kind, note, source, rpt, msg, history, doctor=None):
+def care_case(k, u, kind, note, source, rpt, msg, history, doctor=None, assign=None):
+    """`assign` (D-139, proposed — CLI BR-023 – BR-025): the case's CASE_ASSIGNMENT rows, oldest first, as
+    (kind, note, reason, at, staff, given by, acknowledged at). Left out for a case handled before automatic assignment:
+    one "Taken" row, the nurse who viewed it, acknowledged at once (CLI BR-014, D-125)."""
     C[k] = uid('case-' + k)
     created = history[0][1]
     last_status, last_at, last_by = history[-1]
     closed = last_status == 'Resolved'
-    taken = next(((at, by) for st, at, by in history if st == 'Viewed'), (None, None))   # CLI BR-014 (D-125): the nurse who took it
+    if assign is None:
+        taken = next(((at, by) for st, at, by in history if st == 'Viewed'), None)
+        assign = [('ordinary', 'handled before automatic assignment (D-139): the nurse who took it', 'Taken', taken[0], taken[1], None, taken[0])] if taken else []
+    holder = assign[-1] if assign else None   # CARE_CASE.claimed_by / claimed_at copy the latest assignment (N8)
     add('CARE_CASE', kind, note, case_id=C[k], user_id=U[u], case_source=source, status=last_status,
         metric_report_id=R[rpt] if rpt else None, chat_message_id=MSG[msg] if msg else None,
         assigned_doctor_id=S[doctor] if doctor else None, created_at=created,
         closed_at=last_at if closed else None, closed_by=S[last_by] if closed else None,
-        claimed_by=S[taken[1]] if taken[1] else None, claimed_at=taken[0])
+        claimed_by=S[holder[4]] if holder and holder[4] else None, claimed_at=holder[3] if holder and holder[4] else None)
     for i, (st, at, by) in enumerate(history):
         add('CASE_STATUS_HISTORY', 'ordinary', '', case_id=C[k], status=st, changed_at=at,
             changed_by=S[by] if by else None, role=STAFF_ROLE[S[by]] if by else 'System')
+    for i, (a_kind, a_note, reason, at, staff, by, ack) in enumerate(assign, 1):
+        add('CASE_ASSIGNMENT', a_kind, a_note, assignment_id=uid(f'assignment-{k}-{i}'), case_id=C[k],
+            staff_id=S[staff] if staff else None, assigned_at=at, reason=reason, assigned_by=S[by] if by else None,
+            acknowledged_at=ack, handover_status=None, handover_done=None, handover_next=None)
 
 
 care_case('C1', 'U01', 'ordinary', 'S-026 / S-061: Viewed 20:25 by Nurse Trần Thị B, escalation skipped, Resolved 20:40 (S-064 is the snapshot at 20:18, before handling)', 'Metric report', 'RPT-002', None,
@@ -526,8 +562,17 @@ care_case('C7', 'U10', 'exceptional', 'nurse taps "Escalate to doctor" while Not
           [('Not viewed', dt('2026-09-26 13:05'), None), ('Viewed', dt('2026-09-26 13:15'), 'S05'), ('Escalated to doctor', dt('2026-09-26 13:15'), 'S05'), ('Resolved', dt('2026-09-26 15:00'), 'S02')], doctor='S02')
 care_case('C8', 'U06', 'ordinary', 'symptom case at week 42, handled and closed by a nurse', 'Symptom', 'RPT-009', None,
           [('Not viewed', dt('2026-09-27 06:30'), None), ('Viewed', dt('2026-09-27 06:45'), 'S05'), ('Resolved', dt('2026-09-27 07:30'), 'S05')])
-care_case('C9', 'U01', 'ordinary', 'S-029: Lan\'s symptom report, "Not viewed"', 'Symptom', 'RPT-010', None, [('Not viewed', dt('2026-09-27 09:05'), None)])
-care_case('C10', 'U01', 'ordinary', 'S-029: Lan\'s chatbot case, "Not viewed"', 'Chatbot', None, 'MSG-015', [('Not viewed', dt('2026-09-27 09:13'), None)])
+# D-139 (proposed): the two open Urgent cases of U01 are given to Trần Thị B, the only nurse present who is not the head
+# nurse (S06 is Away). Nobody acknowledges them, so 10 minutes after creation (act_within_min, Urgent) they move to the head
+# nurse (BR-024 b; no backup is present for step a); at 09:50 she gives both back to B, and the moves stop (BR-024).
+care_case('C9', 'U01', 'ordinary', 'S-029: Lan\'s symptom report, "Not viewed"', 'Symptom', 'RPT-010', None, [('Not viewed', dt('2026-09-27 09:05'), None)],
+          assign=[('ordinary', 'BR-023: the only nurse present who is not the head nurse', 'New case', dt('2026-09-27 09:05'), 'S01', None, None),
+                  ('boundary', 'BR-024 (b): moved at exactly act_within_min (10 min, Urgent) after the case was created', 'Late', dt('2026-09-27 09:15'), 'S05', None, None),
+                  ('exceptional', 'BR-015: the head nurse gives it back to B; from then on the moves stop (BR-024)', 'Head nurse', dt('2026-09-27 09:50'), 'S01', 'S05', None)])
+care_case('C10', 'U01', 'ordinary', 'S-029: Lan\'s chatbot case, "Not viewed"', 'Chatbot', None, 'MSG-015', [('Not viewed', dt('2026-09-27 09:13'), None)],
+          assign=[('ordinary', 'BR-023 (1): B already holds an open case of this mother (C9)', 'New case', dt('2026-09-27 09:13'), 'S01', None, None),
+                  ('empty', 'never acknowledged: assigned_by, acknowledged_at and the handover note empty', 'Late', dt('2026-09-27 09:23'), 'S05', None, None),
+                  ('ordinary', 'BR-015: the head nurse gives it back to B', 'Head nurse', dt('2026-09-27 09:50'), 'S01', 'S05', None)])
 
 
 
@@ -840,16 +885,39 @@ for c in T['CARE_CASE']:
     for h in hs[1:]:  # CLI permission table (D-29, D-37, D-43): nurse views / escalates; closing depends on escalation
         want = ('Doctor' if esc else 'Nurse') if h['status'] == 'Resolved' else 'Nurse'
         assert h['role'] == want, f'CLI BR-004 permission: {h["status"]} by {h["role"]}'
-    viewed = [h for h in hs if h['status'] == 'Viewed']    # CLI BR-014 (D-125): past "Not viewed" = a nurse answers for it
-    assert (c['claimed_by'] is None) == (c['claimed_at'] is None) == (not viewed), 'BR-014 owner'
+    # CLI BR-014, BR-023 – BR-025 (D-139, proposed): the holder is the latest assignment; the nurse who viewed the case
+    # acknowledged an assignment at that time; nothing is acknowledged while the case is "Not viewed"
+    rows = sorted((a for a in T['CASE_ASSIGNMENT'] if a['case_id'] == c['case_id']), key=lambda a: a['assigned_at'])
+    assert rows and rows[0]['reason'] in ('New case', 'Taken') and rows[0]['assigned_at'] >= c['created_at'], 'R43: the first row comes with the case'
+    assert (c['claimed_by'], c['claimed_at']) == ((rows[-1]['staff_id'], rows[-1]['assigned_at']) if rows[-1]['staff_id'] else (None, None)), 'N8: holder = latest assignment'
+    viewed = [h for h in hs if h['status'] == 'Viewed']
     if viewed:
-        assert c['claimed_by'] == viewed[0]['changed_by'] and STAFF_ROLE[c['claimed_by']] == 'Nurse', 'BR-014 owner'
+        assert STAFF_ROLE[viewed[0]['changed_by']] == 'Nurse', 'BR-014 owner'
+        assert any(a['staff_id'] == viewed[0]['changed_by'] and a['acknowledged_at'] == viewed[0]['changed_at'] for a in rows), 'BR-024: viewed = acknowledged'
+    else:
+        assert all(a['acknowledged_at'] is None for a in rows), 'BR-024: nothing acknowledged while Not viewed'
     if c['status'] == 'Resolved':
         assert c['closed_at'] == hs[-1]['changed_at'] and c['closed_by'] == hs[-1]['changed_by'], 'DM-28'
         if esc:
             assert STAFF_ROLE[c['closed_by']] == 'Doctor', 'D-37'
     else:
         assert c['closed_at'] is None and c['closed_by'] is None
+HEAD = {r['staff_id'] for r in T['STAFF'] if r['is_head_nurse']}
+for a in T['CASE_ASSIGNMENT']:   # D-139 (proposed): CLI §6 Case Assignment, BR-015, BR-023 – BR-025
+    assert a['staff_id'] is None or STAFF_ROLE[a['staff_id']] == 'Nurse', 'a case is assigned to a nurse'
+    assert (a['reason'] == 'Head nurse') == (a['assigned_by'] in HEAD), 'BR-015: only the head nurse gives a case'
+    assert a['acknowledged_at'] is None or a['acknowledged_at'] >= a['assigned_at'], 'BR-024'
+    if a['reason'] in ('New case', 'Late', 'Handed back', 'Shift end'):   # the system's own choice: a nurse present (BR-025)
+        here = [n for n in T['STAFF'] if n['role'] == 'Nurse' and present_at(n['staff_id'], a['assigned_at'])]
+        if a['staff_id'] is None:
+            assert not here, 'BR-023: nobody only when no nurse is present'
+        else:
+            assert present_at(a['staff_id'], a['assigned_at']), 'BR-025: assigned to a nurse present'
+            if a['staff_id'] in HEAD and a['reason'] != 'Late':
+                assert all(n['staff_id'] in HEAD for n in here), 'BR-023: the head nurse only when she is alone'
+for n in T['STAFF']:   # BR-026: nobody holds more open cases than her cap at NOW
+    held = [c for c in T['CARE_CASE'] if c['claimed_by'] == n['staff_id'] and c['status'] != 'Resolved']
+    assert n['max_open_cases'] is None or len(held) <= n['max_open_cases'], 'BR-026'
 case_by_id = {c['case_id']: c for c in T['CARE_CASE']}
 for r in T['STAFF_RESPONSE']:
     assert r['template_id'] or r['custom_text'], 'ALR §6: template or text'
@@ -928,6 +996,8 @@ NA = {
     'STAFF': {'empty': 'every column is required (CLI §6)'},
     'STAFF_SHIFT': {'ordinary': 'one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30)', 'empty': 'every column is required (CLI §6 Staff Shift)'},
     'RESPONSE_RULE': {'ordinary': 'one row per level (three levels)', 'boundary': 'configuration only; tests check the limits', 'exceptional': 'configuration only'},
+    'STAFF_PRESENCE': {'ordinary': 'three rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment); Away, I\'m back and End shift are tested in the CLI tests (FR-041)',
+                       'boundary': 'no length or number column; the time order is the CHECK ck_presence_order'},
     'THRESHOLD_RULE': {'boundary': 'the configuration holds only the rows of ALR BR-004 and BR-004a; boundary values are exercised in HEALTH_METRIC_RECORD (140/90, 6.7)'},
 }
 # Explicit per-table exceptions for the reduced show dataset.
@@ -1062,6 +1132,8 @@ SHOW_ENUM_EXCEPTIONS = {
 }
 ENUM_NA.update({key: 'Reduced demo for the show; ' + reason for key, reason in SHOW_ENUM_EXCEPTIONS.items()})
 ENUM_NA[('RESPONSE_RULE', 'confirmation_status', 'Confirmed')] = 'D-130: no time limit is confirmed by the hospital yet (CLI §10 Q29)'
+ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Handed back')] = 'D-139 (proposed): no seed case was handed back; "Hand back" (CLI FR-033) is tested in the CLI tests'
+ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Shift end')] = 'D-139 (proposed): no seed nurse ended her shift holding an open case; End shift with its handover note (CLI FR-041) is tested in the CLI tests'
 lines += ['', '## Edge-case register', '', '### Every enumerated value', '',
           'One row per value of every ENUM column (parsed from the CHECK constraints of the schema).', '',
           '| Table | Column | Value | First row with it | Not applicable (reason) |', '|---|---|---|---|---|']
@@ -1085,7 +1157,7 @@ lines += ['', '### Scenario coverage', '', '| Area | Retained seed or host examp
           '| HLT | U01 visit results, self-tracked metrics and instructions | Glucose timing in test_thresholds.py and test_hlt_history.py |',
           '| ALR | RPT-001 normal with no case, RPT-002 → C1, RPT-004 → C4, RPT-010 → C9 | Exact 140/90 and doctor closure via tests/conftest.py case fixtures |',
           '| BOT | CV-001 general answer, MSG-015 → C10 accepted handoff | Declined handoff in test_bot_chat.py |',
-          '| CLI | C1 resolved, C4 escalated, C9 and C10 not viewed | Viewed and assignment changes in test_cli_queue.py and test_cli_assignment.py |',
+          '| CLI | C1 resolved, C4 escalated, C9 and C10 not viewed and assigned automatically to Trần Thị B (D-139, proposed) | Viewed and assignment changes in test_cli_queue.py and test_cli_assignment.py |',
           '| TML | Show diaries, images and family messages | Journey empty states in test_tml_journey_pages.py |',
           '| APT | U11 tomorrow at 09:00, U04 no appointment, in the simulated host | test_appointment_demo.py |']
 FILES[REPORT] = '\n'.join(lines) + '\n'

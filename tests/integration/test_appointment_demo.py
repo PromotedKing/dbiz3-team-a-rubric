@@ -85,7 +85,7 @@ def test_fresh_deploy_uses_relative_dates_and_never_creates_appointment_table(db
     notice, = notices.list_for(db, mother, 'Appointment')
     assert (when.date() + timedelta(days=1)).strftime('%d/%m/%Y') in notice['subtitle']
     names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert len(names) == 30 and not any(name.startswith('APPOINTMENT') for name in names)
+    assert len(names) == 32 and not any(name.startswith('APPOINTMENT') for name in names)
 
 
 def test_existing_demo_database_upgrade_and_reopen_are_idempotent(db, user_id, tmp_path):

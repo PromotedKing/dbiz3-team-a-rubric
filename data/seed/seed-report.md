@@ -14,7 +14,7 @@ The generated host fixture also contains week-indexed visits and diary plans for
 
 ## Load test (gate G3)
 
-The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 28 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 163 rows.
+The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 30 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 175 rows.
 
 | File | Table | Rows |
 |---|---|---|
@@ -46,6 +46,8 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | `26_STAFF_RESPONSE.csv` | STAFF_RESPONSE | 3 |
 | `27_RESPONSE_RULE.csv` | RESPONSE_RULE | 3 |
 | `28_STAFF_SHIFT.csv` | STAFF_SHIFT | 4 |
+| `29_STAFF_PRESENCE.csv` | STAFF_PRESENCE | 3 |
+| `30_CASE_ASSIGNMENT.csv` | CASE_ASSIGNMENT | 9 |
 
 ## Row kinds per table
 
@@ -79,7 +81,9 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | STAFF_RESPONSE | 3 | 3 | 0 | 0 | 0 | ordinary: Reduced show demo: kept only responses linked to show cases; boundary: Reduced show demo: kept only responses linked to show cases; empty: Reduced show demo: kept only responses linked to show cases; exceptional: Reduced show demo: kept only responses linked to show cases |
 | RESPONSE_RULE | 3 | 1 | 0 | 2 | 0 | ordinary: one row per level (three levels); boundary: configuration only; tests check the limits; exceptional: configuration only |
 | STAFF_SHIFT | 4 | 2 | 1 | 0 | 1 | ordinary: one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30); empty: every column is required (CLI §6 Staff Shift) |
-| **Total** | 163 | | | | | |
+| STAFF_PRESENCE | 3 | 1 | 0 | 1 | 1 | ordinary: three rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment); Away, I'm back and End shift are tested in the CLI tests (FR-041); boundary: no length or number column; the time order is the CHECK ck_presence_order |
+| CASE_ASSIGNMENT | 9 | 6 | 1 | 1 | 1 | — |
+| **Total** | 175 | | | | | |
 
 ## Non-ordinary rows
 
@@ -123,6 +127,11 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | RESPONSE_RULE | empty | Routine | no doctor take-over; take limit = ALR SC-001 |
 | STAFF_SHIFT | boundary | shift-SH03 | the 100-character boundary nurse, day shift |
 | STAFF_SHIFT | exceptional | shift-SH04 | night shift: the end is before the start, so it runs past midnight |
+| STAFF_PRESENCE | exceptional | presence-PR02 | ends her night shift 10 minutes early with "End shift"; she holds no open case, so no handover note is asked |
+| STAFF_PRESENCE | empty | presence-PR03 | `until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139) |
+| CASE_ASSIGNMENT | boundary | assignment-C9-2 | BR-024 (b): moved at exactly act_within_min (10 min, Urgent) after the case was created |
+| CASE_ASSIGNMENT | exceptional | assignment-C9-3 | BR-015: the head nurse gives it back to B; from then on the moves stop (BR-024) |
+| CASE_ASSIGNMENT | empty | assignment-C10-2 | never acknowledged: assigned_by, acknowledged_at and the handover note empty |
 
 ## Edge-case register
 
@@ -254,6 +263,14 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | RESPONSE_RULE | `level` | Routine | Routine | — |
 | RESPONSE_RULE | `confirmation_status` | Confirmed | — | D-130: no time limit is confirmed by the hospital yet (CLI §10 Q29) |
 | RESPONSE_RULE | `confirmation_status` | Pending SME | Urgent | — |
+| STAFF_PRESENCE | `status` | Away | presence-PR01 | — |
+| STAFF_PRESENCE | `status` | Off | presence-PR02 | — |
+| CASE_ASSIGNMENT | `reason` | New case | assignment-C9-1 | — |
+| CASE_ASSIGNMENT | `reason` | Late | assignment-C9-2 | — |
+| CASE_ASSIGNMENT | `reason` | Handed back | — | D-139 (proposed): no seed case was handed back; "Hand back" (CLI FR-033) is tested in the CLI tests |
+| CASE_ASSIGNMENT | `reason` | Shift end | — | D-139 (proposed): no seed nurse ended her shift holding an open case; End shift with its handover note (CLI FR-041) is tested in the CLI tests |
+| CASE_ASSIGNMENT | `reason` | Head nurse | assignment-C9-3 | — |
+| CASE_ASSIGNMENT | `reason` | Taken | assignment-C1-1 | — |
 
 ### Empty states
 
@@ -265,6 +282,8 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | WATCH_FLAG | flag-W07 | no visit, no note, no template, no custom text → S-028 uses the default template (BR-013) |
 | RESPONSE_RULE | High | no doctor take-over (doctor_after_min empty) |
 | RESPONSE_RULE | Routine | no doctor take-over; take limit = ALR SC-001 |
+| STAFF_PRESENCE | presence-PR03 | `until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139) |
+| CASE_ASSIGNMENT | assignment-C10-2 | never acknowledged: assigned_by, acknowledged_at and the handover note empty |
 
 ### Scenario coverage
 
@@ -274,6 +293,6 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | HLT | U01 visit results, self-tracked metrics and instructions | Glucose timing in test_thresholds.py and test_hlt_history.py |
 | ALR | RPT-001 normal with no case, RPT-002 → C1, RPT-004 → C4, RPT-010 → C9 | Exact 140/90 and doctor closure via tests/conftest.py case fixtures |
 | BOT | CV-001 general answer, MSG-015 → C10 accepted handoff | Declined handoff in test_bot_chat.py |
-| CLI | C1 resolved, C4 escalated, C9 and C10 not viewed | Viewed and assignment changes in test_cli_queue.py and test_cli_assignment.py |
+| CLI | C1 resolved, C4 escalated, C9 and C10 not viewed and assigned automatically to Trần Thị B (D-139, proposed) | Viewed and assignment changes in test_cli_queue.py and test_cli_assignment.py |
 | TML | Show diaries, images and family messages | Journey empty states in test_tml_journey_pages.py |
 | APT | U11 tomorrow at 09:00, U04 no appointment, in the simulated host | test_appointment_demo.py |
