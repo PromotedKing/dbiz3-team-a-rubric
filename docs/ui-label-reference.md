@@ -1181,6 +1181,29 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI part 2 19/12 (proposed D-134) | Your question is waiting for a nurse. You will get a notification when a nurse replies. | Câu hỏi của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
 | Case flow UI part 2 19/12 (proposed D-134) | If you feel worse while you wait, do not wait for a reply. | Nếu bạn thấy mệt hơn trong lúc chờ, đừng đợi trả lời. |
 | Case flow UI part 2 19/12 (proposed D-134) | Case closed | Đã đóng ca |
+| Automatic assignment 19/12 (proposed D-139) | Acknowledge | Đã nhận ca |
+| Automatic assignment 19/12 (proposed D-139) | Assigned to you | Giao cho bạn |
+| Automatic assignment 19/12 (proposed D-139) | Assigned to: {name} | Đang giao cho: {name} |
+| Automatic assignment 19/12 (proposed D-139) | New urgent case assigned to you | Ca khẩn mới giao cho bạn |
+| Automatic assignment 19/12 (proposed D-139) | {t} left before it moves to a backup | còn {t} trước khi chuyển người dự phòng |
+| Automatic assignment 19/12 (proposed D-139) | Step away | Tạm vắng |
+| Automatic assignment 19/12 (proposed D-139) | I'm back | Tôi đã quay lại |
+| Automatic assignment 19/12 (proposed D-139) | End shift | Kết thúc ca |
+| Automatic assignment 19/12 (proposed D-139) | Write a handover note for each open case before you end your shift | Ghi chú bàn giao cho từng ca còn mở trước khi kết thúc ca |
+| Automatic assignment 19/12 (proposed D-139) | Handover note | Ghi chú bàn giao |
+| Automatic assignment 19/12 (proposed D-139) | Current status | Tình trạng hiện tại |
+| Automatic assignment 19/12 (proposed D-139) | What was done | Đã làm gì |
+| Automatic assignment 19/12 (proposed D-139) | What is next | Cần làm tiếp |
+| Automatic assignment 19/12 (proposed D-139) | no handover note | không có ghi chú bàn giao |
+| Automatic assignment 19/12 (proposed D-139) | Nobody assigned | Chưa có người nhận |
+| Automatic assignment 19/12 (proposed D-139) | Assignment history | Lịch sử giao ca |
+| Automatic assignment 19/12 (proposed D-139) | New case | Ca mới |
+| Automatic assignment 19/12 (proposed D-139) | Late | Quá hạn |
+| Automatic assignment 19/12 (proposed D-139) | Handed back | Đã trả ca |
+| Automatic assignment 19/12 (proposed D-139) | Shift end | Hết ca |
+| Automatic assignment 19/12 (proposed D-139) | By the head nurse | Y tá trưởng giao |
+| Automatic assignment 19/12 (proposed D-139) | Taken | Tự nhận |
+| Automatic assignment 19/12 (proposed D-139) | over the cap | vượt số ca tối đa |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |
