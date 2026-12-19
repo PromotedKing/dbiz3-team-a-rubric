@@ -1,5 +1,12 @@
 # Build Log
 
+## 19/12/2026: "←" no longer leads from Mẹ & Bé back into the TCI booking pages (Hải Anh, with Claude Code)
+
+- **Bug** (found on the demo): Mẹ & Bé "Lịch khám" → "Quản lý lịch ở TCI" (or booking) → "Về Mẹ & Bé 360" → "←" went back to the TCI appointment list instead of the sub-app, so the mother bounced between the two apps.
+- **Cause**: `static/app.js` keeps the screens walked through for "←" (sessionStorage) and also recorded the TCI host pages, which load the same script.
+- **Fix**: a page outside `/m/` clears that list and is not recorded; back in the sub-app, "←" on S-106 uses its own link (Home). No route, template, spec or label change (APT BR-001: the TCI host owns booking).
+- **Checked**: in a browser on a local run, the flow above ends on Home. No JavaScript test harness exists in the repository; Python tests unaffected.
+
 ## 19/12/2026: lecturer review 09/12 — mother side: diary metrics, watched metrics, three alert levels, onboarding (Hải Anh, with Claude Code)
 
 - **Base**: branch `haianh/mother-feedback` from `sang/lecturer-review` (975c3c4), so Sang's booking, routine-visit and colour work (D-126 – D-129) is kept as is.
