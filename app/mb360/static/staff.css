@@ -798,3 +798,17 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 .staff-top .who > span:last-child { line-height: 18px; }
 .staff-top .who .shift { white-space: nowrap; }
 
+/* D-142 (proposed): pages change without a blank flash. The header and the menu stay where they are, the content
+   fades across in a sixth of a second; the next page is fetched while the pointer rests on its link (_speculation.html). */
+@view-transition { navigation: auto; }
+.staff-top { view-transition-name: staff-top; }
+.staff-nav { view-transition-name: staff-nav; }
+@keyframes staff-vt-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes staff-vt-out { to { opacity: 0; } }
+::view-transition-old(root) { animation: staff-vt-out .1s ease-out both; }
+::view-transition-new(root) { animation: staff-vt-in .18s ease-out both; }
+::view-transition-group(staff-top), ::view-transition-group(staff-nav),
+::view-transition-old(staff-top), ::view-transition-old(staff-nav),
+::view-transition-new(staff-top), ::view-transition-new(staff-nav) { animation: none; }
+::view-transition-old(staff-top), ::view-transition-old(staff-nav) { display: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

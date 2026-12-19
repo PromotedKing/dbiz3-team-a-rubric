@@ -28,7 +28,7 @@
 </form>
 </div>
 {% for c in rows %}
-<a href="/m/{{ user.user_id }}/notices/{{ c.n.notification_id }}" class="card notice-card{% if c.unread %} unread{% endif %}" data-notice>
+<a href="/m/{{ user.user_id }}/notices/{{ c.n.notification_id }}" class="card notice-card{% if c.unread %} unread{% endif %}" data-notice data-no-prefetch>
   <div class="notice-meta"><div class="notice-tags"><span class="tag inf">{{ c.n.type | t }}</span>{% if c.tag[0] != c.n.type %}<span class="tag {{ c.tag[1] }}">{{ c.tag[0] | t }}</span>{% endif %}</div>
     <span class="t-cap notice-time">{% if c.unread %}<span class="nd"></span>{{ _("New notice") }} · {% endif %}{{ c.n.created_at | show_time }}</span></div>
   <h2 class="notice-title">{{ c.n.title | t_known }}</h2>

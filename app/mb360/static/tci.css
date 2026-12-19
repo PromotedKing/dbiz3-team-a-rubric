@@ -265,17 +265,40 @@ body.app{background:#E9EFEB}
 .body{-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .body::-webkit-scrollbar,.scroll-x::-webkit-scrollbar{display:none}
 .scroll-x{scrollbar-width:none}
-@keyframes vt-in-r{from{opacity:0;transform:translateX(28px)}}
-@keyframes vt-out-l{to{opacity:0;transform:translateX(-14px)}}
-@keyframes vt-in-l{from{opacity:0;transform:translateX(-28px)}}
-@keyframes vt-out-r{to{opacity:0;transform:translateX(14px)}}
-::view-transition-old(screen),::view-transition-new(screen){animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
-html[data-nav=push]::view-transition-new(screen){animation-name:vt-in-r}
+/* D-142 (proposed): screens move like a phone app. Push: the new screen slides in over the old one from the right edge,
+   the old one moves a third to the left and dims; back (button, edge swipe or the phone's back) is the reverse;
+   tabs swap with a short fade and the tab bar stays put; a form sent back to the same screen does not move. */
+@keyframes vt-in-r{from{transform:translateX(100%)}}
+@keyframes vt-out-l{to{transform:translateX(-30%);filter:brightness(.9)}}
+@keyframes vt-in-l{from{transform:translateX(-30%);filter:brightness(.9)}}
+@keyframes vt-out-r{to{transform:translateX(100%)}}
+@keyframes vt-swipe-out{from{transform:translateX(var(--swipe-x,0px))}to{transform:translateX(100%)}}
+@keyframes vt-fade-in{from{opacity:0}}
+@keyframes vt-fade-out{to{opacity:0}}
+::view-transition-group(screen),::view-transition-group(tabs){overflow:clip}
+::view-transition-old(screen),::view-transition-new(screen){animation-duration:.18s;animation-timing-function:ease-out;mix-blend-mode:normal}
+html[data-nav=push]::view-transition-group(screen),html[data-nav=pop]::view-transition-group(screen),html[data-nav=swipe]::view-transition-group(screen){animation:none}
+html[data-nav=push]::view-transition-old(screen),html[data-nav=push]::view-transition-new(screen),
+html[data-nav=pop]::view-transition-old(screen),html[data-nav=pop]::view-transition-new(screen),
+html[data-nav=swipe]::view-transition-old(screen),html[data-nav=swipe]::view-transition-new(screen){animation-duration:.36s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+html[data-nav=push]::view-transition-new(screen){animation-name:vt-in-r;box-shadow:-10px 0 28px rgba(0,0,0,.14)}
 html[data-nav=push]::view-transition-old(screen){animation-name:vt-out-l}
-html[data-nav=pop]::view-transition-new(screen){animation-name:vt-in-l}
-html[data-nav=pop]::view-transition-old(screen){animation-name:vt-out-r}
+html[data-nav=pop]::view-transition-new(screen),html[data-nav=swipe]::view-transition-new(screen){animation-name:vt-in-l}
+html[data-nav=pop]::view-transition-old(screen),html[data-nav=swipe]::view-transition-old(screen){animation-name:vt-out-r;z-index:1;box-shadow:-10px 0 28px rgba(0,0,0,.14)}
+html[data-nav=swipe]::view-transition-old(screen){animation-name:vt-swipe-out;animation-duration:.24s}
+html[data-nav=tab]::view-transition-old(screen){animation:vt-fade-out .12s ease-out both}
+html[data-nav=tab]::view-transition-new(screen){animation:vt-fade-in .16s ease-out both}
+/* The tab bar leaves with the tab screen it belongs to, and comes back with it */
+html[data-nav=push]::view-transition-old(tabs):only-child{animation:vt-out-l .36s cubic-bezier(.32,.72,0,1) both}
+html[data-nav=pop]::view-transition-new(tabs):only-child,html[data-nav=swipe]::view-transition-new(tabs):only-child{animation:vt-in-l .36s cubic-bezier(.32,.72,0,1) both}
 html[data-nav=same]::view-transition-old(screen),html[data-nav=same]::view-transition-new(screen),html[data-nav=same]::view-transition-group(screen){animation:none}
-@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.sheet,.toast,.body>*{animation:none!important}}
+/* Edge swipe back: the screen follows the finger; the slow server never shows as a frozen screen, a thin bar does */
+.scr.dragging{transition:none!important;box-shadow:-10px 0 28px rgba(0,0,0,.14);will-change:transform}
+.scr.settle{transition:transform .28s cubic-bezier(.32,.72,0,1)}
+.nav-wait{position:absolute;left:0;top:0;z-index:50;height:3px;width:0;background:var(--p);border-radius:0 3px 3px 0;pointer-events:none;
+  animation:nav-wait 8s cubic-bezier(.08,.82,.17,1) forwards}
+@keyframes nav-wait{0%{width:0}10%{width:45%}100%{width:92%}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.sheet,.toast,.body>*{animation:none!important}.scr.settle{transition:none}}
 
 /* Wider than a phone: the column gets a soft edge; the demo panel sits beside it from 1000 px (local and hosted demo only) */
 @media (min-width:600px){
