@@ -1634,3 +1634,12 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Other files**: `app/mb360/persona.py` (demo nurse cap 8, doctor empty), `docs/function-list.md` rows 140 – 144 (CLI-FR-038 – 042), D-139 text on the boundary nurse, the two table-count tests (`test_seed_load.py` 30 / 175, `test_appointment_demo.py` 32).
 - **Checks**: `generate_seed.py` OK, `--check` OK (nothing written), `check_data_model.py` OK (30 tables, 209 columns, 46 relationships = 46 foreign keys, 175 rows). Full suite: 1181 passed, 11 failed, 1 xfailed — `test_profile_page` (already failing on `main`) and 10 CLI tests that expect C9 / C10 to be free (`test_cli_claim.py` 3, `test_cli_duty.py` 6, `test_display_name_s06.py` 1); they change with the code in phase 4.
 - **Found, not changed**: two seed cases were handled outside their nurse's shift since D-131 — C1 by Trần Thị B at 20:25 – 20:40 (her day shift ends 19:00) and C8 viewed by the head nurse at 06:45 (her shift starts 07:00). Their CASE_ASSIGNMENT rows are "Taken", which the seed does not check against the shift.
+
+## 19/12/2026: Automatic case assignment, phase 3 — Spec Kit plan and tasks (D-139 proposed, Trung)
+
+- **User request**: phase 3 of `docs/build/prompt-auto-assign.md` ("Duyệt sang Giai đoạn 3"); phase 2 committed as `3db4ece` (push refused, 403).
+- **Snapshot**: `uv run tools/start_feature.py CLI --name auto-assign` → `specs/013-cli-auto-assign/spec.md` (spec-CLI v1.13.0, never edited by hand); `--check` OK before `/speckit-plan` and `/speckit-tasks`.
+- **`/speckit-plan`**: `plan.md` (stack unchanged, no table, column or package added; one new module `app/mb360/cli/assign.py`, four new routes), `research.md` R1 – R12, `data-model.md`, `contracts/http-routes.md`, `quickstart.md`. Moves are worked out lazily when a case is read and written at the time they became due (R5). The agent-context update script was not run (it would touch `AGENTS.md` / create `CLAUDE.md`, both forbidden).
+- **`/speckit-tasks`**: `tasks.md`, 28 tasks, one story (US-5), every test task before its code task.
+- **Readings confirmed by the user** (19/12/2026): R6 hand back with no other nurse present is refused (409); R7 step (a) once per case, step (b) only while the case was never acknowledged; R8 a nurse's open cases = Not viewed and Viewed. Items of the prompt that predate the 9 decisions ("clocked-in", "not started 15 min after shift start") are not built (decision 1).
+- **Not changed**: code and tests (phase 4).
