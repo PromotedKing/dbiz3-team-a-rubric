@@ -215,7 +215,7 @@
 
 <section class="card">
   <h2>{{ _("Doctor's instructions") }}</h2>
-  {% for f in flags %}<p><strong>{{ f.metric | t }}</strong>{% if f.note %} — {{ f.note | t_known }}{% endif %}
+  {% for f in flags %}<p class="instr-row"><span class="instr-main"><strong>{{ f.metric | t }}</strong>{% if f.note %} — {{ f.note | t_known }}{% endif %}</span>
     <span class="caption">{{ _("Assigned {date} · Dr. {name}", date=f.flagged_at | show_date, name=f.doctor_name) }}</span>
     {% if me.role == "Doctor" %} <a class="link" href="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}?edit={{ f.flag_id }}#instruction-form">{{ _("Edit") }}</a>{% endif %}</p>
   {% else %}<p class="caption">{{ _("No instructions.") }}</p>{% endfor %}

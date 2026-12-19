@@ -187,3 +187,18 @@ def test_numbers_and_units_are_not_reverse_translated():
         assert ui.t_known("146/94") == "146/94" and ui.t_known("140/90 mmHg") == "140/90 mmHg"
     finally:
         ui._language.reset(token)
+
+
+def test_sizes_and_spacing_keep_bubbles_apart(client, staff_id, boundary_case):
+    """20/12 (proposed D-144): each instruction is its own row (text, then the date, Edit on the right); a menu label
+    carries its count in one span, so the phone menu fits without scrolling sideways; a tag grows with wrapped text."""
+    import pathlib
+    import re
+    page = client.get(f"/staff/{staff_id('Phạm Quốc Dũng')}/cases/{boundary_case}").text
+    assert '<p class="instr-row"><span class="instr-main">' in page
+    head = staff_id("Hoàng Thị Yến")
+    nav = client.get(f"/staff/{head}/cases").text
+    nav = nav[nav.index('<nav class="staff-nav"'):nav.index("</nav>")]
+    assert nav.count('<span class="nl">') == 5 and re.search(r'<span class="nl">[^<]*<span class="nav-count', nav)
+    css = (pathlib.Path(__file__).parents[2] / "app/mb360/static/staff.css").read_text(encoding="utf-8")
+    assert ".tag { height: auto; min-height: 22px;" in css and ".assign-who { display: flex; flex-wrap: wrap;" in css

@@ -1068,3 +1068,57 @@ body.staff .urgent-banner.level-high > .btn { background: #fff; border: 1px soli
 }
 /* an answer keeps the lines it was written in: the to-dos ("- …") and the follow-up line read as the mother sees them */
 .resp-text { white-space: pre-line; }
+
+/* 20/12 sizes and spacing (proposed D-144): no bubble overlaps its neighbour at 1440, 1024, 768 or 375 px */
+/* a tag grows with its text instead of spilling out of a fixed 22 px box when it wraps */
+.tag { height: auto; min-height: 22px; padding-top: 2px; padding-bottom: 2px; }
+.cases-page td.source-cell .tag.flag { font-size: 13px; line-height: 18px; padding: 2px 8px; }
+/* the doctor's instructions: one row each, the date under the text, Edit on the right */
+.instr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main edit" "cap edit"; gap: 2px 12px;
+  align-items: start; margin: 0; padding: 10px 0; border-top: 1px solid #EEF1EF; }
+.instr-row:first-of-type { border-top: 0; padding-top: 2px; }
+.instr-row .instr-main { grid-area: main; min-width: 0; }
+.instr-row .caption { grid-area: cap; display: block; }
+.instr-row .link { grid-area: edit; align-self: center; padding: 4px 10px; border: 1px solid #CFD7D2; border-radius: 8px; font-size: 13px; }
+/* the head of a case is opaque, so the page scrolling under it does not show through */
+.case-head { background: #fff; }
+/* tablet: the product name wraps to two lines instead of being cut */
+@media (min-width: 601px) and (max-width: 1099px) {
+  body.staff .staff-top .tci-name { white-space: normal; line-height: 18px; font-size: 15px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+/* the case list takes the one-column card from 900 px, so the source flag and the content keep their width */
+@media (max-width: 900px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mother wait" "source source" "content content" "value value" "status owner" "link link"; }
+  body.cases-page table.role-doctor tr[class] { grid-template-areas: "mother mother" "source source" "content content" "value value" "resp resp" "status link"; }
+  body.cases-page tr[class] td.mother-cell form { position: static; }
+  body.cases-page table.role-doctor tr[class] td:nth-child(5) { text-align: left; }
+  body.cases-page tr[class] td.source-cell br { display: none; }
+  body.cases-page tr[class] td.source-cell .tag.flag { margin: 0 0 0 8px; }
+}
+/* phone: every menu item shows, in equal columns, without scrolling sideways */
+@media (max-width: 600px) {
+  body.staff .staff-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 0 4px; overflow: visible; }
+  body.staff .staff-nav a { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 4px; font-size: 13px;
+    line-height: 16px; white-space: normal; text-align: center; }
+  body.staff .staff-nav .nl { min-width: 0; }
+  body.staff .staff-nav .nav-count { display: inline-flex; vertical-align: 1px; margin-left: 2px; }
+  /* the urgent banner lists its cases one under the other, each card wrapping inside the screen */
+  body.staff .urgent-banner ul, body.staff .urgent-banner.level-urgent ul, body.staff .urgent-banner.level-high ul {
+    flex-direction: column; flex-wrap: nowrap; overflow: visible; gap: 6px; }
+  body.staff .urgent-banner li, body.staff .urgent-banner li.ub-case { flex: none; white-space: normal; }
+  body.staff .urgent-banner li.ub-case > .link { flex-wrap: wrap; gap: 4px 8px; }
+  body.staff .urgent-banner li.ub-case { flex-wrap: wrap; gap: 6px 8px; }
+}
+/* phone: the waiting time gets its own line under the mother's name, so the name is not squeezed onto two lines */
+@media (max-width: 600px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "mother mother" "wait wait" "source source" "content content" "value value" "status owner" "link link"; }
+  body.cases-page table.role-nurse tr[class] td:nth-child(5) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; text-align: left; }
+}
+/* assign page: the name, its level and its time mark wrap as separate pieces with a gap, never on top of each other */
+.assign-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.assign-who > .caption { flex-basis: 100%; }
+.assign-who .due { margin-left: 0; }
