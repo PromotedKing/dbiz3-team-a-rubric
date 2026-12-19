@@ -13,7 +13,7 @@ def test_nurse_has_no_bell_and_sees_the_count_on_the_case_list(client, db, staff
     for path in ("dashboard", "board", "cases"):
         page = client.get(f"/staff/{nurse}/{path}").text
         assert f'href="/staff/{nurse}/notifications"' not in page
-        assert f"<span data-home-count>({waiting})</span>" in page
+        assert f"data-home-count>{waiting}</span>" in page
 
 
 def test_doctor_bell_opens_the_notifications_page(client, db, staff_id):

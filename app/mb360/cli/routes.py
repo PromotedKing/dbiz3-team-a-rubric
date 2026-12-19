@@ -214,9 +214,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             tabs = []
         # D-144 (proposed): a strip of the open cases in this tab by level, and how many are past their limit (R1)
         in_tab = [r for r in (queue.list_cases(conn, None, viewer=staff_id, scope=scope) if scope != TAKEOVER else rows) if r["status"] != "Resolved"]
+        rules, at = duty.rules(conn), clock.now()
         summary = {"Urgent": sum(r["level"] == queue.URGENT for r in in_tab), "High": sum(r["level"] == queue.HIGH for r in in_tab),
-                   "Routine": sum(r["level"] == queue.ROUTINE for r in in_tab), "late": sum(bool(r.get("overdue")) for r in in_tab)}
+                   "Routine": sum(r["level"] == queue.ROUTINE for r in in_tab),
+                   "late": sum(queue.late(conn, r, at, rules) is not None for r in in_tab)}
         return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted, tabs=tabs, summary=summary,
+                    open_in_tab=len(in_tab),
                     count=len(queue.list_cases(conn, counted, viewer=staff_id, scope=scope)), badge=badge, order=order, scope=scope,
                     sorts=(queue.PRIORITY, queue.NEWEST), flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
 

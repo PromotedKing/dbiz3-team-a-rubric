@@ -138,7 +138,7 @@
   {% if danger %}<p><span class="tag above" data-danger>{{ _("Signs that need medical attention") }}</span></p>{% endif %}
   {% for m in transcript %}
   <div class="msg {% if m.message_id == question_id %}marked{% endif %}" {% if m.message_id == question_id %}data-escalated-question{% endif %}>
-    <strong>{{ m.sender | t }}</strong> <span class="caption">{{ m.sent_at | show_time }}</span><br>{{ m.text if m.sender == "Mother" and "check_in" not in (m.parsed_intent or "") else m.text | t_known }}</div>
+    <strong>{{ m.sender | t }}</strong> <span class="caption">{{ m.sent_at | show_time }}</span><br>{{ m.text | t_known }}</div>
   {% endfor %}
   {% endif %}
 
@@ -147,15 +147,18 @@
 {% if me.role == "Doctor" %}
 <section class="card">
   <h2>{{ _("Doctor's instructions") }}</h2>
+  {#- 19/12/2026 (UI): the instruction form stays folded until the doctor opens it or edits one, so "Send guidance"
+      and "Close case" are not pushed down the page -#}
+  <details class="instr-details"{% if editing %} open{% endif %}>
+  <summary>{{ _("Add / edit instruction") }} <span class="tag source">{{ _("Doctor only") }}</span></summary>
   <form id="instruction-form" data-instruction-form method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/instructions">
-    <h3>{{ _("Add / edit instruction") }} <span class="tag source">{{ _("Doctor only") }}</span></h3>
     <label>{{ _("Metric to monitor") }}</label>
     <select name="metric">{% for m in group2 %}<option value="{{ m }}" {% if editing and editing.metric == m %}selected{% endif %}>{{ m | t }}</option>{% endfor %}</select>
     <label>{{ _("Note for the mother (how to measure, frequency)") }}</label>
     <textarea name="note" rows="2" placeholder="{{ _('Enter a note…') }}">{{ editing.note or "" if editing else "" }}</textarea>
     <label>{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
     <select name="template_id"><option value="">{{ _("Choose a guidance template ▾") }}</option>
-      {% for tpl in templates %}<option value="{{ tpl.template_id }}" {% if editing and editing.template_id == tpl.template_id %}selected{% endif %}>{{ tpl.title }}</option>{% endfor %}</select>
+      {% for tpl in templates %}<option value="{{ tpl.template_id }}" {% if editing and editing.template_id == tpl.template_id %}selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
     <textarea name="custom_text" maxlength="1000" rows="2" style="margin-top:8px" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ editing.custom_text or "" if editing else "" }}</textarea>
     <div class="actions" style="justify-content:flex-start">
       <a class="btn sm outline" style="flex:none" href="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}">{{ _("Cancel") }}</a>
@@ -163,6 +166,7 @@
     </div>
     <p class="caption">{{ _("You can choose only a template, only custom text, or both. If there is nothing, S-028 uses the hospital's default template.") }}</p>
   </form>
+  </details>
 </section>
 {% endif %}
 
@@ -170,7 +174,7 @@
 <section class="card">
   {% if responses %}
   <h2>{{ _("Responses sent") }}</h2>
-  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br>{{ r.template_text or "" }} {{ r.custom_text or "" }}</p>{% endfor %}
+  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br><span class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</span></p>{% endfor %}
   {% endif %}
 
   {% if "guidance" in can %}
@@ -179,12 +183,12 @@
     {#- D-144 (proposed, W1): the templates as chips, one tap picks one; "No template" sends only the text below -#}
     <fieldset class="tpl-chips" data-template-chips><legend class="caption">{{ _("Pick a template") }}</legend>
       <label class="tpl-chip"><input type="radio" name="template_id" value="" checked> {{ _("No template") }}</label>
-      {% for tpl in templates %}<label class="tpl-chip"><input type="radio" name="template_id" value="{{ tpl.template_id }}"> {{ tpl.title }}</label>{% endfor %}
+      {% for tpl in templates %}<label class="tpl-chip"><input type="radio" name="template_id" value="{{ tpl.template_id }}"> {{ tpl.title | t_known }}</label>{% endfor %}
     </fieldset>
     <textarea name="custom_text" maxlength="1000" rows="3" style="margin-top:8px" placeholder="{{ _('Or write / edit the text…') }}"></textarea>
     {% if nurse %}<p class="caption" data-medicine-hint>{{ _("Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor.") }}</p>{% endif %}{#- S-064 #18A, BR-013 -#}
     {#- 08/12 (team): read before sending; the text reaches the mother as written (to-dos and follow-up visit, Màn 10) -#}
-    <p class="caption" data-guidance-weight><strong>{{ _("The mother reads and follows exactly what you write, so check it carefully before sending.") }}</strong> {{ _("Each line starting with “- ” shows as a task for the mother. A line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as her follow-up visit.") }}</p>
+    <p class="caption" data-guidance-weight><strong>{{ _("The mother reads and follows exactly what you write, so check it carefully before sending.") }}</strong> {{ _("Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit.") }}</p>
     <div class="actions" style="justify-content:flex-start"><button class="btn sm" style="flex:none">{{ _("Send guidance") }}</button></div>
     <p class="caption" data-guidance-where>{{ _("The mother will see this guidance when she opens the report in “My reports” in her app. After sending, the case keeps its current status.") }}</p>
   </form>
@@ -205,12 +209,13 @@
 <section class="card">
   <div class="row"><h2 class="grow" style="margin:0">{{ _("Latest visit") }}{% if latest_visit %} {{ latest_visit.visit_date | show_date }}{% endif %}</h2>
     {% if latest_visit %}<span class="tag source">{{ _("From visit") }}</span>{% endif %}</div>
-  <ul class="list">{% for v in latest_values %}<li><span class="k">{{ v.metric | t }}</span><span class="v">{{ v.value | t_known }}{% if v.unit %} {{ v.unit }}{% endif %}</span></li>{% endfor %}</ul>
+  {% if latest_values %}<ul class="list">{% for v in latest_values %}<li><span class="k">{{ v.metric | t }}</span><span class="v">{{ v.value | t_known }}{% if v.unit %} {{ v.unit }}{% endif %}</span></li>{% endfor %}</ul>
+  {% else %}<p class="caption" data-no-visit>{{ _("No visit yet.") }}</p>{% endif %}
 </section>
 
 <section class="card">
   <h2>{{ _("Doctor's instructions") }}</h2>
-  {% for f in flags %}<p><strong>{{ f.metric | t }}</strong>{% if f.note %} — {{ f.note }}{% endif %}
+  {% for f in flags %}<p><strong>{{ f.metric | t }}</strong>{% if f.note %} — {{ f.note | t_known }}{% endif %}
     <span class="caption">{{ _("Assigned {date} · Dr. {name}", date=f.flagged_at | show_date, name=f.doctor_name) }}</span>
     {% if me.role == "Doctor" %} <a class="link" href="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}?edit={{ f.flag_id }}#instruction-form">{{ _("Edit") }}</a>{% endif %}</p>
   {% else %}<p class="caption">{{ _("No instructions.") }}</p>{% endfor %}
@@ -221,7 +226,7 @@
   <ul class="list">
     <li><span class="k">{{ _("Obstetric history (PARA)") }}</span><span class="v">{{ clinical.obstetric_history or "—" if clinical else "—" }}</span></li>
     <li><span class="k">{{ _("Blood type") }}</span><span class="v">{{ clinical.blood_type or "—" if clinical else "—" }}</span></li>
-    <li><span class="k">{{ _("Allergies") }}</span><span class="v">{{ clinical.allergies or _("None") if clinical else "—" }}</span></li>
+    <li><span class="k">{{ _("Allergies") }}</span><span class="v">{{ clinical.allergies | t_known or _("None") if clinical else "—" }}</span></li>
   </ul>
 </section>
 
@@ -237,7 +242,7 @@
 
 <section class="card">
   <h2>{{ _("Visit history") }}</h2>
-  {% for v in visits %}<p>{{ v.visit_date | show_date }} · {{ v.visit_type | t }}{% if v.conclusion %} — {{ _("Conclusion:") }} {{ v.conclusion }}{% endif %}</p>
+  {% for v in visits %}<p>{{ v.visit_date | show_date }} · {{ v.visit_type | t_known }}{% if v.conclusion %} — {{ _("Conclusion:") }} {{ v.conclusion | t_known }}{% endif %}</p>
   {% else %}<p class="caption">{{ _("No visit yet.") }}</p>{% endfor %}
 </section>
 

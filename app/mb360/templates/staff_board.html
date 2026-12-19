@@ -10,7 +10,7 @@
 <div class="board cols-{{ columns | length }}">
   {% for c in columns %}
   <section class="col st-col-{{ c.index }}" data-column="{{ c.status }}">
-    <header><span class="caption">{{ _("CASE STATUS") }}</span>
+    <header>
       <div class="col-title"><h2>{{ c.status | t }}</h2><span class="count">{{ c.count }}</span></div>
       <p class="caption">{{ _(notes[c.status]) }}</p></header>
     {% for r in c.cases %}{% include "_case_card.html" %}{% else %}<p class="caption empty-col">{{ _("No cases.") }}</p>{% endfor %}

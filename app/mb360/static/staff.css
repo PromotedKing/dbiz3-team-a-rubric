@@ -969,3 +969,102 @@ body.cases-page table.role-nurse tr[class] td:nth-child(6):has(.caption) { backg
   body.staff .staff-top .sound-toggle { order: 5; flex: 1 1 auto; }
   body.staff .staff-top .language-switch { order: 6; }
 }
+
+/* 19/12/2026 refinements (UI only): easier to read at a glance ------------------------------------------------- */
+/* the count on "Case list" is a badge, so the rail label does not wrap onto three lines; zero is not shown on the rail */
+.staff-nav .nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
+  margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #C62828; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; }
+.staff-nav .nav-count.zero { background: #E2E7E4; color: #55625B; }
+@media (min-width: 1100px) {
+  body.staff .staff-nav a { position: relative; }
+  body.staff .staff-nav .nav-count { position: absolute; top: 4px; right: 10px; margin: 0; }
+  body.staff .staff-nav .nav-count.zero { display: none; }
+}
+/* the banner sits inside the page with the content, its button beside the lines, not alone on a row */
+body.staff .urgent-banner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 20px;
+  margin: 16px 24px 0; padding: 14px 18px; border-radius: 14px; }
+body.staff .urgent-banner .ub-text, body.staff .urgent-banner ul { grid-column: 1; }
+body.staff .urgent-banner > .btn { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; }
+@media (min-width: 1100px) { body.staff:not(.overview-page) .urgent-banner { max-width: 1312px; margin-left: auto; margin-right: auto; } }
+@media (max-width: 760px) {
+  body.staff .urgent-banner { grid-template-columns: minmax(0, 1fr); margin: 8px 12px 0; padding: 12px 14px; }
+  body.staff .urgent-banner > .btn { grid-column: 1; grid-row: auto; justify-self: start; }
+  /* one row of mothers that scrolls sideways, so the banner does not fill half the phone */
+  body.staff .urgent-banner ul { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  body.staff .urgent-banner ul::-webkit-scrollbar { display: none; }
+  body.staff .urgent-banner li { flex: none; white-space: nowrap; }
+}
+/* the head of a case sticks under the app header instead of covering it; on a phone it scrolls away */
+body.staff .case-head { top: 60px; z-index: 9; }
+@media (max-width: 760px) { body.staff .case-head { position: static; } }
+/* red is kept for what is urgent: a card says its level with its strip and tag, the name stays in ink */
+.kcard.urgent { background: #fff; }
+.kcard.urgent .kname { color: var(--color-text-primary); }
+/* what the case page tells her (off shift, only a doctor may close, who it goes to) reads as notes, not fine print */
+.case-actbar > .caption { margin: 0 0 8px; padding: 9px 12px; border-radius: 10px; background: #F3F5F4; color: #17201B; font-size: 14px; line-height: 20px; }
+.case-actbar > .caption:last-child { margin-bottom: 0; }
+.case-actbar > .caption.warn { background: #FFF4E5; color: #7A3E00; }
+.case-actbar > [data-must-escalate] { background: #FDECEA; color: #8E1B12; }
+.case-actbar > .case-actions + .caption, .case-actbar > .case-actions { margin-bottom: 10px; }
+/* the doctor's instruction form folds away until it is needed */
+.instr-details > summary { cursor: pointer; padding: 10px 12px; border: 1px dashed #C9D3CD; border-radius: 10px; font-weight: 700; color: #006B34; list-style: none; }
+.instr-details > summary::-webkit-details-marker { display: none; }
+.instr-details > summary::before { content: "+ "; }
+.instr-details[open] > summary { border-style: solid; margin-bottom: 12px; }
+.instr-details[open] > summary::before { content: "− "; }
+/* an empty list says where the open cases are */
+.empty [data-other-status] { margin-top: 6px; }
+@media (max-width: 760px) {
+  body.staff .urgent-banner.level-urgent ul, body.staff .urgent-banner.level-high ul { flex-wrap: nowrap; }
+}
+/* a phone keeps the logo and drops the app name, so the signed-in person and her role are not squeezed */
+@media (max-width: 480px) { body.staff .staff-top .tci-name { display: none; } }
+
+/* 19/12/2026: the urgent banner reads at a glance — a light card with a coloured edge, a title line, and one small card
+   per mother (name, level tag, wait, limit); the solid red block with white-on-red pills was hard to read */
+body.staff .urgent-banner, body.staff .urgent-banner.level-urgent, body.staff .urgent-banner.level-high {
+  background: #fff; color: #17201B; border: 1px solid #F1C7C2; border-left: 6px solid #C62828; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(179, 38, 30, .08); gap: 12px 20px; }
+body.staff .urgent-banner.level-high { border-color: #F5D3A8; border-left-color: #E07A00; box-shadow: 0 2px 10px rgba(224, 122, 0, .08); }
+body.staff .urgent-banner .ub-text, body.staff .urgent-banner.level-urgent .ub-text, body.staff .urgent-banner.level-urgent .ub-text * { color: #4A5650; }
+body.staff .urgent-banner .ub-text { align-items: center; gap: 4px 0; font-size: 15px; }
+body.staff .urgent-banner .ub-text > * + *::before { content: "·"; margin: 0 10px; color: #A3ADA8; }
+body.staff .urgent-banner .ub-text strong, body.staff .urgent-banner.level-urgent .ub-text strong { color: #A11D14; font-size: 17px; }
+body.staff .urgent-banner.level-high .ub-text strong { color: #8A4500; }
+body.staff .urgent-banner .ub-text strong:first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 10px 1px 0;
+  border-radius: 50%; background: #C62828; box-shadow: 0 0 0 4px rgba(198, 40, 40, .15); vertical-align: middle; }
+body.staff .urgent-banner.level-high .ub-text > :first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 10px 1px 0;
+  border-radius: 50%; background: #E07A00; box-shadow: 0 0 0 4px rgba(224, 122, 0, .15); vertical-align: middle; }
+body.staff .urgent-banner ul, body.staff .urgent-banner.level-urgent ul { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+body.staff .urgent-banner li.ub-case, body.staff .urgent-banner.level-urgent li.ub-case {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; background: #FFF6F5;
+  border: 1px solid #F6D5D1; }
+body.staff .urgent-banner li.ub-case.lv-high { background: #FFF8EE; border-color: #F7DDB8; }
+body.staff .urgent-banner li.ub-case > .link, body.staff .urgent-banner.level-urgent li.ub-case > .link {
+  display: inline-flex; align-items: center; gap: 8px; color: #17201B; text-decoration: none; font-weight: 400; }
+body.staff .urgent-banner li.ub-case > .link:hover .ub-name { text-decoration: underline; }
+body.staff .urgent-banner .ub-name { font-weight: 700; font-size: 15px; }
+body.staff .urgent-banner .ub-level { padding: 1px 8px; border-radius: 6px; font-size: 13px; font-weight: 700; background: #C62828; color: #fff; }
+body.staff .urgent-banner .lv-high .ub-level { background: #FFE0B2; color: #7A3A00; }
+body.staff .urgent-banner .lv-routine .ub-level { background: #E2E7E4; color: #33403A; }
+body.staff .urgent-banner .ub-n { font-size: 13px; color: #4A5650; }
+body.staff .urgent-banner .ub-wait { font-size: 13px; color: #55625B; }
+body.staff .urgent-banner .due, body.staff .urgent-banner.level-urgent .due {
+  display: inline-block; margin: 0; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #EEF2F0; color: #33403A; }
+body.staff .urgent-banner .due.late, body.staff .urgent-banner.level-urgent .due.late { background: #B3261E; color: #fff; }
+body.staff .urgent-banner li.caption { align-self: center; color: #55625B; }
+body.staff .urgent-banner > .btn, body.staff .urgent-banner.level-urgent > .btn { background: #B3261E; border-color: #B3261E; color: #fff; padding: 10px 18px; font-weight: 700; }
+body.staff .urgent-banner.level-high > .btn { background: #fff; border: 1px solid #E07A00; color: #8A4500; }
+@media (max-width: 760px) {
+  body.staff .urgent-banner .ub-text { font-size: 14px; }
+  body.staff .urgent-banner .ub-text strong { font-size: 16px; }
+  body.staff .urgent-banner ul, body.staff .urgent-banner.level-urgent ul { flex-wrap: nowrap; }
+  body.staff .urgent-banner li.ub-case { flex: none; }
+}
+@media (max-width: 760px) {
+  body.staff .urgent-banner .ub-text { flex-direction: column; align-items: flex-start; }
+  body.staff .urgent-banner .ub-text > * + *::before { content: none; }
+  body.staff .urgent-banner .ub-text > * + * { padding-left: 20px; }
+}
+/* an answer keeps the lines it was written in: the to-dos ("- …") and the follow-up line read as the mother sees them */
+.resp-text { white-space: pre-line; }

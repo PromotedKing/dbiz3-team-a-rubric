@@ -634,7 +634,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI screens (D-79) | Or write / edit the text… | Hoặc viết / sửa nội dung… |
 | CLI screens (08/12/2026) | The mother will see this guidance when she opens the report in “My reports” in her app. After sending, the case keeps its current status. | Mẹ sẽ xem hướng dẫn này khi mở báo cáo trong mục “Báo cáo của tôi” trên app. Gửi xong, ca vẫn giữ trạng thái hiện tại. |
 | CLI screens (08/12/2026) | The mother reads and follows exactly what you write, so check it carefully before sending. | Mẹ sẽ đọc và làm theo đúng những gì bạn viết, nên hãy kiểm tra kỹ trước khi gửi. |
-| CLI screens (08/12/2026) | Each line starting with “- ” shows as a task for the mother. A line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as her follow-up visit. | Mỗi dòng bắt đầu bằng “- ” sẽ hiện thành một việc mẹ cần làm. Dòng “Hẹn khám: dd/mm/yyyy · HH:mm” sẽ hiện thành lịch tái khám của mẹ. |
+| CLI screens (08/12/2026) | Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit. | Mỗi dòng bắt đầu bằng “- ” sẽ hiện thành một việc mẹ cần làm. Dòng “Hẹn khám: dd/mm/yyyy · HH:mm” sẽ hiện thành lịch tái khám của mẹ. |
 | CLI screens (D-79) | Metric history — {metric} | Lịch sử chỉ số — {metric} |
 | CLI screens (D-79) | Latest visit | Lần khám gần nhất |
 | CLI screens (D-79) | Visit history | Lịch sử khám |
@@ -1224,6 +1224,55 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | UI/UX redesign 19/12 (proposed D-144) | Last readings | Các lần đo gần nhất |
 | UI/UX redesign 19/12 (proposed D-144) | No template | Không dùng mẫu |
 | UI/UX redesign 19/12 (proposed D-144) | Pick a template | Chọn mẫu hướng dẫn |
+| UI/UX redesign 19/12 (proposed D-144) | {n} open cases in this tab have another status. | Mục này còn {n} ca đang mở ở trạng thái khác. |
+| UI/UX redesign 19/12 (proposed D-144) | Show all statuses | Xem mọi trạng thái |
+| UI/UX redesign 19/12 (proposed D-144) | Default above-threshold guidance | Hướng dẫn mặc định khi vượt ngưỡng |
+| UI/UX redesign 19/12 (proposed D-144) | Blood pressure guidance | Hướng dẫn về huyết áp |
+| UI/UX redesign 19/12 (proposed D-144) | Blood glucose guidance | Hướng dẫn về đường huyết |
+| UI/UX redesign 19/12 (proposed D-144) | Urine protein guidance | Hướng dẫn về đạm niệu |
+| UI/UX redesign 19/12 (proposed D-144) | Rest and measure again | Nghỉ ngơi và đo lại |
+| UI/UX redesign 19/12 (proposed D-144) | Follow-up visit | Hẹn tái khám |
+| UI/UX redesign 19/12 (proposed D-144) | Contact the hospital | Liên hệ bệnh viện |
+| One language per page: stored demo and seed text (proposed D-144) | None known | Chưa ghi nhận |
+| One language per page: stored demo and seed text (proposed D-144) | Measure twice a day, morning and evening | Đo 2 lần mỗi ngày, sáng và tối |
+| One language per page: stored demo and seed text (proposed D-144) | Measure fasting every morning | Đo lúc đói mỗi sáng |
+| One language per page: stored demo and seed text (proposed D-144) | I have had a little bleeding since this morning, is that normal? | Em bị ra một ít máu từ sáng nay, như vậy có bình thường không ạ? |
+| One language per page: stored demo and seed text (proposed D-144) | Routine antenatal visit | Khám thai định kỳ |
+| One language per page: stored demo and seed text (proposed D-144) | Antenatal visit · OGTT | Khám thai · OGTT |
+| One language per page: stored demo and seed text (proposed D-144) | Routine antenatal visit, week 24 | Khám thai định kỳ tuần 24 |
+| One language per page: stored demo and seed text (proposed D-144) | Routine antenatal visit, week 16 | Khám thai định kỳ tuần 16 |
+| One language per page: stored demo and seed text (proposed D-144) | Anomaly scan, week 20 | Siêu âm hình thái tuần 20 |
+| One language per page: stored demo and seed text (proposed D-144) | First-trimester screening, week 12 | Sàng lọc quý 1 tuần 12 |
+| One language per page: stored demo and seed text (proposed D-144) | First antenatal visit, week 8 | Khám thai lần đầu tuần 8 |
+| One language per page: stored demo and seed text (proposed D-144) | The baby's growth matches the gestational age | Thai phát triển phù hợp tuổi thai |
+| One language per page: stored demo and seed text (proposed D-144) | Fetal anatomy within normal limits | Hình thái thai trong giới hạn bình thường |
+| One language per page: stored demo and seed text (proposed D-144) | The baby is growing well | Thai phát triển tốt |
+| One language per page: stored demo and seed text (proposed D-144) | Low-risk screening result | Kết quả sàng lọc nguy cơ thấp |
+| One language per page: stored demo and seed text (proposed D-144) | Pregnancy in the uterus, fetal heartbeat seen | Thai trong tử cung, có tim thai |
+| One language per page: stored demo and seed text (proposed D-144) | The baby's growth matches the gestational age. Keep measuring your blood pressure morning and evening at home. | Thai phát triển phù hợp tuổi thai. Mẹ tiếp tục đo huyết áp sáng – tối tại nhà. |
+| One language per page: stored demo and seed text (proposed D-144) | The anomaly scan shows nothing abnormal. Next visit in 4 weeks. | Siêu âm hình thái chưa thấy bất thường. Hẹn khám lại sau 4 tuần. |
+| One language per page: stored demo and seed text (proposed D-144) | Eating better, less morning sickness. Keep taking the prescribed iron tablets. | Mẹ ăn uống tốt hơn, bớt nghén. Tiếp tục viên sắt theo đơn. |
+| One language per page: stored demo and seed text (proposed D-144) | Nuchal translucency within limits. Low-risk screening result. | Độ mờ da gáy trong giới hạn. Kết quả sàng lọc nguy cơ thấp. |
+| One language per page: stored demo and seed text (proposed D-144) | Fetal heartbeat seen. The doctor asked her to take folic acid as prescribed. | Đã thấy tim thai. Bác sĩ dặn mẹ bổ sung axit folic theo đơn. |
+| One language per page: stored demo and seed text (proposed D-144) | Measure in the morning (07:00) and evening (20:00), after sitting at rest for 5 minutes. | Đo sáng (07:00) và tối (20:00), ngồi nghỉ 5 phút trước khi đo. |
+| One language per page: stored demo and seed text (proposed D-144) | Measure fasting and 2 hours after a meal, 3 days a week. | Đo lúc đói và sau ăn 2 giờ, 3 ngày mỗi tuần. |
+| One language per page: stored demo and seed text (proposed D-144) | Dipstick test of the morning urine, twice a week. | Thử que nước tiểu buổi sáng, 2 lần mỗi tuần. |
+| One language per page: stored demo and seed text (proposed D-144) | High blood pressure: lie on your left side for 15 minutes, then measure again | Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lại |
+| One language per page: stored demo and seed text (proposed D-144) | Lie on your left side for 15 minutes, then measure again. | Nằm nghỉ nghiêng trái 15 phút rồi đo lại. |
+| One language per page: stored demo and seed text (proposed D-144) | Headache that does not ease, blurred vision or pain above the navel: come to the hospital now. | Đau đầu không giảm, mờ mắt hoặc đau vùng trên rốn: đến viện ngay. |
+| One language per page: stored demo and seed text (proposed D-144) | The reading is above the monitoring threshold. You have no danger signs yet, but watch closely over the next 3 days and come for a visit earlier than planned. | Chỉ số vượt ngưỡng theo dõi. Mẹ chưa có dấu hiệu nguy hiểm, nhưng cần theo dõi sát 3 ngày tới và khám lại sớm hơn lịch. |
+| One language per page: stored demo and seed text (proposed D-144) | Lie on your left side for 15 minutes, then measure again and report the result on Home. | Nằm nghỉ nghiêng trái 15 phút rồi đo lại, báo kết quả ở Trang chủ. |
+| One language per page: stored demo and seed text (proposed D-144) | Measure morning and evening every day until the visit. | Đo sáng và tối mỗi ngày đến buổi khám. |
+| One language per page: stored demo and seed text (proposed D-144) | Come to the hospital now if you have a severe headache, blurred vision or upper abdominal pain. | Đến viện ngay nếu đau đầu dữ dội, mờ mắt hoặc đau vùng thượng vị. |
+| One language per page: stored demo and seed text (proposed D-144) | Follow-up visit: {when} | Hẹn khám: {when} |
+| One language per page: stored demo and seed text (proposed D-144) | Called her: the baby is moving normally again. Keep counting the movements every evening. | Đã gọi tư vấn, bé cử động bình thường trở lại. Mẹ tiếp tục đếm cử động mỗi tối. |
+| One language per page: stored demo and seed text (proposed D-144) | Nurse Lan called her. Rest, keep watching and report again if the pain gets worse. | Y tá Lan đã gọi tư vấn. Mẹ nghỉ ngơi, theo dõi thêm và báo lại nếu đau tăng. |
+| One language per page: stored demo and seed text (proposed D-144) | I have lower belly pain when I walk. Is that a problem? | Em thấy đau bụng dưới khi đi lại có sao không? |
+| One language per page: stored demo and seed text (proposed D-144) | What should I eat more of at week 24? | Tuần 24 mẹ nên ăn thêm gì? |
+| One language per page: stored demo and seed text (proposed D-144) | Add iron, calcium and protein: lean red meat, eggs, milk, low-mercury fish and dark green vegetables. Take the iron and calcium tablets your doctor prescribed. | Mẹ nên bổ sung sắt, canxi và đạm: thịt đỏ nạc, trứng, sữa, cá ít thuỷ ngân và rau xanh đậm. Viên sắt, canxi mẹ uống theo đơn bác sĩ đã kê nhé. |
+| One language per page: stored demo and seed text (proposed D-144) | I am bleeding and want to ask a nurse. | Em thấy ra máu và muốn hỏi y tá. |
+| One language per page: stored demo and seed text (proposed D-144) | built-in answers (GROQ_API_KEY or GEMINI_API_KEY not set) | câu trả lời có sẵn (chưa đặt GROQ_API_KEY hay GEMINI_API_KEY) |
+| One language per page: stored demo and seed text (proposed D-144) | sample answers | câu trả lời mẫu |
 
 ## Proposed S-106 labels
 
