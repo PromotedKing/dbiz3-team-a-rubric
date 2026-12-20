@@ -1802,3 +1802,18 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - (3) The nurse picker on the case page still shows "{n} open" (a count of cases), not points; the points are on the assign page, the roster page and the head nurse's banner.
 - **Checks**: full suite 1335 passed, 1 deselected (`test_profile_page`, already failing), 1 xfailed.
 - **Not changed**: specs, data, schema, seed.
+
+## 20/12/2026: Case assignment rules after the flow review, part A phase 5 — verify (D-141 proposed, Trung)
+
+- **User request**: "Chạy một mạch, bắt đầu phần A đi" — phase 5 of `docs/build/prompt-assign-rules.md` (T018).
+- **Checks**:
+  - Full suite: 1335 passed, 1 deselected (`test_profile_page`, already failing before part A), 1 xfailed.
+  - `start_feature.py --check` OK (snapshot = spec-CLI v1.15.0); `generate_seed.py --check` OK (30 tables, 186 rows, nothing written); `check_data_model.py` OK (30 tables, 211 columns, 46 relationships).
+  - No limit, weight, cap or grace written in `app/mb360/cli/` (the only minute constants are the older `SHIFT_END_NOTICE_MIN` and ALR SC-001's 30-minute target).
+- **Walk at the seed clock** (`mb360.main`, HTTP against the running app):
+  - Trần Thị B's pages have no "Start shift" button; `presence` `action=start` answers 422.
+  - Lan's open Urgent cases C9 and C10 list New case → Late → Doctor on duty → Responsible doctor → All doctors → Head nurse.
+  - The assign page and the roster page show "6/16 điểm" (B) and "0/16 điểm".
+  - The doctor on duty sees "Take over this case" on C9 (BR-020: Urgent, not acknowledged, past `doctor_after_min` since creation), not "Pass to another doctor" (the case is not given to him now).
+- **Walk on the live demo** (`mb360.server`, real clock, temporary database file): the staff picker writes nothing; the demo nurse's first page writes one On row (until none: she is always on shift), a second page writes nothing; the doctor gets no presence row; the roster page shows "0/16 điểm".
+- **Not changed**: nothing but this entry and the T018 mark.

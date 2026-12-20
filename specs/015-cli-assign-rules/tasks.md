@@ -61,7 +61,7 @@ user story are labelled by their BR / FR.
 ## Phase 7: Polish
 
 - [X] T017 Rewrite the existing tests that encode the old limits, the click, the cap of 8, the old C9 / C10 history or `doctor_answers` (research R20); list them in the build log
-- [ ] T018 Run the full suite, `start_feature.py --check`, `generate_seed.py --check`, `check_data_model.py`; walk quickstart.md on the app; build-log entry (docs/build/build-log.md)
+- [X] T018 Run the full suite, `start_feature.py --check`, `generate_seed.py --check`, `check_data_model.py`; walk quickstart.md on the app; build-log entry (docs/build/build-log.md)
 
 ## Dependencies
 
