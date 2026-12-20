@@ -1684,3 +1684,13 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code and tests kept as they are until phase 4**: `cli/assign.py` `presence()` reads only Away and Off rows, so an On row changes nothing yet; `persona.py` and two tests (`test_cli_duty.py`, `test_cli_claim.py`) insert STAFF_SHIFT with the seed's grace (copied from the table, not written as a number); `tests/seed/test_seed_load.py` counts 180 rows.
 - **Found, not changed**: the header of `data/data-model-MB360.md` still lists 26 CSV files and spec versions of September (spec-CLI v1.6.3); it was not updated by D-130 – D-139 either (owner Tâm).
 - **Checks**: `generate_seed.py --check` OK (30 tables, 180 rows, nothing written); `check_data_model.py` OK (30 tables, 210 columns, 46 relationships); full suite 1243 passed, 1 failed (`test_profile_page`, already failing), 1 xfailed.
+
+## 20/12/2026: Roster page and shift check-in, phase 3 — Spec Kit plan and tasks (D-140 proposed, Trung)
+
+- **User request**: "Commit, sang GĐ 3" — phase 2 committed (`53ade8d`), then phase 3 of `docs/build/prompt-roster-checkin.md`.
+- **Snapshot**: `uv run tools/start_feature.py CLI --name roster-checkin` → `specs/014-cli-roster-checkin/spec.md` (spec-CLI v1.14.0, never edited by hand), now the active feature; `--check` OK before `/speckit-plan` and `/speckit-tasks`.
+- **`/speckit-plan`**: `plan.md` (stack unchanged, no package or service added; one new module `app/mb360/cli/roster.py`, one new route `GET /staff/{id}/roster`, `action=start` added to `POST /staff/{id}/presence`), `research.md` R1 – R15, `data-model.md`, `contracts/http-routes.md`, `quickstart.md` (12 scenarios: 1 – 5 at the seed clock, 6 – 9 on the live server with the demo nurse, 10 – 12 in tests only). The grace is read from the STAFF_SHIFT row that begins her time on shift; the Absent move is worked out lazily, like the moves of D-139. The agent-context update script was not run (it would touch `AGENTS.md` / create `CLAUDE.md`).
+- **`/speckit-tasks`**: `tasks.md`, 27 tasks: setup 2, foundational 4, US-7 (P1, MVP) 10, US-6 (P2) 5, polish 6; every test task before its code task. T006 updates the set-up only (never the assertions) of existing tests that need a nurse other than the seed's started ones.
+- **Readings**: Q1 – Q7 approved by the user on 20/12/2026. R9 confirmed by the user ("R9 trưởng, sang GĐ4"): "{name} has not started the shift" goes to the head nurse present only, as BR-027 is written, not to the doctor on duty.
+- **Found**: risk R15 — `mb360.server` rebuilds `.local/mb360-app.sqlite` only when a table is missing, not when a column is (task T022).
+- **Not changed**: code and tests (phase 4).
