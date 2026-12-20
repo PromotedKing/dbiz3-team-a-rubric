@@ -20,6 +20,7 @@
   <div class="card watched{% if bad %} watched-al{% elif newest and newest.label == 'Normal' %} watched-ok{% endif %}" data-watched-metric="{{ metric }}">
     <div class="sec"><p class="t-body b">{{ metric | t }}</p>{% if newest and newest.label %}{{ bits.label_tag(newest.label) }}{% endif %}</div>
     {% if newest %}
+    {% include "_trend.html" %}
     <p class="val">{{ newest.value | t_known }}</p>
     <p class="t-cap">{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>
     {% else %}<p class="t-cap">{{ _("Not sent yet") }}</p>{% endif %}
@@ -32,18 +33,28 @@
 
 <div class="bl8">
   <div class="sec"><p class="t-title">{{ _("Latest visit results") }}</p><span class="tag src">{{ _("From visit") }}</span></div>
-  <div class="card" style="padding:12px 16px">
+  <div class="card visit-results">
     {% if d.visit_date %}
-      <p class="t-cap">{{ _("Visit date {date} · not editable", date=d.visit_date | dmy) }}</p>
+      <p class="t-cap visit-date">{{ icon.cal() }}{{ _("Visit date {date} · not editable", date=d.visit_date | dmy) }}</p>
       {% for r in d.visit_rows %}
       {#- Lecturer review 09/12 (D-127): the colour says it at a glance — green within, red outside the threshold (THRESHOLD_RULE) -#}
       <div class="kv{% if r.label in ('Above threshold', 'Below threshold') %} lv-al{% elif r.label == 'Normal' %} lv-ok{% endif %}">
-        <span class="k">{{ r.metric | t }}{% if r.reference %} <br><span class="t-cap">{{ _("(reference range {range})", range=r.reference) }}</span>{% endif %}</span>
-        <span style="display:flex;gap:8px;align-items:center">{% if r.value %}<span class="b">{{ r.value | t_known }}</span>{% else %}<span class="tag un">{{ _("Not assessed") }}</span>{% endif %}
-          {% if r.label %}<span class="tag {{ 'al' if r.label in ('Above threshold', 'Below threshold') else 'ok' if r.label == 'Normal' else 'un' }}">{{ r.label | t }}</span>{% endif %}</span>
+        <span class="metric-icon" data-icon="{{ r.metric }}" aria-hidden="true">{{ icon.metric(r.metric) }}</span>
+        <span class="visit-name">{{ r.metric | t }}</span>
+        <span class="visit-value">
+          {% if r.value %}<span class="b">{{ r.value | t_known }}</span>{% endif %}
+          {% if r.label or not r.value %}
+          <span class="tag {{ 'al' if r.label in ('Above threshold', 'Below threshold') else 'ok' if r.label == 'Normal' else 'un' }}">{{ r.label | t if r.value else _("Not assessed") }}</span>
+          {% endif %}
+        </span>
+        {% if r.reference %}<span class="t-cap visit-range">{{ _("(reference range {range})", range=r.reference) }}</span>{% endif %}
       </div>
       {% endfor %}
-      <p class="t-cap legend" data-legend><span class="dot ok"></span>{{ _("Green: within the threshold") }} · <span class="dot al"></span>{{ _("Red: outside the threshold, your doctor needs to know") }} · <span class="dot un"></span>{{ _("Grey: not assessed") }}</p>
+      <div class="t-cap visit-key" data-legend>
+        <p><span class="dot ok"></span>{{ _("Green: within the threshold") }}</p>
+        <p><span class="dot al"></span>{{ _("Red: outside the threshold, your doctor needs to know") }}</p>
+        <p><span class="dot un"></span>{{ _("Grey: not assessed") }}</p>
+      </div>
     {% else %}
       <p class="t-body" style="color:#6F6F6F">{{ _("No visit results yet.") }}</p>
     {% endif %}

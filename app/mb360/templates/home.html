@@ -13,45 +13,30 @@
 {% endblock %}
 {% block content %}
 {% if saved %}{{ bits.toast(_("Metrics saved")) }}{% endif %}
+{% set greeting = _("Hello, {name}!", name=given_name) %}
+{% set intro, comma, name = greeting.partition(", ") %}
+<h1 class="home-greeting" aria-label="{{ greeting }}"><span class="hello-text">{% if comma %}<span>{{ intro }},</span> {{ name }}{% else %}{{ greeting }}{% endif %}</span>
+</h1>
 <a href="/m/{{ user.user_id }}/timeline" class="hero hero-week" data-week-card>
-  <svg class="hero-week-pattern" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="hero-facet-light" x2="70%" y2="100%">
-        <stop offset=".32" stop-color="white" stop-opacity="0"/>
-        <stop offset="1" stop-color="white" stop-opacity=".22"/>
-      </linearGradient>
-      <linearGradient id="hero-facet-mint" x2="70%" y2="100%">
-        <stop stop-color="white" stop-opacity=".24"/>
-        <stop offset="1" stop-color="#dcffed" stop-opacity=".06"/>
-      </linearGradient>
-    </defs>
-    <polygon points="64,0 100,0 100,100 29,100 50,73 56,51 70,27" fill="url(#hero-facet-light)"/>
-    <polygon points="84,0 100,0 100,100 57,100 69,78 73,55 86,30" fill="url(#hero-facet-mint)"/>
-  </svg>
-  <div class="hero-week-details">
-    <h1 class="t-title">{{ _("Hello, {name}!", name=given_name) }}</h1>
-    <div class="hero-week-dates">
-      <div>
-        <p class="t-cap">{{ _("Due date") }}</p>
-        <p class="t-disp">{{ edd | dmy }}</p>
-      </div>
-      {% if days_left >= 0 %}<p class="t-cap hero-week-count"><strong>{{ days_left }}</strong> {{ _("days to go") }}</p>
-      {%- else %}<p class="t-cap hero-week-count" data-past-due>{{ _("{n} days past the due date", n=-days_left) }}</p>{% endif %}
-    </div>
-    <div class="bar"><i style="width:{{ progress }}%"></i></div>
-    {% if days_left < 0 %}<p class="t-cap b" data-past-due-note>{{ _("You are past your due date. Please contact the hospital for advice.") }}</p>{% endif %}
-    <div class="hero-week-stage">
-      <p class="t-cap b">{{ _("Week {n} + {d} days", n=week, d=week_day) }}</p>
-      <p class="t-cap">{{ _(trimester) }}</p>
-    </div>
+  <div class="week-summary">
+    <strong>{{ _("Week {n} + {d} days", n=week, d=week_day) }}</strong>
+    <span>{{ _(trimester) }}</span>
   </div>
+  <div class="week-track" aria-hidden="true"><i style="width:{{ progress }}%"></i></div>
+  <div class="week-summary">
+    <span>{{ _("Due date") }} {{ edd | dmy }}</span>
+    {% if days_left >= 0 %}<span><strong>{{ days_left }}</strong> {{ _("days to go") }}</span>
+    {% else %}<span data-past-due>{{ _("{n} days past the due date", n=-days_left) }}</span>{% endif %}
+  </div>
+  {% if days_left < 0 %}<p class="b" data-past-due-note>{{ _("You are past your due date. Please contact the hospital for advice.") }}</p>{% endif %}
 </a>
 
+<div class="home-sheet">
 {#- D-137 (proposed): an open report outside the threshold stays pinned in red until the case is resolved (level 2);
     a severe value or an alarm symptom shows the emergency block with the 115 call (level 3) -#}
 {% if open_alert %}
 {% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
-{% if open_alert.level == 3 %}{{ bits.emergency(_("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"') }}
+{% if open_alert.level == 3 %}{{ bits.emergency(_("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true) }}
 <a class="lnk" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" style="align-self:center">{{ _("View status") }} ›</a>
 {% else %}
 <a class="card alert-pin" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" data-open-alert="2">
@@ -63,49 +48,61 @@
 {% endif %}
 {% endif %}
 {% include "_requested_visit.html" %}
-{#- D-129 (proposed, lecturer review 09/12): the next routine visit comes from her week, with its source (Pending SME) -#}
-{% if routine_visit and days_left >= 0 %}
-<section class="card bl routine-visit" style="padding:14px 16px" data-routine-visit="{{ routine_visit.week }}">
-  <p class="t-cap">{{ _("Routine pregnancy check-up") }}</p>
-  <p class="t-body b">{{ _("Week {n} check-up", n=routine_visit.week) }} · {{ _("this week") if routine_visit.weeks_left == 0 else _("in {n} weeks", n=routine_visit.weeks_left) }}</p>
-  <p class="t-cap">{{ _("Suggested from the {source}; your doctor may set another date.", source=_(routine_visit.source)) }}</p>
-  <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book this check-up") }}</a>
-</section>
-{% endif %}
-{#- D-129: a short weekly check — has she weighed herself, does anything feel wrong -#}
-{% if not weighed and days_left >= 0 %}
-<section class="card bl weekly-check" style="padding:14px 16px" data-weekly-check>
-  <p class="t-body b">{{ _("How are you this week?") }}</p>
-  <p class="t-cap">{{ _("You have not entered your weight this week.") }}</p>
-  <div class="stack-actions">
-    <a class="btn o full" href="/m/{{ user.user_id }}/diary/new">{{ _("Enter my weight") }}</a>
-    <a class="btn o full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Something feels wrong: report a symptom") }}</a>
-  </div>
-</section>
-{% endif %}
-{% if appointment %}
-<a href="/m/{{ user.user_id }}/appointments" class="card lnk" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px" data-appointment>
-  <div><p class="t-cap">{{ _("Next appointment") }}</p><p class="t-body b">{{ _(appointment.long_day) }}, {{ appointment.at }}</p></div>
-  <span class="tag ok">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
+{% if latest_notice %}
+<a href="/m/{{ user.user_id }}/notices{% if unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="card feature-tile">
+  <div class="ic40">{{ icon.bell() }}</div>
+  <div style="flex:1;min-width:0"><p class="t-body b">{% if latest_notice[1] == unread_count %}{{ _("Your doctor sent {n} notice", n=unread_count) }}{% else %}{{ _("You have {n} new notices", n=unread_count) }}{% endif %}</p>
+    {% if latest_notice[0].subtitle %}<p class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</p>{% endif %}</div>
+  {{ icon.chev() }}
 </a>
-{% else %}
-<section class="card bl" style="padding:14px 16px" data-empty-appointment>
-  <div style="display:flex;align-items:center;gap:8px">
-    <span aria-hidden="true">{{ icon.tci_feature("calendar") }}</span>
+{% endif %}
+
+<section class="card daily-mood" data-daily-mood>
+  <h2 class="t-title">{{ _("How are you feeling today?") }}</h2>
+  {% include "_moods.html" %}
+  <a class="lnk" href="/m/{{ user.user_id }}/diary/new">{{ _("Write today's diary") }} {{ icon.chev() }}</a>
+  <a class="btn o full symptom-link" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Something feels wrong: report a symptom") }}</a>
+</section>
+{% set routine = routine_visit if days_left >= 0 else none %}
+<section class="card home-visit"{% if not appointment %} data-empty-appointment{% endif %}>
+  {% if appointment %}
+  <a href="/m/{{ user.user_id }}/appointments" class="sec lnk" data-appointment>
+    <div><p class="t-cap">{{ _("Next appointment") }}</p><p class="t-body b">{{ _(appointment.long_day) }}, {{ appointment.at }}</p></div>
+    <span class="tag ok">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
+  </a>
+  {% else %}
+  <div class="visit-status">
+    {{ icon.tci_feature("calendar") }}
     <h2 class="t-body b">{{ _("No upcoming appointment") }}</h2>
   </div>
   {% include "_appointment_empty_context.html" %}
+  {% endif %}
+  {% if routine %}
+  <div class="routine-visit" data-routine-visit="{{ routine.week }}">
+    <p class="t-cap">{{ _("Routine pregnancy check-up") }}</p>
+    <p class="t-body b">{{ _("Week {n} check-up", n=routine.week) }} · {{ _("this week") if routine.weeks_left == 0 else _("in {n} weeks", n=routine.weeks_left) }}</p>
+    <p class="t-cap">{{ _("Suggested from the {source}; your doctor may set another date.", source=_(routine.source)) }}</p>
+  </div>
+  {% endif %}
+  {% if not appointment %}
   {% include "_appointment_book_link.html" %}
-  <a class="lnk t-cap" href="/m/{{ user.user_id }}/appointments">{{ _("View appointments") }}</a>
+  <a class="lnk" href="/m/{{ user.user_id }}/appointments">{{ _("View appointments") }}</a>
+  {% elif routine %}
+  <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book this check-up") }}</a>
+  {% endif %}
 </section>
-{% endif %}
 
 <div class="report-hint" data-report-hint="{{ user.user_id }}" hidden>
   <p id="report-hint-text" class="t-body">{{ _("You can submit a metric or report a symptom here.") }}</p>
   <button type="button" class="report-hint-dismiss" aria-describedby="report-hint-text">{{ _("Got it") }}</button>
 </div>
-<a href="/m/{{ user.user_id }}/report?metric={{ (flags[0] if flags else 'Symptom') | urlencode }}" class="btn full cta" data-report-cta>
-  {{ icon.pulse(24) }}<span style="flex:1;text-align:left">{{ _("Report metric / symptom") }}</span>{{ icon.chevw() }}
+<a href="/m/{{ user.user_id }}/report?metric={{ (flags[0] if flags else 'Symptom') | urlencode }}" class="card feature-tile" data-report-cta>
+  <div class="ic40" aria-hidden="true">{{ icon.pulse(22) }}</div>
+  <div style="flex:1;min-width:0">
+    <p class="t-body b">{{ _("Report metric / symptom") }}</p>
+    <p class="t-cap">{% if flags %}{{ _("Doctor asked to monitor") }} · {{ flags | map('t') | join(', ') }}{% else %}{{ _("Report a symptom") }}{% endif %}</p>
+  </div>
+  {{ icon.chev() }}
 </a>
 <script>
   (() => {
@@ -134,44 +131,34 @@
   })();
 </script>
 
-{% if latest_notice %}
-<a href="/m/{{ user.user_id }}/notices{% if unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px">
-  <div class="ic40" style="background:#FEEDE1;color:#C4520A">{{ icon.bell() }}</div>
-  <div style="flex:1;min-width:0"><p class="t-body b">{% if latest_notice[1] == unread_count %}{{ _("Your doctor sent {n} notice", n=unread_count) }}{% else %}{{ _("You have {n} new notices", n=unread_count) }}{% endif %}</p>
-    {% if latest_notice[0].subtitle %}<p class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</p>{% endif %}</div>
-  {{ icon.chev() }}
-</a>
-{% endif %}
-
 <div class="sec">
   <a href="/m/{{ user.user_id }}/health" class="t-title" style="color:#212121" data-health-link>{{ _("My metrics") }} ›</a>
   <a href="/m/{{ user.user_id }}/history" class="lnk">{{ _("Metric history") }} ›</a>
 </div>
-<div class="grid2">
-  {% for metric in ("Blood pressure", "Blood glucose", "Fetal heart rate") %}{% for r in d.visit_rows if r.metric == metric and r.value %}
-  {#- QA BUG-04 (D-122 proposed): the newest value first — a value she reported after the visit, else the visit's — always with its date and source -#}
-  {% set newest = r.reported or {"value": r.value, "label": r.label, "at": d.visit_date, "source": "From visit"} %}
-  {% set parts = newest.value.split(" ", 1) %}
-  <a href="/m/{{ user.user_id }}/health" class="tile"{% if r.reported %} data-reported{% endif %}>
-    <div class="sec"><p class="t-cap">{{ r.metric | t }}</p>{{ icon.chev() }}</div>
-    <p class="val">{{ parts[0] | t_known }}</p>
-    <p class="t-cap">{% if parts | length > 1 %}{{ parts[1] }} · {% endif %}{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">{% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
-      {% if r.metric in flags %}<span class="tag inf">{{ _("Doctor asked to monitor") }}</span>{% endif %}</div>
-    {% if r.reported %}<p class="t-cap" data-visit-value>{{ _("From visit") }} {{ d.visit_date | dmy }}: {{ r.value.split(" ", 1)[0] | t_known }}</p>{% endif %}
-  </a>
-  {% endfor %}{% endfor %}
-  {% for r in d.self_tracked if r.metric == "Weight" %}
-  {% set parts = r.value.split(" ", 1) %}
-  <a href="/m/{{ user.user_id }}/history?metric=Weight" class="tile">
-    <div class="sec"><p class="t-cap">{{ r.metric | t }}</p>{{ icon.chev() }}</div>
-    <p class="val">{{ parts[0] }}</p>
-    <p class="t-cap">{{ parts[1] }} · {{ _("Self-entered") }} · {{ r.at | show_time }}</p>
-  </a>
-  {% else %}
-  <a href="/m/{{ user.user_id }}/diary/new" class="tile">
-    <div class="sec"><p class="t-cap">{{ _("Weight") }}</p>{{ icon.chev() }}</div><p class="val" style="color:#B4B4B4">—</p>
-  </a>
+<div class="grid2 metric-grid">
+  {% for metric in ("Blood pressure", "Blood glucose", "Fetal heart rate", "Weight") %}
+    {% set weight = metric == "Weight" %}
+    {% set rows = d.self_tracked if weight else d.visit_rows %}
+    {% set r = rows | selectattr("metric", "eq", metric) | first %}
+    {% set newest = (r.reported or r) if r else none %}
+    {% set target = ("history?metric=Weight" if r else "diary/new") if weight else "health" %}
+    <a href="/m/{{ user.user_id }}/{{ target }}" class="tile"{% if r and r.reported %} data-reported{% endif %}>
+      <div class="metric-heading">
+        <span class="metric-icon" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
+        {{ metric | t }}
+      </div>
+      {% if newest and newest.value %}
+        {% include "_trend.html" %}
+        {% set parts = newest.value.split(" ", 1) %}
+        <div class="metric-reading"><strong>{{ parts[0] | t_known }}</strong>{% if parts | length > 1 %} <span>{{ parts[1] }}</span>{% endif %}</div>
+        {% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
+        <p class="t-cap metric-source">{{ newest.source | t }} · {{ newest.at | show_time if newest.at else d.visit_date | dmy }}</p>
+      {% else %}
+        <div class="metric-reading"><strong>—</strong> <span>{{ _("Not assessed") }}</span></div>
+      {% endif %}
+      {% if metric in flags %}<span class="metric-watch">{{ _("Doctor asked to monitor") }}</span>{% endif %}
+      {% if r and r.reported and r.value %}<p class="t-cap" data-visit-value>{{ _("From visit") }} {{ d.visit_date | dmy }} <strong>{{ r.value.split(" ", 1)[0] | t_known }}</strong></p>{% endif %}
+    </a>
   {% endfor %}
 </div>
 <a href="/m/{{ user.user_id }}/diary/new" class="btn o full" data-diary-metrics-link>{{ _("+ Diary and today's metrics") }}</a>
@@ -183,4 +170,5 @@
   <span class="lnk b">{{ _("Write") }}</span>
 </a>
 {% endif %}
+</div>
 {% endblock %}

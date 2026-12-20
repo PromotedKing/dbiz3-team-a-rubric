@@ -5,6 +5,7 @@
 {% set page_title = "My reports" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/notices" %}{% set back_auto = true %}
 {% block main %}
+{% set filtered = active_status != 'All' or active_type != 'All' %}
 {% set handling = rows | selectattr("status") | rejectattr("status", "eq", "Resolved") | list | length %}
 <div class="strip report-controls">
   <form class="report-filters" method="get" action="/m/{{ user.user_id }}/my-reports" data-active-status="{{ active_status }}">
@@ -16,21 +17,24 @@
     </select>
     </div>
     <div class="report-filter-field">
-    <label class="t-cap" for="report-metric">{{ _("Metric") }}</label>
-    <select id="report-metric" name="type" class="notice-select report-select" onchange="this.form.requestSubmit()" aria-label="{{ _('Metric') }}">
+    <label class="t-cap" for="report-metric">{{ _("Report type") }}</label>
+    <select id="report-metric" name="type" class="notice-select report-select" onchange="this.form.requestSubmit()" aria-label="{{ _('Report type') }}">
       <option value=""{% if active_type == 'All' %} selected{% endif %}>{{ _("All") }}</option>
       {% for ty in types %}<option value="{{ ty }}"{% if ty == active_type %} selected{% endif %}>{{ ty | t }}</option>{% endfor %}
     </select>
     </div>
     <noscript><button class="btn s">{{ _("Filter") }}</button></noscript>
   </form>
+  <div class="sec">
   <p class="t-cap report-count{% if handling %} has-pending{% endif %}">{{ _("{n} reports being handled", n=handling) }}</p>
+  {% if filtered %}<a class="report-reset" href="/m/{{ user.user_id }}/my-reports">{{ _("Show all") }}</a>{% endif %}
+  </div>
 </div>
 <div class="body report-list">
   {% for r in rows %}
-  <article class="card report-card{% if r.label == 'Above threshold' %} is-above-threshold{% endif %}" data-report-row>
+  <article class="card report-card{% if r.label in ('Above threshold', 'Below threshold') %} is-flagged{% endif %}" data-report-row>
     <div class="report-icon" aria-hidden="true">
-      {% if r.kind == "chatbot" %}{{ icon.tab_icon("chatbot") }}{% elif r.title == "Symptom" %}{{ icon.pen(18) }}{% else %}{{ icon.pulse(18) }}{% endif %}
+      {% if r.kind == "chatbot" %}{{ icon.tab_icon("chatbot") }}{% elif r.title == "Symptom" %}{{ icon.pen(18) }}{% else %}{{ icon.metric(r.title) }}{% endif %}
     </div>
     <div class="report-content">
       <h2 class="t-body b report-title" id="report-title-{{ loop.index }}">{% if r.kind == "chatbot" %}{{ r.question }}{% elif r.value %}{{ r.title | t }} {{ r.value | t_known }}{% else %}{{ r.symptoms | t_list }}{% endif %}</h2>
@@ -51,7 +55,7 @@
     </div>
   </article>
   {% else %}
-  <div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("You have not submitted any reports.") }}</p></div>
+  <div class="card bd" style="text-align:center"><p class="t-body">{{ _("No matching reports found.") if filtered else _("You have not submitted any reports.") }}</p></div>
   {% endfor %}
 </div>
 {% endblock %}

@@ -4,21 +4,25 @@
 {% set page_title = "My journey" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/timeline" %}{% set back_auto = true %}
 {% block main %}
-<div class="strip" style="flex-direction:row;overflow-x:auto" data-active-stage="{{ j.stage }}">
-  {% for s in j.stages %}<a class="chip{% if s == j.stage %} on{% endif %}" style="flex:none" href="/m/{{ user.user_id }}/journey?stage={{ s | urlencode }}">{{ s | t }}</a>{% endfor %}
+<div class="strip journey-tabs" data-active-stage="{{ j.stage }}">
+  {% for s in j.stages %}<a class="chip{% if s == j.stage %} on{% endif %}" {% if s == j.stage %}aria-current="page"{% endif %} href="/m/{{ user.user_id }}/journey?stage={{ s | urlencode }}">{{ s | t }}</a>{% endfor %}
 </div>
-<div class="body">
-  <div class="hero" style="display:flex;flex-direction:column;gap:14px">
+<div class="body journey-content">
+  <div class="journey-summary">
     <div>
-      <p class="t-disp">{{ j.stage | t }}</p>
-      <p class="t-body">{{ _("Weeks {a} – {b}", a=j.first, b=j.last) }} · {{ _("You are in week {n}", n=j.current) }}</p>
+      <h2>{{ j.stage | t }}</h2>
+      <p class="t-cap">{{ _("Weeks {a} – {b}", a=j.first, b=j.last) }} · {{ _("You are in week {n}", n=j.current) }}</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-radius:12px;padding:12px 4px;text-align:center">
-      <div><p class="val">{{ j.counts.visits }}</p><p class="t-cap">{{ _("visits") }}</p></div>
-      <div><p class="val">{{ j.counts.diary }}</p><p class="t-cap">{{ _("diary entries") }}</p></div>
-      <div><p class="val">{{ j.counts.photos }}</p><p class="t-cap">{{ _("photos") }}</p></div>
+    <div class="journey-counts">
+      {% for symbol, count, label in [(icon.cal(), j.counts.visits, "visits"), (icon.pen(20), j.counts.diary, "diary entries"), (icon.camera(), j.counts.photos, "photos")] %}
+      <div>{{ symbol }}<strong>{{ count }}</strong><span class="t-cap">{{ _(label) }}</span></div>
+      {% endfor %}
     </div>
   </div>
+  {% if j.stage == "Full journey" %}
+  <button class="btn o full recap-open" type="button" hidden>{{ icon.metric("Fetal heart rate") }}{{ _("Look back at my journey") }}</button>
+  {% include "_recap.html" %}
+  {% endif %}
   {% if j.not_reached %}
   <div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("Not reached yet") }}</p></div>
   {% elif not j.weeks %}
@@ -28,7 +32,7 @@
     {% include "_journey_weeks.html" %}
   {% endwith %}
   {% endif %}
-  <div class="card np">
+  <div class="card np journey-stages">
     {% for r in j.stage_rows %}
     <div class="row"><span class="tag {{ 'ok' if r.state == 'Past' else 'inf' if r.state == 'Current' else 'un' }}">{{ r.state | t }}</span>
       <span class="grow">{{ r.name | t }} · {{ _("weeks {a} – {b}", a=r.first, b=r.last) }}</span>
@@ -36,7 +40,7 @@
     {% endfor %}
   </div>
 </div>
-<div class="foot" style="flex-direction:column;gap:8px">
+<div class="foot journey-footer">
   {% if j.can_export %}
   <a class="btn full" href="/m/{{ user.user_id }}/journey/album?stage={{ j.stage | urlencode }}&print=1" target="_blank" rel="noopener">{{ icon.download() }}{{ _("Export PDF album") }}</a>
   <p class="t-cap" style="text-align:center">{{ _("The print sheet opens: choose Save as PDF. Nothing is stored.") }}</p>

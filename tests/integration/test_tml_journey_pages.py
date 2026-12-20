@@ -95,3 +95,11 @@ def test_no_due_date_goes_to_setup(client, user_id, mother_without_profile):
     u07 = user_id("tci-000133")
     r = client.get(f"/m/{u07}/journey")
     assert r.status_code == 303 and r.headers["location"] == f"/m/{u07}/setup"
+
+
+def test_six_recap_cards_only_in_full_journey(client, user_id):
+    path = f"/m/{user_id('tci-000123')}/journey"
+    full = client.get(path, params={"stage": "Full journey"}).text
+    assert full.count('class="recap-card"') == 6
+    assert vi("Look back at my journey") in full
+    assert "data-recap" not in client.get(path, params={"stage": "Third trimester"}).text

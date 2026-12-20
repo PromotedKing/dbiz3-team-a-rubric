@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
-from .. import clock, serial, ui
+from .. import clock, moods, serial, ui
 from ..acc import notices
 from . import chat, classify, guard, knowledge, llm, lookup
 
@@ -20,9 +20,6 @@ SUGGESTED = ("What can the chatbot do?",                                        
 LOG = logging.getLogger("mb360.bot")
 HOTLINE = chat.HOTLINE   # placeholder (BOT §10 Q8)
 NURSE_CHIP = "I want to talk to a nurse"     # D-117: a talk bubble's way to the nurse offer (a nurse request, D-93)
-CHECK_IN_CHOICES = (("good", "Happy and well"), ("okay", "Okay"), ("tired", "Tired"), ("low", "Sad or worried"))   # D-118
-
-
 def actions(user_id: str, text: str, kind: str, danger: bool, reason: str | None) -> list[tuple[str, str]]:
     """FR-014 (D-116 proposed): next steps under a bubble — report a reading when the message names one (or a sign
     measured at home), book a check-up after a symptom or when the message speaks of a visit. Never under a danger
@@ -91,15 +88,16 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                                       if kind == "answer" and last_q and m["text"] != guard.FALLBACK_TEXT else None})
         return out
 
-    def page(request: Request, user, conversation_id: str | None, status: int = 200, error: str | None = None, text: str = ""):
+    def page(request: Request, user, conversation_id: str | None, status: int = 200, error: str | None = None, text: str = "", *, check_in: bool = False):
         found = bubbles(conversation_id, user["user_id"]) if conversation_id else []
         for i, b in enumerate(found):          # the late-night word only once, on the last talk bubble
             b["late"] = b.get("late") and not any(x["kind"] == "talk" for x in found[i + 1:])
         return TEMPLATES.TemplateResponse(request, "chat.html", {
             "user": user, "conversation_id": conversation_id, "bubbles": found,
             "suggested": SUGGESTED, "hotline": HOTLINE, "help_guide": chat.HELP_GUIDE, "error": error, "text": text,
-            "nurse_chip": NURSE_CHIP, "check_in": chat.check_in_due(conn, user["user_id"], clock.now()),
-            "check_in_question": chat.CHECK_IN_QUESTION, "check_in_choices": CHECK_IN_CHOICES}, status_code=status)
+            "nurse_chip": NURSE_CHIP, "check_in": check_in,
+            "check_in_question": chat.CHECK_IN_QUESTION, "check_in_choices": moods.CHOICES,
+            "today_iso": clock.now().date().isoformat()}, status_code=status)
 
     async def handle_ask(request: Request, user_id: str, conversation_id: str | None):
         user = mother(user_id)
@@ -124,10 +122,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/m/{user_id}/chat", response_class=HTMLResponse)
     def welcome(request: Request, user_id: str):
-        """The tab reopens the mother's latest conversation (Màn 11); the welcome only when she has none."""
+        """Offer the optional check-in only on tab entry, never in a conversation."""
         latest = conn.execute("""SELECT m.conversation_id FROM CHAT_MESSAGE m JOIN CONVERSATION c ON c.conversation_id = m.conversation_id
                                  WHERE c.user_id = ? ORDER BY m.sent_at DESC, m.rowid DESC LIMIT 1""", (user_id,)).fetchone()
-        return page(request, mother(user_id), latest[0] if latest else None)
+        return page(request, mother(user_id), latest[0] if latest else None,
+                    check_in=chat.check_in_due(conn, user_id, clock.now()))
 
     @app.post("/m/{user_id}/chat", response_class=HTMLResponse)
     async def first_question(request: Request, user_id: str):
@@ -135,13 +134,15 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/m/{user_id}/chat/check-in")
     async def check_in(request: Request, user_id: str):
-        """FR-015 (D-118 proposed): one tap on the weekly check-in card."""
+        """FR-015 (D-118 proposed): one tap on the daily check-in card."""
         mother(user_id)
         form = await request.form()
         try:
             async with serial.LOCK:
                 conversation_id = chat.check_in(conn, user_id, form.get("conversation_id") or None, form.get("mood") or "", clock.now())
         except chat.ChatError as e:
+            if e.status == 409:
+                return RedirectResponse(f"/m/{user_id}/chat", status_code=303)
             raise HTTPException(e.status, e.message)
         return RedirectResponse(f"/m/{user_id}/chat/{conversation_id}", status_code=303)
 
