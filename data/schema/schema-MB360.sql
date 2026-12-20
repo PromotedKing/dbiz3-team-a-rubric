@@ -14,12 +14,12 @@ CREATE TABLE STAFF (
     availability TEXT CHECK (availability IN ('Available', 'Away')),  -- ENUM (Available / Away) — doctors only, default Available
     on_duty INTEGER NOT NULL CHECK (on_duty IN (0, 1)),  -- BOOLEAN — doctor: the doctor on duty (D-97); nurse: always 0, her shifts are in STAFF_SHIFT (D-131, proposed)
     is_head_nurse INTEGER NOT NULL DEFAULT 0 CHECK (is_head_nurse IN (0, 1)),  -- BOOLEAN — nurses only (D-125, proposed)
-    max_open_cases INTEGER CHECK (max_open_cases BETWEEN 1 AND 99),  -- INT — nurses only: the cap of open cases she is given (CLI BR-026, D-139 proposed)
+    max_load INTEGER CHECK (max_load BETWEEN 1 AND 99),  -- INT — nurses only: the most points of open cases she is given, each case counting RESPONSE_RULE.load_weight of its level (CLI BR-026, D-139; points: D-141 proposed)
     PRIMARY KEY (staff_id),
     UNIQUE (login_account),
     CONSTRAINT ck_staff_doctor_fields CHECK ((role = 'Doctor') = (availability IS NOT NULL)),  -- CLI §6 Staff (D-97); DM-40
     CONSTRAINT ck_staff_head_nurse CHECK (is_head_nurse = 0 OR role = 'Nurse'),  -- CLI §6 Staff (D-125, proposed)
-    CONSTRAINT ck_staff_nurse_cap CHECK ((role = 'Nurse') = (max_open_cases IS NOT NULL)),  -- CLI §6 Staff (D-139, proposed)
+    CONSTRAINT ck_staff_nurse_cap CHECK ((role = 'Nurse') = (max_load IS NOT NULL)),  -- CLI §6 Staff (D-139, D-141, proposed)
     CONSTRAINT ck_staff_nurse_shift CHECK (role = 'Doctor' OR on_duty = 0)  -- CLI §6 Staff (D-131, proposed): a nurse's shift is in STAFF_SHIFT
 );
 
@@ -375,6 +375,7 @@ CREATE TABLE RESPONSE_RULE (
     act_within_min INTEGER NOT NULL CHECK (act_within_min BETWEEN 1 AND 1440),  -- INT — a taken case must move on by then (CLI BR-017)
     doctor_after_min INTEGER CHECK (doctor_after_min BETWEEN 1 AND 1440),  -- INT — Urgent only: the doctor on duty may take over (CLI BR-020)
     interrupts INTEGER NOT NULL CHECK (interrupts IN (0, 1)),  -- BOOLEAN — CLI BR-021
+    load_weight INTEGER NOT NULL CHECK (load_weight BETWEEN 1 AND 99),  -- INT — points one open case of this level adds to a nurse's load (CLI BR-026, D-141 proposed)
     source VARCHAR(100) NOT NULL CHECK (length(source) <= 100),  -- VARCHAR(100)
     confirmation_status TEXT NOT NULL CHECK (confirmation_status IN ('Confirmed', 'Pending SME')),  -- ENUM (Confirmed / Pending SME)
     effective_from TEXT NOT NULL CHECK (effective_from GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),  -- DATE
@@ -388,7 +389,7 @@ CREATE TABLE STAFF_SHIFT (
     weekdays VARCHAR(7) NOT NULL CHECK (length(weekdays) BETWEEN 1 AND 7 AND weekdays NOT GLOB '*[^1-7]*'),  -- VARCHAR(7) — ISO weekday digits
     start_time TEXT NOT NULL CHECK (start_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM)
     end_time TEXT NOT NULL CHECK (end_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM) — before start_time: the shift runs past midnight
-    checkin_grace_min INTEGER NOT NULL CHECK (checkin_grace_min BETWEEN 1 AND 1440),  -- INT — minutes after the start of the shift before a nurse who has not started it is absent (CLI BR-027; team draft 15, Pending SME — D-140, proposed)
+    checkin_grace_min INTEGER NOT NULL CHECK (checkin_grace_min BETWEEN 1 AND 1440),  -- INT — minutes after the start of the shift before a nurse who has not started it is absent (CLI BR-027; team draft 10, Pending SME — D-140, D-141, proposed)
     PRIMARY KEY (shift_id),
     FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
     CONSTRAINT ck_shift_not_empty CHECK (start_time <> end_time)  -- CLI §6 Staff Shift (D-131, proposed)
@@ -412,10 +413,10 @@ CREATE TABLE STAFF_PRESENCE (
 CREATE TABLE CASE_ASSIGNMENT (
     assignment_id TEXT NOT NULL CHECK (length(assignment_id) = 36),  -- UUID
     case_id TEXT NOT NULL CHECK (length(case_id) = 36),  -- UUID
-    staff_id TEXT CHECK (length(staff_id) = 36),  -- UUID — the nurse who holds the case from then on; empty: no nurse was present
+    staff_id TEXT CHECK (length(staff_id) = 36),  -- UUID — the nurse who holds the case from then on, or the doctor for Doctor on duty / Responsible doctor (D-141); empty: no nurse was present, or every doctor (All doctors)
     assigned_at TEXT NOT NULL CHECK (assigned_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
-    reason TEXT NOT NULL CHECK (reason IN ('New case', 'Late', 'Handed back', 'Shift end', 'Head nurse', 'Taken', 'Absent')),  -- ENUM — CLI BR-023 – BR-025; Absent: BR-027 (D-140, proposed)
-    assigned_by TEXT CHECK (length(assigned_by) = 36),  -- UUID — the head nurse, for reason "Head nurse" (CLI BR-015)
+    reason TEXT NOT NULL CHECK (reason IN ('New case', 'Late', 'Handed back', 'Shift end', 'Head nurse', 'Taken', 'Absent', 'Reassigned', 'Doctor on duty', 'Responsible doctor', 'All doctors')),  -- ENUM — CLI BR-023 – BR-025; Absent: BR-027 (D-140); Reassigned and the three doctor steps: BR-023, BR-024, FR-045 (D-141, proposed)
+    assigned_by TEXT CHECK (length(assigned_by) = 36),  -- UUID — the head nurse, for reason "Head nurse" (CLI BR-015); the doctor who passed an Urgent case on (FR-045, D-141 proposed)
     acknowledged_at TEXT CHECK (acknowledged_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — "Acknowledge" (CLI BR-024)
     handover_status VARCHAR(500) CHECK (length(handover_status) <= 500),  -- VARCHAR(500) — handover note: current status (CLI BR-025)
     handover_done VARCHAR(500) CHECK (length(handover_done) <= 500),  -- VARCHAR(500) — handover note: what was done
@@ -424,9 +425,11 @@ CREATE TABLE CASE_ASSIGNMENT (
     FOREIGN KEY (case_id) REFERENCES CARE_CASE (case_id),
     FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
     FOREIGN KEY (assigned_by) REFERENCES STAFF (staff_id),
-    CONSTRAINT ck_assignment_by CHECK ((reason = 'Head nurse') = (assigned_by IS NOT NULL)),  -- CLI BR-015 (D-139, proposed)
+    CONSTRAINT ck_assignment_by CHECK ((reason <> 'Head nurse' OR assigned_by IS NOT NULL)
+        AND (assigned_by IS NULL OR reason IN ('Head nurse', 'Responsible doctor', 'All doctors'))),  -- CLI BR-015 (D-139); FR-045 (D-141, proposed)
     CONSTRAINT ck_assignment_ack CHECK (acknowledged_at IS NULL OR (staff_id IS NOT NULL AND acknowledged_at >= assigned_at)),  -- CLI BR-024
-    CONSTRAINT ck_assignment_nobody CHECK (staff_id IS NOT NULL OR reason IN ('New case', 'Shift end', 'Absent')),  -- CLI BR-023, BR-025, BR-027: nobody present
+    CONSTRAINT ck_assignment_nobody CHECK (CASE WHEN reason = 'All doctors' THEN staff_id IS NULL
+        ELSE staff_id IS NOT NULL OR reason IN ('New case', 'Shift end', 'Absent') END),  -- CLI BR-023, BR-025, BR-027: nobody present; All doctors names nobody (D-141, proposed)
     CONSTRAINT ck_assignment_handover CHECK ((handover_status IS NULL) = (handover_done IS NULL) AND (handover_done IS NULL) = (handover_next IS NULL)
         AND (handover_status IS NULL OR reason = 'Shift end'))  -- CLI BR-025: the three notes together, only at a shift end (D-139, proposed)
 );

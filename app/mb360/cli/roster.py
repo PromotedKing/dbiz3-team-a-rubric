@@ -50,7 +50,7 @@ def now(conn: sqlite3.Connection, at: datetime) -> dict:
             what, since = PRESENT, on["since"]
         else:
             what, since = NOT_STARTED, None
-        cap = conn.execute("SELECT max_open_cases FROM STAFF WHERE staff_id = ?", (sid,)).fetchone()[0]
+        cap = conn.execute("SELECT max_load FROM STAFF WHERE staff_id = ?", (sid,)).fetchone()[0]
         nurses.append({"staff_id": sid, "full_name": n["full_name"], "is_head_nurse": n["is_head_nurse"], "state": what,
                        "since": datetime.strptime(since, assign.DB_TIME) if since else None,
                        "late_min": assign.minutes_late(conn, sid, at) if what == NOT_STARTED else None,

@@ -232,7 +232,7 @@ def workload(conn: sqlite3.Connection, case_row: dict | None) -> list[dict]:
         out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "is_head_nurse": n["is_head_nurse"],
                     "urgent": sum(r["level"] == URGENT for r in held), "high": sum(r["level"] == HIGH for r in held),
                     "routine": sum(r["level"] == ROUTINE for r in held), "total": len(held),
-                    "cap": n["max_open_cases"], "over_cap": len(held) > n["max_open_cases"],
+                    "cap": n["max_load"], "over_cap": len(held) > n["max_load"],
                     "her_nurse": case_row is not None and any(r["user_id"] == case_row["user_id"] and r["case_id"] != case_row["case_id"] for r in held)})
     return sorted(out, key=lambda n: (not n["her_nurse"], n["total"], n["full_name"]))
 

@@ -6,7 +6,7 @@ once to a backup, then to the head nurse; with no head nurse present the doctor 
 "Away" keeps a nurse's cases but gives her no new one; "End shift" hands her open cases over with a note; a shift that
 ends without "End shift" hands them over without one (BR-025). A move that fell due is worked out when a page or an
 action reads the case — no background job — and is written with the time it fell due, so reading twice writes nothing
-more (FR-040). Time limits come from RESPONSE_RULE only (BR-017), the cap from STAFF.max_open_cases (BR-026): no limit
+more (FR-040). Time limits come from RESPONSE_RULE only (BR-017), the cap from STAFF.max_load (BR-026): no limit
 is written here. Every assignment is one CASE_ASSIGNMENT row, and CARE_CASE.claimed_by / claimed_at always name the
 nurse and the time of the latest row (data model N8).
 
@@ -95,7 +95,7 @@ def absent_nurses(conn: sqlite3.Connection, when: datetime) -> list[dict]:
 
 
 def nurses_present(conn: sqlite3.Connection, when) -> list[sqlite3.Row]:
-    rows = conn.execute("SELECT staff_id, full_name, is_head_nurse, max_open_cases FROM STAFF WHERE role = 'Nurse' "
+    rows = conn.execute("SELECT staff_id, full_name, is_head_nurse, max_load FROM STAFF WHERE role = 'Nurse' "
                         "ORDER BY full_name").fetchall()
     return [r for r in rows if present(conn, r["staff_id"], when)]
 
@@ -120,8 +120,8 @@ def over_cap(conn: sqlite3.Connection, when) -> list[dict]:
     out = []
     for n in nurses_present(conn, when):
         held = open_cases(conn, n["staff_id"])
-        if held > n["max_open_cases"]:
-            out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "open": held, "cap": n["max_open_cases"]})
+        if held > n["max_load"]:
+            out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "open": held, "cap": n["max_load"]})
     return out
 
 
@@ -140,7 +140,7 @@ def choose(conn: sqlite3.Connection, user_id: str, when, exclude=(), skip_head: 
     if not cands:
         return None, False
     load = {n["staff_id"]: open_cases(conn, n["staff_id"], but=case_id) for n in cands}
-    room = [n for n in cands if load[n["staff_id"]] < n["max_open_cases"]]
+    room = [n for n in cands if load[n["staff_id"]] < n["max_load"]]
     pool = room or cands
     hers = {r[0] for r in conn.execute("SELECT claimed_by FROM CARE_CASE WHERE user_id = ? AND status IN (?, ?) "
                                        "AND claimed_by IS NOT NULL AND case_id IS NOT ?", (user_id, *OPEN, case_id))}

@@ -210,7 +210,7 @@ def test_end_shift_is_for_a_nurse_on_shift(client, staff_id):
 # ---------------------------------------------------------------- BR-026: over the cap
 
 def test_over_the_cap_shows_in_the_head_nurses_banner(client, db, user_id, b, yen):
-    db.execute("UPDATE STAFF SET max_open_cases = 2 WHERE staff_id = ?", (b,))
+    db.execute("UPDATE STAFF SET max_load = 2 WHERE staff_id = ?", (b,))
     db.commit()
     case = new_case(db, user_id("tci-000126"), NOW)                                        # B is the only one: over
     assert case_row(db, case)["claimed_by"] == b

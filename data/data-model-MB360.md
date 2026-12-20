@@ -498,11 +498,11 @@ Checked by `tools/check_data_model.py` (run from the repository root). The numbe
 | Check | Catalogue (§2 / §6) | ERD (§4) | Schema (`schema-MB360.sql`) | Agree? |
 |---|---|---|---|---|
 | Stored entities / tables | 30 | 30 | 30 | Yes |
-| Attributes / columns | 210 | — (conceptual) | 210 | Yes |
+| Attributes / columns | 211 | — (conceptual) | 211 | Yes |
 | Relationships / foreign keys | 46 (foreign-key columns) | 46 | 46 | Yes |
 | Relationships read both ways (§4.1) | — | 46 of 46 | — | Yes |
 | Marker agrees with its forward and reverse sentence | — | 46 of 46 | — | Yes |
-| Seed files / tables | — | — | 30 tables, 30 files, 180 rows | Yes |
+| Seed files / tables | — | — | 30 tables, 30 files, 186 rows | Yes |
 
 ## 6. Logical data model
 
@@ -1406,7 +1406,7 @@ First normal form elsewhere: the multi-valued `symptoms[]` is the child table RE
 | CLI BR-017 / D-130 (proposed) — time limits by level, never in the code | RESPONSE_RULE; `ck_rule_doctor_urgent` | CLI FR-032, FR-035, FR-037 (read from the table) | every row Pending SME; take ≤ act ≤ … |
 | CLI BR-019 / D-131 (proposed) — a nurse is on shift by her STAFF_SHIFT rows | `ck_staff_nurse_shift`; `ck_shift_not_empty` | CLI FR-034 | shifts are nurses' only; a head nurse is on shift at NOW; someone is on shift at night |
 | CLI BR-023, BR-026 / D-139 (proposed) — a new case is given to one nurse present; cap of open cases | `ck_staff_nurse_cap`; `ck_assignment_nobody`; `ix_assignment_case` | ALR FR-021 through CLI FR-038 (same transaction) | the cap is set for nurses only; an automatic row names a nurse present at that time, or nobody when none is |
-| CLI BR-023, BR-024, BR-026, FR-045 / D-141 (proposed) — a nurse on the roster when nobody is present; an Urgent case to the doctor on duty, then the responsible doctor or every doctor; load in points (`load_weight`, `max_load`); handled ≠ acknowledged; the clock starts again after a move by the head nurse or the system | `ck_rule_weight`; `ck_staff_nurse_cap` (`max_load`); reasons in `ck_assignment_reason`, All doctors in `ck_assignment_nobody`, `ck_assignment_by` | CLI FR-038, FR-040 (worked out on read, written once), FR-045 | a doctor is named only for Doctor on duty and Responsible doctor; every rule has a weight |
+| CLI BR-023, BR-024, BR-026, FR-045 / D-141 (proposed) — a nurse on the roster when nobody is present; an Urgent case to the doctor on duty, then the responsible doctor or every doctor; load in points (`load_weight`, `max_load`); handled ≠ acknowledged; the clock starts again after a move by the head nurse or the system | `load_weight` BETWEEN 1 AND 99; `ck_staff_nurse_cap` (`max_load`); the `reason` CHECK, All doctors in `ck_assignment_nobody`, `ck_assignment_by` | CLI FR-038, FR-040 (worked out on read, written once), FR-045 | a doctor is named only for Doctor on duty and Responsible doctor; every rule has a weight |
 | CLI BR-024 / D-139 (proposed) — the holder is the latest assignment; a move when nobody acknowledges in time | CASE_ASSIGNMENT; `ck_assignment_ack`; `ck_assignment_by` | CLI FR-039, FR-040 (worked out on read, written once) | the latest row of each case = CARE_CASE `claimed_by` / `claimed_at`; the nurse who viewed a case acknowledged it at that time; Head nurse rows given by the head nurse |
 | CLI BR-025 / D-139, amended by D-140 (proposed) — present = on shift, started (On), not Away, not Off; handover at End shift | `ck_presence_off_until`, `ck_presence_order`; `ck_assignment_handover` | CLI FR-041, FR-044 | presence rows are nurses' only; an On row starts while she is on shift, lasts within her time on shift and does not overlap another; Away and Off only after an On row, and End shift ends it; handover notes only on Shift end rows, the three together |
 | CLI BR-027 / D-140 (proposed; grace 10 and start recorded at her first request — D-141) — not started `checkin_grace_min` after the shift begins → absent; her open cases move (reason Absent) | `checkin_grace_min` BETWEEN 1 AND 1440; reason Absent in `ck_assignment_nobody` | CLI FR-040 (worked out on read, written once) | every shift has a grace; at NOW no nurse on shift who has not started it holds an open case |

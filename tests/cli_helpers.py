@@ -151,7 +151,7 @@ def add_nurse(db, shifts=(("1234567", "07:00", "19:00"),), name="Đỗ Thị Th�
     import uuid
     nurse = str(uuid.uuid4())
     db.execute("INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty, is_head_nurse, "
-               "max_open_cases) VALUES (?, ?, 'Nurse', ?, NULL, 0, 0, 8)", (nurse, name, f"nurse.{nurse[:8]}"))
+               "max_load) VALUES (?, ?, 'Nurse', ?, NULL, 0, 0, 16)", (nurse, name, f"nurse.{nurse[:8]}"))
     for weekdays, start, end in shifts:
         db.execute("INSERT INTO STAFF_SHIFT SELECT ?, ?, ?, ?, ?, MIN(checkin_grace_min) FROM STAFF_SHIFT",
                    (str(uuid.uuid4()), nurse, weekdays, start, end))

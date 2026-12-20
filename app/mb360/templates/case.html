@@ -171,10 +171,11 @@
     handover note of a shift end (or that there was none) -#}
 {% if assignments %}
 {% set reasons = {"New case": "New case", "Late": "Late", "Handed back": "Handed back", "Shift end": "Shift end",
-                  "Head nurse": "By the head nurse", "Taken": "Taken", "Absent": "Absent"} %}
+                  "Head nurse": "By the head nurse", "Taken": "Taken", "Absent": "Absent", "Reassigned": "Reassigned",
+                  "Doctor on duty": "Doctor on duty", "Responsible doctor": "Responsible doctor", "All doctors": "All doctors"} %}
 <section class="card case-assignments" data-case-assignments>
   <h2>{{ _("Assignment history") }}</h2>
-  <ol>{% for a in assignments %}<li data-reason="{{ a.reason }}"><span class="what">{{ _(reasons[a.reason]) }}</span> · {% if a.name %}{{ a.name | display_name }}{% else %}<span data-nobody>{{ _("Nobody assigned") }}</span>{% endif %}{% if a.by_name %} ({{ a.by_name | display_name }}){% endif %}<br>
+  <ol>{% for a in assignments %}<li data-reason="{{ a.reason }}"><span class="what">{{ _(reasons[a.reason]) }}</span> · {% if a.name %}{{ a.name | display_name }}{% elif a.reason == "All doctors" %}<span data-all-doctors>{{ _("All doctors") }}</span>{% else %}<span data-nobody>{{ _("Nobody assigned") }}</span>{% endif %}{% if a.by_name %} ({{ a.by_name | display_name }}){% endif %}<br>
     <span class="caption">{{ a.assigned_at | show_time }}{% if a.acknowledged_at %} · <span data-acknowledged-at>{{ _("Acknowledge") }} {{ a.acknowledged_at | show_time }}</span>{% endif %}</span>
     {%- if a.reason == "Shift end" %}
     {%- if a.handover_status %}<div class="handover" data-handover-note><strong>{{ _("Handover note") }}</strong>

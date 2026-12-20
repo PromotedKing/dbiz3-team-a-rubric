@@ -78,9 +78,9 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
         return (GESTATIONAL_DAYS - n) // 7
 
     conn.execute(tci_feed.DDL)
-    # CLI BR-026 (D-139, proposed): a nurse's cap of open cases (team draft 8); empty for a doctor
-    conn.execute("""INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty, max_open_cases)
-                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1, NULL), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 0, 8)""",
+    # CLI BR-026 (D-139; points: D-141, proposed): a nurse's cap in points (team draft 16); empty for a doctor
+    conn.execute("""INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty, max_load)
+                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1, NULL), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 0, 16)""",
                  (DOCTOR, NURSE))
     # CLI BR-019 (D-131, proposed): a nurse is on shift by her STAFF_SHIFT rows. The demo nurse works a day and a night
     # shift so the demo can be shown at any hour; the seed nurses show a plain day / night roster.

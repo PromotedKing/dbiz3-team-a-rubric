@@ -7,7 +7,7 @@ def test_seed_loads_30_tables_and_180_rows():
     tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
     assert len(tables) == 30
     total = sum(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables)
-    assert total == 180
+    assert total == 186
 
 
 def test_foreign_keys_are_on():

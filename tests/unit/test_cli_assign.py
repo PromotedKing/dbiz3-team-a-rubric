@@ -100,7 +100,7 @@ def test_the_head_nurse_only_when_she_is_alone(db, mai, b, yen):
 
 def test_the_cap_skips_a_nurse_unless_everyone_is_at_it(db, mai, b):
     make_present(db, S06)
-    db.execute("UPDATE STAFF SET max_open_cases = 2 WHERE staff_id = ?", (b,))
+    db.execute("UPDATE STAFF SET max_load = 2 WHERE staff_id = ?", (b,))
     assert assign.choose(db, mai, NOW) == (S06, False)
     make_away(db, S06, "2026-09-27 09:59")
     assert assign.choose(db, mai, NOW) == (b, True)                          # everyone at the cap: least loaded, over the cap

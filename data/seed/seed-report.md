@@ -14,7 +14,7 @@ The generated host fixture also contains week-indexed visits and diary plans for
 
 ## Load test (gate G3)
 
-The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 30 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 180 rows.
+The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 30 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 186 rows.
 
 | File | Table | Rows |
 |---|---|---|
@@ -47,7 +47,7 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | `27_RESPONSE_RULE.csv` | RESPONSE_RULE | 3 |
 | `28_STAFF_SHIFT.csv` | STAFF_SHIFT | 4 |
 | `29_STAFF_PRESENCE.csv` | STAFF_PRESENCE | 8 |
-| `30_CASE_ASSIGNMENT.csv` | CASE_ASSIGNMENT | 9 |
+| `30_CASE_ASSIGNMENT.csv` | CASE_ASSIGNMENT | 15 |
 
 ## Row kinds per table
 
@@ -82,8 +82,8 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | RESPONSE_RULE | 3 | 1 | 0 | 2 | 0 | ordinary: one row per level (three levels); boundary: configuration only; tests check the limits; exceptional: configuration only |
 | STAFF_SHIFT | 4 | 2 | 1 | 0 | 1 | ordinary: one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30); empty: every column is required (CLI §6 Staff Shift) |
 | STAFF_PRESENCE | 8 | 4 | 1 | 1 | 2 | ordinary: eight rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment, and the starts of shift they need — D-140); Start shift, Away, I'm back and End shift are tested in the CLI tests (FR-041, FR-044) |
-| CASE_ASSIGNMENT | 9 | 6 | 1 | 1 | 1 | — |
-| **Total** | 180 | | | | | |
+| CASE_ASSIGNMENT | 15 | 11 | 1 | 1 | 2 | — |
+| **Total** | 186 | | | | | |
 
 ## Non-ordinary rows
 
@@ -124,16 +124,17 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | CASE_STATUS_HISTORY | exceptional | case-C1 / Resolved | Resolved straight after Viewed: the optional "Escalated to doctor" step is skipped (BR-012; C1) |
 | NOTIFICATION | exceptional | notif-N06 | ALR FR-022 Instruction reminder — Should until ALR §10 Q20; S-009 #11a "Reminder: measure and report Blood pressure" |
 | RESPONSE_RULE | empty | High | no doctor take-over (doctor_after_min empty) |
-| RESPONSE_RULE | empty | Routine | no doctor take-over; take limit = ALR SC-001 |
+| RESPONSE_RULE | empty | Routine | no doctor take-over; head nurse at 30 min = ALR SC-001 |
 | STAFF_SHIFT | boundary | shift-SH03 | the 100-character boundary nurse, day shift |
 | STAFF_SHIFT | exceptional | shift-SH04 | night shift: the end is before the start, so it runs past midnight |
 | STAFF_PRESENCE | exceptional | presence-PR02 | ends her night shift 10 minutes early with "End shift"; she holds no open case, so no handover note is asked |
 | STAFF_PRESENCE | empty | presence-PR03 | `until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139) |
 | STAFF_PRESENCE | exceptional | presence-PR05 | D-140: she started her night shift 5 minutes late (within the grace); "End shift" at 06:50 (PR02) ended it |
 | STAFF_PRESENCE | boundary | presence-PR08 | D-140: started the day shift and stepped Away at the same minute (PR03): Away needs a started shift |
-| CASE_ASSIGNMENT | boundary | assignment-C9-2 | BR-024 (b): moved at exactly act_within_min (10 min, Urgent) after the case was created |
-| CASE_ASSIGNMENT | exceptional | assignment-C9-3 | BR-015: the head nurse gives it back to B; from then on the moves stop (BR-024) |
+| CASE_ASSIGNMENT | boundary | assignment-C9-2 | BR-024 (b): moved at exactly act_within_min (15 min, Urgent) after the case was created |
+| CASE_ASSIGNMENT | exceptional | assignment-C9-6 | BR-015: the head nurse gives it back to B; B has 5 min again from now (BR-024, D-141) |
 | CASE_ASSIGNMENT | empty | assignment-C10-2 | never acknowledged: assigned_by, acknowledged_at and the handover note empty |
+| CASE_ASSIGNMENT | exceptional | assignment-C10-4 | FR-045 (D-141): the doctor on duty passes it on before taking it over (assigned_by = him) |
 
 ## Edge-case register
 
@@ -272,9 +273,13 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | CASE_ASSIGNMENT | `reason` | Late | assignment-C9-2 | — |
 | CASE_ASSIGNMENT | `reason` | Handed back | — | D-139 (proposed): no seed case was handed back; "Hand back" (CLI FR-033) is tested in the CLI tests |
 | CASE_ASSIGNMENT | `reason` | Shift end | — | D-139 (proposed): no seed nurse ended her shift holding an open case; End shift with its handover note (CLI FR-041) is tested in the CLI tests |
-| CASE_ASSIGNMENT | `reason` | Head nurse | assignment-C9-3 | — |
+| CASE_ASSIGNMENT | `reason` | Head nurse | assignment-C9-6 | — |
 | CASE_ASSIGNMENT | `reason` | Taken | assignment-C1-1 | — |
 | CASE_ASSIGNMENT | `reason` | Absent | — | D-140 (proposed): no seed nurse holds an open case without having started her shift; the move past the grace (CLI BR-027) is tested in the CLI tests |
+| CASE_ASSIGNMENT | `reason` | Reassigned | — | D-141 (proposed): a head nurse is present all day in the seed, so the system never reassigns a seed case by itself; "Reassigned" (CLI BR-024) is tested in the CLI tests |
+| CASE_ASSIGNMENT | `reason` | Doctor on duty | assignment-C9-3 | — |
+| CASE_ASSIGNMENT | `reason` | Responsible doctor | assignment-C9-4 | — |
+| CASE_ASSIGNMENT | `reason` | All doctors | assignment-C9-5 | — |
 
 ### Empty states
 
@@ -285,7 +290,7 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | HEALTH_METRIC_RECORD | hmr-H09 | glucose_context and visit_id empty |
 | WATCH_FLAG | flag-W07 | no visit, no note, no template, no custom text → S-028 uses the default template (BR-013) |
 | RESPONSE_RULE | High | no doctor take-over (doctor_after_min empty) |
-| RESPONSE_RULE | Routine | no doctor take-over; take limit = ALR SC-001 |
+| RESPONSE_RULE | Routine | no doctor take-over; head nurse at 30 min = ALR SC-001 |
 | STAFF_PRESENCE | presence-PR03 | `until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139) |
 | CASE_ASSIGNMENT | assignment-C10-2 | never acknowledged: assigned_by, acknowledged_at and the handover note empty |
 
