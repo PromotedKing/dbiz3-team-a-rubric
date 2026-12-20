@@ -1,11 +1,11 @@
 {% extends "tci_base.html" %}
 {% block content %}
-<h1 class="t-title">Xác nhận đặt lịch</h1>
+<h1 class="t-title booking-title">Xác nhận đặt lịch</h1>
 <div class="card bd">
-  <strong>{{ account.full_name }} · Tôi</strong>
+  <strong>{{ account.full_name }}</strong>
   <p>{{ facility }} · {{ specialty }}</p><p>{{ doctor.full_name }}</p>
   <p>{{ when.strftime('%d/%m/%Y · %H:%M') }}</p><p>{{ reason }}</p>
-  <p>Phí khám dự kiến · {{ "{:,}".format(fee).replace(",", ".") }} đ</p>
+  <p class="booking-fee">Phí khám dự kiến <strong>{{ "{:,}".format(fee).replace(",", ".") }} đ</strong></p>
 </div>
 <form action="/tci/booking/confirm" method="post" class="bl">
   <input type="hidden" name="payload" value="{{ payload }}"><input type="hidden" name="signature" value="{{ signature }}">

@@ -10,7 +10,7 @@
 | Mockup image | `img/S-008.png` |
 | Status | Draft (revised 14/10/2026 — week widget opens S-048 (D-75), appointment section Could (D-77); image to redraw) |
 
-> **v1.0.0 app (07/11/2026, D-80 – D-85):** Header "Mẹ & Bé 360" + ✕ (S-083); week card; next-appointment card from the TCI host (spec-APT §7.3); report button; "Bác sĩ vừa gửi n thông báo" card; "Chỉ số của mẹ ›" (opens S-023) and 4 tiles with › (blood pressure, blood glucose, fetal heart rate with threshold labels; weight); "+ Nhập chỉ số tự theo dõi"; diary card. Tab bar Home · Thai kỳ · Chatbot · Thông báo · Hồ sơ (D-80). No menu rows.
+> **v1.0.0 app (07/11/2026, D-80 – D-85):** Header "Mẹ & Bé 360" + ✕ (S-083); week card; next-appointment card from the TCI host (spec-APT §7.3); report button; "Mẹ có n thông báo mới" card; "Chỉ số của mẹ ›" (opens S-023) and 4 tiles with › (blood pressure, blood glucose, fetal heart rate with threshold labels; weight); "+ Nhập chỉ số tự theo dõi"; diary card. Tab bar Home · Thai kỳ · Chatbot · Thông báo · Hồ sơ (D-80). No menu rows.
 
 ## 1. Purpose
 
@@ -162,5 +162,5 @@ Lecturer review of 09/12/2026; spec-APT BR-005.
 ## Proposed D-135 – D-137 — mother feedback (19/12/2026)
 
 Lecturer review of 09/12/2026, mother side; spec-ALR BR-018, spec-TML BR-009.
-- Under the week card: her newest open report outside the threshold is pinned in red (level 2: value, status, "View status"); a severe value or an alarm symptom shows the red emergency block with "Call emergency 115" first (level 3). Home opens the block expanded. Collapsing leaves the red warning label and Expand control visible. Expanding restores the urgent title, description and both call actions. The block disappears when the case is Resolved.
+- Under the week card: a level 2 report adds a red ! and status to the single notification tile linking to S-009, even with zero or one unread notice; a severe value or an alarm symptom shows the red emergency block with "Call emergency 115" first (level 3). Home opens the block expanded. Collapsing leaves the red warning label and Expand control visible. Expanding restores the urgent title, description and both call actions. The block disappears when the case is Resolved.
 - "+ Enter self-tracked metrics" becomes "+ Diary and today's metrics" (S-051); the weight tile opens the weight history, or the diary when no weight exists.

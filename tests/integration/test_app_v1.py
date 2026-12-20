@@ -47,7 +47,7 @@ def test_first_opening_goes_consent_guide_setup_home(app_client, db):
     assert db.execute("SELECT first_visit_date FROM PREGNANCY_PROFILE WHERE user_id=?", (persona.USER,)).fetchone()[0] == edited
     page = app_client.get(home.headers["location"]).text
     assert ">108<" in page and vi("Next appointment") in page and "09/11/2026 · 08:30" in page and vi("{n} days left", n=7) in page
-    assert vi("Your doctor sent {n} notice", n=1) in page
+    assert vi("You have {n} new notices", n=1) in page
 
 
 def test_second_opening_goes_straight_home(app_client, db):

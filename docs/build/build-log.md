@@ -1860,3 +1860,69 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - Excluded phone chrome and personal Q&A from the packaged TCI sprite and adjusted background positions. Verified the exported region. Both home diary links remain unchanged.
 
 - The release suite caught undersized TCI labels. Raised the host tagline and shortcut labels to a minimum of 14px and enabled wrapping.
+
+### 20/12/2026 — Tâm · Codex · S-008 report status card
+
+- Updated level 2 card styling and status link, preserving level 3 emergency actions and all routing. Checked computed colors in the Mai demo and ran 30 integration tests successfully.
+
+- Reverted the level 2 styling and stylesheet version at user request, restoring the previous light card.
+
+### 20/12/2026 — Tâm · Codex · S-008 level 2 report card
+
+- Grouped the reading and follow-up message in a blush inset on a white card. Preserved status, report target and emergency handling. Verified the local Mai HTML and 30 integration tests.
+
+### 20/12/2026 — Tâm · Codex · TCI booking and shortcut
+
+- Refined the mother and baby shortcut, grouped appointment and confirmation details, inset the select arrow and reserved bottom clearance. Checked both local HTML responses and ran 32 passing TCI and shell tests.
+
+### 20/12/2026 — Tâm · Codex · TCI shortcut consistency
+
+- Matched the mother shortcut to the green outline and oval artwork of adjacent tiles, removing its separate tinted panel. Kept the signed entry action and New badge.
+
+### 20/12/2026 — Tâm · Codex · Booking name
+
+- Removed the self label after the patient name on booking and confirmation.
+
+### 20/12/2026 — Tâm · Codex · TCI mother icon refinement
+
+- Simplified the embrace using solid green shapes and added small facial details for the mother and child.
+
+### 20/12/2026 — Tâm · Codex · First visit UI
+
+- Styled TCI consent, four guide pages and pregnancy setup. Added previous-page navigation, consolidated Skip, grouped date and optional fields. Checked four local guide responses and 56 passing integration tests.
+
+### 20/12/2026 — Tâm · Codex · Full-screen guide gradients
+
+- Extended the mint and peach background behind all four S-104 screens, with slide-specific gradient positions and a translucent reading panel. 19 integration tests passed.
+
+### 20/12/2026 — Tâm · Codex · Home greeting
+
+- Increased responsive greeting type by roughly 7 percent while keeping the name hierarchy.
+
+### 20/12/2026 — Tâm · Codex · S-008 and S-009 report notification
+
+- User approved BR-018 display update. Level 2 uses one home bell and pins details in Notifications until resolution, independent of unread state. Level 3 unchanged. Updated screen references and regression test. Verified Mai routes and 61 integration tests.
+
+### 20/12/2026 — Tâm · Codex · S-008 notification heading
+
+- Unified the unread count heading for all senders per user wording. Updated ACC, S-008 and the demo regression assertion.
+
+### 20/12/2026 — Tâm · Codex · S-008 threshold wording
+
+- Distinguished above and below threshold notification subtitles using the existing evaluation result.
+
+### 20/12/2026 — Tâm · Codex · Appointment list consistency
+
+- Shared current/history controls, appointment cards and empty states between TCI and MB360. Preserved TCI cancellation and MB360 result links. Updated both stylesheet versions. All 13 TCI booking integration tests passed.
+
+### 20/12/2026 — Tâm · Codex · S-008 upcoming appointment
+
+- Updated home.html and tci.css with a taller green appointment card, countdown and separate date/time row. Kept the schedule link and empty state. Appointment demo and booking tests passed (22).
+
+### 20/12/2026 — Tâm · Codex · S-008 appointment palette
+
+- Softened the next appointment gradient in tci.css to mint and peach with dark green text.
+
+### 20/12/2026 — Tâm · Codex · Home report hint
+
+- Removed the introductory report hint, its dismissal script and styles. Retained the report link.
