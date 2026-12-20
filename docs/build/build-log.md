@@ -1734,3 +1734,23 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - No number of the grace or of RESPONSE_RULE in `app/`.
   - Quickstart scenarios 1, 2, 4, 5 on `mb360.main` and 6, 8, 9 on `mb360.server` (temporary database file) checked in a browser.
 - **Not changed**: specs, data, schema, seed. Screen ID of the roster page still open (§10 Q37): a proposed note for Chi in `docs/screen-list.md`.
+
+## 20/12/2026: Roster page and shift check-in, phase 5 — verify (D-140 proposed, Trung)
+
+- **User request**: "Commit GĐ4, sang GĐ5" — phase 4 committed (`b355864`) with the five readings of its entry approved, then phase 5 of `docs/build/prompt-roster-checkin.md`.
+- **Checks**:
+  - Full suite: 1294 passed, 1 failed (`test_profile_page`, the same failure as at phase 0), 1 xfailed — no new failure.
+  - `start_feature.py --check` OK; `generate_seed.py --check` OK (30 tables, 180 rows, nothing written); `check_data_model.py` OK (30 tables, 210 columns, 46 relationships).
+- **Walk on the live demo** (`mb360.server`, real clock, temporary database file, HTTP against the running server):
+  - The roster page answers 200 with "Working now".
+  - A report sent while no nurse has started her shift has no holder.
+  - The demo nurse sees "Start shift"; after it the waiting case is hers at once (R8), and the next report goes straight to her.
+  - Once the head nurse starts her shift, her banner shows "Trần Thị B has not started the shift (… min late)", and the roster page shows "Not started, … min late".
+- **Walk at the seed clock** (`mb360.main` app served with an invented test nurse in memory only):
+  - The test nurse holds a case from 07:05 and never starts.
+  - At 10:00 the head nurse's banner and the roster page show her 180 minutes late.
+  - Reading the case writes one "Absent" row dated 07:15 to Trần Thị B ("Assignment history": "Absent · Trần Thị B").
+- **Seen during the walk, not changed** (for the reviewer):
+  - (1) The roster page writes nothing (R11), so until another page has been read, its open-case count can still show a case that is due to move: in the walk the absent nurse showed "1/8 open cases" before the case page wrote the move, then "0/8".
+  - (2) On the live demo the boundary nurse S06 counts as Away, not absent, because her seed Away row (27/09 07:00) has no end; she is left out of the demo picker (T-06).
+- **Not changed**: nothing committed in this phase except this entry (left for the user's approval).
