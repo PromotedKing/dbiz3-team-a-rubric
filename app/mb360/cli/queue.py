@@ -114,7 +114,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     at = now()
     today = at.date()
     mine = actions.visible_users(conn, viewer, today) if viewer else None
-    me = conn.execute("SELECT role, on_duty FROM STAFF WHERE staff_id = ?", (viewer,)).fetchone() if viewer else None
+    me = conn.execute("SELECT staff_id, role, on_duty, availability FROM STAFF WHERE staff_id = ?", (viewer,)).fetchone() if viewer else None
     covers = me is not None and me["role"] == "Doctor" and me["on_duty"] == 1
     result = []
     for row in rows:
@@ -149,10 +149,11 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "acknowledged": row["ack"] is not None if row["last_reason"] else row["status"] != "Not viewed",
             # BR-025: her shift ended while nobody was present to take her case over
             "left_by": row["last_nurse"] if not held and row["last_reason"] == "Shift end" and row["status"] in ("Not viewed", "Viewed") else None,
+            "last_reason": row["last_reason"],                                # D-141: a doctor step names the doctor
         })
         result[-1]["level"] = level_of(result[-1])
         if mine is not None and row["user_id"] not in mine and not waits_for(conn, row["case_id"], viewer, at) and not (
-                covers and takeover_due(conn, result[-1], at)):                                              # BR-010, BR-020
+                can_take_over(conn, result[-1], me, at)):                                                    # BR-010, BR-020
             result.pop()
             continue
         if me is not None and me["role"] == "Doctor":      # S-061D #14: whose mother, and is he here
@@ -181,11 +182,21 @@ def find(conn: sqlite3.Connection, case_id: str) -> dict | None:
     return next(iter(list_cases(conn, only=case_id)), None)
 
 
+def can_take_over(conn: sqlite3.Connection, row: dict, me, at: datetime) -> bool:
+    """BR-020 as amended by D-141 (proposed, research R5): this doctor may take the case over — it is given to him (by
+    name, or to every doctor while he is Available), or he is the doctor on duty and `takeover_due` holds."""
+    if me is None or me["role"] != "Doctor" or row["status"] not in OPEN:
+        return False
+    if actions.given_to(conn, actions._case(conn, row["case_id"]), me["staff_id"]):
+        return True
+    return bool(me["on_duty"]) and takeover_due(conn, row, at)
+
+
 def takeover_due(conn: sqlite3.Connection, row: dict, at: datetime) -> bool:
     """BR-020 (D-131; amended by D-139, proposed — "free" reads "not acknowledged"): a case not escalated yet whose
     current assignment is not acknowledged, and either Urgent and `doctor_after_min` (RESPONSE_RULE) after it was
-    created, or Urgent while no nurse is present, or of any level at step (b) of BR-024 while no head nurse is present.
-    The doctor on duty may take it over."""
+    created, or Urgent while no nurse is present. The doctor on duty may take it over. D-141 (proposed): the doctor on
+    duty no longer answers for a case at step (b) without a row — the system gives it to him (R17)."""
     if row["status"] not in ("Not viewed", "Viewed") or row["acknowledged"]:
         return False
     if row["level"] == URGENT:
@@ -194,7 +205,7 @@ def takeover_due(conn: sqlite3.Connection, row: dict, at: datetime) -> bool:
             return True
         if not assign.nurses_present(conn, at):
             return True
-    return assign.doctor_answers(conn, actions._case(conn, row["case_id"]), at)
+    return False
 
 
 def _minutes_since(text: str, at: datetime) -> int:
@@ -223,18 +234,20 @@ OPEN = ("Not viewed", "Viewed")     # R8 (D-139, confirmed 19/12/2026): a nurse'
 
 def workload(conn: sqlite3.Connection, case_row: dict | None) -> list[dict]:
     """FR-036 (D-130, D-132; D-139 proposed): for the head nurse's assign form — every nurse present (BR-025), her open
-    cases (R8) by level, her cap (BR-026) and whether she already holds another open case of this mother (BR-022).
-    Her nurse first, then the least loaded."""
+    cases (R8) by level, her load in points against her cap (BR-026 as amended by D-141, R9) and whether she already
+    holds another open case of this mother (BR-022). Her nurse first, then the least loaded."""
     rows = [r for r in list_cases(conn) if r["status"] in OPEN and r["claimed_by"]]
+    weights = {level: rule["load_weight"] for level, rule in duty.rules(conn).items()}
     out = []
     for n in assign.nurses_present(conn, now()):
         held = [r for r in rows if r["claimed_by"] == n["staff_id"]]
+        points = sum(weights.get(r["level"], 0) for r in held)
         out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "is_head_nurse": n["is_head_nurse"],
                     "urgent": sum(r["level"] == URGENT for r in held), "high": sum(r["level"] == HIGH for r in held),
-                    "routine": sum(r["level"] == ROUTINE for r in held), "total": len(held),
-                    "cap": n["max_load"], "over_cap": len(held) > n["max_load"],
+                    "routine": sum(r["level"] == ROUTINE for r in held), "total": len(held), "load": points,
+                    "cap": n["max_load"], "over_cap": points > n["max_load"],
                     "her_nurse": case_row is not None and any(r["user_id"] == case_row["user_id"] and r["case_id"] != case_row["case_id"] for r in held)})
-    return sorted(out, key=lambda n: (not n["her_nurse"], n["total"], n["full_name"]))
+    return sorted(out, key=lambda n: (not n["her_nurse"], n["load"], n["full_name"]))
 
 
 def her_nurse(conn: sqlite3.Connection, case_row: dict | None) -> str | None:
@@ -257,7 +270,7 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
     rows = [r for r in list_cases(conn, None, viewer=me["staff_id"], order=PRIORITY) if r["status"] != "Resolved"]
     loud = {level for level, rule in rules.items() if rule["interrupts"]}
     out = {"role": me["role"], "urgent": [], "high": [], "unowned_late": [], "stalled": [], "takeover": [], "popup": [], "over_cap": [],
-           "absent": []}
+           "absent": [], "given": []}
     lead = (me["role"] == "Nurse" and me["is_head_nurse"] and assign.present(conn, me["staff_id"], at)) or (
         me["role"] == "Doctor" and me["on_duty"] and assign.head_nurse_present(conn, at) is None)
     if lead:
@@ -266,8 +279,11 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
         out["stalled"] = [r for r in rows if marks[r["case_id"]] == "stalled"]
     if me["role"] == "Doctor":
         out["urgent"] = [r for r in rows if r["status"] == "Escalated to doctor" and r["level"] == URGENT]
-        if me["on_duty"]:
-            out["takeover"] = [r for r in rows if takeover_due(conn, r, at)]
+        # BR-020 as amended by D-141 (proposed): the cases given to him, and the doctor on duty's take-over cases
+        out["takeover"] = [r for r in rows if can_take_over(conn, r, me, at)]
+        # D-141 (R5): an Urgent case given to him by name while no nurse is present
+        out["given"] = [r for r in out["takeover"] if r["level"] == URGENT and r["claimed_by"] == me["staff_id"]
+                        and not assign.nurses_present(conn, at)]
     else:
         # D-139 (proposed): the cases assigned to her and not acknowledged yet, then the ones nobody holds (BR-023)
         new = [r for r in rows if r["status"] in OPEN and (r["claimed_by"] is None or (
@@ -279,6 +295,7 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
         for r in out["urgent"] + out["high"]:          # BR-024 (a): how long before it moves to a backup
             if r["claimed_by"] == me["staff_id"]:
                 r["moves_in"] = assign.left_to_backup(conn, actions._case(conn, r["case_id"]), at)
+                r["reassign_in"] = assign.left_to_system(conn, actions._case(conn, r["case_id"]), at)
     # BR-026: "over the cap" goes to the head nurse present, otherwise to the doctor on duty
     if lead:
         out["over_cap"] = assign.over_cap(conn, at)
@@ -293,7 +310,7 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
     # 19/12/2026 (UI): the page of a case does not push that same case again; the title count stays whole, so the
     # sound does not play again when she goes back to the list
     if skip:
-        for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "popup"):
+        for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "popup", "given"):
             out[k] = [r for r in out[k] if r["case_id"] != skip]
     out["listed"] = listed(out, rules)
     return out
@@ -313,7 +330,8 @@ def listed(summary: dict, rules: dict) -> list[dict]:
                 left = rule["take_within_min"] - r["waiting"]
             lines[r["user_id"]] = line = {"case_id": r["case_id"], "mother": r["mother"], "level": r["level"],
                                           "waiting": r["waiting"], "left": left, "stalled": r["case_id"] in stalled,
-                                          "held_by": r["claimed_by"], "moves_in": r.get("moves_in"), "cases": set()}
+                                          "held_by": r["claimed_by"], "moves_in": r.get("moves_in"),
+                                          "reassign_in": r.get("reassign_in"), "cases": set()}
         line["cases"].add(r["case_id"])
         if r["waiting"] is not None and (line["waiting"] is None or r["waiting"] > line["waiting"]):
             line["waiting"] = r["waiting"]

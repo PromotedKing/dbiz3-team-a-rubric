@@ -7,7 +7,7 @@ import pytest
 
 from mb360.cli import assign
 from tests.cli_helpers import (NOW, RPT010, assignments, case_by_code, case_row, make_away, make_present, new_case,
-                               set_now)
+                               reply, set_now, start_shift)
 from tests.integration.helpers import bp_form, latest_report, vi
 
 S06 = "fadedc75-d27b-5ef7-b51f-d633f8dca42d"
@@ -100,7 +100,8 @@ def test_acknowledge_from_the_case_page(client, db, user_id, b):
     case = new_case(db, user_id("tci-000126"), NOW)
     page = client.get(f"/staff/{b}/cases/{case}").text
     assert vi("Acknowledge") in page and "data-moves-in" in page
-    assert vi("{t} left before it moves to a backup", t=vi("{m} min", m=30)) in page          # Routine: 30 min
+    take = db.execute("SELECT take_within_min FROM RESPONSE_RULE WHERE level = 'Routine'").fetchone()[0]   # D-141: 10
+    assert vi("{t} left before it moves to a backup", t=vi("{m} min", m=take)) in page
     r = client.post(f"/staff/{b}/cases/{case}/acknowledge")
     assert r.status_code == 303 and r.headers["location"].endswith("?done=acknowledge")
     assert case_row(db, case)["status"] == "Viewed"
@@ -133,9 +134,10 @@ def test_a_routine_case_opens_no_pop_up(client, db, user_id, b):
 def test_a_case_nobody_acknowledges_moves_and_the_history_says_why(client, db, user_id, b, yen):
     make_present(db, S06)
     case = new_case(db, user_id("tci-000126"), NOW.replace(hour=9, minute=30), ALARM)
+    set_now(NOW.replace(hour=9, minute=45))                 # D-141: Urgent 5 / 15 — read when step (b) fell due
     page = client.get(f"/staff/{yen}/cases/{case}").text                                   # read: moves written
     assert [(r["reason"], r["staff_id"], r["assigned_at"]) for r in assignments(db, case)] == [
-        ("New case", S06, "2026-09-27 09:30"), ("Late", b, "2026-09-27 09:35"), ("Late", yen, "2026-09-27 09:40")]
+        ("New case", S06, "2026-09-27 09:30"), ("Late", b, "2026-09-27 09:35"), ("Late", yen, "2026-09-27 09:45")]
     assert "data-case-assignments" in page and vi("Assignment history") in page
     assert page.count('data-reason="Late"') == 2 and vi("New case") in page and vi("Late") in page
     client.get(f"/staff/{yen}/cases/{case}")
@@ -196,7 +198,9 @@ def test_end_shift_needs_every_note_then_hands_the_cases_over(client, db, b, yen
 
 def test_a_shift_that_ends_without_end_shift_says_no_handover_note(client, db, user_id, b, staff_id):
     case = new_case(db, user_id("tci-000126"), NOW)
-    set_now(NOW.replace(hour=19, minute=30))
+    reply(db, case, b)                                      # D-141 (R4): answered, so only her shift end moves it
+    start_shift(db, staff_id("Lê Thị Hạnh"), NOW.replace(hour=19))
+    set_now(NOW.replace(hour=19, minute=5))                 # within the night nurse's take limit (R15)
     page = client.get(f"/staff/{staff_id('Lê Thị Hạnh')}/cases/{case}").text
     assert assignments(db, case)[-1]["reason"] == "Shift end"
     assert "data-no-note" in page and vi("no handover note") in page

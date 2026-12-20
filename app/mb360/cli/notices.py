@@ -30,12 +30,12 @@ def count(conn: sqlite3.Connection, staff_id: str, role: str) -> int:
 
 
 def takeover(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[str]:
-    """BR-020 (D-131; D-139, proposed): the cases the doctor on duty may take over, as his take-over tab lists them
-    (same visibility, same rule); none for a doctor who is not on duty."""
-    row = conn.execute("SELECT on_duty FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
-    if not row or not row["on_duty"]:
+    """BR-020 (D-131; D-139, D-141 proposed): the cases this doctor may take over, as his take-over tab lists them (same
+    visibility, same rule) — those given to him (D-141, R5) and, for the doctor on duty, the late Urgent ones."""
+    me = conn.execute("SELECT staff_id, role, on_duty, availability FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    if not me or me["role"] != "Doctor":
         return []
-    return [r["case_id"] for r in queue.list_cases(conn, None, viewer=staff_id) if queue.takeover_due(conn, r, now)]
+    return [r["case_id"] for r in queue.list_cases(conn, None, viewer=staff_id) if queue.can_take_over(conn, r, me, now)]
 
 
 def escalation(conn: sqlite3.Connection, case_id: str) -> dict | None:

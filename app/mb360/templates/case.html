@@ -24,7 +24,8 @@
   <span class="owner-chip {{ 'mine' if case.claimed_by == me.staff_id and owner else 'held' if owner else 'free' }}" data-owner="{{ case.claimed_by or '' }}" data-acknowledged="{{ 1 if acknowledged else 0 }}">
     {%- if owner and case.claimed_by == me.staff_id %}{{ _("Assigned to you") }}{% elif owner %}{{ _("Assigned to: {name}", name=owner | display_name) }}{% elif left_by %}{{ _("Free: {name} has ended her shift", name=left_by | display_name) }}{% else %}{{ _("Nobody assigned") }}{% endif %}
     {%- if owner and case.claimed_at %} · {{ case.claimed_at | show_time }}{% endif %}
-    {%- if owner and case.claimed_by == me.staff_id and not acknowledged and moves_in is not none %} · <span data-moves-in="{{ moves_in }}">{{ _("{t} left before it moves to a backup", t=moves_in | waited) }}</span>{% endif %}</span>
+    {%- if owner and case.claimed_by == me.staff_id and not acknowledged and moves_in is not none %} · <span data-moves-in="{{ moves_in }}">{{ _("{t} left before it moves to a backup", t=moves_in | waited) }}</span>{% endif %}
+    {%- if owner and case.claimed_by == me.staff_id and reassign_in is not none %} · <span data-reassign-in="{{ reassign_in }}">{{ _("{t} left before the system reassigns it", t=reassign_in | waited) }}</span>{% endif %}</span>
   {% endif %}</div>
   <p class="caption">{{ mother.record_code or "—" }}{% if week is not none %} · {{ _("Week {n}", n=week) }} · {{ _("Due date") }} {{ profile.edd | show_date }}{% endif %}
     {#- S-064 / S-064D 4A (FR-027): the mother's responsible doctor and whether he is here -#}
@@ -74,7 +75,6 @@
   {%- if her_nurse and not owner %}{% if answering %} · {% endif %}<span data-her-nurse>{{ _("Her nurse today: {name}", name=her_nurse | display_name) }}</span>{% endif %}</p>
   {% endif %}
   {% if blocked == "off_shift" %}<p class="caption routing warn" data-blocked="off_shift">{{ _("You are not on shift: you can only view this case.") }}</p>
-  {% elif blocked == "not_started" %}<p class="caption routing warn" data-blocked="not_started">{{ _("Start your shift first") }}</p>
   {% elif blocked == "taken" %}<p class="caption routing warn" data-blocked="taken">{{ _("Another nurse answers for this case: you can only view it.") }}</p>{% endif %}
   {% if nurses and case.status != "Resolved" %}
   {#- FR-036 (D-130, D-132 proposed): the head nurse sees each nurse's open cases and who already follows this mother -#}
@@ -93,6 +93,8 @@
     {% if "acknowledge" in can %}{{ act_button("acknowledge", "acknowledge", _("Acknowledge"), "data-acknowledge") }}{% endif %}
     {% if "take" in can %}{{ act_button("take", "take", _("Take case"), "data-take") }}{% endif %}
     {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
+    {#- FR-045 (D-141, proposed): the doctor a case is given to by name may pass it to the next doctor step -#}
+    {% if "pass_on" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/pass-on"><button class="btn sm outline" data-pass-on>{{ _("Pass to another doctor") }}</button></form>{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
     {% if "close" in can %}{{ act_button("close", "close", _("Close case")) }}{% endif %}
     {% if "hand_back" in can %}{{ act_button("hand_back", "hand-back", _("Hand back"), "data-hand-back") }}{% endif %}

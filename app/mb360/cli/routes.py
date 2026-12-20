@@ -40,7 +40,8 @@ TAKEOVER = "takeover"     # D-134 (proposed): the doctor on duty's tab of urgent
 
 DONE = {"view": "Case taken.", "take": "Case taken.", "acknowledge": "Case taken.",
         "hand_back": "Case handed back: other nurses can take it now.",
-        "take_over": "You took over this case.", "escalate": "Case escalated to the doctor.", "close": "Case closed.",
+        "take_over": "You took over this case.", "pass_on": "Passed to another doctor",
+        "escalate": "Case escalated to the doctor.", "close": "Case closed.",
         "assign": "Case assigned.", "guidance": "Guidance sent to the mother."}
 FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
 # T-06: the boundary nurse of the seed (S06 in data/seed/seed-report.md) carries this filler so that her name and her
@@ -54,8 +55,10 @@ BOUNDARY_FILLER = " sample text"
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def staff(staff_id: str) -> dict:
         """The staff member with `on_duty` as it is now (a nurse's shifts — BR-019, D-131 proposed). D-139 (proposed):
-        every clinical-web request first writes the moves that fell due (BR-024, BR-025); a second read writes nothing."""
+        every clinical-web request first writes the moves that fell due (BR-024, BR-025); a second read writes nothing.
+        D-141 (proposed, research R1): then a nurse on shift who has not started it starts it with this request."""
         assigning.settle_all(conn, clock.now())
+        assigning.check_in(conn, staff_id, clock.now())
         try:
             return actions.staff_info(conn, staff_id)
         except actions.ActionError as e:
@@ -72,7 +75,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         """D-134 (proposed): shortly before her shift ends, a nurse who still holds open cases is asked to hand them back
         or have them reassigned — otherwise they fall free silently at the end of her shift (BR-019)."""
         end = me.get("shift_end")
-        if me["role"] != "Nurse" or not me.get("started") or end is None or (end - clock.now()).total_seconds() > duty.SHIFT_END_NOTICE_MIN * 60:
+        if me["role"] != "Nurse" or end is None or (end - clock.now()).total_seconds() > duty.SHIFT_END_NOTICE_MIN * 60:
             return None
         held = [r for r in queue.list_cases(conn, None, viewer=me["staff_id"], scope=queue.OWN) if r["status"] in ("Not viewed", "Viewed")]
         return {"end": end, "n": len(held)} if held else None
@@ -159,12 +162,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         # BR-014 (D-125, proposed): a nurse sees her own cases and the free ones; the head nurse sees everyone's by default
         if me["role"] == "Nurse":
             scope = scope if scope in (queue.MINE, queue.OWN, queue.FREE, queue.EVERYONE) else (queue.EVERYONE if me["is_head_nurse"] else queue.MINE)
-        elif scope == TAKEOVER and me["on_duty"]:
-            active = "All"                     # D-134: the doctor on duty's tab — urgent cases no nurse took (BR-020)
+        elif scope == TAKEOVER:
+            active = "All"                     # D-134: the take-over tab (BR-020); D-141: also the cases given to him
         else:
             scope = queue.EVERYONE
         if scope == TAKEOVER:
-            rows = [r for r in queue.list_cases(conn, None, viewer=staff_id, order=queue.PRIORITY) if queue.takeover_due(conn, r, clock.now())]
+            rows = [r for r in queue.list_cases(conn, None, viewer=staff_id, order=queue.PRIORITY) if queue.can_take_over(conn, r, me, clock.now())]
         else:
             rows = queue.list_cases(conn, None if active == "All" else active, viewer=staff_id, order=order, scope=scope)
         if flag:
@@ -179,11 +182,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     (queue.OWN, "Only mine", sum(r["claimed_by"] == staff_id for r in open_rows)),
                     (queue.FREE, "Nobody has taken", sum(r["claimed_by"] is None and r["status"] in ("Not viewed", "Viewed") for r in open_rows)),
                     (queue.EVERYONE, "Whole ward", len(open_rows))]
-        elif me["on_duty"]:
-            tabs = [(queue.EVERYONE, "My cases", None),
-                    (TAKEOVER, "Urgent, no nurse took it", sum(queue.takeover_due(conn, r, clock.now()) for r in open_rows))]
         else:
-            tabs = []
+            given = sum(queue.can_take_over(conn, r, me, clock.now()) for r in open_rows)
+            tabs = [(queue.EVERYONE, "My cases", None), (TAKEOVER, "Urgent, no nurse took it", given)] if me["on_duty"] or given else []
         return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted, tabs=tabs,
                     count=len(queue.list_cases(conn, counted, viewer=staff_id, scope=scope)), badge=badge, order=order, scope=scope,
                     sorts=(queue.PRIORITY, queue.NEWEST), flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
@@ -207,6 +208,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     owner=actions.owner_name(conn, actions._case(conn, case_id)),                  # BR-014
                     acknowledged=assigning.acknowledged(conn, actions._case(conn, case_id)),       # BR-024 (D-139)
                     moves_in=assigning.left_to_backup(conn, actions._case(conn, case_id), clock.now()),   # BR-024 (a)
+                    reassign_in=assigning.left_to_system(conn, actions._case(conn, case_id), clock.now()),  # D-141 R16
                     assignments=assigning.rows(conn, case_id),                                     # FR-042 (D-139)
                     blocked=actions.nurse_blocked(conn, actions._case(conn, case_id), me) if me["role"] == "Nurse" else None,
                     nurses=queue.workload(conn, queue.find(conn, case_id)) if me["role"] == "Nurse" and me["is_head_nurse"] else [],   # BR-015, FR-036
@@ -278,6 +280,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         """BR-020 (D-131, proposed): the doctor on duty takes over an urgent case nobody took in time."""
         return act(staff_id, case_id, actions.take_over, done="take_over")
 
+    @app.post("/staff/{staff_id}/cases/{case_id}/pass-on")
+    def pass_on(staff_id: str, case_id: str):
+        """FR-045 (D-141, proposed): the doctor a case is given to by name passes it to the next doctor step."""
+        return act(staff_id, case_id, actions.pass_on, done="pass_on")
+
     @app.post("/staff/{staff_id}/cases/{case_id}/assign")
     def assign(staff_id: str, case_id: str, nurse_id: str = Form(...), back: str = Form("")):
         """BR-015 (D-125, proposed): the head nurse gives the case to a nurse on shift."""
@@ -306,11 +313,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/staff/{staff_id}/roster", response_class=HTMLResponse)
     def roster_page(request: Request, staff_id: str):
         """FR-043 (D-140, proposed): who works which shift this week and who is working now — every staff member, read
-        only. Unlike every other clinical-web page it writes nothing, not even the due moves (research R11)."""
-        try:
-            me = actions.staff_info(conn, staff_id)
-        except actions.ActionError as e:
-            raise HTTPException(e.status, e.message)
+        only. D-141 (proposed, research R1): like every clinical-web page it first writes the due moves and the viewer's
+        start of shift."""
+        me = staff(staff_id)
         at = clock.now()
         return page(request, "staff_roster.html", me=me, week=rostering.week(conn, at), panel=rostering.now(conn, at),
                     badge=notices.count(conn, staff_id, me["role"]), nav="roster")
@@ -321,12 +326,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/staff/{staff_id}/presence")
     def presence(staff_id: str, action: str = Form(...), back: str = Form("")):
         """FR-041, BR-025 (D-139, proposed): "Step away" keeps her cases and gives her no new one; "I'm back" ends it.
-        FR-044 (D-140, proposed): "Start shift" — she is present from now on, and a case nobody holds may reach her."""
+        D-141 (proposed, research R19): no "Start shift" action any more (422) — her first request starts her shift."""
         staff(staff_id)
         try:
-            if action == "start":
-                assigning.start_shift(conn, staff_id, clock.now())
-            elif action == "away":
+            if action == "away":
                 assigning.away(conn, staff_id, clock.now())
             elif action == "back":
                 assigning.back(conn, staff_id, clock.now())
@@ -350,8 +353,6 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(403, "Only a nurse can do this")
         if not me["on_duty"]:
             raise HTTPException(403, "You are not on shift: you can only view cases")
-        if not me["started"]:                              # FR-041 (D-140, proposed): End shift needs a start
-            raise HTTPException(409, actions.START_FIRST)
         return me
 
     @app.get("/staff/{staff_id}/end-shift", response_class=HTMLResponse)
@@ -361,8 +362,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/staff/{staff_id}/end-shift")
     async def end_shift(request: Request, staff_id: str):
-        """BR-025: refused (422, nothing written) while a note is missing or too long; then she is Off and each open case
-        goes to a nurse present with her note (BR-023, "Shift end")."""
+        """BR-025: refused (422, nothing written) while a note is missing or too long, and (409, D-141 R11) when nobody can
+        take her cases over — both shown on the page; then she is Off and each open case goes on with her note (BR-023,
+        "Shift end")."""
         me = nurse_on_shift(staff_id)
         form = await request.form()
         ids = assigning.open_case_ids(conn, staff_id)
@@ -370,9 +372,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         try:
             assigning.end_shift(conn, staff_id, clock.now(), values)
         except actions.ActionError as e:
-            if e.status != 422:
+            if e.status not in (409, 422):
                 raise HTTPException(e.status, e.message)
-            return end_shift_page(request, me, error=e.message, values=values, status_code=422)
+            return end_shift_page(request, me, error=e.message, values=values, status_code=e.status)
         return RedirectResponse(f"/staff/{staff_id}/cases?status=All", status_code=303)
 
     @app.post("/staff/{staff_id}/cases/{case_id}/instructions")

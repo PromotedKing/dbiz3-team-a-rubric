@@ -38,7 +38,7 @@
   <tr class="{{ r.status | status_class }}{% if r.label == 'Above threshold' %} above-row{% endif %}{% if urgent %} urgent{% endif %}">
     <td class="mother-cell"><strong>{{ r.mother }}</strong>
       {#- D-134 (proposed): take a free case from the list, without opening it first (BR-014); the doctor on duty takes over (BR-020) -#}
-      {%- if nurse and me.on_duty and me.started and r.claimed_by is none and r.status in ("Not viewed", "Viewed") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/take"><button class="btn sm" data-row-take>{{ _("Take it") }}</button></form>
+      {%- if nurse and me.on_duty and r.claimed_by is none and r.status in ("Not viewed", "Viewed") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/take"><button class="btn sm" data-row-take>{{ _("Take it") }}</button></form>
       {%- elif scope == "takeover" %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm" data-row-take-over>{{ _("Take over") }}</button></form>{% endif %}</td>
     <td>{% if r.week is not none %}{{ _("Week {n}", n=r.week) }}{% endif %}</td>
     {#- 08/12 (team): at most one red flag, matching the source: the bot's danger flag (D-101) for a Chatbot case, the

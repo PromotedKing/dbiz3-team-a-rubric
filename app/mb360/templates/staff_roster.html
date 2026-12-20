@@ -26,12 +26,13 @@
   <ul>{% for n in panel.nurses %}
     <li data-now="{{ n.staff_id }}" data-state="{{ n.state }}"><strong>{{ n.full_name | display_name }}</strong>{% if n.is_head_nurse %} <span class="caption">· {{ _("Head nurse") }}</span>{% endif %}<br>
       <span class="state state-{{ n.state | lower | replace(' ', '-') }}">
-      {%- if n.state == "Present" %}{{ _("Present") }}
+      {%- if n.state == "Present" and n.late_min is not none %}{{ _("Present, {n} min late", n=n.late_min) }}
+      {%- elif n.state == "Present" %}{{ _("Present") }}
       {%- elif n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}
       {%- elif n.state == "Ended" %}{{ _("Ended the shift") }}
       {%- elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}
       {%- else %}{{ _("Not started") }}{% endif %}</span>
-      · <span data-open="{{ n.open }}">{{ _("{n}/{max} open cases", n=n.open, max=n.cap) }}</span></li>
+      · <span data-open="{{ n.open }}" data-load="{{ n.load }}">{{ _("{n}/{max} points", n=n.load, max=n.cap) }}</span></li>
   {% else %}<li class="caption">{{ _("No nurse is on shift.") }}</li>{% endfor %}</ul>
   <p data-doctor-on-duty>{% if panel.doctor %}{{ _("Doctor on duty: Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</p>
 </section>

@@ -15,7 +15,7 @@ import pytest
 from mb360 import clock, kpi, ui
 from mb360.cli import actions, assign, duty, queue
 from tests.cli_helpers import (NOW, RPT010, assignments, case_by_code, case_row, make_away, make_present, new_case,
-                               open_boundary_case, start_shift)
+                               open_boundary_case, reply, start_shift)
 from tests.integration.helpers import vi
 
 NIGHT = NOW.replace(hour=20)
@@ -81,12 +81,15 @@ def test_hand_back_frees_the_case_and_another_nurse_takes_it(db, staff_id, bound
 
 def test_when_her_shift_ends_her_case_is_free_and_the_night_nurse_takes_it(db, staff_id, boundary_case):
     """D-139 (BR-025): her shift ended at 19:00 without "End shift": at the next read her open case is assigned, at
-    19:00 and with no note, to the night nurse."""
+    19:00 and with no note, to the night nurse. D-141 (R4, R15): B answered the mother, so nothing else moves it before;
+    the night nurse then has `take_within_min` to acknowledge it (read at 19:05)."""
     day_nurse, night_nurse = staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh")
     start_shift(db, night_nurse, NOW.replace(hour=19))                         # D-140: the night nurse starts on time
     actions.mark_viewed(db, boundary_case, day_nurse, NOW)
-    with at(NIGHT):
-        assert assign.settle_all(db, NIGHT) >= 1
+    reply(db, boundary_case, day_nurse)
+    evening = NOW.replace(hour=19, minute=5)
+    with at(evening):
+        assert assign.settle_all(db, evening) >= 1
         case = actions._case(db, boundary_case)
         assert actions.holder(db, case) == night_nurse and actions.last_holder_left(db, case) is None
         last = assignments(db, boundary_case)[-1]
@@ -179,11 +182,13 @@ def test_a_taken_case_with_no_guidance_in_time_returns_to_the_head_nurse(db, sta
 
 
 def test_the_take_limit_is_read_from_response_rule(db, staff_id):
-    """D-139: seed C9 / C10 (Urgent) were given to B at 09:50 and not acknowledged: past the 5-minute take limit."""
+    """D-139: a case given to B and not acknowledged past the take limit of its level is stalled. D-141 (R2): a Routine
+    case given to B at 09:45 with no backup present waits for step (b) at 10:15, past its 10-minute take limit."""
     head = actions.staff_info(db, staff_id("Hoàng Thị Yến"))
-    case = case_by_code(db, RPT010)
+    case = new_case(db, db.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = 'tci-000126'").fetchone()[0],
+                    NOW.replace(hour=9, minute=45))
     assert case in {r["case_id"] for r in queue.urgent_summary(db, head)["stalled"]}
-    db.execute("UPDATE RESPONSE_RULE SET take_within_min = 1440, act_within_min = 1440 WHERE level = 'Urgent'")
+    db.execute("UPDATE RESPONSE_RULE SET take_within_min = 1440, act_within_min = 1440 WHERE level = 'Routine'")
     assert case not in {r["case_id"] for r in (queue.urgent_summary(db, head) or {}).get("stalled", [])}
 
 
@@ -321,7 +326,8 @@ def test_list_tabs_split_mine_and_free(client, db, staff_id, user_id, boundary_c
 def test_assign_page_is_the_head_nurses_and_stays_after_assigning(client, db, staff_id, boundary_case):
     head, nurse = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B")
     assert client.get(f"/staff/{nurse}/assign").status_code == 403
-    late = case_by_code(db, RPT010)                       # D-139: seed C9, B's and not acknowledged in time (stalled)
+    late = new_case(db, db.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = 'tci-000126'").fetchone()[0],
+                    NOW.replace(hour=9, minute=45))      # D-141: B's, not acknowledged in time, before step (b) (stalled)
     page = client.get(f"/staff/{head}/assign").text
     assert f'data-need="{late}"' in page and f'data-nurse="{nurse}"' in page
     r = client.post(f"/staff/{head}/cases/{late}/assign", data={"nurse_id": head, "back": "assign"})
@@ -339,6 +345,7 @@ def test_case_page_shows_its_history(client, db, staff_id, boundary_case):
 def test_end_of_shift_reminder_when_she_still_holds_cases(client, db, staff_id, boundary_case):
     nurse = staff_id("Trần Thị B")
     client.post(f"/staff/{nurse}/cases/{boundary_case}/take")
+    reply(db, boundary_case, nurse)                     # D-141 (R4): answered, so it stays hers until her shift ends
     assert "data-shift-notice" not in client.get(f"/staff/{nurse}/cases").text      # 10:00, shift ends 19:00
     with at(NOW.replace(hour=18, minute=50)):
         page = client.get(f"/staff/{nurse}/cases").text

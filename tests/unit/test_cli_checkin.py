@@ -4,8 +4,13 @@ banner line goes to the head nurse present only).
 
 Seed at NOW (Sunday 27/09/2026 10:00): Trần Thị B, the head nurse Hoàng Thị Yến and the boundary nurse S06 started the
 day shift at 07:00 (STAFF_PRESENCE On until 19:00); S06 is Away from 07:00. Lê Thị Hạnh works 19:00 – 07:00: she started
-at 19:05 on 26/09 and ended her shift at 06:50. The grace `checkin_grace_min` is 15 in every STAFF_SHIFT row (team draft,
-Pending SME) and is read from there only."""
+at 19:05 on 26/09 and ended her shift at 06:50. The grace `checkin_grace_min` is 10 in every STAFF_SHIFT row (team draft,
+D-141, Pending SME) and is read from there only.
+
+D-141 (proposed; feature specs/015-cli-assign-rules, research R1, R19, R20): there is no "Start shift" button any more —
+the first request of a nurse on shift starts it (`assign.check_in`), so she is never refused for not having started. The
+tests of the button and of the refusals are rewritten to that rule; the header notice and its test are gone (R19). A
+case given to a nurse by a move starts her clock again (R3), so the moves below are read just after they fall due."""
 import uuid
 from datetime import datetime
 
@@ -72,8 +77,9 @@ def test_shift_start_reads_the_grace_of_the_row_that_begins_her_time_on_shift(db
 
 def test_a_day_shift_followed_by_a_night_shift_is_one_time_on_shift(db):
     nurse = add_nurse(db, (("5", "07:00", "19:00"), ("5", "19:00", "07:00")))                     # Friday day + night
-    assert duty.shift_start(db, nurse, at("2026-09-26 03:00")) == (at("2026-09-25 07:00"), 15)
-    assert duty.shift_start(db, nurse, at("2026-09-25 12:00")) == (at("2026-09-25 07:00"), 15)
+    grace = db.execute("SELECT MIN(checkin_grace_min) FROM STAFF_SHIFT").fetchone()[0]
+    assert duty.shift_start(db, nurse, at("2026-09-26 03:00")) == (at("2026-09-25 07:00"), grace)
+    assert duty.shift_start(db, nurse, at("2026-09-25 12:00")) == (at("2026-09-25 07:00"), grace)
 
 
 def test_shifts_that_never_begin_within_a_week_have_no_start(db):
@@ -130,7 +136,7 @@ def test_away_or_off_after_a_start_is_not_present(db):
     assert assign.presence(db, other, NOW)["status"] == "Off"
 
 
-# ---------------------------------------------------------------- "Start shift" (FR-044, R3, R8; US-7 scenarios 2, 3)
+# ---------------------------------------------------------------- the start of shift (FR-044 as amended by D-141, R1)
 
 def refused(fn, *args):
     with pytest.raises(actions.ActionError) as e:
@@ -138,34 +144,34 @@ def refused(fn, *args):
     return e.value.status, e.value.message
 
 
-def test_start_shift_writes_one_on_row_until_the_end_of_her_time_on_shift(db):
+def test_her_first_request_writes_one_on_row_until_the_end_of_her_time_on_shift(db):
     nurse = add_nurse(db)
-    assign.start_shift(db, nurse, NOW)
+    assert assign.check_in(db, nurse, NOW) is True
     assert [tuple(r) for r in presence_rows(db, nurse)] == [("On", "2026-09-27 10:00", "2026-09-27 19:00")]
     assert assign.present(db, nurse, NOW)
-    assert refused(assign.start_shift, db, nurse, NOW.replace(minute=30)) == (409, "You have already started your shift")
+    assert assign.check_in(db, nurse, NOW.replace(minute=30)) is False                   # already started
     assert len(presence_rows(db, nurse)) == 1
 
 
-def test_start_shift_after_end_shift_is_refused(db):
+def test_no_new_start_after_end_shift(db):
     nurse = add_nurse(db)
     db.execute("INSERT INTO STAFF_PRESENCE VALUES (?, ?, 'On', '2026-09-27 07:05', '2026-09-27 09:00')", (str(uuid.uuid4()), nurse))
     db.execute("INSERT INTO STAFF_PRESENCE VALUES (?, ?, 'Off', '2026-09-27 09:00', '2026-09-27 19:00')", (str(uuid.uuid4()), nurse))
     db.commit()
-    assert refused(assign.start_shift, db, nurse, NOW) == (409, "You have already ended this shift")
+    assert assign.check_in(db, nurse, NOW) is False
     assert len(presence_rows(db, nurse)) == 2
 
 
 def test_only_a_nurse_on_shift_starts_a_shift(db, hanh, doctor):
-    assert refused(assign.start_shift, db, hanh, NOW) == (403, "You are not on shift: you can only view cases")
-    assert refused(assign.start_shift, db, doctor, NOW) == (403, "Only a nurse can do this")
-    assert refused(assign.start_shift, db, str(uuid.uuid4()), NOW)[0] == 404
+    assert assign.check_in(db, hanh, NOW) is False                                    # not on shift
+    assert assign.check_in(db, doctor, NOW) is False
+    assert assign.check_in(db, str(uuid.uuid4()), NOW) is False
     assert db.execute("SELECT COUNT(*) FROM STAFF_PRESENCE").fetchone()[0] == 8                      # the seed's rows only
 
 
 def test_a_nurse_whose_shifts_never_end_starts_with_no_end(db):
     nurse = add_nurse(db, (("1234567", "07:00", "19:00"), ("1234567", "19:00", "07:00")))        # like the demo nurse
-    assign.start_shift(db, nurse, NOW)
+    assign.check_in(db, nurse, NOW)
     assert [tuple(r) for r in presence_rows(db, nurse)] == [("On", "2026-09-27 10:00", None)]
     assert assign.present(db, nurse, NOW.replace(day=30))
 
@@ -176,10 +182,10 @@ def test_a_case_nobody_holds_reaches_the_first_nurse_who_starts(db, mai, hanh):
     case = new_case(db, mai, at("2026-09-28 01:00"))
     assert case_row(db, case)["claimed_by"] is None
     set_now(at("2026-09-28 02:00"))
-    assign.start_shift(db, hanh, at("2026-09-28 02:00"))
+    assign.check_in(db, hanh, at("2026-09-28 02:00"))
     last = assignments(db, case)[-1]
     assert (last["reason"], last["staff_id"], last["assigned_at"]) == ("New case", hanh, "2026-09-28 02:00")
-    assert assign.settle(db, case, at("2026-09-28 03:00")) == 0
+    assert assign.settle(db, case, at("2026-09-28 02:05")) == 0             # D-141 (R15): within her take limit
 
 
 # ---------------------------------------------------------------- before the start she only looks (R4; US-7 scenarios 1, 5)
@@ -204,17 +210,16 @@ def test_a_nurse_who_has_not_started_gets_no_new_case_and_is_no_backup(db, mai, 
     assert assign.choose(db, mai, NOW)[0] == nurse
 
 
-def test_before_the_start_every_action_is_refused(db, mai, yen, staff_id):
+def test_her_first_action_starts_her_shift_and_goes_through(db, mai, yen, staff_id):
+    """D-141 (R1, A1): no action is refused for a missing start — the action starts her shift first."""
     nurse = add_nurse(db)
     case = held_by(db, nurse, yen, mai)
     set_now(EARLY)
-    before = db.execute("SELECT COUNT(*) FROM CASE_STATUS_HISTORY").fetchone()[0], len(assignments(db, case))
-    for fn in (actions.take, actions.acknowledge, actions.mark_viewed, actions.escalate, actions.close_case, actions.hand_back):
-        assert refused(fn, db, case, nurse, EARLY) == (403, "Start your shift first"), fn.__name__
-    assert refused(actions.send_guidance, db, case, nurse, EARLY, "", "Mẹ nghỉ ngơi.") == (403, "Start your shift first")
-    assert actions.allowed(db, case, nurse) == set()
-    assert (db.execute("SELECT COUNT(*) FROM CASE_STATUS_HISTORY").fetchone()[0], len(assignments(db, case))) == before
-    assert case_row(db, case)["status"] == "Not viewed"
+    assert "acknowledge" in actions.allowed(db, case, nurse)
+    actions.mark_viewed(db, case, nurse, EARLY)
+    assert case_row(db, case)["status"] == "Viewed"
+    assert assignments(db, case)[-1]["acknowledged_at"] == "2026-09-27 07:05"
+    assert [tuple(r) for r in presence_rows(db, nurse)] == [("On", "2026-09-27 07:05", "2026-09-27 19:00")]
 
 
 def test_the_head_nurse_cannot_assign_to_a_nurse_who_has_not_started(db, mai, yen):
@@ -238,42 +243,41 @@ def test_once_started_she_acts_even_while_away(db, mai, yen):
     assert case_row(db, case)["status"] == "Viewed"
 
 
-def test_staff_info_says_whether_she_started_and_how_late_she_is(db, b, yen):
+def test_how_late_a_nurse_who_has_not_started_is(db, b, yen):
     nurse = add_nurse(db)
-    set_now(EARLY)
-    me = actions.staff_info(db, nurse)
-    assert (me["on_duty"], me["started"], me["shift_began"], me["late_min"]) == (1, False, at("2026-09-27 07:00"), None)
-    set_now(at("2026-09-27 07:20"))
-    assert actions.staff_info(db, nurse)["late_min"] == 20                    # past the grace (15, STAFF_SHIFT)
-    me = actions.staff_info(db, b)
-    assert (me["on_duty"], me["started"], me["late_min"]) == (1, True, None)
-    assert actions.staff_info(db, yen)["started"]
+    assert assign.minutes_late(db, nurse, EARLY) is None                      # within the grace
+    assert assign.minutes_late(db, nurse, at("2026-09-27 07:20")) == 20       # past the grace (10, STAFF_SHIFT)
+    assert assign.minutes_late(db, b, NOW) is None and assign.minutes_late(db, yen, NOW) is None
+    assert "started" not in actions.staff_info(db, nurse)                    # R19: no header button or notice
 
 
-# ---------------------------------------------------------------- Away and End shift need a start (R5, R6; FR-041 note)
+# ---------------------------------------------------------------- Away and End shift start the shift first (D-141, R1)
 
-def test_away_and_end_shift_before_the_start_are_refused(db):
+def test_away_and_end_shift_before_the_start_start_it_first(db):
     nurse = add_nurse(db)
-    assert refused(assign.away, db, nurse, EARLY) == (409, "Start your shift first")
-    assert refused(assign.end_shift, db, nurse, EARLY, {}) == (409, "Start your shift first")
-    assert presence_rows(db, nurse) == []
+    assign.away(db, nurse, EARLY)
+    assert sorted(r["status"] for r in presence_rows(db, nurse)) == ["Away", "On"]
+    other = add_nurse(db, name="Đỗ Thị Thử Hai")
+    assign.end_shift(db, other, EARLY, {})
+    assert [tuple(r) for r in presence_rows(db, other)] == [("Off", "2026-09-27 07:05", "2026-09-27 19:00"),
+                                                            ("On", "2026-09-27 07:05", "2026-09-27 07:06")]
 
 
-def test_end_shift_ends_her_start_and_a_new_start_is_refused(db):
+def test_end_shift_ends_her_start_and_no_new_start_follows(db):
     nurse = add_nurse(db)
-    assign.start_shift(db, nurse, EARLY)
+    assign.check_in(db, nurse, EARLY)
     held = assign.open_case_ids(db, nurse)
     notes = {c: ("Ổn định", "Đã xem", "Theo dõi tiếp") for c in held}
     assign.end_shift(db, nurse, NOW, notes)
     assert [tuple(r) for r in presence_rows(db, nurse)] == [("On", "2026-09-27 07:05", "2026-09-27 10:00"),
                                                             ("Off", "2026-09-27 10:00", "2026-09-27 19:00")]
     assert not assign.present(db, nurse, NOW)
-    assert refused(assign.start_shift, db, nurse, NOW.replace(minute=30)) == (409, "You have already ended this shift")
+    assert assign.check_in(db, nurse, NOW.replace(minute=30)) is False
 
 
 def test_end_shift_right_after_the_start_keeps_the_on_row_one_minute_long(db):
     nurse = add_nurse(db)
-    assign.start_shift(db, nurse, EARLY)
+    assign.check_in(db, nurse, EARLY)
     assign.end_shift(db, nurse, EARLY, {c: ("Ổn định", "Đã xem", "Theo dõi tiếp") for c in assign.open_case_ids(db, nurse)})
     rows = {r["status"]: r for r in presence_rows(db, nurse)}
     assert (rows["On"]["until"], rows["Off"]["since"]) == ("2026-09-27 07:06", "2026-09-27 07:05")
@@ -295,21 +299,22 @@ def hers(db, nurse, user, when=EARLY):
 def test_her_open_case_moves_once_the_grace_has_passed(db, mai, b):
     nurse = add_nurse(db)
     case = hers(db, nurse, mai)
-    assert assign.settle(db, case, at("2026-09-27 07:14")) == 0
-    assert assign.settle(db, case, NOW) == 1
+    assert assign.settle(db, case, at("2026-09-27 07:09")) == 0
+    assert assign.settle(db, case, at("2026-09-27 07:10")) == 1
     last = assignments(db, case)[-1]
-    assert (last["reason"], last["staff_id"], last["assigned_at"]) == ("Absent", b, "2026-09-27 07:15")
+    assert (last["reason"], last["staff_id"], last["assigned_at"]) == ("Absent", b, "2026-09-27 07:10")
     row = case_row(db, case)
-    assert (row["claimed_by"], row["claimed_at"]) == (b, "2026-09-27 07:15")
-    assert assign.settle(db, case, NOW) == 0                                 # written once
+    assert (row["claimed_by"], row["claimed_at"]) == (b, "2026-09-27 07:10")
+    assert assign.settle(db, case, at("2026-09-27 07:10")) == 0              # written once
 
 
 def test_the_grace_is_read_from_her_shift(db, mai, b):
     nurse = add_nurse(db)
     set_grace(db, nurse, 30)
     case = hers(db, nurse, mai)
-    assign.settle(db, case, NOW)
-    assert assignments(db, case)[-1]["assigned_at"] == "2026-09-27 07:30"
+    assign.settle(db, case, at("2026-09-27 07:30"))
+    last = assignments(db, case)[-1]
+    assert (last["reason"], last["assigned_at"]) == ("Absent", "2026-09-27 07:30")
 
 
 def test_with_no_nurse_present_the_case_has_no_holder_until_one_is(db, mai, b, yen):
@@ -318,41 +323,41 @@ def test_with_no_nurse_present_the_case_has_no_holder_until_one_is(db, mai, b, y
     db.commit()
     nurse = add_nurse(db)
     case = hers(db, nurse, mai)
-    assign.settle(db, case, NOW)
+    assign.settle(db, case, at("2026-09-27 08:00"))
     moves = [(r["reason"], r["staff_id"], r["assigned_at"]) for r in assignments(db, case)][-2:]
-    assert moves == [("Absent", None, "2026-09-27 07:15"), ("Absent", b, "2026-09-27 08:00")]
+    assert moves == [("Absent", None, "2026-09-27 07:10"), ("Absent", b, "2026-09-27 08:00")]
 
 
 def test_a_nurse_who_started_within_the_grace_keeps_her_cases(db, mai):
     nurse = add_nurse(db)
     case = hers(db, nurse, mai)
-    start_shift(db, nurse, at("2026-09-27 07:10"))
-    assert assign.settle(db, case, NOW) == 0
+    start_shift(db, nurse, at("2026-09-27 07:08"))
+    assert assign.settle(db, case, at("2026-09-27 07:30")) == 0               # D-141: before her act limit (R15)
     assert case_row(db, case)["claimed_by"] == nurse
 
 
 def test_a_late_start_gets_nothing_back(db, mai, b):
     nurse = add_nurse(db)
     case = hers(db, nurse, mai)
-    assign.settle(db, case, at("2026-09-27 07:20"))
-    assign.acknowledge(db, case, b, at("2026-09-27 07:20"))                 # B accepts it: BR-024 does not move it again
+    assign.settle(db, case, at("2026-09-27 07:15"))
+    assign.acknowledge(db, case, b, at("2026-09-27 07:15"))                 # B accepts it within her take limit
     db.commit()
     start_shift(db, nurse, at("2026-09-27 07:30"))
-    assert assign.settle(db, case, NOW) == 0
+    assert assign.settle(db, case, at("2026-09-27 07:39")) == 0             # D-141: until her act limit (R15)
     assert case_row(db, case)["claimed_by"] == b
 
 
 def test_a_nurse_whose_shifts_never_begin_is_never_absent(db, mai):
     nurse = add_nurse(db, (("1234567", "07:00", "19:00"), ("1234567", "19:00", "07:00")))        # like the demo nurse
     case = hers(db, nurse, mai)
-    assert assign.settle(db, case, NOW) == 0
+    assert assign.settle(db, case, at("2026-09-27 07:30")) == 0             # past any grace, before her act limit
     assert assign.absent_nurses(db, NOW) == []
 
 
 def test_absent_nurses_lists_who_has_not_started_past_the_grace(db):
     nurse = add_nurse(db)
-    assert assign.absent_nurses(db, at("2026-09-27 07:14")) == []
-    assert assign.absent_nurses(db, at("2026-09-27 07:15")) == [{"staff_id": nurse, "full_name": "Đỗ Thị Thử", "late_min": 15}]
+    assert assign.absent_nurses(db, at("2026-09-27 07:09")) == []
+    assert assign.absent_nurses(db, at("2026-09-27 07:10")) == [{"staff_id": nurse, "full_name": "Đỗ Thị Thử", "late_min": 10}]
     assert [n["late_min"] for n in assign.absent_nurses(db, NOW)] == [180]
     start_shift(db, nurse, at("2026-09-27 09:00"))
     assert assign.absent_nurses(db, NOW) == []
@@ -361,14 +366,3 @@ def test_absent_nurses_lists_who_has_not_started_past_the_grace(db):
     db.execute("INSERT INTO STAFF_PRESENCE VALUES (?, ?, 'Off', '2026-09-27 09:00', '2026-09-27 19:00')", (str(uuid.uuid4()), other))
     db.commit()
     assert assign.absent_nurses(db, NOW) == []                               # she ended her shift: not absent
-
-
-def test_the_header_notice_of_a_nurse_whose_shifts_never_begin_names_her_current_shift(db):
-    """FR-044: the one-line notice needs a time; for the demo nurse (day and night every day) it is the start of the shift
-    she is in now, while BR-027 never counts her late."""
-    nurse = add_nurse(db, (("1234567", "07:00", "19:00"), ("1234567", "19:00", "07:00")))
-    set_now(NOW)
-    me = actions.staff_info(db, nurse)
-    assert (me["started"], me["shift_began"], me["late_min"]) == (False, at("2026-09-27 07:00"), None)
-    set_now(at("2026-09-28 02:00"))
-    assert actions.staff_info(db, nurse)["shift_began"] == at("2026-09-27 19:00")

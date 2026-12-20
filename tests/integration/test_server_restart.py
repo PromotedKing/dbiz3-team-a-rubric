@@ -206,17 +206,17 @@ def test_a_file_with_the_current_schema_is_kept(start, tmp_path):
 
 
 def test_the_demo_nurse_starts_her_shift_on_the_live_demo(start):
-    """D-140 (proposed), research R13: no code starts a shift for anybody; on the live demo the demo nurse clicks "Start
-    shift". Her shifts never end within a week, so her start has no end and she is never absent (BR-027)."""
+    """D-140 (proposed), research R13: no code starts a shift for anybody at start-up. D-141 (proposed, R1): on the live
+    demo the demo nurse's first page starts it. Her shifts never end within a week, so her start has no end and she is
+    never absent (BR-027)."""
     from mb360.cli import assign
     server, client = start()
     nurse = persona.NURSE
     count = "SELECT COUNT(*) FROM STAFF_PRESENCE WHERE staff_id = ?"
     assert server.conn.execute(count, (nurse,)).fetchone()[0] == 0
     assert nurse not in {n["staff_id"] for n in assign.absent_nurses(server.conn, clock.now())}
-    assert "data-start-shift" in client.get(f"/staff/{nurse}/cases").text
-    r = client.post(f"/staff/{nurse}/presence", data={"action": "start", "back": f"/staff/{nurse}/cases"})
-    assert r.status_code == 303
+    assert "data-start-shift" not in client.get(f"/staff/{nurse}/cases").text
     assert tuple(server.conn.execute("SELECT status, until FROM STAFF_PRESENCE WHERE staff_id = ?", (nurse,)).fetchone()) == ("On", None)
     assert assign.present(server.conn, nurse, clock.now())
-    assert "data-start-shift" not in client.get(f"/staff/{nurse}/cases").text
+    client.get(f"/staff/{nurse}/dashboard")
+    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 1

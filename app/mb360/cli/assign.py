@@ -13,7 +13,16 @@ nurse and the time of the latest row (data model N8).
 D-140 (proposed; spec-CLI v1.14.0 FR-044, BR-025 as amended, BR-027; feature specs/014-cli-roster-checkin, research
 R1 – R10): a nurse is present only once she has started her shift ("Start shift", a STAFF_PRESENCE On row); a nurse
 on shift who has not started it `checkin_grace_min` minutes after it began (read from STAFF_SHIFT only) is absent, and
-each open case she holds moves, worked out lazily like the moves above (reason "Absent")."""
+each open case she holds moves, worked out lazily like the moves above (reason "Absent").
+
+D-141 (proposed; spec-CLI v1.15.0 FR-044 as amended, FR-045, BR-020, BR-023 – BR-026 notes; feature
+specs/015-cli-assign-rules, research R1 – R20): her shift starts at her first request (`check_in`), never by a click;
+with no nurse present a non-Urgent case goes to a nurse on the roster within the grace, an Urgent case to the doctor on
+duty, then the responsible doctor, then every doctor; load is counted in points (RESPONSE_RULE.load_weight) against
+STAFF.max_load; a case moves once to a backup after `take_within_min`, back to the head nurse when it is not handled
+`act_within_min` after its anchor (its creation or the latest restart row), and from a head nurse who does nothing
+within `take_within_min` the system gives it on ("Reassigned") itself; End shift is refused while nobody can take
+over her cases."""
 import sqlite3
 import uuid
 from datetime import datetime, timedelta
@@ -23,6 +32,12 @@ from . import duty
 DB_TIME = "%Y-%m-%d %H:%M"
 NEW_CASE, LATE, HANDED_BACK, SHIFT_END, HEAD_NURSE, TAKEN = "New case", "Late", "Handed back", "Shift end", "Head nurse", "Taken"
 ABSENT = "Absent"                         # BR-027 (D-140, proposed)
+REASSIGNED = "Reassigned"                 # D-141 (proposed): the system, when no head nurse gives it on (R17)
+DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS = "Doctor on duty", "Responsible doctor", "All doctors"   # D-141, R5
+DOCTOR_STEPS = (DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS)
+RESTART = (HEAD_NURSE, REASSIGNED, SHIFT_END, ABSENT, TAKEN)   # R3: start the clock again (and a later "New case" row)
+URGENT = "Urgent"
+NOBODY_TAKES = "Nobody can take over your cases now. Tell the head nurse."   # BR-025 as amended by D-141 (R11)
 OPEN = ("Not viewed", "Viewed")           # R8: a nurse's open cases; escalated cases are the doctor's (D-122)
 NOTE_MAX = 500                            # spec-CLI §6 Case Assignment: VARCHAR(500) each
 NOTE_MISSING = "Write a handover note for each open case before you end your shift"
@@ -100,6 +115,25 @@ def nurses_present(conn: sqlite3.Connection, when) -> list[sqlite3.Row]:
     return [r for r in rows if present(conn, r["staff_id"], when)]
 
 
+def on_roster(conn: sqlite3.Connection, staff_id: str, when) -> bool:
+    """D-141 (proposed, research R14): a nurse on shift who has not started this time on shift, is not Away or Off, and is
+    not yet past `checkin_grace_min` (read from STAFF_SHIFT only). False when her shifts never begin within a week."""
+    row = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    if row is None or row["role"] != "Nurse" or not duty.on_shift(conn, staff_id, when):
+        return False
+    if started(conn, staff_id, when) is not None or presence(conn, staff_id, when) is not None:
+        return False
+    began = duty.shift_start(conn, staff_id, when)
+    return began is not None and when < began[0] + timedelta(minutes=began[1])
+
+
+def nurses_expected(conn: sqlite3.Connection, when) -> list[sqlite3.Row]:
+    """R14: the nurses on the roster at `when` (on shift, not started yet, within the grace)."""
+    rows = conn.execute("SELECT staff_id, full_name, is_head_nurse, max_load FROM STAFF WHERE role = 'Nurse' "
+                        "ORDER BY full_name").fetchall()
+    return [r for r in rows if on_roster(conn, r["staff_id"], when)]
+
+
 def head_nurse_present(conn: sqlite3.Connection, when) -> sqlite3.Row | None:
     return next((r for r in nurses_present(conn, when) if r["is_head_nurse"]), None)
 
@@ -115,32 +149,44 @@ def open_case_ids(conn: sqlite3.Connection, staff_id: str) -> list[str]:
                                        "ORDER BY created_at, case_id", (staff_id, *OPEN))]
 
 
+def load(conn: sqlite3.Connection, staff_id: str, but: str | None = None) -> int:
+    """BR-026 as amended by D-141 (proposed, research R9): her load in points — the RESPONSE_RULE `load_weight` of the
+    level of each open case she holds (Not viewed and Viewed); `but` leaves one case out. No weight is written here."""
+    weights = {level: rule["load_weight"] for level, rule in duty.rules(conn).items()}
+    held = conn.execute("SELECT case_id FROM CARE_CASE WHERE claimed_by = ? AND status IN (?, ?) AND case_id IS NOT ?",
+                        (staff_id, *OPEN, but)).fetchall()
+    return sum(weights.get(_level(conn, r[0]), 0) for r in held)
+
+
 def over_cap(conn: sqlite3.Connection, when) -> list[dict]:
-    """BR-026: the nurses present who hold more open cases than their cap (only when every nurse was at it)."""
+    """BR-026: the nurses present whose load is above their cap (only when every nurse was at it), in points (D-141)."""
     out = []
     for n in nurses_present(conn, when):
-        held = open_cases(conn, n["staff_id"])
-        if held > n["max_load"]:
-            out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "open": held, "cap": n["max_load"]})
+        points = load(conn, n["staff_id"])
+        if points > n["max_load"]:
+            out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "load": points, "cap": n["max_load"]})
     return out
 
 
 # ---------------------------------------------------------------- choosing the nurse (BR-023, BR-026, research R3)
 
 def choose(conn: sqlite3.Connection, user_id: str, when, exclude=(), skip_head: bool = False,
-           case_id: str | None = None) -> tuple[str | None, bool]:
+           case_id: str | None = None, roster: bool = False) -> tuple[str | None, bool]:
     """(nurse, over_cap): among the nurses present, (1) the nurse who holds an open case of this mother, (2) else the
-    fewest open cases — on a tie the nurse who most recently held a case of this mother, then by name. The head nurse
-    only when she is the only one (never with `skip_head`, step (a) of BR-024). A nurse at her cap is skipped unless
-    all are at it; then the least loaded is chosen and `over_cap` is True. (None, False) when nobody is present."""
+    lowest load in points (D-141, R9) — on a tie the nurse who most recently held a case of this mother, then by name.
+    With `roster` and nobody present, the same order among the nurses on the roster (D-141, R14). The head nurse only
+    when she is the only one (never with `skip_head`). A nurse at her cap is skipped unless all are at it; then the
+    least loaded is chosen and `over_cap` is True. (None, False) when nobody is found."""
     cands = [n for n in nurses_present(conn, when) if n["staff_id"] not in exclude]
+    if not cands and roster:
+        cands = [n for n in nurses_expected(conn, when) if n["staff_id"] not in exclude]
     staff = [n for n in cands if not n["is_head_nurse"]]
     if staff or skip_head:
         cands = staff
     if not cands:
         return None, False
-    load = {n["staff_id"]: open_cases(conn, n["staff_id"], but=case_id) for n in cands}
-    room = [n for n in cands if load[n["staff_id"]] < n["max_load"]]
+    points = {n["staff_id"]: load(conn, n["staff_id"], but=case_id) for n in cands}
+    room = [n for n in cands if points[n["staff_id"]] < n["max_load"]]
     pool = room or cands
     hers = {r[0] for r in conn.execute("SELECT claimed_by FROM CARE_CASE WHERE user_id = ? AND status IN (?, ?) "
                                        "AND claimed_by IS NOT NULL AND case_id IS NOT ?", (user_id, *OPEN, case_id))}
@@ -150,7 +196,7 @@ def choose(conn: sqlite3.Connection, user_id: str, when, exclude=(), skip_head: 
                                   WHERE c.user_id = ? AND a.staff_id IS NOT NULL GROUP BY a.staff_id""", (user_id,)).fetchall())
     pool = sorted(pool, key=lambda n: n["full_name"])
     pool.sort(key=lambda n: recent.get(n["staff_id"]) or "", reverse=True)
-    pool.sort(key=lambda n: load[n["staff_id"]])
+    pool.sort(key=lambda n: points[n["staff_id"]])
     return pool[0]["staff_id"], not room
 
 
@@ -200,24 +246,27 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, at) -> bo
 
 
 def assign_new(conn: sqlite3.Connection, case_id: str, now: datetime) -> str | None:
-    """FR-038: the new case goes to one nurse present (BR-023), or to nobody; inside the caller's transaction."""
+    """FR-038: the new case goes to one nurse present (BR-023); inside the caller's transaction. D-141 (proposed): with
+    no nurse present, an Urgent case goes to the doctor on duty, else to every doctor (R5); a case that is not Urgent to a
+    nurse on the roster (R14), else to nobody."""
     user = conn.execute("SELECT user_id FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()[0]
     nurse, _ = choose(conn, user, now, case_id=case_id)
+    if nurse is None:
+        if _level(conn, case_id) == URGENT:
+            doctor, why = _doctor_first(conn)
+            record(conn, case_id, doctor, now, why)
+            return None
+        nurse, _ = choose(conn, user, now, case_id=case_id, roster=True)
     record(conn, case_id, nurse, now, NEW_CASE)
     return nurse
 
 
-# ---------------------------------------------------------------- lazy moves (BR-024, BR-025, FR-040, research R5, R7)
+# ---------------------------------------------------------------- lazy moves (BR-024, BR-025, FR-040; D-141 R2 – R18)
 
 def _level(conn, case_id: str) -> str | None:
     from . import queue            # local import: queue imports actions, which imports this module
     row = queue.find(conn, case_id)
     return row["level"] if row else None
-
-
-def _head_decides(found: list) -> bool:
-    """BR-015 / BR-024: once the head nurse held the case or assigned it, it no longer moves by itself."""
-    return any(r["reason"] == HEAD_NURSE or r["is_head_nurse"] for r in found)
 
 
 def _left_shift(conn, staff_id: str, since: datetime) -> datetime:
@@ -246,9 +295,9 @@ def _absent_at(conn, staff_id: str, since: datetime) -> datetime | None:
     return at
 
 
-def _first_present(conn, since: datetime, now: datetime) -> datetime | None:
-    """The first moment from `since` to `now` when a nurse is present: `since` itself, a shift start, the end of an
-    Away / Off row or, since D-140 (proposed, research R8), a nurse's "Start shift"."""
+def _first_present(conn, since: datetime, now: datetime, roster: bool = False) -> datetime | None:
+    """The first moment from `since` to `now` when a nurse is present — or, with `roster`, on the roster (R14): `since`
+    itself, a shift start, the end of an Away / Off row, or a nurse's start of shift."""
     moments = {since}
     for s in conn.execute("SELECT f.weekdays, f.start_time FROM STAFF_SHIFT f JOIN STAFF s ON s.staff_id = f.staff_id "
                           "WHERE s.role = 'Nurse'"):
@@ -264,64 +313,154 @@ def _first_present(conn, since: datetime, now: datetime) -> datetime | None:
     for (start,) in conn.execute("SELECT since FROM STAFF_PRESENCE WHERE status = 'On' AND since > ? AND since <= ?",
                                  (_text(since), _text(now))):
         moments.add(_time(start))
-    return next((t for t in sorted(moments) if nurses_present(conn, t)), None)
+    return next((t for t in sorted(moments) if nurses_present(conn, t) or (roster and nurses_expected(conn, t))), None)
+
+
+def _doctor_first(conn) -> tuple[str | None, str]:
+    """R5: the first doctor step — the doctor on duty (on duty and Available), else every doctor."""
+    doctor = duty.doctor_on_duty(conn)
+    return (doctor["staff_id"], DOCTOR_ON_DUTY) if doctor is not None else (None, ALL_DOCTORS)
+
+
+def _doctor_next(conn, case, doctor: str | None, reason: str, at: datetime) -> tuple[str | None, str]:
+    """R5: after "Doctor on duty" the mother's responsible doctor when he is Available and not the same doctor, else
+    every doctor; after "Responsible doctor", every doctor."""
+    if reason == DOCTOR_ON_DUTY:
+        from . import actions      # local import: actions imports this module
+        resp = actions.responsible_doctor(conn, case["user_id"], at.date())
+        row = conn.execute("SELECT availability FROM STAFF WHERE staff_id = ?", (resp,)).fetchone() if resp else None
+        if row is not None and resp != doctor and row["availability"] == "Available":
+            return resp, RESPONSIBLE_DOCTOR
+    return None, ALL_DOCTORS
+
+
+def _anchor(found: list) -> int | None:
+    """R2 / R3: the latest row that starts the clock again — None while the case's first assignment holds (the clock
+    counts from the creation of the case)."""
+    for i in range(len(found) - 1, -1, -1):
+        if found[i]["reason"] in RESTART or (found[i]["reason"] == NEW_CASE and i > 0):
+            return i
+    return None
+
+
+def _handled(conn, case_id: str, since: datetime) -> bool:
+    """R4: a response to the mother sent at or after `since` (escalating or closing ends the nurse's part anyway)."""
+    return conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ? AND sent_at >= ?",
+                        (case_id, _text(since))).fetchone() is not None
+
+
+def _backup_used(found: list) -> bool:
+    """R2: step (a) happens once per case — a "Late" move to a nurse who is not the head nurse, or the doctor on duty as a
+    lone nurse's backup."""
+    return any((r["reason"] == LATE and not r["is_head_nurse"]) or r["reason"] == DOCTOR_ON_DUTY for r in found)
+
+
+def _doctors_began_alone(conn, found: list) -> bool:
+    """R18: the doctor steps now running began while no nurse was present."""
+    i = len(found) - 1
+    while i > 0 and found[i - 1]["reason"] in DOCTOR_STEPS:
+        i -= 1
+    return not nurses_present(conn, _time(found[i]["assigned_at"]))
+
+
+def _system(conn, case, found: list, at: datetime, urgent: bool):
+    """R17: the system decides — an Urgent case to the doctor on duty, else every doctor; a case that is not Urgent to
+    the least loaded nurse present other than the head nurses, its nurse and the nurse who held it before
+    ("Reassigned", R7), else the doctor on duty, else every doctor."""
+    if not urgent:
+        holder = case["claimed_by"]
+        before = next((r["staff_id"] for r in reversed(found[:-1]) if r["staff_id"] and r["staff_id"] != holder), None)
+        nurse, _ = choose(conn, case["user_id"], at, exclude={holder, before}, skip_head=True, case_id=case["case_id"])
+        if nurse is not None:
+            return at, nurse, REASSIGNED, None
+    doctor, why = _doctor_first(conn)
+    return at, doctor, why, None
+
+
+def _to_head_nurse(conn, case, found: list, at: datetime, urgent: bool):
+    """R17: back to the head nurse present ("Late") when she is not the nurse holding it; otherwise the system."""
+    head = head_nurse_present(conn, at)
+    if head is not None and head["staff_id"] != case["claimed_by"]:
+        return at, head["staff_id"], LATE, None
+    return _system(conn, case, found, at, urgent)
 
 
 def _due(conn, case, now: datetime):
-    """The next move of this case that fell due at or before `now`: (at, nurse, reason, note), or None."""
+    """The next move of this case that fell due at or before `now`: (at, staff, reason, note), or None."""
     if case["status"] not in OPEN:
         return None
     found = rows(conn, case["case_id"])
     last = found[-1] if found else None
-    holder, user = case["claimed_by"], case["user_id"]
+    holder, user, case_id = case["claimed_by"], case["user_id"], case["case_id"]
     since = _time(last["assigned_at"] if last else case["claimed_at"] or case["created_at"])
-    if holder is None:                    # nobody was present: the first nurse present gets it (BR-023)
-        at = _first_present(conn, since, now)
+    level = _level(conn, case_id)
+    urgent = level == URGENT
+    rule = duty.rules(conn).get(level) if level else None
+    reason = last["reason"] if last else None
+    if reason in DOCTOR_STEPS:            # R5, R18: a doctor has it, or every doctor
+        events = []
+        if _doctors_began_alone(conn, found):
+            at = _first_present(conn, since, now)
+            if at is not None:
+                events.append((at, 0, (at, choose(conn, user, at, case_id=case_id)[0], NEW_CASE, None)))
+        if reason != ALL_DOCTORS and rule:
+            at = since + timedelta(minutes=rule["take_within_min"])
+            if at <= now:
+                events.append((at, 1, (at, *_doctor_next(conn, case, holder, reason, at), None)))
+        return min(events)[2] if events else None
+    if holder is None:                    # nobody: the first nurse present gets it (BR-023), or on the roster (R14)
+        at = _first_present(conn, since, now, roster=not urgent)
+        if urgent and (at is None or at > since):
+            return (since, *_doctor_first(conn), None)        # an Urgent case never waits with nobody (R5, R11)
         if at is None:
             return None
-        nurse, _ = choose(conn, user, at, case_id=case["case_id"])
-        if last is not None and last["reason"] == SHIFT_END:      # the handover reaches a nurse, with the note
+        nurse, _ = choose(conn, user, at, case_id=case_id, roster=not urgent)
+        if reason == SHIFT_END:           # the handover reaches a nurse, with the note
             note = (last["handover_status"], last["handover_done"], last["handover_next"]) if last["handover_status"] else None
             return at, nurse, SHIFT_END, note
-        if last is not None and last["reason"] == ABSENT:           # BR-027: still "Absent" when it reaches a nurse
+        if reason == ABSENT:              # BR-027: still "Absent" when it reaches a nurse
             return at, nurse, ABSENT, None
         return at, nurse, NEW_CASE, None
     events = []
     left = _left_shift(conn, holder, since)          # BR-025: her shift ended without "End shift"
     if left <= now:
-        events.append((left, 0))
+        events.append((left, 0, "left"))
     gone = _absent_at(conn, holder, since)           # BR-027 (D-140): she has not started her shift past the grace
     if gone is not None and gone <= now:
-        events.append((gone, 1))
-    acked_now = last["acknowledged_at"] is not None if last else case["status"] != "Not viewed"
-    if not acked_now and not _head_decides(found):
-        level = _level(conn, case["case_id"])
-        rule = duty.rules(conn).get(level) if level else None
-        if rule:
-            if not any(r["reason"] == LATE and not r["is_head_nurse"] for r in found):          # (a): once per case (R7)
-                a_at = since + timedelta(minutes=rule["take_within_min"])
-                if a_at <= now:
-                    events.append((a_at, 2))
-            if not any(r["acknowledged_at"] for r in found):                                     # (b): never acknowledged (R7)
-                b_at = max(_time(case["created_at"]) + timedelta(minutes=rule["act_within_min"]), since)
-                if b_at <= now:
-                    events.append((b_at, 3))
-    for at, step in sorted(events):
-        if step == 0:
-            nurse, _ = choose(conn, user, at, exclude={holder}, case_id=case["case_id"])
-            return at, nurse, SHIFT_END, None
-        if step == 1:
-            nurse, _ = choose(conn, user, at, exclude={holder}, case_id=case["case_id"])
-            return at, nurse, ABSENT, None
-        if step == 2:
-            backup, _ = choose(conn, user, at, exclude={holder}, skip_head=True, case_id=case["case_id"])
+        events.append((gone, 1, "absent"))
+    if rule:
+        take, act = timedelta(minutes=rule["take_within_min"]), timedelta(minutes=rule["act_within_min"])
+        acked = last["acknowledged_at"] is not None if last else case["status"] != "Not viewed"
+        mark = _anchor(found)
+        anchor = _time(case["created_at"]) if mark is None else _time(found[mark]["assigned_at"])
+        if reason == LATE and last["is_head_nurse"]:                          # R16: the head nurse's window
+            if not _handled(conn, case_id, since) and since + take <= now:
+                events.append((since + take, 2, "system"))
+        elif not _handled(conn, case_id, anchor):
+            if mark is None:                                                  # R15: the clock of the creation
+                if not acked and not _backup_used(found) and since + take <= now:
+                    events.append((since + take, 2, "backup"))                # (a)
+            elif not acked and since + take <= now:                           # after a restart: acknowledge in time
+                events.append((since + take, 2, "head"))
+            at = max(anchor + act, since)                                     # (b): handle in time
+            if at <= now:
+                events.append((at, 3, "head"))
+    for at, _, kind in sorted(events):
+        if kind in ("left", "absent"):
+            nurse, _ = choose(conn, user, at, exclude={holder}, case_id=case_id, roster=not urgent)
+            return at, nurse, SHIFT_END if kind == "left" else ABSENT, None
+        if kind == "backup":
+            backup, _ = choose(conn, user, at, exclude={holder}, skip_head=True, case_id=case_id)
             if backup is not None:
                 return at, backup, LATE, None
-            continue                     # no backup present: step (a) is skipped
-        head = head_nurse_present(conn, at)
-        if head is not None and head["staff_id"] != holder:
-            return at, head["staff_id"], LATE, None
-        # no head nurse present: no row — the doctor on duty answers for the case (doctor_answers)
+            alone = present(conn, holder, at) and not [n for n in nurses_present(conn, at) if n["staff_id"] != holder]
+            doctor = duty.doctor_on_duty(conn) if alone else None             # R8: a lone nurse's backup
+            if doctor is not None:
+                return at, doctor["staff_id"], DOCTOR_ON_DUTY, None
+            continue                     # no backup: step (a) is skipped
+        if kind == "head":
+            return _to_head_nurse(conn, case, found, at, urgent)
+        return _system(conn, case, found, at, urgent)
     return None
 
 
@@ -329,13 +468,13 @@ def settle(conn: sqlite3.Connection, case_id: str, now: datetime) -> int:
     """Writes every move of the case that fell due by `now`, each at its own time; returns how many. Commits when it
     wrote something; a second call writes nothing."""
     written = 0
-    for _ in range(24):
+    for _ in range(48):
         case = conn.execute("SELECT * FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
         step = _due(conn, case, now) if case is not None else None
         if step is None:
             break
-        at, nurse, reason, note = step
-        record(conn, case_id, nurse, at, reason, note=note)
+        at, staff, reason, note = step
+        record(conn, case_id, staff, at, reason, note=note)
         written += 1
     if written:
         conn.commit()
@@ -347,39 +486,65 @@ def settle_all(conn: sqlite3.Connection, now: datetime) -> int:
     return sum(settle(conn, case_id, now) for case_id in ids)
 
 
-def doctor_answers(conn: sqlite3.Connection, case, now: datetime) -> bool:
-    """BR-024 (b) / BR-020: the case reached step (b) — never acknowledged, `act_within_min` after it was created, the
-    head nurse never held or assigned it — and no head nurse is present: the doctor on duty answers for it."""
-    if case["status"] not in OPEN:
-        return False
-    found = rows(conn, case["case_id"])
-    if any(r["acknowledged_at"] for r in found) or (not found and case["status"] != "Not viewed") or _head_decides(found):
-        return False
-    level = _level(conn, case["case_id"])
-    rule = duty.rules(conn).get(level) if level else None
-    if rule is None or _time(case["created_at"]) + timedelta(minutes=rule["act_within_min"]) > now:
-        return False
-    return head_nurse_present(conn, now) is None
+def _window(conn, case, now: datetime) -> tuple[str, int] | None:
+    found = rows(conn, case["case_id"]) if case["status"] in OPEN and case["claimed_by"] is not None else []
+    if not found or found[-1]["reason"] in DOCTOR_STEPS:
+        return None
+    last = found[-1]
+    rule = duty.rules(conn).get(_level(conn, case["case_id"]) or "")
+    if rule is None:
+        return None
+    due = _time(last["assigned_at"]) + timedelta(minutes=rule["take_within_min"])
+    left = max(0, int((due - now).total_seconds() // 60))
+    if last["reason"] == LATE and last["is_head_nurse"]:
+        return None if _handled(conn, case["case_id"], _time(last["assigned_at"])) else ("system", left)
+    mark = _anchor(found)
+    anchor = _time(case["created_at"]) if mark is None else _time(found[mark]["assigned_at"])
+    if mark is None and not last["acknowledged_at"] and not _backup_used(found) and not _handled(conn, case["case_id"], anchor):
+        return "backup", left
+    return None
 
 
 def left_to_backup(conn: sqlite3.Connection, case, now: datetime) -> int | None:
     """Minutes left before the case moves to a backup (step (a)), for the nurse it is assigned to; None when it will
-    not move that way (acknowledged, step (a) already used, or the head nurse decides)."""
-    if case["status"] not in OPEN or case["claimed_by"] is None:
-        return None
-    found = rows(conn, case["case_id"])
-    if not found or found[-1]["acknowledged_at"] or _head_decides(found) or any(
-            r["reason"] == LATE and not r["is_head_nurse"] for r in found):
-        return None
-    level = _level(conn, case["case_id"])
-    rule = duty.rules(conn).get(level) if level else None
-    if rule is None:
-        return None
-    due = _time(found[-1]["assigned_at"]) + timedelta(minutes=rule["take_within_min"])
-    return max(0, int((due - now).total_seconds() // 60))
+    not move that way (acknowledged, handled, step (a) already used, or after a restart — R2, R15)."""
+    window = _window(conn, case, now)
+    return window[1] if window and window[0] == "backup" else None
 
 
-# ---------------------------------------------------------------- Away, I'm back, End shift (BR-025, FR-041)
+def left_to_system(conn: sqlite3.Connection, case, now: datetime) -> int | None:
+    """R16: minutes left before the system reassigns a case that went back to the head nurse, while she has not given
+    it on or handled it."""
+    window = _window(conn, case, now)
+    return window[1] if window and window[0] == "system" else None
+
+
+# ---------------------------------------------------------------- the start of shift, Away, I'm back, End shift
+
+def check_in(conn: sqlite3.Connection, staff_id: str, now: datetime) -> bool:
+    """FR-044 as amended by D-141 (proposed, research R1): the first request of a nurse on shift who has neither started
+    nor ended this time on shift starts it — the moves due before her start are written first, then her On row (until
+    the end of her time on shift; empty when her shifts never end within a week), then the moves her arrival makes due
+    (a waiting case reaches her). Nothing for a doctor, off shift, after End shift or while the demo build replays past
+    events. True when it wrote her start."""
+    from . import actions          # local import: actions imports this module
+    if actions._REPLAY:
+        return False
+    row = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    if row is None or row["role"] != "Nurse" or not duty.on_shift(conn, staff_id, now):
+        return False
+    if started(conn, staff_id, now) is not None:
+        return False
+    if (row := presence(conn, staff_id, now)) is not None and row["status"] == "Off":
+        return False
+    settle_all(conn, now)
+    end = duty.shift_end(conn, staff_id, now)
+    conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'On', ?, ?)",
+                 (str(uuid.uuid4()), staff_id, _text(now), _text(end) if end else None))
+    conn.commit()
+    settle_all(conn, now)
+    return True
+
 
 def _nurse(conn, staff_id: str, now: datetime) -> None:
     row = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
@@ -391,31 +556,12 @@ def _nurse(conn, staff_id: str, now: datetime) -> None:
         raise _error(403, "You are not on shift: you can only view cases")
 
 
-def start_shift(conn: sqlite3.Connection, staff_id: str, now: datetime) -> None:
-    """"Start shift" (FR-044, D-140 proposed): she is present from now until the end of her time on shift (BR-025) —
-    one On row, empty `until` when her shifts never end within a week. Refused before her shift begins (403), when she
-    already started it or ended it (409). Then every case nobody holds is worked out, so it may reach her at once
-    (BR-023)."""
-    _nurse(conn, staff_id, now)
-    if (row := presence(conn, staff_id, now)) is not None and row["status"] == "Off":
-        raise _error(409, "You have already ended this shift")
-    if started(conn, staff_id, now) is not None:
-        raise _error(409, "You have already started your shift")
-    end = duty.shift_end(conn, staff_id, now)
-    conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'On', ?, ?)",
-                 (str(uuid.uuid4()), staff_id, _text(now), _text(end) if end else None))
-    conn.commit()
-    settle_all(conn, now)
-
-
 def away(conn: sqlite3.Connection, staff_id: str, now: datetime) -> None:
-    """"Step away": she keeps her cases and their limits, and gets no new case until "I'm back". D-140 (proposed,
-    FR-041): only once she started her shift."""
+    """"Step away": she keeps her cases and their limits, and gets no new case until "I'm back"."""
     _nurse(conn, staff_id, now)
+    check_in(conn, staff_id, now)
     if presence(conn, staff_id, now) is not None:
         raise _error(409, "Not possible now")
-    if started(conn, staff_id, now) is None:
-        raise _error(409, "Start your shift first")
     conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'Away', ?, NULL)",
                  (str(uuid.uuid4()), staff_id, _text(now)))
     conn.commit()
@@ -432,18 +578,32 @@ def back(conn: sqlite3.Connection, staff_id: str, now: datetime) -> None:
     conn.commit()
 
 
+def _someone_takes_over(conn, staff_id: str, now: datetime, end: datetime) -> bool:
+    """R11: another nurse is present or on shift now, or on shift at the end of her time on shift."""
+    nurses = [r[0] for r in conn.execute("SELECT staff_id FROM STAFF WHERE role = 'Nurse' AND staff_id <> ?", (staff_id,))]
+    return any(duty.on_shift(conn, n, now) or duty.on_shift(conn, n, end) for n in nurses)
+
+
 def end_shift(conn: sqlite3.Connection, staff_id: str, now: datetime, notes: dict) -> list[str]:
-    """"End shift": refused (422, nothing written) while an open case she holds has no complete handover note
-    (current status, what was done, what is next; at most 500 characters each). Then she is Off until the end of her
-    shift and each open case goes to a nurse present (BR-023, reason "Shift end") with her note — or to nobody, and
-    the first nurse present gets it. Returns her cases. D-140 (proposed): only once she started her shift (409), and
-    her start ends now too (the On row lasts at least one minute)."""
+    """"End shift": refused (409, nothing written) when she holds an open case and nobody can take it over (D-141, R11);
+    refused (422) while an open case she holds has no complete handover note (current status, what was done, what is
+    next; at most 500 characters each). Then she is Off until the end of her shift, and each open case goes by BR-023 to
+    a nurse present, else (not Urgent) to a nurse on the roster (reason "Shift end") with her note — or to nobody: the
+    first nurse present or on the roster gets it, and an Urgent case goes on to the doctor on duty at once. Returns her
+    cases."""
     _nurse(conn, staff_id, now)
+    check_in(conn, staff_id, now)
     if (row := presence(conn, staff_id, now)) is not None and row["status"] == "Off":
         raise _error(409, "Not possible now")
-    if (on := started(conn, staff_id, now)) is None:
-        raise _error(409, "Start your shift first")
+    end = duty.shift_end(conn, staff_id, now)
+    if end is None:                                               # her shifts never end within a week: nothing to end
+        raise _error(409, "Not possible now")
     held = open_case_ids(conn, staff_id)
+    for case_id in held:
+        settle(conn, case_id, now)
+    held = open_case_ids(conn, staff_id)
+    if held and not _someone_takes_over(conn, staff_id, now, end):
+        raise _error(409, NOBODY_TAKES)
     clean = {}
     for case_id in held:
         note = tuple((part or "").strip() for part in (notes.get(case_id) or ("", "", "")))
@@ -452,24 +612,26 @@ def end_shift(conn: sqlite3.Connection, staff_id: str, now: datetime, notes: dic
         if any(len(part) > NOTE_MAX for part in note):
             raise _error(422, "At most 500 characters")
         clean[case_id] = note
-    end = duty.shift_end(conn, staff_id, now)
-    if end is None:                                               # her shifts never end within a week: nothing to end
-        raise _error(409, "Not possible now")
     at = _text(now)
+    on = started(conn, staff_id, now)
     try:
         if row is not None:                                       # she was Away: that ends now
             conn.execute("UPDATE STAFF_PRESENCE SET until = ? WHERE presence_id = ?",
                          (_text(max(now, _time(row["since"]) + timedelta(minutes=1))), row["presence_id"]))
-        conn.execute("UPDATE STAFF_PRESENCE SET until = ? WHERE presence_id = ?",
-                     (_text(max(now, _time(on["since"]) + timedelta(minutes=1))), on["presence_id"]))
+        if on is not None:
+            conn.execute("UPDATE STAFF_PRESENCE SET until = ? WHERE presence_id = ?",
+                         (_text(max(now, _time(on["since"]) + timedelta(minutes=1))), on["presence_id"]))
         conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'Off', ?, ?)",
                      (str(uuid.uuid4()), staff_id, at, _text(end)))
         for case_id in held:
             user = conn.execute("SELECT user_id FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()[0]
-            nurse, _ = choose(conn, user, now, exclude={staff_id}, case_id=case_id)
+            urgent = _level(conn, case_id) == URGENT
+            nurse, _ = choose(conn, user, now, exclude={staff_id}, case_id=case_id, roster=not urgent)
             record(conn, case_id, nurse, now, SHIFT_END, note=clean[case_id])
         conn.commit()
     except Exception:
         conn.rollback()
         raise
+    for case_id in held:                                          # an Urgent case nobody got: the doctor on duty now
+        settle(conn, case_id, now)
     return held

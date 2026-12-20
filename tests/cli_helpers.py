@@ -9,10 +9,10 @@ NOW = datetime(2026, 9, 27, 10, 0)
 def open_boundary_case(db, user):
     """A new above-threshold report with its initial clinical history.
 
-    D-139 (proposed): like the seed cases C9 / C10 — assigned at 07:02 (BR-023), moved to the head nurse at 07:32
-    because nobody acknowledged it (BR-024 (b), High: RESPONSE_RULE act_within_min), and given to Trần Thị B by the head
-    nurse at 09:50 (BR-015). At NOW it is B's, not acknowledged, and no longer moves by itself: the tests below act
-    as B, the nurse in charge of it."""
+    D-139 (proposed): like the seed cases C9 / C10 — assigned at 07:02 (BR-023), moved on because nobody acknowledged it
+    (BR-024), and given to Trần Thị B by the head nurse at 09:55 (BR-015). D-141 (proposed, research R3, R15): that move
+    starts the clock again — at NOW it is B's, not acknowledged, with 5 of her `take_within_min` (High: 10) left: the
+    tests below act as B, the nurse in charge of it."""
     from mb360.cli import assign
     submitted = NOW.replace(hour=7, minute=2)
     report = reports.store_report(db, user, {
@@ -25,7 +25,7 @@ def open_boundary_case(db, user):
     }, submitted)
     case = cases.open_case(db, user, report["report_id"], "Metric report", submitted)
     db.commit()
-    given = NOW.replace(hour=9, minute=50)
+    given = NOW.replace(hour=9, minute=55)
     assign.settle(db, case, given)
     nurse, head = (db.execute("SELECT staff_id FROM STAFF WHERE full_name = ?", (n,)).fetchone()[0]
                    for n in ("Trần Thị B", "Hoàng Thị Yến"))
@@ -71,9 +71,10 @@ def reply(db, case_id, staff_id, at=NOW):
 
 
 def open_symptom_case(db, user, symptom="Palpitations"):
-    """A new symptom report with its case; "Palpitations" is not an alarm sign, so a nurse may close it (D-123)."""
-    submitted = NOW.replace(hour=9, minute=30)
-    report = reports.store_report(db, user, {"metric": "Symptom", "measured_at": "2026-09-27T09:30", "symptoms": [symptom]}, submitted)
+    """A new symptom report with its case; "Palpitations" is not an alarm sign, so a nurse may close it (D-123).
+    D-141 (proposed): sent at 09:45, so at NOW its nurse still holds it (Routine `act_within_min` 30 runs to 10:15)."""
+    submitted = NOW.replace(hour=9, minute=45)
+    report = reports.store_report(db, user, {"metric": "Symptom", "measured_at": "2026-09-27T09:45", "symptoms": [symptom]}, submitted)
     case = cases.open_case(db, user, report["report_id"], "Symptom", submitted)
     db.commit()
     return case

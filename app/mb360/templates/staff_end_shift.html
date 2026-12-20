@@ -6,7 +6,7 @@
 <div class="clinical-overview end-shift-page">
 <h1>{{ _("End shift") }}</h1>
 <p class="caption">{{ _("Write a handover note for each open case before you end your shift") }}</p>
-{% if error %}<p class="card" role="alert" data-error="{{ error }}" style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("Write a handover note for each open case before you end your shift") }}</p>{% endif %}
+{% if error %}<p class="card" role="alert" data-error="{{ error }}" style="border-left:4px solid #C4520A;margin-bottom:12px">{% if error == "Nobody can take over your cases now. Tell the head nurse." %}{{ _("Nobody can take over your cases now. Tell the head nurse.") }}{% else %}{{ _("Write a handover note for each open case before you end your shift") }}{% endif %}</p>{% endif %}
 <form method="post" action="/staff/{{ me.staff_id }}/end-shift" data-end-shift-form>
   {% for r in rows %}
   {% set v = values.get(r.case_id, ("", "", "")) %}

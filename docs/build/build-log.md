@@ -1776,3 +1776,29 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Snapshot**: `uv run tools/start_feature.py CLI --name assign-rules` → `specs/015-cli-assign-rules/spec.md` (spec-CLI v1.15.0), active feature; `--check` OK.
 - **Plan**: `plan.md` (stack unchanged, no new package, table or service; every rule in `cli/assign.py` as lazy steps of `settle`), `research.md` R1 – R20 — R1 – R13 of the prompt, refined where the build needed it (R3 also restarts the clock after "Taken" and a later "New case"; R5 reads the take limit of the case's level; R8 no doctor backup for a nurse who is not there yet; R11 End shift refused only when she holds an open case), and new readings R14 – R20 (nurse on the roster, the nurse's windows, the head nurse's window, the system's choice, a nurse who comes while a doctor has the case, what goes, existing tests). `data-model.md`, `contracts/http-routes.md` (new POST `/pass-on`), `quickstart.md`.
 - **Tasks**: `tasks.md` T001 – T018, each test task before its code task.
+
+## 20/12/2026: Case assignment rules after the flow review, part A phase 4 — tests then code (D-141 proposed, Trung)
+
+- **User request**: "Chạy một mạch, bắt đầu phần A đi" — phase 4 of `docs/build/prompt-assign-rules.md`, `/speckit-implement` on `specs/015-cli-assign-rules/tasks.md` (T002 – T017), each test before its code.
+- **Code**:
+  - `cli/assign.py`: `check_in` (her first request starts her shift, R1); `on_roster`, `nurses_expected`, `load` (points), `choose` with the roster fallback, `assign_new` (nurse present → nurse on the roster within the grace, not Urgent → doctor on duty / "All doctors", Urgent); `_due` rewritten with the anchor, the creation window ((a) backup once, (b) head nurse at `act_within_min`), the restart window, the head nurse's window and the system's choice ("Reassigned"), the doctor steps and the case that goes back to the first nurse who comes; `end_shift` refused with 409 while nobody can take over her cases; `start_shift`, `_head_decides`, `doctor_answers` removed.
+  - `cli/actions.py`: `START_FIRST` and the "not started" gate removed; `check_in` at the start of every nurse action; `given_to`, `pass_on` (allowed "pass_on"), the doctor a case is given to may take it over.
+  - `cli/queue.py`, `cli/notices.py`: `can_take_over` (list, Take over tab, notices), `workload` in points, banner line "Urgent case given to you: no nurse is present" and the head nurse's "{t} left before the system reassigns it".
+  - `cli/roster.py`: points and "Present, {n} min late".
+  - `cli/routes.py`: `check_in` on every staff page; POST `/staff/{id}/cases/{case_id}/pass-on`; `presence` `action=start` → 422; End shift 409 / 422 shown on the page.
+  - Templates: `staff_base.html` (no Start shift button or notice), `case.html` ("Pass to another doctor", time left), `cases.html`, `staff_assign.html`, `staff_roster.html`, `staff_end_shift.html`.
+- **New tests**: `tests/unit/test_cli_assign_rules.py` (33) and `tests/integration/test_cli_assign_rules.py` (9). No new helper (T002): the existing ones cover every set-up.
+- **Existing tests rewritten** (research R20; each encoded the old limits, the click, the cap of 8 or the old C9 / C10 history):
+  - `tests/cli_helpers.py`: `open_boundary_case` given at 09:55 (was 09:50), `open_symptom_case` at 09:45 (was 09:30), so they stay inside the new 5- and 10-minute take limits at NOW.
+  - `tests/unit/test_cli_assign.py`: the backup and no-backup tests settle at 09:45; the handled case does not move; the seed cases given by the head nurse do not move at NOW; at night the doctor on duty is the lone nurse's backup; shift end read at 19:05.
+  - `tests/unit/test_cli_claim.py`: the head-nurse stalled test uses a new case at 09:45.
+  - `tests/unit/test_cli_duty.py`: night-nurse, take-limit, assign-page and end-of-shift tests (a reply now stops the clock, Acknowledge alone does not).
+  - `tests/unit/test_cli_roster.py`: 6/16 points.
+  - `tests/unit/test_cli_checkin.py`: the `start_shift` tests become `check_in` tests; grace read from the table; absent moves at 07:10; the header-notice test removed (R19).
+  - `tests/integration/test_cli_auto_assign.py`, `test_cli_roster_checkin.py` (first page starts her shift, `action=start` → 422, "{n}/{max} points"), `test_server_restart.py` (the demo nurse's first page writes her On row), `test_qa_report_group_b.py` (backdated to 09:45).
+- **Readings taken while building** (none changes a spec rule; for the reviewer):
+  - (1) After (b), a head nurse who hands the case back to the nurse gets it back at once: "Handed back" keeps the anchor (R3), whose `act_within_min` has already passed.
+  - (2) Labels of D-140 no longer shown ("Start shift", "Your shift began at {time}…", "Start your shift first", "{n}/{max} open cases") stay in `docs/ui-label-reference.md` for Chi to retire (R19).
+  - (3) The nurse picker on the case page still shows "{n} open" (a count of cases), not points; the points are on the assign page, the roster page and the head nurse's banner.
+- **Checks**: full suite 1335 passed, 1 deselected (`test_profile_page`, already failing), 1 xfailed.
+- **Not changed**: specs, data, schema, seed.

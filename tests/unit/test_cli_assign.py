@@ -3,8 +3,10 @@ BR-020 (D-139, proposed). Feature specs/013-cli-auto-assign; readings R6 – R8 
 
 Seed at NOW (Sunday 27/09/2026 10:00): Trần Thị B and the head nurse Hoàng Thị Yến are present on the day shift;
 the boundary nurse S06 is on the day shift but Away; Lê Thị Hạnh works nights and ended early on 27/09 (Off 06:50 –
-07:00). Lan's Urgent cases C9 / C10 were given back to B by the head nurse at 09:50. Limits come from RESPONSE_RULE
-(team draft: Urgent 5 / 10 / 15, High 15 / 30, Routine 30 / 120 min)."""
+07:00). Lan's Urgent cases C9 / C10 were given back to B by the head nurse at 09:56 / 09:57. Limits come from
+RESPONSE_RULE (team draft as of D-141, proposed: Urgent 5 / 15, High 10 / 30, Routine 10 / 30 min). D-141 (research R20):
+the tests below that encoded the D-139 limits or rules are rewritten to the new ones, each keeping the rule it tests;
+the new rules themselves are tested in test_cli_assign_rules.py."""
 from datetime import datetime
 
 import pytest
@@ -137,8 +139,8 @@ def test_a_new_case_is_assigned_when_it_is_created(db, mai, b):
 def test_with_nobody_present_the_case_has_no_holder_then_goes_to_the_first_nurse(db, mai, b):
     case = new_case(db, mai, at("2026-09-27 06:55"))
     assert [(r["reason"], r["staff_id"]) for r in assignments(db, case)] == [("New case", None)]
-    set_now(at("2026-09-27 07:10"))
-    assign.settle(db, case, at("2026-09-27 07:10"))
+    set_now(at("2026-09-27 07:05"))                     # D-141 (R15): she has `take_within_min` to acknowledge it
+    assign.settle(db, case, at("2026-09-27 07:05"))
     rows = assignments(db, case)
     assert [(r["reason"], r["staff_id"], r["assigned_at"]) for r in rows][-1] == ("New case", b, "2026-09-27 07:00")
 
@@ -180,18 +182,18 @@ def test_an_unacknowledged_urgent_case_moves_to_a_backup_then_to_the_head_nurse(
     """US-5 scenarios 3 and 4: written at the time each move became due, whenever the page is read."""
     make_present(db, S06)
     case = new_case(db, mai, at("2026-09-27 09:30"), ALARM)
-    assert case_row(db, case)["claimed_by"] == S06                           # fewer open cases than B
-    assert assign.settle(db, case, NOW) == 2
+    assert case_row(db, case)["claimed_by"] == S06                           # a lower load than B
+    assert assign.settle(db, case, at("2026-09-27 09:45")) == 2
     rows = [(r["reason"], r["staff_id"], r["assigned_at"]) for r in assignments(db, case)]
-    assert rows == [("New case", S06, "2026-09-27 09:30"), ("Late", b, "2026-09-27 09:35"), ("Late", yen, "2026-09-27 09:40")]
-    assert assign.settle(db, case, NOW) == 0                                 # read twice, written once
+    assert rows == [("New case", S06, "2026-09-27 09:30"), ("Late", b, "2026-09-27 09:35"), ("Late", yen, "2026-09-27 09:45")]
+    assert assign.settle(db, case, at("2026-09-27 09:45")) == 0              # read twice, written once
 
 
 def test_no_backup_present_skips_step_a(db, mai, b, yen):
     case = new_case(db, mai, at("2026-09-27 09:30"), ALARM)
-    assign.settle(db, case, NOW)
+    assign.settle(db, case, at("2026-09-27 09:45"))
     assert [(r["reason"], r["staff_id"], r["assigned_at"]) for r in assignments(db, case)] == [
-        ("New case", b, "2026-09-27 09:30"), ("Late", yen, "2026-09-27 09:40")]
+        ("New case", b, "2026-09-27 09:30"), ("Late", yen, "2026-09-27 09:45")]
 
 
 def test_the_limits_come_from_response_rule(db, mai, b):
@@ -200,31 +202,37 @@ def test_the_limits_come_from_response_rule(db, mai, b):
     assert assign.settle(db, case, NOW) == 0                                 # 09:30 + 45 min is still ahead
 
 
-def test_an_acknowledged_case_does_not_move(db, mai, b):
+def test_a_case_handled_in_time_does_not_move(db, mai, b):
+    """D-141 (proposed, 4b): acknowledging alone no longer stops the clock — a response to the mother does (R4)."""
     case = new_case(db, mai, at("2026-09-27 09:30"), ALARM)
     set_now(at("2026-09-27 09:32"))
-    actions.acknowledge(db, case, b, at("2026-09-27 09:32"))
+    actions.send_guidance(db, case, b, at("2026-09-27 09:32"), custom_text="Mẹ nghỉ ngơi.")
     assert assign.settle(db, case, NOW) == 0
     assert case_row(db, case)["claimed_by"] == b
 
 
-def test_nothing_moves_once_the_head_nurse_assigned_it(db):
-    """Seed C9 / C10: given back to B by the head nurse at 09:50, not acknowledged — no move at NOW."""
+def test_the_seed_cases_given_by_the_head_nurse_do_not_move_at_now(db):
+    """Seed C9 / C10: given back to B by the head nurse at 09:56 / 09:57, not acknowledged — D-141 (R3): the move
+    started the clock again, so at NOW they are still inside her 5 minutes (test_cli_assign_rules.py: they move at
+    10:01 / 10:02)."""
     open_ids = [r[0] for r in db.execute("SELECT case_id FROM CARE_CASE WHERE status = 'Not viewed'")]
     assert sum(assign.settle(db, c, NOW) for c in open_ids) == 0
     assert assign.settle_all(db, NOW) == 0
 
 
-def test_at_night_the_doctor_on_duty_answers_after_step_b(db, mai, hanh, staff_id):
+def test_at_night_the_doctor_on_duty_is_the_lone_nurses_backup(db, mai, hanh, staff_id):
+    """D-141 (proposed, R8): the night nurse is alone, so step (a) gives the case to the doctor on duty with a row of its
+    own; he answers for it and may take it over (R5)."""
     night = at("2026-09-26 22:30")
-    set_now(at("2026-09-26 23:00"))
+    set_now(at("2026-09-26 22:35"))
     case = new_case(db, mai, night, ALARM)
     assert case_row(db, case)["claimed_by"] == hanh
-    assert assign.settle(db, case, at("2026-09-26 23:00")) == 0              # no backup, no head nurse at night
-    row = queue.find(db, case)
-    assert queue.takeover_due(db, row, at("2026-09-26 23:00"))               # BR-020 as amended
-    assert case_row(db, case)["claimed_by"] == hanh                          # she keeps it
-    assert actions.accountable(db, actions._case(db, case))["staff_id"] == staff_id("Vũ Minh Hải")
+    assert assign.settle(db, case, at("2026-09-26 22:35")) == 1
+    hai = staff_id("Vũ Minh Hải")
+    last = assignments(db, case)[-1]
+    assert (last["reason"], last["staff_id"], last["assigned_at"]) == ("Doctor on duty", hai, "2026-09-26 22:35")
+    assert actions.accountable(db, actions._case(db, case))["staff_id"] == hai
+    assert "take_over" in actions.allowed(db, case, hai)
 
 
 def test_a_shift_that_ends_without_end_shift_moves_her_cases_without_a_note(db, mai, b, hanh):
@@ -232,8 +240,8 @@ def test_a_shift_that_ends_without_end_shift_moves_her_cases_without_a_note(db, 
     case = new_case(db, mai, at("2026-09-27 18:30"))
     set_now(at("2026-09-27 18:35"))
     actions.acknowledge(db, case, b, at("2026-09-27 18:35"))
-    set_now(at("2026-09-27 19:30"))
-    assert assign.settle(db, case, at("2026-09-27 19:30")) == 1
+    set_now(at("2026-09-27 19:05"))                     # D-141 (R15): the night nurse then has 10 min to acknowledge
+    assert assign.settle(db, case, at("2026-09-27 19:05")) == 1
     last = assignments(db, case)[-1]
     assert (last["reason"], last["staff_id"], last["assigned_at"], last["handover_status"]) == ("Shift end", hanh, "2026-09-27 19:00", None)
 

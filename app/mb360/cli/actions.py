@@ -15,7 +15,6 @@ from . import assign as assign_mod      # the module; `assign` below is the head
 DB_TIME = "%Y-%m-%d %H:%M"
 RESPONSE_TARGET_MIN = 30           # ALR SC-001: a first response within 30 minutes
 NOT_VIEWED, VIEWED, ESCALATED, RESOLVED = "Not viewed", "Viewed", "Escalated to doctor", "Resolved"
-START_FIRST = "Start your shift first"      # BR-025 as amended by D-140 (proposed): on shift, not started yet
 
 
 class ActionError(Exception):
@@ -153,14 +152,7 @@ def staff_info(conn: sqlite3.Connection, staff_id: str) -> dict:
     me["presence"] = row["status"] if row else None
     # D-134 (proposed): until when she is on shift, shown in the header and used for the end-of-shift reminder
     me["shift_end"] = duty.shift_end(conn, staff_id, clock.now()) if me["role"] == "Nurse" and me["on_duty"] else None
-    # D-140 (proposed, FR-044, BR-025): on shift is not enough to act — she must have started her shift; until then the
-    # header shows "Start shift" with the time her shift began, and `late_min` once she is past the grace (BR-027)
-    me["started"], me["shift_began"], me["late_min"] = False, None, None
-    if me["role"] == "Nurse" and me["on_duty"]:
-        at = clock.now()
-        me["started"] = bool(_REPLAY) or assign_mod.started(conn, staff_id, at) is not None
-        me["shift_began"] = duty.shift_began(conn, staff_id, at)
-        me["late_min"] = None if me["started"] else assign_mod.minutes_late(conn, staff_id, at)
+    # D-141 (proposed, FR-044 as amended): no "Start shift" any more — her first request starts it (`assign.check_in`)
     return me
 
 
@@ -178,8 +170,8 @@ def owner_name(conn: sqlite3.Connection, case: sqlite3.Row) -> str | None:
 
 
 def accountable(conn: sqlite3.Connection, case) -> dict | None:
-    """BR-018 (D-131; D-139 proposed): who answers for the case now — the nurse it is assigned to; once it reached step
-    (b) of BR-024 with no head nurse present, the doctor on duty; when nobody holds it, the head nurse present, else the
+    """BR-018 (D-131; D-139, D-141 proposed): who answers for the case now — the staff member it is assigned to, a doctor
+    included (D-141, R17: the doctor steps are rows of their own); when nobody holds it, the head nurse present, else the
     doctor on duty. None for a resolved case or when nobody is there at all (the mother still has the hotline)."""
     if case["status"] == RESOLVED:
         return None
@@ -190,8 +182,6 @@ def accountable(conn: sqlite3.Connection, case) -> dict | None:
     who = holder(conn, case)
     doctor = duty.doctor_on_duty(conn)
     if who is not None:
-        if doctor is not None and assign_mod.doctor_answers(conn, case, at):
-            return {"staff_id": doctor["staff_id"], "name": doctor["full_name"], "why": "doctor_on_duty"}
         return {"staff_id": who, "name": owner_name(conn, case), "why": "holder"}
     head = assign_mod.head_nurse_present(conn, at)
     if head is not None:
@@ -211,13 +201,11 @@ def last_holder_left(conn: sqlite3.Connection, case) -> str | None:
 
 
 def nurse_blocked(conn: sqlite3.Connection, case: sqlite3.Row, me: sqlite3.Row) -> str | None:
-    """BR-014 (D-125, proposed): why this nurse may only look at this case — "off_shift" (not on today's shift),
-    "not_started" (on shift, has not started it — BR-025 as amended by D-140, proposed), "taken" (it is assigned to
-    another nurse, D-139) — or None when she may act. One nurse answers for one case."""
+    """BR-014 (D-125, proposed): why this nurse may only look at this case — "off_shift" (not on today's shift), "taken"
+    (it is assigned to another nurse, D-139, or to a doctor, D-141) — or None when she may act. One nurse answers for
+    one case. D-141 (proposed): a nurse on shift is never refused for not having started it — her request starts it."""
     if not me["on_duty"]:
         return "off_shift"
-    if not me["started"]:
-        return "not_started"
     if holder(conn, case) not in (None, me["staff_id"]) and not _REPLAY:
         return "taken"
     return None
@@ -249,7 +237,9 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
             if _hand_back_to(conn, case, staff_id, clock.now()) is not None:
                 can = can | {"hand_back"}                                       # BR-019 (D-139): another nurse present (R6)
     if role == "Doctor" and _takeover_due(conn, case_id, me):
-        can = can | {"take_over"}                                               # BR-020 (D-131, D-139)
+        can = can | {"take_over"}                                               # BR-020 (D-131, D-139, D-141)
+    if role == "Doctor" and _named(conn, case, staff_id):
+        can = can | {"pass_on"}                                                 # FR-045 (D-141, proposed)
     if role == "Nurse" and "close" in can and must_escalate(conn, case_id):   # BR-012: escalating is the only way on
         can = can - {"close"}
     if "close" in can and not answered(conn, case_id):                       # D-123: never closed without a reply to her
@@ -265,6 +255,7 @@ def _hand_back_to(conn, case, staff_id: str, now: datetime) -> str | None:
 def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = False,
            now: datetime | None = None) -> tuple[str, sqlite3.Row]:
     _case(conn, case_id)
+    assign_mod.check_in(conn, staff_id, now or clock.now())                    # FR-044 (D-141): her request starts her shift
     assign_mod.settle(conn, case_id, now or clock.now())                       # BR-024 / BR-025: due moves first (D-139)
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
     role = me["role"]
@@ -273,8 +264,6 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
     if role == "Nurse" and (why := nurse_blocked(conn, case, me)):            # BR-014 (D-125, proposed)
         if why == "off_shift":
             raise ActionError(403, "You are not on shift: you can only view cases")
-        if why == "not_started":
-            raise ActionError(403, START_FIRST)
         raise ActionError(409, "This case is assigned to another nurse")
     if action not in allowed(conn, case_id, staff_id):
         if action == "close" and action in _by_status(role, case["status"]):
@@ -304,6 +293,7 @@ def take(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -
     """"Take case" (BR-014, amended by D-139): only a case nobody holds — not viewed yet (it is marked viewed) or
     viewed. On her own case it acknowledges it; on another nurse's case it is refused (409)."""
     _case(conn, case_id)
+    assign_mod.check_in(conn, staff_id, now)
     assign_mod.settle(conn, case_id, now)
     case = _case(conn, case_id)
     if holder(conn, case) == staff_id:
@@ -318,6 +308,7 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, now: date
     """"Acknowledge" (FR-039, BR-024; D-139 proposed): the nurse the case is assigned to accepts it; a case not viewed
     yet is marked viewed (history row and the mother's notification, as "Take case" did)."""
     _case(conn, case_id)
+    assign_mod.check_in(conn, staff_id, now)
     assign_mod.settle(conn, case_id, now)
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
     if me["role"] != "Nurse":
@@ -328,8 +319,6 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, now: date
         raise ActionError(403, "This case is assigned to another nurse")
     if not me["on_duty"]:
         raise ActionError(403, "You are not on shift: you can only view cases")
-    if not me["started"]:
-        raise ActionError(403, START_FIRST)
     if case["status"] == NOT_VIEWED:
         return mark_viewed(conn, case_id, staff_id, now)
     _run(conn, lambda: assign_mod.acknowledge(conn, case_id, staff_id, now))
@@ -340,28 +329,58 @@ def hand_back(conn: sqlite3.Connection, case_id: str, staff_id: str, now: dateti
     present by BR-023 ("Handed back"). With no other nurse present it is refused and she keeps it (R6). The status
     does not change."""
     _case(conn, case_id)
+    assign_mod.check_in(conn, staff_id, now)
     assign_mod.settle(conn, case_id, now)
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
     if me["role"] != "Nurse":
         raise ActionError(403, "Only a nurse can do this")
-    if case["status"] in assign_mod.OPEN and holder(conn, case) == staff_id and me["on_duty"] and me["started"] and _hand_back_to(conn, case, staff_id, now) is None:
+    if case["status"] in assign_mod.OPEN and holder(conn, case) == staff_id and me["on_duty"] and _hand_back_to(conn, case, staff_id, now) is None:
         raise ActionError(409, "No other nurse is present to take this case")
     _check(conn, case_id, staff_id, "hand_back", nurse_only=True, now=now)
     to = _hand_back_to(conn, case, staff_id, now)
     _run(conn, lambda: assign_mod.record(conn, case_id, to, now, assign_mod.HANDED_BACK))
 
 
-def _takeover_due(conn, case_id: str, me) -> bool:
-    if me["role"] != "Doctor" or not me["on_duty"]:
+def _named(conn, case, staff_id: str) -> bool:
+    """FR-045 (D-141, proposed, research R6): the open case is given to this doctor by name — the latest row is "Doctor on
+    duty" or "Responsible doctor" with him."""
+    if case["status"] not in assign_mod.OPEN:
+        return False
+    last = assign_mod.latest(conn, case["case_id"])
+    return last is not None and last["reason"] in (assign_mod.DOCTOR_ON_DUTY, assign_mod.RESPONSIBLE_DOCTOR) and \
+        last["staff_id"] == staff_id
+
+
+def given_to(conn: sqlite3.Connection, case, staff_id: str) -> bool:
+    """BR-020 as amended by D-141 (proposed, research R5): the open case is given to this doctor — by name, or to every
+    doctor ("All doctors") while he is Available."""
+    if _named(conn, case, staff_id):
+        return True
+    last = assign_mod.latest(conn, case["case_id"]) if case["status"] in assign_mod.OPEN else None
+    if last is None or last["reason"] != assign_mod.ALL_DOCTORS:
+        return False
+    row = conn.execute("SELECT role, availability FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
+    return row is not None and row["role"] == "Doctor" and row["availability"] == "Available"
+
+
+def _takeover_due(conn, case_id: str, me, now: datetime | None = None) -> bool:
+    """BR-020: the doctor may take over this case — it is given to him (D-141, R5), or he is the doctor on duty and it is
+    an Urgent case nobody acknowledged in time or while no nurse is present (D-131, D-139; kept by R5)."""
+    if me["role"] != "Doctor":
+        return False
+    if given_to(conn, _case(conn, case_id), me["staff_id"]):
+        return True
+    if not me["on_duty"]:
         return False
     from .queue import takeover_due, find      # local import: queue imports this module
     row = find(conn, case_id)
-    return row is not None and takeover_due(conn, row, clock.now())
+    return row is not None and takeover_due(conn, row, now or clock.now())
 
 
 def take_over(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> None:
-    """BR-020 (D-131, proposed): the doctor on duty takes over a free Urgent case nobody took in time (or while no nurse is
-    on shift): it is escalated to him, with the skipped "Viewed" step recorded under his name (D-43)."""
+    """BR-020 (D-131; D-141 proposed): the doctor a case is given to (by name, or every Available doctor at "All
+    doctors"), or the doctor on duty for an Urgent case nobody took in time, takes it over: it is escalated to him, with
+    the skipped "Viewed" step recorded under his name (D-43)."""
     _case(conn, case_id)
     assign_mod.settle(conn, case_id, now)
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
@@ -369,7 +388,7 @@ def take_over(conn: sqlite3.Connection, case_id: str, staff_id: str, now: dateti
         raise ActionError(403, "Only the doctor on duty can take over a case")
     if case["status"] not in (NOT_VIEWED, VIEWED):
         raise ActionError(409, f"Not possible while the case is {case['status']}")
-    if not _takeover_due(conn, case_id, me):
+    if not _takeover_due(conn, case_id, me, now):
         raise ActionError(403, "Only the doctor on duty can take over an urgent case nobody has acknowledged in time")
     at = now.strftime(DB_TIME)
 
@@ -382,11 +401,29 @@ def take_over(conn: sqlite3.Connection, case_id: str, staff_id: str, now: dateti
     _run(conn, write)
 
 
+def pass_on(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> None:
+    """FR-045 (D-141, proposed, research R6): "Pass to another doctor" — the doctor a case is given to by name, before he
+    takes it over, moves it at once to the next doctor step (the responsible doctor, else every doctor) with his name as
+    `assigned_by`. 403 when it is not given to him; 409 when it is no longer Not viewed / Viewed."""
+    _case(conn, case_id)
+    assign_mod.settle(conn, case_id, now)
+    case = _case(conn, case_id)
+    if case["status"] not in assign_mod.OPEN:
+        raise ActionError(409, f"Not possible while the case is {case['status']}")
+    if not _named(conn, case, staff_id):
+        raise ActionError(403, "This case is not given to you")
+    last = assign_mod.latest(conn, case_id)
+    to, why = assign_mod._doctor_next(conn, case, staff_id, last["reason"], now)
+    _run(conn, lambda: assign_mod.record(conn, case_id, to, now, why, by=staff_id))
+
+
 def assign(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime, nurse_id: str) -> None:
     """BR-015 (D-125; D-139 proposed): the head nurse gives an open case to a nurse present (herself included), or moves
-    it from one nurse to another ("Head nurse" row with her name); from then on the case no longer moves by itself
-    (BR-024). The status does not change; the new nurse accepts with "Acknowledge"."""
+    it from one nurse to another ("Head nurse" row with her name). D-141 (proposed, R3, R15): the move starts the clock
+    again — the nurse must acknowledge it and handle it in time, else it comes back to the head nurse. The status does
+    not change; the new nurse accepts with "Acknowledge"."""
     _case(conn, case_id)
+    assign_mod.check_in(conn, staff_id, now)
     assign_mod.settle(conn, case_id, now)
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
     if me["role"] != "Nurse" or not me["is_head_nurse"]:

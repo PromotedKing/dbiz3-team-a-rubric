@@ -33,11 +33,11 @@ def off_shift(db, nurse):
 
 
 def test_taking_a_case_makes_the_nurse_its_owner(db, staff_id, boundary_case):
-    """D-139: "Take case" on her own case acknowledges it; she stays its holder since the assignment (09:50)."""
+    """D-139: "Take case" on her own case acknowledges it; she stays its holder since the assignment (09:55, D-141)."""
     nurse = staff_id("Trần Thị B")
     actions.mark_viewed(db, boundary_case, nurse, NOW)
     row = case_row(db, boundary_case)
-    assert (row["status"], row["claimed_by"], row["claimed_at"]) == ("Viewed", nurse, "2026-09-27 09:50")
+    assert (row["status"], row["claimed_by"], row["claimed_at"]) == ("Viewed", nurse, "2026-09-27 09:55")
     assert assignments(db, boundary_case)[-1]["acknowledged_at"] == "2026-09-27 10:00"
 
 
@@ -133,16 +133,21 @@ def test_urgent_summary_lists_free_urgent_cases_until_someone_takes_them(db, sta
 
 
 def test_the_head_nurse_is_told_which_free_cases_waited_too_long(db, staff_id, user_id):
-    """D-139: the head nurse present is told the cases assigned and not acknowledged in time (seed C9 / C10: Urgent,
-    given to B at 09:50, take limit 5 min). Cases nobody holds wait only while no nurse is present — then the doctor on
-    duty is told (BR-018)."""
+    """D-139: the head nurse present is told the cases assigned and not acknowledged in time (D-141: a Routine case given
+    to B at 09:45, take limit 10 min, no backup present, so it waits for step (b) at 10:15). Cases nobody holds wait only
+    while no nurse is present — then the doctor on duty is told (BR-018); D-141 (R5): an Urgent one goes through the
+    doctor steps to every doctor."""
+    from mb360.cli import assign
     head = staff(db, staff_id, "Hoàng Thị Yến")
     rules = {r["level"]: r["take_within_min"] for r in db.execute("SELECT * FROM RESPONSE_RULE")}
+    waiting = new_case(db, user_id("tci-000126"), NOW.replace(hour=9, minute=45))
     stalled = queue.urgent_summary(db, head)["stalled"]
-    assert stalled and all(r["claimed_by"] and not r["acknowledged"] for r in stalled)
+    assert waiting in {r["case_id"] for r in stalled}
+    assert all(r["claimed_by"] and not r["acknowledged"] for r in stalled)
     make_away(db, staff_id("Trần Thị B"), "2026-09-27 09:00")
     make_away(db, head["staff_id"], "2026-09-27 09:00")
     new_case(db, user_id("tci-000126"), NOW.replace(hour=9, minute=20), "Severe abdominal pain")   # Urgent, nobody present
+    assign.settle_all(db, NOW)
     late = queue.urgent_summary(db, staff(db, staff_id, "Vũ Minh Hải"))["unowned_late"]
     assert late and all(r["claimed_by"] is None and r["waiting"] >= rules[r["level"]] for r in late)
 
