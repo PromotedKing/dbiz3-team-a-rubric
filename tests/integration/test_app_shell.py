@@ -170,3 +170,18 @@ def test_theme_tokens_are_served(client):
 def test_the_app_starts_on_the_tci_home(client):
     r = client.get("/")
     assert r.status_code == 303 and r.headers["location"] == "/tci"
+
+
+def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
+    page = client.get(f"/m/{user_id('tci-000133')}/home").text
+    grid = page.split('class="grid2 metric-grid"', 1)[1].split("data-diary-metrics-link", 1)[0]
+    for metric in ("Blood pressure", "Blood glucose", "Fetal heart rate", "Weight"):
+        assert vi(metric) in grid
+    assert grid.count(vi("Not assessed")) == 4
+    assert 'class="trend"' not in grid
+    order = ("data-daily-mood", "data-empty-appointment", "data-routine-visit", "data-report-cta", "data-health-link")
+    positions = [page.index(marker) for marker in order]
+    assert positions == sorted(positions)
+    visit = page.split("data-empty-appointment", 1)[1].split("</section>", 1)[0]
+    assert "data-routine-visit" in visit
+    assert visit.count('href="/tci/booking?source=mb360"') == 1

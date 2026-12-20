@@ -6,9 +6,9 @@
 {% set active_tab = "timeline" %}
 {% block content %}
 {% if saved %}{{ bits.toast(_("Diary entry saved")) }}{% endif %}
-<div class="sec"><p class="t-body" style="color:#6F6F6F">{{ _("Your visits and diary, week by week.") }}</p></div>
+<p class="t-cap" style="text-align:center">{{ _("Your visits and diary, week by week.") }}</p>
 
-<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px" data-swipe>
+<div class="card week-panel" data-swipe>
   <div style="display:flex;align-items:center;justify-content:space-between">
     {% if w.prev is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.prev }}" class="ib" data-week-prev aria-label="{{ _('‹ Week {n}', n=w.prev) }}">{{ icon.prev() }}</a>{% else %}<span class="ib"></span>{% endif %}
     <div style="text-align:center"><p class="t-disp">{{ _("Week {n}", n=w.week) }}</p><p class="t-cap">{{ w.start | dmy }} – {{ w.end | dmy }}</p></div>
@@ -29,10 +29,10 @@
 </div>
 
 {% if today_cell %}
-<div class="card bl">
+<div class="card bl today-panel">
   <div class="sec"><p class="t-body b">{{ _("Today") }} · {{ _(today_cell.long) }} {{ today_cell.iso | dmy }}</p>
     {% if not today_cell.has_diary %}<span class="tag un">{{ _("No diary yet") }}</span>{% endif %}</div>
-  <a href="/m/{{ user.user_id }}/diary/new" class="btn full">{{ _("+ Add diary entry") }}</a>
+  <a href="/m/{{ user.user_id }}/diary/new" class="btn full">{{ icon.pen(19) }}{{ _("Add diary entry") }}</a>
 </div>
 {% endif %}
 
@@ -52,7 +52,7 @@
     {{ icon.chev() }}
   </a>
   {% else %}
-  <div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("No diary entry this week.") }}</p></div>
+  <div class="card quiet-state"><span class="ic40">{{ icon.pen() }}</span><p class="t-body">{{ _("No diary entry this week.") }}</p></div>
   {% endfor %}
 </div>
 
@@ -69,7 +69,7 @@
     {{ icon.chev() }}
   </a>
   {% else %}
-  <div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("No visit this week.") }}</p></div>
+  <div class="card quiet-state"><span class="ic40">{{ icon.cal() }}</span><p class="t-body">{{ _("No visit this week.") }}</p></div>
   {% endfor %}
 </div>
 

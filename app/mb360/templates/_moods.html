@@ -1,0 +1,11 @@
+{% from "_face.html" import face %}
+<div class="mood-picker" role="radiogroup" aria-label="{{ _('How are you feeling today?') }}"
+     data-mother-id="{{ user.user_id }}" data-saved-mood="{{ saved_mood or '' }}" data-mood-day="{{ today_iso }}"{% if errors %} data-validation{% endif %}>
+  {% for m in ["Worried", "Tired", "Nervous", "Calm", "Happy"] if m in moods %}
+  <label>
+    <input type="radio" name="mood" value="{{ m }}" {% if form and form.get('mood') == m %}checked{% endif %}>
+    {{ face(m) }}
+    {{ m | t }}
+  </label>
+  {% endfor %}
+</div>

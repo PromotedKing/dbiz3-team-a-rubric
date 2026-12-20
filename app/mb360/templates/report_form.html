@@ -7,12 +7,14 @@
 {% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block header_actions %}<a class="ib" href="/m/{{ user.user_id }}/my-reports" aria-label="{{ _('My reports') }}">{{ icon.clock(24) }}</a>{% endblock %}
 {% block main %}
+{% if metrics %}
 <div class="body" style="gap:20px;padding-bottom:0;flex:none">
   <form method="get" action="/m/{{ user.user_id }}/report" class="seg" style="grid-template-columns:repeat({{ metrics | length + 1 }},minmax(0,1fr))" aria-label="{{ _('Change metric ▾') }}">
     {% for m in metrics %}<button name="metric" value="{{ m }}"{% if m == metric %} class="on" aria-pressed="true"{% endif %}>{{ m | t }}</button>{% endfor %}
     <button name="metric" value="Symptom"{% if metric == "Symptom" %} class="on" aria-pressed="true"{% endif %}>{{ _("Symptom") }}</button>
   </form>
 </div>
+{% endif %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/report" data-live-rules='{{ live_rules | tojson }}'>
   <div class="body" style="gap:20px">
     <input type="hidden" name="metric" value="{{ metric }}">

@@ -97,7 +97,9 @@ def test_home_shows_the_routine_visit_and_the_weekly_check(client, db, user_id):
     db.execute("DELETE FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = 'Weight' AND measured_at >= '2026-09-20'", (u,))
     db.commit()
     page = client.get(f"/m/{u}/home").text
-    assert "data-weekly-check" in page and vi("Enter my weight") in page
+    assert "data-daily-mood" in page and vi("Enter my weight") not in page
+    assert vi("Something feels wrong: report a symptom") in page
+    assert page.count('name="mood"') == 5
     assert "Alert" not in page and "Cảnh báo" not in page              # ALR BR-010
     edd = date.fromisoformat(db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (u,)).fetchone()[0])
     from mb360.alr.reports import gestational_week

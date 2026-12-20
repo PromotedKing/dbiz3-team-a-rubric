@@ -276,14 +276,45 @@
       el.addEventListener("change", function () { location.href = el.dataset.reloadOnChange + encodeURIComponent(el.value); });
     });
 
-    /* Mood: tap again to clear */
-    document.querySelectorAll('input[name="mood"]').forEach(function (r) {
-      r.addEventListener("click", function () {
-        if (r.dataset.was === "1") { r.checked = false; r.dataset.was = ""; return; }
-        document.querySelectorAll('input[name="mood"]').forEach(function (x) { x.dataset.was = ""; });
-        r.dataset.was = "1";
+    // Share a draft only within this tab, mother and diary date.
+    var moods = document.querySelector("[data-mood-day]");
+    if (moods) {
+      var moodKey = "mb360-mood-" + moods.dataset.motherId;
+      var day = moods.dataset.moodDay;
+      var choices = moods.querySelectorAll("input");
+      var clearMood = document.querySelector("[data-clear-mood]");
+      var selectedMood;
+      function syncMood() {
+        selectedMood = moods.querySelector(":checked");
+        if (clearMood) clearMood.hidden = !selectedMood;
+      }
+      function restoreMood() {
+        var draft = store(moodKey);
+        if (!draft || !draft.startsWith(day + ":")) draft = day + ":" + moods.dataset.savedMood;
+        if (!moods.hasAttribute("data-validation")) {
+          choices.forEach(function (item) { item.checked = draft === day + ":" + item.value; });
+        }
+        syncMood();
+      }
+      restoreMood();
+      window.addEventListener("pageshow", restoreMood);
+      function resetMood() {
+        if (selectedMood) selectedMood.checked = false;
+        store(moodKey, "");
+        syncMood();
+      }
+      moods.addEventListener("click", function (event) {
+        if (event.target === selectedMood) resetMood();
       });
-    });
+      moods.addEventListener("change", function () {
+        syncMood();
+        store(moodKey, selectedMood ? day + ":" + selectedMood.value : "");
+      });
+      if (clearMood) clearMood.addEventListener("click", function () {
+        resetMood();
+        choices[0].focus();
+      });
+    }
 
     /* Diary photos: previews and the limit of the form */
     var photos = document.querySelector("[data-photos]");
@@ -333,21 +364,33 @@
     /* Chat: newest message in view; the question appears at once while the answer is on its way */
     var chat = document.querySelector("[data-chat]");
     if (chat) {
+      var prompt = chat.querySelector("[data-check-in]");
+      if (prompt) {
+        function showDailyQuestion() {
+          var draft = store("mb360-mood-" + prompt.dataset.motherId);
+          prompt.hidden = !!draft && draft.startsWith(prompt.dataset.day + ":");
+        }
+        showDailyQuestion();
+        window.addEventListener("pageshow", showDailyQuestion);
+      }
       var toEnd = function () {
         var last = chat.querySelector(".me:last-of-type, .bot:not(.typing):last-of-type, .card:last-of-type");
         var items = chat.querySelectorAll(".me, .bot:not(.typing), .card");
         if (items.length) items[items.length - 1].scrollIntoView({ block: "end" });
         chat.scrollTop = chat.scrollHeight;
       };
-      toEnd();
-      window.addEventListener("load", toEnd);
-      setTimeout(toEnd, 120);
+      if (!chat.querySelector(".chat-welcome") || chat.querySelector("[data-error-for]")) {
+        toEnd();
+        window.addEventListener("load", toEnd);
+        setTimeout(toEnd, 120);
+      }
       var form = document.querySelector("[data-composer]");
       var send = function (text) {
         var q = document.createElement("p");
         q.className = "me";
         q.textContent = text;
         var typing = document.getElementById("typing");
+        if (prompt) prompt.hidden = true;
         chat.insertBefore(q, typing);
         typing.style.display = "flex";
         chat.scrollTop = chat.scrollHeight;
@@ -392,4 +435,65 @@
     /* Installable app, offline notice */
     if ("serviceWorker" in navigator && document.documentElement.dataset.sw) navigator.serviceWorker.register("/sw.js");
   });
+})();
+
+(function () {
+  var tip = document.createElement("div");
+  tip.className = "trend-tip";
+  function hide() { tip.remove(); }
+  document.addEventListener("pointermove", function (event) {
+    var label = event.target.getAttribute("data-trend-tip");
+    if (!label) return hide();
+    if (tip.textContent !== label) tip.textContent = label;
+    if (!tip.isConnected) document.body.appendChild(tip);
+    tip.style.left = Math.max(8, Math.min(event.clientX - tip.offsetWidth / 2, innerWidth - tip.offsetWidth - 8)) + "px";
+    tip.style.top = (event.clientY > tip.offsetHeight + 20 ? event.clientY - tip.offsetHeight - 12 : event.clientY + 12) + "px";
+  });
+  document.addEventListener("scroll", hide, true);
+  document.addEventListener("pointerleave", hide);
+  document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+})();
+
+// The recap is a local view over the full journey. Store only the seen flag.
+(function () {
+  const dialog = document.querySelector("dialog[data-recap]");
+  if (!dialog || !dialog.showModal) return;
+  const trigger = document.querySelector(".recap-open");
+  const cover = dialog.querySelector(".recap-cover");
+  const story = dialog.querySelector(".recap-story");
+  const cards = Array.from(dialog.querySelectorAll(".recap-card"));
+  const previous = dialog.querySelector("[data-prev]");
+  const next = dialog.querySelector("[data-next]");
+  const key = "mb360-recap-seen-" + dialog.dataset.recap;
+  let index;
+  function render(position) {
+    if (position >= cards.length) return dialog.close();
+    index = Math.max(-1, position);
+    cover.hidden = index !== -1;
+    story.hidden = index === -1;
+    previous.disabled = index === -1;
+    cards.forEach((card, i) => { card.hidden = i !== index; });
+    story.querySelectorAll("i").forEach((dot, i) => dot.classList.toggle("seen", i <= index));
+    const label = index < 0 ? 0 : index === cards.length - 1 ? 2 : 1;
+    Array.from(next.children).forEach((span, i) => { span.hidden = i !== label; });
+    if (dialog.open) next.focus({preventScroll:true});
+    dialog.scrollTop = 0;
+  }
+  function openRecap() {
+    render(-1);
+    dialog.showModal();
+    next.focus({preventScroll:true});
+    try { localStorage.setItem(key, "1"); } catch {}
+  }
+  trigger.hidden = false;
+  trigger.addEventListener("click", openRecap);
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  previous.addEventListener("click", () => render(index - 1));
+  next.addEventListener("click", () => render(index + 1));
+  cards.forEach(card => card.addEventListener("click", () => render(index + 1)));
+  dialog.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") render(index + 1);
+    if (event.key === "ArrowLeft") render(index - 1);
+  });
+  try { if (!localStorage.getItem(key)) openRecap(); } catch { openRecap(); }
 })();

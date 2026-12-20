@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#eff6f3">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mẹ &amp; Bé 360">
@@ -18,15 +18,15 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261219d">
-  <script src="/static/app.js?v=20261219b" defer></script>
+  <link rel="stylesheet" href="/static/tci.css?v=20261220merge81">
+  <script src="/static/app.js?v=20261220merge81" defer></script>
   {% include "_speculation.html" %}
 </head>
-<body class="app">
+<body class="app" data-mother>
 {% include "_showcase.html" %}
 <div class="scr{% if white | default(false) %} w{% endif %}">
   {% block header %}
-  <div class="hdr"{% if not back_url %} style="padding-left:16px"{% endif %}>
+  <div class="hdr">
     {% if back_url %}<a class="ib" href="{{ back_url }}" aria-label="{{ _('Back') }}" data-back{% if back_auto | default(false) %}="auto"{% endif %}>{{ icon.back() }}</a>{% endif %}
     <h1>{{ _(page_title) }}</h1>
     {% block header_actions %}{% endblock %}

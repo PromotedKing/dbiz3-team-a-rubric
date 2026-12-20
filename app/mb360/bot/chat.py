@@ -8,6 +8,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 
+from .. import moods
 from ..alr import cases
 from ..alr.reports import gestational_week
 from . import classify, guard, knowledge, lookup
@@ -55,16 +56,15 @@ HELP_GUIDE = (
 HOSPITAL_TEXT = ("For prices, packages, insurance, addresses and opening hours of Thu Cuc Hospital, please see the TCI app "
                  "or call {hotline}.")   # D-95: no hospital data in the app yet, so never guessed by the LLM
 # D-118 (proposed): the weekly check-in (FR-015) — mood: (the mother's message, the chatbot's reply); team draft, Pending SME
-CHECK_IN_QUESTION = "How are you feeling this week, Mom?"
+CHECK_IN_QUESTION = "How are you feeling today?"
 CHECK_IN = {
-    "good": ("This week I feel: happy and well",
-             "That's lovely to hear, Mom! Keep the little routines that help you. Is there anything you'd like to ask or share this week?"),
-    "okay": ("This week I feel: okay",
-             "Thank you for telling me, Mom. If anything is on your mind this week, I'm here to listen or answer a pregnancy question."),
-    "tired": ("This week I feel: tired",
+    "good": ("Today I feel happy", "I'm glad to hear that, Mom! What made you smile today?"),
+    "okay": ("Today I feel calm", "What helped you feel calm today, Mom?"),
+    "nervous": ("Today I feel nervous", "I'm listening, Mom. Would you like to tell me what's on your mind?"),
+    "tired": ("Today I feel tired",
               "Feeling tired is common in pregnancy, Mom. Try to rest when you can, eat regular meals and drink enough water. "
               "If the tiredness comes with dizziness, headache, swelling or shortness of breath, tell a nurse."),
-    "low": ("This week I feel: sad or worried",
+    "low": ("Today I feel worried",
             "I'm sorry you're feeling this way, Mom. You don't have to carry it alone: would you like to tell me what's on your mind? "
             "Talking with your husband, family or a nurse can help too."),
 }
@@ -186,14 +186,7 @@ def _low_for_long(conn, user_id: str, now: datetime) -> bool:
 
 
 def check_in_due(conn, user_id: str, now: datetime) -> bool:
-    """D-118 (proposed): no weekly check-in answered in the last days (FR-015)."""
-    since = (now - timedelta(days=_companion().get("check_in_days", 7))).strftime(DB_TIME)
-    for (parsed,) in conn.execute("""SELECT m.parsed_intent FROM CHAT_MESSAGE m JOIN CONVERSATION v ON v.conversation_id = m.conversation_id
-                                     WHERE v.user_id = ? AND m.sender = 'Mother' AND m.sent_at >= ? AND m.parsed_intent IS NOT NULL""",
-                                  (user_id, since)):
-        if "check_in" in json.loads(parsed):
-            return False
-    return True
+    return moods.saved(conn, user_id, now.date()) is None
 
 
 def prepare(conn: sqlite3.Connection, user_id: str, conversation_id: str | None, text: str, now: datetime) -> dict:
@@ -284,13 +277,15 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
 
 
 def check_in(conn: sqlite3.Connection, user_id: str, conversation_id: str | None, mood: str, now: datetime) -> str:
-    """FR-015 (D-118 proposed): the mother answers the weekly check-in with one tap. Stored as her message (parsed_intent
+    """FR-015 (D-118 proposed): the mother answers the daily check-in with one tap. Stored as her message (parsed_intent
     "check_in": mood) and a fixed reply; no LLM. "Sad or worried" on enough days of the window gets the nurse offer (D-117)."""
     if mood not in CHECK_IN:
         raise ChatError(422, "Unknown choice")
     if conversation_id and conn.execute("SELECT 1 FROM CONVERSATION WHERE conversation_id = ? AND user_id = ?",
                                         (conversation_id, user_id)).fetchone() is None:
         raise ChatError(404, "Unknown conversation")
+    if not check_in_due(conn, user_id, now):
+        raise ChatError(409, "Daily mood already selected")
     at = now.strftime(DB_TIME)
     said, reply = CHECK_IN[mood]
     extra = {"check_in": mood, **({"mood": "low"} if mood == "low" else {})}

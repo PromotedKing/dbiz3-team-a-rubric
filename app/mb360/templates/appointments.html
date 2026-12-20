@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_icons.html" as icon %}
 {% set page_title = "Appointment schedule" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/home" %}
 {% set path = "/m/" ~ user.user_id ~ "/appointments" %}
@@ -25,6 +26,6 @@
   {% endif %}
 </article>
 {% else %}
-<div class="card bd"><p>{{ _("No visits appointment context") if history else _("No upcoming appointment") }}</p></div>
+<div class="card quiet-state"><span class="ic40">{{ icon.cal() }}</span><p>{{ _("No visits appointment context") if history else _("No upcoming appointment") }}</p></div>
 {% endfor %}
 {% endblock %}

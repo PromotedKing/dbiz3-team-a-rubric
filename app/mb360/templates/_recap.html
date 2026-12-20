@@ -1,0 +1,46 @@
+{% set cards = [
+  (j.current, "Current pregnancy week", "Another week together, another part of your story.", icon.cal()),
+  (j.counts.visits, "Visits", "A little time set aside for both of you.", icon.pulse(24)),
+  (j.counts.diary, "Diary entries", "A few words today can bring a whole day back.", icon.pen(24)),
+  (j.counts.photos, "Diary photos", "Tiny moments worth keeping close.", icon.camera()),
+  (j.weeks | map(attribute="messages") | map("length") | sum, "Messages to Baby", "Words for your little one to read someday.", icon.metric("Fetal heart rate")),
+  (j.weeks | length, "Weeks with memories", "Your story continues, one day at a time.", icon.cal())
+] %}
+<dialog class="recap" data-recap="{{ user.user_id }}" aria-label="{{ _('Look back at my journey') }}">
+  <div class="recap-wrap">
+    <div class="recap-top">
+      <button type="button" data-prev aria-label="{{ _('Back') }}">{{ icon.chevw() }}</button>
+      <span>{{ _("My journey") }}</span>
+      <button type="button" data-close aria-label="{{ _('Close') }}">×</button>
+    </div>
+    <div class="recap-cover">
+      <div class="recap-stack" aria-hidden="true">
+        <span>{{ icon.pen(24) }}</span><span>{{ icon.camera() }}</span>
+        <strong>{{ icon.metric("Fetal heart rate") }}{{ _("Week {n}", n=j.current) }}</strong>
+      </div>
+      <h2>{{ _("Our little milestones") }}</h2>
+      <p>{{ _("From the first notes to today's memories, take a moment to look back.") }}</p>
+      <div class="recap-numbers">
+        {% for symbol, count, label in [(icon.cal(), j.counts.visits, "visits"), (icon.pen(), j.counts.diary, "diary entries"), (icon.camera(), j.counts.photos, "photos")] %}
+        <div><strong>{{ count }}</strong>{{ _(label) }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="recap-story" hidden>
+      <div class="recap-meter" aria-hidden="true">{% for card in cards %}<i></i>{% endfor %}</div>
+      <div class="recap-deck" aria-live="polite">
+        {% for count, title, caption, symbol in cards %}
+        <button type="button" class="recap-card" hidden>
+          <span class="recap-icon">{{ symbol }}</span>
+          <strong>{{ count }}</strong><b>{{ _(title) }}</b>
+          <span>{{ _(caption) }}</span>
+          <small>{{ loop.index }} / {{ loop.length }}</small>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    <button type="button" class="btn full" data-next>
+      <span>{{ _("Look back at my journey") }}</span><span hidden>{{ _("Next card") }}</span><span hidden>{{ _("Back to full journey") }}</span>
+    </button>
+  </div>
+</dialog>

@@ -157,15 +157,17 @@ Hải Anh selected preserving the populated card height and allowing a taller em
 
 Lecturer review of 09/12/2026; spec-APT BR-005.
 - Card **"Routine pregnancy check-up"**: "Week {n} check-up · in {n} weeks", its source (WHO 2016 model, placeholder until the hospital's schedule), "Book this check-up". Hidden when the next appointment already reaches that week or after the due date.
-- Card **"How are you this week?"** when no weight was entered for 7 days: "Enter my weight", "Something feels wrong: report a symptom".
+- **How are you feeling today?** offers the five diary moods. The selection prefills S-051 for this mother and day in the same tab. She can change or clear it before saving. “Something feels wrong: report a symptom” opens the symptom form.
 
 ## Proposed D-135 – D-137 — mother feedback (19/12/2026)
 
 Lecturer review of 09/12/2026, mother side; spec-ALR BR-018, spec-TML BR-009.
-- Under the week card: her newest open report outside the threshold is pinned in red (level 2: value, status, "View status"); a severe value or an alarm symptom shows the red emergency block with "Call emergency 115" first (level 3). It disappears when the case is Resolved.
-- "+ Enter self-tracked metrics" becomes "+ Diary and today's metrics" (S-051); the weight tile opens the weight history, or the diary when no weight exists; the weekly check's "Enter my weight" opens S-051.
+- Under the week card: her newest open report outside the threshold is pinned in red (level 2: value, status, "View status"); a severe value or an alarm symptom shows the red emergency block with "Call emergency 115" first (level 3). Home opens the block expanded. Collapsing leaves the red warning label and Expand control visible. Expanding restores the urgent title, description and both call actions. The block disappears when the case is Resolved.
+- "+ Enter self-tracked metrics" becomes "+ Diary and today's metrics" (S-051); the weight tile opens the weight history, or the diary when no weight exists.
 
 ## Proposed D-139 – D-140 — demo review (19/12/2026)
 
 - **D-139:** the level 3 block also shows for an open Chatbot case whose question has the danger flag; text "You told the chatbot about signs that need a medical check. A nurse has your message.", "View status" opens her chat.
 - **D-140:** one diary card replaces the "+ Diary and today's metrics" button and the "No diary entry today yet" card; title "No diary entry today yet" or, once written today, "Diary and today's metrics"; subtitle "A feeling, a photo of your bump, your weight or temperature".
+
+Integration decision (20/12/2026): retain the home diary actions from 1146344 instead of the proposed D-140 consolidation. Show the diary and metrics button and, when no entry exists today, the empty diary card.

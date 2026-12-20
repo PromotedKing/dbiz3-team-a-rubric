@@ -4,7 +4,7 @@
 {% set page_title = "Notifications" %}
 {% set active_tab = "doctor" %}
 {% block content %}
-<a href="/m/{{ user.user_id }}/my-reports" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px;color:#212121">
+<a href="/m/{{ user.user_id }}/my-reports" class="card feature-tile">
   <div class="ic40">{{ icon.clock() }}</div>
   <div style="flex:1"><p class="t-body b">{{ _("My reports") }}</p><p class="t-cap">{{ _("See the status of each report") }}</p></div>
   {{ icon.chev() }}
@@ -36,8 +36,8 @@
   <p class="t-cap notice-sender">{% if c.doctor %}{{ _("Dr. {name}", name=c.doctor) if c.role == "Doctor" else _("Nurse {name}", name=c.doctor) }}{% endif %}{% if c.doctor and not c.unread %} · {% endif %}{% if not c.unread %}{{ _("Read") }}{% endif %}</p>
 </a>
 {% else %}
-<div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("You have no notifications.") }}</p></div>
+<div class="card quiet-state"><span class="ic40">{{ icon.bell() }}</span><p class="t-body">{{ _("You have no notifications.") }}</p></div>
 {% endfor %}
 
-<p class="t-cap" style="text-align:center;padding:4px 12px 0">{{ _("You only receive information here. To report a metric or symptom, go to") }} <a href="/m/{{ user.user_id }}/report">{{ _("Home › Report") }}</a>.</p>
+<p class="t-cap" style="text-align:center;padding:4px 12px 0">{{ _("You can read notifications here. To send an update to your care team, select") }}<br><a style="color:var(--p);font-weight:600" href="/m/{{ user.user_id }}/report">{{ _("Home") }} › {{ _("Report metric / symptom") }}</a>.</p>
 {% endblock %}

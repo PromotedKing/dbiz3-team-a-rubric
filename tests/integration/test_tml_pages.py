@@ -30,7 +30,7 @@ def test_current_week(client, user_id):
     for t in (vi("Week {n}", n=28), "27/09/2026 – 03/10/2026", vi("‹ Week {n}", n=27), vi("Week {n} ›", n=29),
               vi("Indicators this week"), "57.0 kg", vi("Self-entered"), vi("Visits this week"), vi("No visit this week."),
               vi("Messages to Baby") + " · " + vi("Week {n}", n=28), vi("From Mom"), vi("From Dad"),
-              vi("This week"), vi("Visit day"), vi("Has diary"), "The baby kicked a lot today.", vi("+ Add diary entry")):
+              vi("This week"), vi("Visit day"), vi("Has diary"), "The baby kicked a lot today.", vi("Add diary entry")):
         assert t in page, t
     assert "Size of" not in page and "Tip" not in page                       # D-02, D-04
     assert "alert" not in text(page).lower()
