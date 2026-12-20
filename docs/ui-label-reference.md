@@ -1224,6 +1224,16 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Roster and check-in 20/12 (proposed D-140) | You have already started your shift | Bạn đã bắt đầu ca rồi |
 | Roster and check-in 20/12 (proposed D-140) | You have already ended this shift | Bạn đã kết thúc ca này |
 | Roster and check-in 20/12 (proposed D-140) | Start your shift first | Hãy bấm "Bắt đầu ca" trước |
+| Assignment rules 20/12 (proposed D-141) | Reassigned | Hệ thống chia lại |
+| Assignment rules 20/12 (proposed D-141) | Doctor on duty | Bác sĩ trực |
+| Assignment rules 20/12 (proposed D-141) | All doctors | Tất cả bác sĩ |
+| Assignment rules 20/12 (proposed D-141) | Pass to another doctor | Chuyển bác sĩ khác |
+| Assignment rules 20/12 (proposed D-141) | Passed to another doctor | Đã chuyển bác sĩ khác |
+| Assignment rules 20/12 (proposed D-141) | Urgent case given to you: no nurse is present | Ca khẩn giao cho bạn: không có y tá trong ca |
+| Assignment rules 20/12 (proposed D-141) | {n}/{max} points | {n}/{max} điểm |
+| Assignment rules 20/12 (proposed D-141) | Present, {n} min late | Đã vào ca, trễ {n} phút |
+| Assignment rules 20/12 (proposed D-141) | {t} left before the system reassigns it | còn {t} trước khi hệ thống chia lại |
+| Assignment rules 20/12 (proposed D-141) | Nobody can take over your cases now. Tell the head nurse. | Hiện chưa có ai nhận lại các ca của bạn. Hãy báo điều dưỡng trưởng. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |

@@ -289,28 +289,35 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | CLI FR-025 | VISIT | R | CLI §5 FR-025 (Visit ID); HLT §10 Q19 |
 | CLI FR-038 | CASE_ASSIGNMENT | C, R | CLI §5.1 FR-038 ("one CASE_ASSIGNMENT row, reason New case"); BR-023 tie (who most recently held a case of this mother); D-139 (proposed) |
 | CLI FR-038 | CARE_CASE | U | CLI §5.1 FR-038 (`claimed_by`, `claimed_at`) |
-| CLI FR-038 | STAFF | R | CLI §5.2 BR-023, BR-026 (`is_head_nurse`, `max_open_cases`) |
-| CLI FR-038 | STAFF_SHIFT | R | CLI §5.2 BR-025 (present = on shift) |
+| CLI FR-038 | STAFF | R | CLI §5.2 BR-023, BR-026 (`is_head_nurse`, `max_load` — D-141 replaces `max_open_cases`; the doctor on duty for an Urgent case with no nurse present — D-141, proposed) |
+| CLI FR-038 | RESPONSE_RULE | R | CLI §5.2 BR-026 (`load_weight` — D-141, proposed) |
+| CLI FR-038 | STAFF_SHIFT | R | CLI §5.2 BR-025 (present = on shift); BR-023 (a nurse on the roster within `checkin_grace_min` when nobody is present — D-141, proposed) |
 | CLI FR-038 | STAFF_PRESENCE | R | CLI §5.2 BR-025 (started — On; not Away, not Off — D-140) |
 | CLI FR-039 | CASE_ASSIGNMENT | U | CLI §5.1 FR-039 (`acknowledged_at`) |
 | CLI FR-039 | CARE_CASE | U | CLI §5.1 FR-039 (status Viewed when it was Not viewed) |
 | CLI FR-039 | CASE_STATUS_HISTORY | C | CLI §5.1 FR-039 ("with its history row") |
 | CLI FR-040 | CASE_ASSIGNMENT | C, R | CLI §5.1 FR-040 (reason Late; the latest row of the case) |
 | CLI FR-040 | CARE_CASE | R, U | CLI §5.1 FR-040 (`claimed_by`, `claimed_at` of the new holder) |
-| CLI FR-040 | STAFF | R | CLI §5.2 BR-024 (the backup is not the head nurse; the doctor on duty) |
-| CLI FR-040 | RESPONSE_RULE | R | CLI §5.2 BR-024 (`take_within_min`, `act_within_min`) |
+| CLI FR-040 | STAFF | R | CLI §5.2 BR-024 (the backup is not the head nurse; the doctor on duty; the lowest load for "Reassigned" — D-141, proposed) |
+| CLI FR-040 | PATIENT_ASSIGNMENT | R | CLI §5.2 BR-024 (the responsible doctor of an Urgent case nobody took over — D-141, proposed) |
+| CLI FR-040 | STAFF_RESPONSE | R | CLI §5.2 BR-024 (handled = guidance sent at or after the assignment — D-141, proposed) |
+| CLI FR-040 | RESPONSE_RULE | R | CLI §5.2 BR-024 (`take_within_min`, `act_within_min`; `load_weight` — D-141) |
 | CLI FR-040 | STAFF_SHIFT | R | CLI §5.2 BR-024, BR-025 (who is present); BR-027 (`checkin_grace_min`, D-140) |
 | CLI FR-040 | STAFF_PRESENCE | R | CLI §5.2 BR-025; BR-027 (not started past the grace — reason Absent, D-140) |
 | CLI FR-041 | STAFF_PRESENCE | C, U | CLI §5.1 FR-041 (Away / Back / End shift; End shift also closes her On row — D-140) |
 | CLI FR-041 | CASE_ASSIGNMENT | C | CLI §5.1 FR-041 ("one CASE_ASSIGNMENT row per open case, reason Shift end, with the note") |
 | CLI FR-041 | CARE_CASE | U | CLI §5.2 BR-025 (her open cases go to the nurses present) |
 | CLI FR-042 | CASE_ASSIGNMENT | R | CLI §5.1 FR-042 ("CASE_ASSIGNMENT rows of the case, oldest first") |
-| CLI FR-043 | STAFF | R | CLI §5.1 FR-043 (nurses, `is_head_nurse`, `max_open_cases`; the doctor on duty) — D-140 (proposed) |
+| CLI FR-043 | STAFF | R | CLI §5.1 FR-043 (nurses, `is_head_nurse`, `max_load` — D-141; the doctor on duty) — D-140 (proposed) |
 | CLI FR-043 | STAFF_SHIFT | R | CLI §5.1 FR-043 (week grid: weekday × shift) |
 | CLI FR-043 | STAFF_PRESENCE | R | CLI §5.1 FR-043 (state now: Present / Away / Not started / Ended) |
 | CLI FR-043 | CARE_CASE | R | CLI §5.1 FR-043 (open cases per nurse — BR-026) |
 | CLI FR-044 | STAFF_SHIFT | R | CLI §5.1 FR-044 (her shift has begun; the end of her time on shift) — D-140 (proposed) |
-| CLI FR-044 | STAFF_PRESENCE | C, R | CLI §5.1 FR-044 (an On row; refused when she has already started or ended this shift) |
+| CLI FR-044 | STAFF_PRESENCE | C, R | CLI §5.1 FR-044 (an On row; refused when she has already started or ended this shift; D-141: written at her first request, never refused) |
+| CLI FR-045 | CASE_ASSIGNMENT | C, R | CLI §5.1 FR-045 (reason Responsible doctor or All doctors, `assigned_by` = the doctor who passed it on) — D-141 (proposed) |
+| CLI FR-045 | PATIENT_ASSIGNMENT | R | CLI §5.1 FR-045 (the mother's responsible doctor) |
+| CLI FR-045 | STAFF | R | CLI §5.1 FR-045 (`availability` of the responsible doctor) |
+| CLI FR-045 | CARE_CASE | U | CLI §5.1 FR-045 (`claimed_by`, `claimed_at` of the next doctor, or empty) |
 
 ### 3.1 Coverage per entity
 
@@ -334,12 +341,12 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | STAFF_RESPONSE | CLI FR-024 | ALR FR-005, FR-007; BOT FR-012 | — | — |
 | GUIDANCE_TEMPLATE | — (seed data — DM-10) | ALR FR-007, FR-016; CLI FR-024, FR-025; BOT FR-012 | — | — |
 | THRESHOLD_RULE | — (configuration — D-52) | HLT FR-001, FR-009; ALR FR-005, FR-021; CLI FR-002, FR-008 | — | — |
-| STAFF | — (seed data — DM-10) | CLI FR-001, FR-024, FR-034, FR-038, FR-040, FR-043 | — | — |
+| STAFF | — (seed data — DM-10) | CLI FR-001, FR-024, FR-034, FR-038, FR-040, FR-043, FR-045 | — | — |
 | STAFF_SHIFT | — (seed data — D-131, CLI §10 Q30) | CLI FR-029, FR-030, FR-033, FR-034, FR-035, FR-038, FR-040, FR-043, FR-044 | — | — |
 | STAFF_PRESENCE | CLI FR-041, FR-044 | CLI FR-038, FR-040, FR-043, FR-044 | CLI FR-041 | — |
-| CASE_ASSIGNMENT | ALR FR-021 (through CLI FR-038); CLI FR-029, FR-030, FR-033, FR-040, FR-041 | CLI FR-038, FR-040, FR-042 | CLI FR-039 | — |
-| RESPONSE_RULE | — (configuration — D-130, CLI §10 Q29) | CLI FR-031, FR-032, FR-035, FR-037, FR-040 | — | — |
-| PATIENT_ASSIGNMENT | — (seed data — DM-10, D-68) | ALR FR-009; CLI FR-019 | — | — |
+| CASE_ASSIGNMENT | ALR FR-021 (through CLI FR-038); CLI FR-029, FR-030, FR-033, FR-040, FR-041, FR-045 | CLI FR-038, FR-040, FR-042, FR-045 | CLI FR-039 | — |
+| RESPONSE_RULE | — (configuration — D-130, CLI §10 Q29) | CLI FR-031, FR-032, FR-035, FR-037, FR-038, FR-040, FR-043 | — | — |
+| PATIENT_ASSIGNMENT | — (seed data — DM-10, D-68) | ALR FR-009; CLI FR-019, FR-040, FR-045 | — | — |
 | DIARY_ENTRY | TML FR-008, FR-009, FR-010 | TML FR-003, FR-004; BOT FR-012 | — | — |
 | DIARY_IMAGE | TML FR-009 | TML FR-003 | — | — |
 | FAMILY_MESSAGE | TML FR-011 | TML FR-003, FR-004, FR-011; BOT FR-012 | — | — |
@@ -478,8 +485,8 @@ erDiagram
 | R41 | STAFF — CARE_CASE | `\|o..o{` | Each STAFF takes zero or many CARE_CASEs | Each CARE_CASE is taken by zero or one STAFF | staff side: nobody has taken the case yet | ALR §6 Case `claimed_by` (CLI BR-014, D-125 proposed) |
 | R42 | STAFF — STAFF_SHIFT | `\|\|..o{` | Each STAFF works zero or many STAFF_SHIFTs | Each STAFF_SHIFT belongs to exactly one STAFF | shift side: a doctor (doctors keep `on_duty`, D-97) | CLI §6 Staff Shift (D-131, proposed) |
 | R43 | CARE_CASE — CASE_ASSIGNMENT | `\|\|..\|{` | Each CARE_CASE is assigned in one or many CASE_ASSIGNMENTs | Each CASE_ASSIGNMENT belongs to exactly one CARE_CASE | none: ALR FR-021 writes the first row with the case (reason New case, no nurse when none is present — CLI FR-038); a seed case handled before D-139 has its "Taken" row | CLI §6 Case Assignment (D-139, proposed) |
-| R44 | STAFF — CASE_ASSIGNMENT | `\|o..o{` | Each STAFF holds zero or many CASE_ASSIGNMENTs | Each CASE_ASSIGNMENT names zero or one STAFF | staff side: no nurse was present (reason New case, Shift end or Absent — BR-023, BR-025, BR-027) | CLI §6 Case Assignment `staff_id` |
-| R45 | STAFF — CASE_ASSIGNMENT | `\|o..o{` | Each STAFF gives zero or many CASE_ASSIGNMENTs | Each CASE_ASSIGNMENT is given by zero or one STAFF | staff side: the system assigned it; only the head nurse gives one (reason Head nurse — BR-015) | CLI §6 Case Assignment `assigned_by` |
+| R44 | STAFF — CASE_ASSIGNMENT | `\|o..o{` | Each STAFF holds zero or many CASE_ASSIGNMENTs | Each CASE_ASSIGNMENT names zero or one STAFF | staff side: no nurse was present (reason New case, Shift end or Absent — BR-023, BR-025, BR-027), or every doctor may take it over (All doctors — BR-024, D-141 proposed); the staff named is a nurse, or a doctor for the reasons Doctor on duty and Responsible doctor (D-141, proposed) | CLI §6 Case Assignment `staff_id` |
+| R45 | STAFF — CASE_ASSIGNMENT | `\|o..o{` | Each STAFF gives zero or many CASE_ASSIGNMENTs | Each CASE_ASSIGNMENT is given by zero or one STAFF | staff side: the system assigned it; only the head nurse gives one (reason Head nurse — BR-015), or a doctor passes an Urgent case on (Responsible doctor, All doctors — FR-045, D-141 proposed) | CLI §6 Case Assignment `assigned_by` |
 | R46 | STAFF — STAFF_PRESENCE | `\|\|..o{` | Each STAFF logs presence in zero or many STAFF_PRESENCEs | Each STAFF_PRESENCE belongs to exactly one STAFF | presence side: a nurse who has never started a shift, or a doctor | CLI §6 Staff Presence (D-139; On: D-140, proposed) |
 
 No many-to-many relationship is left: the only one, mother ↔ responsible doctor over time, is resolved by PATIENT_ASSIGNMENT (R13, R14).
@@ -817,11 +824,11 @@ Owner: CLI. Separate from USER_ACCOUNT (DM-02 resolved).
 | `availability` | `availability` | ENUM (Available / Away) | TEXT | Doctors only | | CLI §6 Staff; D-97 (proposed) |
 | `on_duty` | `on_duty` | BOOLEAN | INTEGER | Yes — doctor: the doctor on duty (D-97); nurse: always false, her shifts are in STAFF_SHIFT (D-131, proposed) | | CLI §6 Staff; D-97, D-125 (proposed) |
 | `is_head_nurse` | `is_head_nurse` | BOOLEAN | INTEGER | Yes, default false; true only for a nurse | | CLI §6 Staff; BR-015, D-125 (proposed) |
-| `max_open_cases` | `max_open_cases` | INT | INTEGER | Nurses only (team draft 8); empty for a doctor | | CLI §6 Staff; BR-026, D-139 (proposed) |
+| `max_load` | `max_load` | INT | INTEGER | Nurses only (team draft 16 points); empty for a doctor | | CLI §6 Staff; BR-026, D-139; renamed from `max_open_cases` and counted in points by D-141 (proposed) |
 
 Natural key: `login_account`.
 
-`availability` and `on_duty` are read by CLI BR-010 (who sees which cases) and BR-011 (who receives an escalated case). `availability` is "Required; Doctors only; default Available", so the schema holds it for a doctor and leaves it empty for a nurse: `CHECK ((role = 'Doctor') = (availability IS NOT NULL))` (DM-40). Since D-125 (proposed) `on_duty` is required for every staff member: for a nurse it says she is on today's shift, the only time she may take and handle a case (CLI BR-014). `is_head_nurse` marks the head nurse who assigns cases (CLI BR-015): `CHECK (is_head_nurse = 0 OR role = 'Nurse')`. `max_open_cases` caps the automatic assignment of CLI BR-023 (BR-026, D-139 proposed): required for a nurse and empty for a doctor, `CHECK ((role = 'Nurse') = (max_open_cases IS NOT NULL))`, 1 – 99. Seed data in the MVP — no screen; later read from the hospital roster (CLI §10 Q22).
+`availability` and `on_duty` are read by CLI BR-010 (who sees which cases) and BR-011 (who receives an escalated case). `availability` is "Required; Doctors only; default Available", so the schema holds it for a doctor and leaves it empty for a nurse: `CHECK ((role = 'Doctor') = (availability IS NOT NULL))` (DM-40). Since D-125 (proposed) `on_duty` is required for every staff member: for a nurse it says she is on today's shift, the only time she may take and handle a case (CLI BR-014). `is_head_nurse` marks the head nurse who assigns cases (CLI BR-015): `CHECK (is_head_nurse = 0 OR role = 'Nurse')`. `max_load` caps the automatic assignment of CLI BR-023 (BR-026, D-139 proposed): the most points of open cases — the sum of RESPONSE_RULE.`load_weight` of their levels (D-141, proposed) — she is given; required for a nurse and empty for a doctor, `CHECK ((role = 'Nurse') = (max_load IS NOT NULL))`, 1 – 99. Seed data in the MVP — no screen; later read from the hospital roster (CLI §10 Q22).
 
 ### STAFF_SHIFT
 
@@ -834,7 +841,7 @@ Owner: CLI (D-131, proposed). Seed data standing in for the hospital roster (CLI
 | `weekdays` | `weekdays` | VARCHAR(7) — ISO weekday digits | VARCHAR(7) | Yes |  | CLI §6 Staff Shift |
 | `start_time` | `start_time` | TIME (HH:MM) | TEXT | Yes |  | CLI §6 Staff Shift |
 | `end_time` | `end_time` | TIME (HH:MM) | TEXT | Yes |  | CLI §6 Staff Shift (before `start_time` = past midnight) |
-| `checkin_grace_min` | `checkin_grace_min` | INT | INTEGER | Yes |  | CLI §6 Staff Shift; BR-027 (team draft 15, Pending SME — §10 Q36; D-140, proposed) |
+| `checkin_grace_min` | `checkin_grace_min` | INT | INTEGER | Yes |  | CLI §6 Staff Shift; BR-027 (team draft 10 since D-141, was 15; Pending SME — §10 Q36; D-140, proposed) |
 
 Natural key: none needed — a nurse may have several shifts. `checkin_grace_min` is configuration, like RESPONSE_RULE: 1 – 1440 minutes, read by the code, never written in it.
 
@@ -850,30 +857,32 @@ Owner: CLI (D-139, proposed). Written by CLI FR-041: "Away" opens a row with `un
 | `since` | `since` | DATETIME | TEXT | Yes |  | CLI §6 Staff Presence |
 | `until` | `until` | DATETIME | TEXT | No — Away: empty until she is back; Off: required, the end of her time on shift; On: the end of her time on shift, or when she ended it |  | CLI §6 Staff Presence |
 
+*(D-141, proposed:)* the On row is written by the system at her first clinical-web request or action of her time on shift (CLI FR-044), no longer by a click.
+
 Natural key: none needed — a nurse may step out several times and starts each time on shift. `ck_presence_off_until`: an Off row has `until`; `ck_presence_order`: `until` after `since`.
 
 ### CASE_ASSIGNMENT
 
-Owner: CLI (D-139, proposed). One row each time a case is given to a nurse, or to nobody when no nurse is present: by the system when the case is created (reason New case — ALR FR-021 through CLI FR-038), when nobody acknowledged it in time (Late — FR-040), when its nurse had not started her shift past the grace (Absent — FR-040, BR-027, D-140 proposed), when its nurse handed it back (Handed back — FR-033) or ended her shift (Shift end — FR-041, with her handover note); by the head nurse (Head nurse — FR-030, `assigned_by`); or by a nurse who took a case nobody held (Taken — FR-029). The latest row of an open case names the same nurse and time as CARE_CASE.`claimed_by` / `claimed_at` (derived copy N8, §7); the history of a case is its rows by `assigned_at` (FR-042).
+Owner: CLI (D-139, proposed). One row each time a case is given to a nurse, or to nobody when no nurse is present: by the system when the case is created (reason New case — ALR FR-021 through CLI FR-038), when nobody acknowledged it in time (Late — FR-040), when its nurse had not started her shift past the grace (Absent — FR-040, BR-027, D-140 proposed), when its nurse handed it back (Handed back — FR-033) or ended her shift (Shift end — FR-041, with her handover note); by the head nurse (Head nurse — FR-030, `assigned_by`); or by a nurse who took a case nobody held (Taken — FR-029). *(D-141, proposed:)* also by the system when no head nurse is present or her window passed (Reassigned — FR-040), and, for an Urgent case with no nurse present, to the doctor on duty (Doctor on duty — FR-038), then the responsible doctor (Responsible doctor) or every doctor (All doctors, no staff) when he did not take it over in time or passed it on (FR-040, FR-045). The latest row of an open case names the same nurse and time as CARE_CASE.`claimed_by` / `claimed_at` (derived copy N8, §7); the history of a case is its rows by `assigned_at` (FR-042).
 
 | Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
 |---|---|---|---|---|---|---|
 | `assignment_id` | `assignment_id` | UUID | TEXT | Yes | PK | CLI §6 Case Assignment |
 | `case_id` | `case_id` | UUID | TEXT | Yes | FK → CARE_CASE | CLI §6 Case Assignment |
-| `staff_id` | `staff_id` | UUID | TEXT | No — empty: no nurse was present (New case, Shift end, Absent) | FK → STAFF | CLI §6 Case Assignment; BR-023 |
+| `staff_id` | `staff_id` | UUID | TEXT | No — empty: no nurse was present (New case, Shift end, Absent) or every doctor (All doctors — D-141) | FK → STAFF | CLI §6 Case Assignment; BR-023; a doctor for Doctor on duty and Responsible doctor (D-141, proposed) |
 | `assigned_at` | `assigned_at` | DATETIME | TEXT | Yes |  | CLI §6 Case Assignment |
-| `reason` | `reason` | ENUM (New case / Late / Handed back / Shift end / Head nurse / Taken / Absent) | TEXT | Yes |  | CLI §6 Case Assignment; BR-023 – BR-025; Absent: BR-027 (D-140, proposed) |
-| `assigned_by` | `assigned_by` | UUID | TEXT | Only for reason Head nurse | FK → STAFF | CLI §6 Case Assignment; BR-015 |
+| `reason` | `reason` | ENUM (New case / Late / Handed back / Shift end / Head nurse / Taken / Absent / Reassigned / Doctor on duty / Responsible doctor / All doctors) | TEXT | Yes |  | CLI §6 Case Assignment; BR-023 – BR-025; Absent: BR-027 (D-140, proposed); the last four: BR-023, BR-024, FR-045 (D-141, proposed) |
+| `assigned_by` | `assigned_by` | UUID | TEXT | Required for reason Head nurse; for Responsible doctor and All doctors, the doctor who passed it on (empty when the system moved it); empty otherwise | FK → STAFF | CLI §6 Case Assignment; BR-015; FR-045 (D-141, proposed) |
 | `acknowledged_at` | `acknowledged_at` | DATETIME | TEXT | No — empty until she acknowledges or acts |  | CLI §6 Case Assignment; BR-024, FR-039 |
 | `handover_status` | `handover_status` | VARCHAR(500) | VARCHAR(500) | No — the three notes together, reason Shift end only |  | CLI §6 Case Assignment; BR-025 |
 | `handover_done` | `handover_done` | VARCHAR(500) | VARCHAR(500) | No — as `handover_status` |  | CLI §6 Case Assignment; BR-025 |
 | `handover_next` | `handover_next` | VARCHAR(500) | VARCHAR(500) | No — as `handover_status` |  | CLI §6 Case Assignment; BR-025 |
 
-Natural key: none needed — a case may be given to the same nurse more than once. `ck_assignment_by`: `assigned_by` ⇔ reason Head nurse; `ck_assignment_ack`: only a named nurse acknowledges, not before the assignment; `ck_assignment_nobody`: no nurse only for New case, Shift end and Absent; `ck_assignment_handover`: the three notes together, at a shift end only.
+Natural key: none needed — a case may be given to the same nurse more than once. `ck_assignment_by`: reason Head nurse ⇒ `assigned_by`, and `assigned_by` only for Head nurse, Responsible doctor and All doctors (D-141); `ck_assignment_ack`: only a named staff member acknowledges, not before the assignment; `ck_assignment_nobody`: nobody named only for New case, Shift end, Absent and All doctors (D-141); the staff named is a doctor exactly for Doctor on duty and Responsible doctor (checked by the seed generator and the app, since a CHECK cannot read STAFF); `ck_assignment_handover`: the three notes together, at a shift end only.
 
 ### RESPONSE_RULE
 
-Owner: CLI (D-130, proposed). Configuration, like THRESHOLD_RULE: the time limits of the three case levels of CLI BR-016 are read only from here, never written in the code (BR-017); every row is Pending SME (CLI §10 Q29). `doctor_after_min` is for Urgent only (`ck_rule_doctor_urgent`, BR-020).
+Owner: CLI (D-130, proposed). Configuration, like THRESHOLD_RULE: the time limits of the three case levels of CLI BR-016 are read only from here, never written in the code (BR-017); every row is Pending SME (CLI §10 Q29). `doctor_after_min` is for Urgent only (`ck_rule_doctor_urgent`, BR-020). *(D-141, proposed:)* team draft Urgent 5 / 15 (doctor 15), High 10 / 30, Routine 10 / 30; `act_within_min` counts until the case is handled (guidance, escalation, closing), and `load_weight` gives the points of BR-026.
 
 | Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
 |---|---|---|---|---|---|---|
@@ -882,6 +891,7 @@ Owner: CLI (D-130, proposed). Configuration, like THRESHOLD_RULE: the time limit
 | `act_within_min` | `act_within_min` | INT | INTEGER | Yes |  | CLI §6 Response Rule; BR-017 |
 | `doctor_after_min` | `doctor_after_min` | INT | INTEGER | No — Urgent only |  | CLI §6 Response Rule; BR-020 |
 | `interrupts` | `interrupts` | BOOLEAN | INTEGER | Yes |  | CLI §6 Response Rule; BR-021 |
+| `load_weight` | `load_weight` | INT | INTEGER | Yes — 1 – 99 (team draft Urgent 3, High 2, Routine 1) |  | CLI §6 Response Rule; BR-026 (D-141, proposed) |
 | `source` | `source` | VARCHAR(100) | VARCHAR(100) | Yes |  | CLI §6 Response Rule |
 | `confirmation_status` | `confirmation_status` | ENUM (Confirmed / Pending SME) | TEXT | Yes |  | CLI §6 Response Rule |
 | `effective_from` | `effective_from` | DATE | TEXT | Yes |  | CLI §6 Response Rule |
@@ -1255,7 +1265,7 @@ erDiagram
         enum availability
         boolean on_duty
         boolean is_head_nurse
-        int max_open_cases
+        int max_load
     }
     STAFF_SHIFT {
         uuid shift_id PK
@@ -1290,6 +1300,7 @@ erDiagram
         int act_within_min
         int doctor_after_min
         boolean interrupts
+        int load_weight
         string source
         enum confirmation_status
         date effective_from
@@ -1395,9 +1406,10 @@ First normal form elsewhere: the multi-valued `symptoms[]` is the child table RE
 | CLI BR-017 / D-130 (proposed) — time limits by level, never in the code | RESPONSE_RULE; `ck_rule_doctor_urgent` | CLI FR-032, FR-035, FR-037 (read from the table) | every row Pending SME; take ≤ act ≤ … |
 | CLI BR-019 / D-131 (proposed) — a nurse is on shift by her STAFF_SHIFT rows | `ck_staff_nurse_shift`; `ck_shift_not_empty` | CLI FR-034 | shifts are nurses' only; a head nurse is on shift at NOW; someone is on shift at night |
 | CLI BR-023, BR-026 / D-139 (proposed) — a new case is given to one nurse present; cap of open cases | `ck_staff_nurse_cap`; `ck_assignment_nobody`; `ix_assignment_case` | ALR FR-021 through CLI FR-038 (same transaction) | the cap is set for nurses only; an automatic row names a nurse present at that time, or nobody when none is |
+| CLI BR-023, BR-024, BR-026, FR-045 / D-141 (proposed) — a nurse on the roster when nobody is present; an Urgent case to the doctor on duty, then the responsible doctor or every doctor; load in points (`load_weight`, `max_load`); handled ≠ acknowledged; the clock starts again after a move by the head nurse or the system | `ck_rule_weight`; `ck_staff_nurse_cap` (`max_load`); reasons in `ck_assignment_reason`, All doctors in `ck_assignment_nobody`, `ck_assignment_by` | CLI FR-038, FR-040 (worked out on read, written once), FR-045 | a doctor is named only for Doctor on duty and Responsible doctor; every rule has a weight |
 | CLI BR-024 / D-139 (proposed) — the holder is the latest assignment; a move when nobody acknowledges in time | CASE_ASSIGNMENT; `ck_assignment_ack`; `ck_assignment_by` | CLI FR-039, FR-040 (worked out on read, written once) | the latest row of each case = CARE_CASE `claimed_by` / `claimed_at`; the nurse who viewed a case acknowledged it at that time; Head nurse rows given by the head nurse |
 | CLI BR-025 / D-139, amended by D-140 (proposed) — present = on shift, started (On), not Away, not Off; handover at End shift | `ck_presence_off_until`, `ck_presence_order`; `ck_assignment_handover` | CLI FR-041, FR-044 | presence rows are nurses' only; an On row starts while she is on shift, lasts within her time on shift and does not overlap another; Away and Off only after an On row, and End shift ends it; handover notes only on Shift end rows, the three together |
-| CLI BR-027 / D-140 (proposed) — not started `checkin_grace_min` after the shift begins → absent; her open cases move (reason Absent) | `checkin_grace_min` BETWEEN 1 AND 1440; reason Absent in `ck_assignment_nobody` | CLI FR-040 (worked out on read, written once) | every shift has a grace; at NOW no nurse on shift who has not started it holds an open case |
+| CLI BR-027 / D-140 (proposed; grace 10 and start recorded at her first request — D-141) — not started `checkin_grace_min` after the shift begins → absent; her open cases move (reason Absent) | `checkin_grace_min` BETWEEN 1 AND 1440; reason Absent in `ck_assignment_nobody` | CLI FR-040 (worked out on read, written once) | every shift has a grace; at NOW no nurse on shift who has not started it holds an open case |
 
 ## 9. Physical model and schema
 

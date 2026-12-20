@@ -80,7 +80,7 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 
 ### Proposed page without a Screen ID (D-140)
 
-The roster page `/staff/{id}/roster` ("Roster" / "Lịch trực", `specs/spec-CLI.md` FR-043, US-6) is built as a proposal of D-140 (20/12/2026): every staff member, read only — the week grid of the nurses' shifts (STAFF_SHIFT) and "Working now" (each nurse on shift with her state and open cases, the doctor on duty); no mother's data. It has no mockup and no Screen ID yet: `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, for the screens owner (Chi) to decide. The "Start shift" button and its notice belong to the shared clinical header, not to a screen of their own (FR-044).
+The roster page `/staff/{id}/roster` ("Roster" / "Lịch trực", `specs/spec-CLI.md` FR-043, US-6) is built as a proposal of D-140 (20/12/2026): every staff member, read only — the week grid of the nurses' shifts (STAFF_SHIFT) and "Working now" (each nurse on shift with her state and open cases, the doctor on duty); no mother's data. It has no mockup and no Screen ID yet: `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, for the screens owner (Chi) to decide. The "Start shift" button and its notice belong to the shared clinical header, not to a screen of their own (FR-044). *(D-141, proposed:)* the "Start shift" button and its notice are removed: the start of shift is recorded at the nurse's first request; the roster page shows the load in points and how late a nurse started; the doctor's case page (S-064D) gains "Pass to another doctor" (FR-045) — for Chi to add to the S-064D Screen Spec.
 
 ### DBIZ2 IDs `S-025`–`S-027`
 
