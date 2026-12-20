@@ -1,0 +1,35 @@
+{% import "_icons.html" as icon %}
+<nav class="schedule-switch" aria-label="Lịch hẹn">
+  <a href="{{ path }}" {% if not history %}aria-current="page"{% endif %}>Lịch hiện tại</a>
+  <a href="{{ path }}?tab=history" {% if history %}aria-current="page"{% endif %}>Lịch sử đặt</a>
+</nav>
+{% for row in rows %}
+<article class="card schedule-entry" {% if is_tci %}data-appointment-id="{{ row.appointment_id }}"{% endif %} id="appointment-{{ row.appointment_id }}">
+  <header>{{ icon.cal() }}<strong>{{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}</strong>
+  </header>
+  <div class="schedule-status">
+  {% if not is_tci and not history and row.appointment_at[:10] == today %}<span class="tag">Hôm nay</span>{% endif %}
+  <span class="tag">{{ labels[row.status] }}</span>
+  </div>
+  {% if is_tci and row.reason %}<p><strong>{{ row.reason }}</strong></p>{% endif %}
+  <p>{{ row.doctor or "Chưa ghi nhận bác sĩ" }}</p>
+  <p>{{ row.specialty }} · {{ row.facility }}</p>
+  {% if not is_tci and row.status == "Completed" and row.result_day %}
+  <a class="lnk" href="/m/{{ user.user_id }}/timeline/day/{{ row.result_day }}">Xem kết quả ›</a>
+  {% elif history and row.status in ("Pending", "Confirmed") %}
+  <p>Đã qua giờ hẹn, chưa ghi nhận lần khám.</p>
+  {% elif is_tci and not history and not row.visit_id %}
+    {# QA BUG-17 (D-121 proposed): cancelling asks once more, with the date and time #}
+    <details data-cancel>
+      <summary class="btn so" style="min-height:44px">Hủy lịch</summary>
+      <p class="t-body" style="margin-top:8px">Mẹ chắc chắn muốn hủy lịch khám {{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}? Lịch đã hủy không khôi phục được; nếu chỉ muốn đổi giờ, mẹ đặt lịch mới trước rồi hủy lịch này.</p>
+      <form method="post" action="/tci/appointments/{{ row.appointment_id }}/cancel" style="margin-top:8px">
+        <input type="hidden" name="confirm" value="1">
+        <button class="btn full" style="min-height:44px">Xác nhận hủy lịch</button>
+      </form>
+    </details>
+  {% endif %}
+</article>
+{% else %}
+<div class="card schedule-empty"><span class="ic40">{{ icon.cal() }}</span><p>{% if is_tci %}Bạn chưa có lịch hẹn nào!{% else %}{{ _("No visits appointment context") if history else _("No upcoming appointment") }}{% endif %}</p></div>
+{% endfor %}

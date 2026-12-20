@@ -311,7 +311,7 @@ S-104 Onboarding guide (D-74) and the non-female notice state of S-001 (BR-007) 
 | S-001 entry | The "Mẹ & Bé 360" tile of the TCI home opens the sub-app; consent sheet with the box unticked (BR-004) | D-81 |
 | S-007 | Due date prefilled from the hospital record held by the TCI host (simulated); switching EDD/LMP clears the date; LMP has its own error; placeholders "VD: 158" | D-81, review |
 | S-007 weight *(D-123, proposed)* | The weight is refused outside the "Valid range" row of THRESHOLD_RULE (30–250 kg, ALR BR-004a, Pending SME); the height stays unchecked (§10 Q11) (QA report BUG-14) | D-123 |
-| S-008 | Next-appointment card from the TCI host (see `spec-APT.md`), "Bác sĩ vừa gửi n thông báo" card, 4 metric tiles opening S-023, no menu rows | D-81, review (Ánh) |
+| S-008 | Next-appointment card from the TCI host (see `spec-APT.md`), "Mẹ có n thông báo mới" card, 4 metric tiles opening S-023, no menu rows | D-81, review (Ánh) |
 | S-009 | Type filter and "Mark all as read" kept; an answer from clinical staff opens a detail screen (Màn 10): what was reported, the comment, the to-do lines and the follow-up visit, read from the staff's text | D-81 (U9) |
 | S-010 | 4 switches, "Appointment reminders" included | D-81 |
 | S-103 | Shows height and first antenatal check-up date; facility "Bệnh viện Thu Cúc" | review (Chi) |

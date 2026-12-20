@@ -32,27 +32,19 @@
 </a>
 
 <div class="home-sheet">
-{#- D-137 (proposed): an open report outside the threshold stays pinned in red until the case is resolved (level 2);
-    a severe value or an alarm symptom shows the emergency block with the 115 call (level 3) -#}
-{% if open_alert %}
+{% set flagged = open_alert and open_alert.level == 2 %}
+{% if open_alert and open_alert.level == 3 %}
 {% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
-{% if open_alert.level == 3 %}{{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true) }}
+{{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true) }}
 <a class="lnk" href="{{ open_alert.href }}" style="align-self:center">{{ _("View status") }} ›</a>
-{% else %}
-<a class="card alert-pin" href="{{ open_alert.href }}" data-open-alert="2">
-  <div class="sec"><span class="tag al">{{ icon.warn(14, "currentColor") }}{{ _("Sent to clinical staff") }}</span>{{ bits.case_status_tag(open_alert.status) }}</div>
-  <p class="t-body b">{{ what }}</p>
-  <p class="t-cap">{{ _("Outside the threshold. You will get a notification when a nurse responds.") }}</p>
-  <span class="lnk b">{{ _("View status") }} ›</span>
-</a>
-{% endif %}
 {% endif %}
 {% include "_requested_visit.html" %}
-{% if latest_notice %}
-<a href="/m/{{ user.user_id }}/notices{% if unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="card feature-tile">
-  <div class="ic40">{{ icon.bell() }}</div>
-  <div style="flex:1;min-width:0"><p class="t-body b">{% if latest_notice[1] == unread_count %}{{ _("Your doctor sent {n} notice", n=unread_count) }}{% else %}{{ _("You have {n} new notices", n=unread_count) }}{% endif %}</p>
-    {% if latest_notice[0].subtitle %}<p class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</p>{% endif %}</div>
+{% if latest_notice or flagged %}
+<a href="/m/{{ user.user_id }}/notices{% if not flagged and unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="card feature-tile">
+  <div class="ic40 notice-bell">{{ icon.bell() }}{% if flagged %}<span class="notice-bang" aria-hidden="true">!</span>{% endif %}</div>
+  <div style="flex:1;min-width:0"><p class="t-body b">{% if not latest_notice %}{{ _("Notifications") }}{% else %}{{ _("You have {n} new notices", n=unread_count) }}{% endif %}</p>
+    {% if flagged %}<p class="t-cap" data-flagged-report>{{ _("Report") }} {{ open_alert.label | default("Above threshold") | t | lower }} · {{ open_alert.status | t }}</p>
+    {% elif latest_notice[0].subtitle %}<p class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</p>{% endif %}</div>
   {{ icon.chev() }}
 </a>
 {% endif %}
@@ -66,9 +58,17 @@
 {% set routine = routine_visit if days_left >= 0 else none %}
 <section class="card home-visit"{% if not appointment %} data-empty-appointment{% endif %}>
   {% if appointment %}
-  <a href="/m/{{ user.user_id }}/appointments" class="sec lnk" data-appointment>
-    <div><p class="t-cap">{{ _("Next appointment") }}</p><p class="t-body b">{{ _(appointment.long_day) }}, {{ appointment.at }}</p></div>
-    <span class="tag ok">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
+  {% set day, separator, hour = appointment.at.partition(" · ") %}
+  <a href="/m/{{ user.user_id }}/appointments" class="next-visit" data-appointment
+     aria-label="{{ _('Next appointment') }}, {{ _(appointment.long_day) }}, {{ appointment.at }}, {{ _('Today') if appointment.days == 0 else _('{n} days left', n=appointment.days) }}">
+    <span class="next-heading">{{ _("Next appointment") }}
+      <span class="next-count">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
+    </span>
+    <span class="next-details">
+      <span>{{ icon.cal() }}{{ _(appointment.long_day) }}, {{ day }}</span>
+      {% if hour %}<span>{{ icon.clock(18) }}{{ hour }}</span>{% endif %}
+      {{ icon.chev() }}
+    </span>
   </a>
   {% else %}
   <div class="visit-status">
@@ -92,10 +92,6 @@
   {% endif %}
 </section>
 
-<div class="report-hint" data-report-hint="{{ user.user_id }}" hidden>
-  <p id="report-hint-text" class="t-body">{{ _("You can submit a metric or report a symptom here.") }}</p>
-  <button type="button" class="report-hint-dismiss" aria-describedby="report-hint-text">{{ _("Got it") }}</button>
-</div>
 <a href="/m/{{ user.user_id }}/report?metric={{ (flags[0] if flags else 'Symptom') | urlencode }}" class="card feature-tile" data-report-cta>
   <div class="ic40" aria-hidden="true">{{ icon.pulse(22) }}</div>
   <div style="flex:1;min-width:0">
@@ -104,32 +100,6 @@
   </div>
   {{ icon.chev() }}
 </a>
-<script>
-  (() => {
-    const hint = document.querySelector("[data-report-hint]");
-    const report = document.querySelector("[data-report-cta]");
-    const storageKey = "mb360.reportHintDismissed:" + hint.dataset.reportHint;
-
-    try {
-      if (localStorage.getItem(storageKey) === "1") return;
-    } catch {
-      // The hint is still usable when the WebView blocks storage.
-    }
-
-    hint.hidden = false;
-    report.setAttribute("aria-describedby", "report-hint-text");
-    hint.querySelector("button").addEventListener("click", () => {
-      try {
-        localStorage.setItem(storageKey, "1");
-      } catch {
-        // Dismiss the visible hint even if storage is unavailable.
-      }
-      hint.hidden = true;
-      report.removeAttribute("aria-describedby");
-      report.focus();
-    });
-  })();
-</script>
 
 <div class="sec">
   <a href="/m/{{ user.user_id }}/health" class="t-title" style="color:#212121" data-health-link>{{ _("My metrics") }} ›</a>

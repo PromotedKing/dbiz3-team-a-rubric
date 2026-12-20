@@ -181,3 +181,7 @@ Proposed FR-015 adds Appointment notices for confirmed bookings and cancellation
 ### Filter background — 18/11/2026
 
 Show the All/Unread tabs and filter toolbar directly on the page background for every mother account.
+
+## Open report (S-008, BR-018)
+
+Pin the active level 2 report above My reports with its measurement, status and link to S-026. This is separate from unread notices and persists across filters and mark-all-read until resolved.
