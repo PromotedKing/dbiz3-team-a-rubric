@@ -12,7 +12,7 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261220host2">
+  <link rel="stylesheet" href="/static/tci.css?v=20261220schedule">
   <script src="/static/app.js?v=20261219" defer></script>
   <title>{{ _("TCI app (simulated host)") }}</title>
 </head>
@@ -20,7 +20,7 @@
 {% include "_showcase.html" %}
 <div class="scr w">
   <div class="bhdr" style="border-bottom:0;padding-top:16px">
-    {% if tci_tab == "home" %}<div class="tci-photo host-logo" aria-hidden="true"></div>
+    {% if tci_tab == "home" or request.url.path.startswith("/tci/booking") %}<div class="tci-photo host-logo" aria-hidden="true"></div>
     {% else %}<div class="logo tci">TCI</div>{% endif %}
     <div class="brand"><p class="n">{{ _("Thu Cuc Health System – TCI") }}</p><p class="tg">{{ _("Lifelong health care for you!") }}</p></div>
   </div>

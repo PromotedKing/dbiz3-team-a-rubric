@@ -3,7 +3,22 @@
 {% import "_icons.html" as icon %}
 {% set page_title = "Notifications" %}
 {% set active_tab = "doctor" %}
+{% import "_bits.html" as bits %}
 {% block content %}
+{% if open_alert and open_alert.level == 2 %}
+{% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
+<a class="card report-pin" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" data-report-pin>
+  <div class="sec">
+    <span class="pin-sent">{{ icon.warn(18, "currentColor") }}{{ _("Sent to clinical staff") }}</span>
+    {{ bits.case_status_tag(open_alert.status) }}
+  </div>
+  <div class="pin-reading">
+    <p class="t-title">{{ what }}</p>
+    <p class="t-cap">{{ _("Outside the threshold. You will get a notification when a nurse responds.") }}</p>
+  </div>
+  <span class="pin-link">{{ _("View status") }} {{ icon.chev() }}</span>
+</a>
+{% endif %}
 <a href="/m/{{ user.user_id }}/my-reports" class="card feature-tile">
   <div class="ic40">{{ icon.clock() }}</div>
   <div style="flex:1"><p class="t-body b">{{ _("My reports") }}</p><p class="t-cap">{{ _("See the status of each report") }}</p></div>

@@ -67,18 +67,25 @@ def test_level_1_fever_is_an_amber_hint_not_a_report(client, db, user_id):
     assert _count(db, "METRIC_REPORT", u) == reports                  # HLT BR-003: no report
 
 
-def test_level_2_is_pinned_on_home_until_resolved(client, db, user_id):
+def test_level_2_bell_and_notice_pin_until_resolved(client, db, user_id):
     u = user_id("tci-000123")
     client.post(f"/m/{u}/report", data=bp_form(150, 95, ["No symptoms"]))
     rep = latest_report(db, u)
     alert = my_reports.open_alert(db, u)
     assert alert["report_id"] == rep["report_id"] and alert["level"] == 2
     home = client.get(f"/m/{u}/home").text
-    assert 'data-open-alert="2"' in home and f'/reports/{rep["report_id"]}' in home
+    assert "data-flagged-report" in home and "notice-bang" in home
+    assert f'href="/m/{u}/notices"' in home and "data-report-pin" not in home
+    client.post(f"/m/{u}/notices/read-all")
+    assert "notice-bang" in client.get(f"/m/{u}/home").text
+    page = client.get(f"/m/{u}/notices").text
+    assert page.index("data-report-pin") < page.index("/my-reports")
+    assert f'/reports/{rep["report_id"]}' in page and "150/95" in page
     db.execute("""UPDATE CARE_CASE SET status = 'Resolved', closed_at = '2026-09-27 10:30',
                   closed_by = (SELECT staff_id FROM STAFF LIMIT 1) WHERE user_id = ?""", (u,))
     assert my_reports.open_alert(db, u) is None
-    assert "data-open-alert" not in client.get(f"/m/{u}/home").text
+    assert "notice-bang" not in client.get(f"/m/{u}/home").text
+    assert "data-report-pin" not in client.get(f"/m/{u}/notices").text
 
 
 def test_level_3_fills_the_screen_with_the_115_call_first(client, db, user_id):
