@@ -38,9 +38,10 @@ def _error(status: int, message: str):
 # ---------------------------------------------------------------- who is present (BR-025, research R2)
 
 def presence(conn: sqlite3.Connection, staff_id: str, when) -> sqlite3.Row | None:
-    """Her STAFF_PRESENCE row covering `when` (Away or Off), None when there is none."""
+    """Her STAFF_PRESENCE row covering `when` (Away or Off), None when there is none. An On row (D-140, proposed: she
+    started her shift) is not read here: who counts as present changes with the code of D-140, not with its data."""
     at = _text(when)
-    return conn.execute("""SELECT * FROM STAFF_PRESENCE WHERE staff_id = ? AND since <= ? AND (until IS NULL OR until > ?)
+    return conn.execute("""SELECT * FROM STAFF_PRESENCE WHERE staff_id = ? AND status IN ('Away', 'Off') AND since <= ? AND (until IS NULL OR until > ?)
                            ORDER BY since DESC LIMIT 1""", (staff_id, at, at)).fetchone()
 
 

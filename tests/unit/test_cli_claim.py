@@ -20,7 +20,8 @@ def staff(db, staff_id, name):
 
 def day_shift(db, nurse):
     """Put a nurse on the day shift too (07:00 – 19:00, every day)."""
-    db.execute("INSERT INTO STAFF_SHIFT VALUES (?, ?, '1234567', '07:00', '19:00')", (str(uuid.uuid4()), nurse))
+    db.execute("INSERT INTO STAFF_SHIFT SELECT ?, ?, '1234567', '07:00', '19:00', MIN(checkin_grace_min) FROM STAFF_SHIFT",
+               (str(uuid.uuid4()), nurse))
     db.commit()
 
 

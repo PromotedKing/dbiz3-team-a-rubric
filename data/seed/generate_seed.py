@@ -101,13 +101,17 @@ STAFF_ROLE = {r['staff_id']: r['role'] for r in T['STAFF']}
 # ---- STAFF_SHIFT (D-131, proposed — CLI BR-019): seed data standing in for Thu Cuc's roster (CLI §10 Q22, Q30).
 # Day 07:00 – 19:00 (S01, the head nurse S05, S06), night 19:00 – 07:00 (S03, no head nurse: BR-018 falls back to the
 # doctor on duty). NOW = Sunday 10:00, so the day nurses are on shift and S03 is not.
+# D-140 (proposed — CLI BR-027): checkin_grace_min, the minutes after the start of a shift before a nurse who has not
+# started it is absent — team draft 15 in every row, Pending SME (CLI §10 Q36).
+CHECKIN_GRACE_MIN = 15
 for k, staff, kind, note, days, start, end in [
     ('SH01', 'S01', 'ordinary', 'day shift, every day', '1234567', '07:00', '19:00'),
     ('SH02', 'S05', 'ordinary', 'the head nurse, day shift', '1234567', '07:00', '19:00'),
     ('SH03', 'S06', 'boundary', 'the 100-character boundary nurse, day shift', '1234567', '07:00', '19:00'),
     ('SH04', 'S03', 'exceptional', 'night shift: the end is before the start, so it runs past midnight', '1234567', '19:00', '07:00'),
 ]:
-    add('STAFF_SHIFT', kind, note, shift_id=uid('shift-' + k), staff_id=S[staff], weekdays=days, start_time=start, end_time=end)
+    add('STAFF_SHIFT', kind, note, shift_id=uid('shift-' + k), staff_id=S[staff], weekdays=days, start_time=start, end_time=end,
+        checkin_grace_min=CHECKIN_GRACE_MIN)
 
 
 def on_shift_at(staff_id, when):
@@ -134,26 +138,49 @@ assert any(on_shift_at(r['staff_id'], NOW) and r['is_head_nurse'] for r in T['ST
 assert any(on_shift_at(r['staff_id'], NOW.replace(hour=23)) for r in T['STAFF']), 'BR-019: some nurse is on shift at night'
 
 # ---- STAFF_PRESENCE (D-139, proposed — CLI BR-025): Away (back with "I'm back") and Off (she ended her shift).
+# D-140 (proposed — CLI BR-025 as amended, FR-044): On, she started her shift ("Start shift") — from then until the end of
+# her time on shift, or until she ended it. Away and Off happen only after she started. At NOW the three day nurses
+# started at 07:00, so the demo and the tests at NOW keep B and the head nurse present.
 # S06, the 100-character boundary nurse, is Away from the start of the day shift with no end, so the automatic
 # assignment never gives her a case (D-139: the demo keeps her out; she still shows in the staff lists).
 for k, staff, kind, note, status, since, until in [
     ('PR01', 'S01', 'ordinary', 'a 20-minute break, back with "I\'m back"', 'Away', '2026-09-26 15:00', '2026-09-26 15:20'),
     ('PR02', 'S03', 'exceptional', 'ends her night shift 10 minutes early with "End shift"; she holds no open case, so no handover note is asked', 'Off', '2026-09-27 06:50', '2026-09-27 07:00'),
     ('PR03', 'S06', 'empty', '`until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139)', 'Away', '2026-09-27 07:00', None),
+    ('PR04', 'S01', 'ordinary', 'D-140: she started her day shift on time, the day of her break (PR01)', 'On', '2026-09-26 07:00', '2026-09-26 19:00'),
+    ('PR05', 'S03', 'exceptional', 'D-140: she started her night shift 5 minutes late (within the grace); "End shift" at 06:50 (PR02) ended it', 'On', '2026-09-26 19:05', '2026-09-27 06:50'),
+    ('PR06', 'S01', 'ordinary', 'D-140: started the day shift at NOW\'s date, so she is present at NOW', 'On', '2026-09-27 07:00', '2026-09-27 19:00'),
+    ('PR07', 'S05', 'ordinary', 'D-140: the head nurse started the day shift', 'On', '2026-09-27 07:00', '2026-09-27 19:00'),
+    ('PR08', 'S06', 'boundary', 'D-140: started the day shift and stepped Away at the same minute (PR03): Away needs a started shift', 'On', '2026-09-27 07:00', '2026-09-27 19:00'),
 ]:
     add('STAFF_PRESENCE', kind, note, presence_id=uid('presence-' + k), staff_id=S[staff], status=status,
         since=dt(since), until=dt(until) if until else None)
 
 
+def covering(staff_id, when, statuses):
+    """Her STAFF_PRESENCE rows of these statuses that cover this time."""
+    return [r for r in T['STAFF_PRESENCE'] if r['staff_id'] == staff_id and r['status'] in statuses
+            and r['since'] <= when and (r['until'] is None or when < r['until'])]
+
+
 def present_at(staff_id, when):
-    """CLI BR-025: on shift (BR-019), not Away and not Off at this time."""
-    return on_shift_at(staff_id, when) and not any(
-        r['staff_id'] == staff_id and r['since'] <= when and (r['until'] is None or when < r['until'])
-        for r in T['STAFF_PRESENCE'])
+    """CLI BR-025 (D-139; amended by D-140, proposed): on shift (BR-019), started (an On row), not Away and not Off."""
+    return on_shift_at(staff_id, when) and bool(covering(staff_id, when, ('On',))) and not covering(staff_id, when, ('Away', 'Off'))
 
 
 for r in T['STAFF_PRESENCE']:
     assert STAFF_ROLE[r['staff_id']] == 'Nurse', 'CLI §6 Staff Presence: nurses only'
+    if r['status'] == 'On':   # D-140: started once her shift has begun; ends with her time on shift, or earlier with End shift
+        assert on_shift_at(r['staff_id'], r['since']), 'FR-044: Start shift only once her shift has begun'
+        assert r['until'] is not None and on_shift_at(r['staff_id'], r['until'] - timedelta(minutes=1)), 'BR-025: On lasts within her time on shift'
+        assert not any(o is not r and o['staff_id'] == r['staff_id'] and o['status'] == 'On' and o['since'] < r['until']
+                       and r['since'] < o['until'] for o in T['STAFF_PRESENCE']), 'FR-044: started once per time on shift'
+    else:                     # D-140: Away and End shift only after she started her shift
+        assert any(o['staff_id'] == r['staff_id'] and o['status'] == 'On' and o['since'] <= r['since'] <= o['until']
+                   for o in T['STAFF_PRESENCE']), 'BR-025: Away / Off only after Start shift'
+        if r['status'] == 'Off':
+            assert any(o['staff_id'] == r['staff_id'] and o['status'] == 'On' and o['until'] == r['since']
+                       for o in T['STAFF_PRESENCE']), 'BR-025: End shift also ends the start of shift'
 for r in T['STAFF']:
     assert (r['role'] == 'Nurse') == (r['max_open_cases'] is not None), 'CLI BR-026: the cap is for nurses only'
 assert not present_at(S['S06'], NOW), 'D-139: the boundary nurse is never assigned a case in the demo'
@@ -907,7 +934,7 @@ for a in T['CASE_ASSIGNMENT']:   # D-139 (proposed): CLI §6 Case Assignment, BR
     assert a['staff_id'] is None or STAFF_ROLE[a['staff_id']] == 'Nurse', 'a case is assigned to a nurse'
     assert (a['reason'] == 'Head nurse') == (a['assigned_by'] in HEAD), 'BR-015: only the head nurse gives a case'
     assert a['acknowledged_at'] is None or a['acknowledged_at'] >= a['assigned_at'], 'BR-024'
-    if a['reason'] in ('New case', 'Late', 'Handed back', 'Shift end'):   # the system's own choice: a nurse present (BR-025)
+    if a['reason'] in ('New case', 'Late', 'Handed back', 'Shift end', 'Absent'):   # the system's own choice: a nurse present (BR-025)
         here = [n for n in T['STAFF'] if n['role'] == 'Nurse' and present_at(n['staff_id'], a['assigned_at'])]
         if a['staff_id'] is None:
             assert not here, 'BR-023: nobody only when no nurse is present'
@@ -918,6 +945,8 @@ for a in T['CASE_ASSIGNMENT']:   # D-139 (proposed): CLI §6 Case Assignment, BR
 for n in T['STAFF']:   # BR-026: nobody holds more open cases than her cap at NOW
     held = [c for c in T['CARE_CASE'] if c['claimed_by'] == n['staff_id'] and c['status'] != 'Resolved']
     assert n['max_open_cases'] is None or len(held) <= n['max_open_cases'], 'BR-026'
+    if n['role'] == 'Nurse' and on_shift_at(n['staff_id'], NOW) and not covering(n['staff_id'], NOW, ('On', 'Off')):
+        assert not held, 'BR-027 (D-140): at NOW no nurse on shift who has not started it holds an open case'
 case_by_id = {c['case_id']: c for c in T['CARE_CASE']}
 for r in T['STAFF_RESPONSE']:
     assert r['template_id'] or r['custom_text'], 'ALR §6: template or text'
@@ -996,8 +1025,7 @@ NA = {
     'STAFF': {'empty': 'every column is required (CLI §6)'},
     'STAFF_SHIFT': {'ordinary': 'one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30)', 'empty': 'every column is required (CLI §6 Staff Shift)'},
     'RESPONSE_RULE': {'ordinary': 'one row per level (three levels)', 'boundary': 'configuration only; tests check the limits', 'exceptional': 'configuration only'},
-    'STAFF_PRESENCE': {'ordinary': 'three rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment); Away, I\'m back and End shift are tested in the CLI tests (FR-041)',
-                       'boundary': 'no length or number column; the time order is the CHECK ck_presence_order'},
+    'STAFF_PRESENCE': {'ordinary': 'eight rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment, and the starts of shift they need — D-140); Start shift, Away, I\'m back and End shift are tested in the CLI tests (FR-041, FR-044)'},
     'THRESHOLD_RULE': {'boundary': 'the configuration holds only the rows of ALR BR-004 and BR-004a; boundary values are exercised in HEALTH_METRIC_RECORD (140/90, 6.7)'},
 }
 # Explicit per-table exceptions for the reduced show dataset.
@@ -1134,6 +1162,7 @@ ENUM_NA.update({key: 'Reduced demo for the show; ' + reason for key, reason in S
 ENUM_NA[('RESPONSE_RULE', 'confirmation_status', 'Confirmed')] = 'D-130: no time limit is confirmed by the hospital yet (CLI §10 Q29)'
 ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Handed back')] = 'D-139 (proposed): no seed case was handed back; "Hand back" (CLI FR-033) is tested in the CLI tests'
 ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Shift end')] = 'D-139 (proposed): no seed nurse ended her shift holding an open case; End shift with its handover note (CLI FR-041) is tested in the CLI tests'
+ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Absent')] = 'D-140 (proposed): no seed nurse holds an open case without having started her shift; the move past the grace (CLI BR-027) is tested in the CLI tests'
 lines += ['', '## Edge-case register', '', '### Every enumerated value', '',
           'One row per value of every ENUM column (parsed from the CHECK constraints of the schema).', '',
           '| Table | Column | Value | First row with it | Not applicable (reason) |', '|---|---|---|---|---|']

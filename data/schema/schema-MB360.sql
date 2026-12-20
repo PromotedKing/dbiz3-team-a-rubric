@@ -388,6 +388,7 @@ CREATE TABLE STAFF_SHIFT (
     weekdays VARCHAR(7) NOT NULL CHECK (length(weekdays) BETWEEN 1 AND 7 AND weekdays NOT GLOB '*[^1-7]*'),  -- VARCHAR(7) — ISO weekday digits
     start_time TEXT NOT NULL CHECK (start_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM)
     end_time TEXT NOT NULL CHECK (end_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM) — before start_time: the shift runs past midnight
+    checkin_grace_min INTEGER NOT NULL CHECK (checkin_grace_min BETWEEN 1 AND 1440),  -- INT — minutes after the start of the shift before a nurse who has not started it is absent (CLI BR-027; team draft 15, Pending SME — D-140, proposed)
     PRIMARY KEY (shift_id),
     FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
     CONSTRAINT ck_shift_not_empty CHECK (start_time <> end_time)  -- CLI §6 Staff Shift (D-131, proposed)
@@ -400,12 +401,12 @@ CREATE UNIQUE INDEX ux_template_one_default ON GUIDANCE_TEMPLATE (is_default) WH
 CREATE TABLE STAFF_PRESENCE (
     presence_id TEXT NOT NULL CHECK (length(presence_id) = 36),  -- UUID
     staff_id TEXT NOT NULL CHECK (length(staff_id) = 36),  -- UUID — a nurse (checked by the seed generator and the app)
-    status TEXT NOT NULL CHECK (status IN ('Away', 'Off')),  -- ENUM (Away / Off) — CLI BR-025
+    status TEXT NOT NULL CHECK (status IN ('Away', 'Off', 'On')),  -- ENUM (Away / Off / On) — CLI BR-025; On: she started her shift (FR-044, D-140, proposed)
     since TEXT NOT NULL CHECK (since GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
-    until TEXT CHECK (until GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — Away: empty until she is back; Off: the end of her time on shift
+    until TEXT CHECK (until GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — Away: empty until she is back; Off: the end of her time on shift; On: the end of her time on shift, or when she ended it (empty only when her shifts never end within a week — the demo nurse, D-131)
     PRIMARY KEY (presence_id),
     FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
-    CONSTRAINT ck_presence_off_until CHECK (status = 'Away' OR until IS NOT NULL),  -- CLI §6 Staff Presence (D-139, proposed)
+    CONSTRAINT ck_presence_off_until CHECK (status IN ('Away', 'On') OR until IS NOT NULL),  -- CLI §6 Staff Presence (D-139; On: D-140, proposed)
     CONSTRAINT ck_presence_order CHECK (until IS NULL OR until > since)  -- CLI §6 Staff Presence (D-139, proposed)
 );
 CREATE TABLE CASE_ASSIGNMENT (
@@ -413,7 +414,7 @@ CREATE TABLE CASE_ASSIGNMENT (
     case_id TEXT NOT NULL CHECK (length(case_id) = 36),  -- UUID
     staff_id TEXT CHECK (length(staff_id) = 36),  -- UUID — the nurse who holds the case from then on; empty: no nurse was present
     assigned_at TEXT NOT NULL CHECK (assigned_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
-    reason TEXT NOT NULL CHECK (reason IN ('New case', 'Late', 'Handed back', 'Shift end', 'Head nurse', 'Taken')),  -- ENUM — CLI BR-023 – BR-025
+    reason TEXT NOT NULL CHECK (reason IN ('New case', 'Late', 'Handed back', 'Shift end', 'Head nurse', 'Taken', 'Absent')),  -- ENUM — CLI BR-023 – BR-025; Absent: BR-027 (D-140, proposed)
     assigned_by TEXT CHECK (length(assigned_by) = 36),  -- UUID — the head nurse, for reason "Head nurse" (CLI BR-015)
     acknowledged_at TEXT CHECK (acknowledged_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — "Acknowledge" (CLI BR-024)
     handover_status VARCHAR(500) CHECK (length(handover_status) <= 500),  -- VARCHAR(500) — handover note: current status (CLI BR-025)
@@ -425,7 +426,7 @@ CREATE TABLE CASE_ASSIGNMENT (
     FOREIGN KEY (assigned_by) REFERENCES STAFF (staff_id),
     CONSTRAINT ck_assignment_by CHECK ((reason = 'Head nurse') = (assigned_by IS NOT NULL)),  -- CLI BR-015 (D-139, proposed)
     CONSTRAINT ck_assignment_ack CHECK (acknowledged_at IS NULL OR (staff_id IS NOT NULL AND acknowledged_at >= assigned_at)),  -- CLI BR-024
-    CONSTRAINT ck_assignment_nobody CHECK (staff_id IS NOT NULL OR reason IN ('New case', 'Shift end')),  -- CLI BR-023, BR-025: nobody present
+    CONSTRAINT ck_assignment_nobody CHECK (staff_id IS NOT NULL OR reason IN ('New case', 'Shift end', 'Absent')),  -- CLI BR-023, BR-025, BR-027: nobody present
     CONSTRAINT ck_assignment_handover CHECK ((handover_status IS NULL) = (handover_done IS NULL) AND (handover_done IS NULL) = (handover_next IS NULL)
         AND (handover_status IS NULL OR reason = 'Shift end'))  -- CLI BR-025: the three notes together, only at a shift end (D-139, proposed)
 );

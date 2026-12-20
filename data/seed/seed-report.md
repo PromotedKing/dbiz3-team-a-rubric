@@ -14,7 +14,7 @@ The generated host fixture also contains week-indexed visits and diary plans for
 
 ## Load test (gate G3)
 
-The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 30 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 175 rows.
+The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the 30 files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, 180 rows.
 
 | File | Table | Rows |
 |---|---|---|
@@ -46,7 +46,7 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | `26_STAFF_RESPONSE.csv` | STAFF_RESPONSE | 3 |
 | `27_RESPONSE_RULE.csv` | RESPONSE_RULE | 3 |
 | `28_STAFF_SHIFT.csv` | STAFF_SHIFT | 4 |
-| `29_STAFF_PRESENCE.csv` | STAFF_PRESENCE | 3 |
+| `29_STAFF_PRESENCE.csv` | STAFF_PRESENCE | 8 |
 | `30_CASE_ASSIGNMENT.csv` | CASE_ASSIGNMENT | 9 |
 
 ## Row kinds per table
@@ -81,9 +81,9 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | STAFF_RESPONSE | 3 | 3 | 0 | 0 | 0 | ordinary: Reduced show demo: kept only responses linked to show cases; boundary: Reduced show demo: kept only responses linked to show cases; empty: Reduced show demo: kept only responses linked to show cases; exceptional: Reduced show demo: kept only responses linked to show cases |
 | RESPONSE_RULE | 3 | 1 | 0 | 2 | 0 | ordinary: one row per level (three levels); boundary: configuration only; tests check the limits; exceptional: configuration only |
 | STAFF_SHIFT | 4 | 2 | 1 | 0 | 1 | ordinary: one row per nurse (four nurses); real rosters come from the hospital (CLI §10 Q30); empty: every column is required (CLI §6 Staff Shift) |
-| STAFF_PRESENCE | 3 | 1 | 0 | 1 | 1 | ordinary: three rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment); Away, I'm back and End shift are tested in the CLI tests (FR-041); boundary: no length or number column; the time order is the CHECK ck_presence_order |
+| STAFF_PRESENCE | 8 | 4 | 1 | 1 | 2 | ordinary: eight rows tell the demo story (a break, an early end of shift, the boundary nurse kept out of automatic assignment, and the starts of shift they need — D-140); Start shift, Away, I'm back and End shift are tested in the CLI tests (FR-041, FR-044) |
 | CASE_ASSIGNMENT | 9 | 6 | 1 | 1 | 1 | — |
-| **Total** | 175 | | | | | |
+| **Total** | 180 | | | | | |
 
 ## Non-ordinary rows
 
@@ -129,6 +129,8 @@ The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-me
 | STAFF_SHIFT | exceptional | shift-SH04 | night shift: the end is before the start, so it runs past midnight |
 | STAFF_PRESENCE | exceptional | presence-PR02 | ends her night shift 10 minutes early with "End shift"; she holds no open case, so no handover note is asked |
 | STAFF_PRESENCE | empty | presence-PR03 | `until` empty: Away and not back yet — the boundary nurse is never given a case automatically (D-139) |
+| STAFF_PRESENCE | exceptional | presence-PR05 | D-140: she started her night shift 5 minutes late (within the grace); "End shift" at 06:50 (PR02) ended it |
+| STAFF_PRESENCE | boundary | presence-PR08 | D-140: started the day shift and stepped Away at the same minute (PR03): Away needs a started shift |
 | CASE_ASSIGNMENT | boundary | assignment-C9-2 | BR-024 (b): moved at exactly act_within_min (10 min, Urgent) after the case was created |
 | CASE_ASSIGNMENT | exceptional | assignment-C9-3 | BR-015: the head nurse gives it back to B; from then on the moves stop (BR-024) |
 | CASE_ASSIGNMENT | empty | assignment-C10-2 | never acknowledged: assigned_by, acknowledged_at and the handover note empty |
@@ -265,12 +267,14 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | RESPONSE_RULE | `confirmation_status` | Pending SME | Urgent | — |
 | STAFF_PRESENCE | `status` | Away | presence-PR01 | — |
 | STAFF_PRESENCE | `status` | Off | presence-PR02 | — |
+| STAFF_PRESENCE | `status` | On | presence-PR04 | — |
 | CASE_ASSIGNMENT | `reason` | New case | assignment-C9-1 | — |
 | CASE_ASSIGNMENT | `reason` | Late | assignment-C9-2 | — |
 | CASE_ASSIGNMENT | `reason` | Handed back | — | D-139 (proposed): no seed case was handed back; "Hand back" (CLI FR-033) is tested in the CLI tests |
 | CASE_ASSIGNMENT | `reason` | Shift end | — | D-139 (proposed): no seed nurse ended her shift holding an open case; End shift with its handover note (CLI FR-041) is tested in the CLI tests |
 | CASE_ASSIGNMENT | `reason` | Head nurse | assignment-C9-3 | — |
 | CASE_ASSIGNMENT | `reason` | Taken | assignment-C1-1 | — |
+| CASE_ASSIGNMENT | `reason` | Absent | — | D-140 (proposed): no seed nurse holds an open case without having started her shift; the move past the grace (CLI BR-027) is tested in the CLI tests |
 
 ### Empty states
 

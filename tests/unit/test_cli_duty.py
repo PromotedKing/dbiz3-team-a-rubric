@@ -296,7 +296,8 @@ def test_shift_end_carries_on_through_back_to_back_shifts(db, staff_id):
     rows = [shift("1234567", "07:00", "19:00"), shift("1234567", "19:00", "07:00")]
     db.execute("DELETE FROM STAFF_SHIFT WHERE staff_id = ?", (staff_id("Lê Thị Hạnh"),))
     for i, r in enumerate(rows):
-        db.execute("INSERT INTO STAFF_SHIFT (shift_id, staff_id, weekdays, start_time, end_time) VALUES (?, ?, ?, ?, ?)",
+        db.execute("INSERT INTO STAFF_SHIFT (shift_id, staff_id, weekdays, start_time, end_time, checkin_grace_min) "
+                   "VALUES (?, ?, ?, ?, ?, (SELECT MIN(checkin_grace_min) FROM STAFF_SHIFT))",
                    (str(uuid.uuid4()), staff_id("Lê Thị Hạnh"), r["weekdays"], r["start_time"], r["end_time"]))
     assert duty.shift_end(db, staff_id("Lê Thị Hạnh"), NOW) is None                 # day then night, every day: no end
 
