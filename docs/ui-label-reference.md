@@ -1204,6 +1204,26 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Automatic assignment 19/12 (proposed D-139) | By the head nurse | Y tá trưởng giao |
 | Automatic assignment 19/12 (proposed D-139) | Taken | Tự nhận |
 | Automatic assignment 19/12 (proposed D-139) | over the cap | vượt số ca tối đa |
+| Roster and check-in 20/12 (proposed D-140) | Roster | Lịch trực |
+| Roster and check-in 20/12 (proposed D-140) | Who works which shift this week, and who is working now. Read only. | Ai trực ca nào trong tuần này và ai đang trong ca lúc này. Chỉ để xem. |
+| Roster and check-in 20/12 (proposed D-140) | Week {from} – {to} | Tuần {from} – {to} |
+| Roster and check-in 20/12 (proposed D-140) | No nurse on this shift | Không có y tá trong ca này |
+| Roster and check-in 20/12 (proposed D-140) | Working now | Đang trong ca |
+| Roster and check-in 20/12 (proposed D-140) | Present | Đã vào ca |
+| Roster and check-in 20/12 (proposed D-140) | Away since {time} | Tạm vắng từ {time} |
+| Roster and check-in 20/12 (proposed D-140) | Not started | Chưa bắt đầu ca |
+| Roster and check-in 20/12 (proposed D-140) | Not started, {n} min late | Chưa bắt đầu ca, trễ {n} phút |
+| Roster and check-in 20/12 (proposed D-140) | Ended the shift | Đã kết thúc ca |
+| Roster and check-in 20/12 (proposed D-140) | {n}/{max} open cases | {n}/{max} ca đang mở |
+| Roster and check-in 20/12 (proposed D-140) | Doctor on duty: Dr. {name} | Bác sĩ trực: BS. {name} |
+| Roster and check-in 20/12 (proposed D-140) | No doctor on duty | Không có bác sĩ trực |
+| Roster and check-in 20/12 (proposed D-140) | Start shift | Bắt đầu ca |
+| Roster and check-in 20/12 (proposed D-140) | Your shift began at {time}. Start your shift to receive cases. | Ca trực của bạn bắt đầu lúc {time}. Bấm "Bắt đầu ca" để bắt đầu nhận ca. |
+| Roster and check-in 20/12 (proposed D-140) | {name} has not started the shift ({n} min late) | {name} chưa bắt đầu ca (trễ {n} phút) |
+| Roster and check-in 20/12 (proposed D-140) | Absent | Vắng mặt |
+| Roster and check-in 20/12 (proposed D-140) | You have already started your shift | Bạn đã bắt đầu ca rồi |
+| Roster and check-in 20/12 (proposed D-140) | You have already ended this shift | Bạn đã kết thúc ca này |
+| Roster and check-in 20/12 (proposed D-140) | Start your shift first | Hãy bấm "Bắt đầu ca" trước |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |
