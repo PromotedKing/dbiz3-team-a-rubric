@@ -88,6 +88,9 @@ def test_level_3_fills_the_screen_with_the_115_call_first(client, db, user_id):
     assert "sheet-emergency" in alert_page and 'href="tel:115"' in alert_page
     assert alert_page.index('href="tel:115"') < alert_page.index(vi("Call the emergency hotline"))
     home = client.get(f"/m/{u}/home").text
+    assert '<details class="em-description" open>' in home
+    content = home.split('class="em-description" open>', 1)[1].split('</details>', 1)[0]
+    assert content.index('</summary>') < content.index('class="em-title"') < content.index('href="tel:115"') < content.index('em-hot')
     assert 'data-open-alert="3"' in home and 'href="tel:115"' in home
 
 

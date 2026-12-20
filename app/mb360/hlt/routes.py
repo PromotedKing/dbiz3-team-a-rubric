@@ -29,7 +29,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/m/{user_id}/health", response_class=HTMLResponse)
     def health(request: Request, user_id: str, refreshed: int = 0):
-        return page(request, "health.html", user=mother(user_id), d=dashboard.load(conn, user_id, clock.now()), refreshed=refreshed)
+        return page(request, "health.html", user=mother(user_id), d=dashboard.load(conn, user_id, clock.now()), trends=history.previews(conn, user_id, clock.now()), refreshed=refreshed)
 
     @app.get("/m/{user_id}/history", response_class=HTMLResponse)
     def metric_history(request: Request, user_id: str, metric: str = "", context: str = "",

@@ -336,6 +336,8 @@ The wireframe images show on-screen text in Vietnamese. This table maps English 
 | Message | ⚠ Could not load data. | ⚠ Không tải được dữ liệu. |
 | Message | ⚠ Value outside the valid range | ⚠ Giá trị ngoài khoảng hợp lệ |
 | Message | No visit this week. | Tuần này chưa có lần khám. |
+| S-029 | No matching reports found. | Không tìm thấy báo cáo phù hợp. |
+| S-029 | Report type | Loại báo cáo |
 | Message | You have not submitted any reports. | Mẹ chưa gửi báo cáo nào. |
 | Message | You have no notifications. | Mẹ chưa có thông báo nào. |
 | Message | No cases to handle. | Không có ca nào cần xử lý. |
@@ -745,8 +747,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | ACC screens (specs/009, D-80) | New notice | Mới |
 | ACC screens (specs/009, D-80) | Unread | Chưa đọc |
 | ACC screens (specs/009, D-80) | Doctors and nurses send these after a visit or after viewing your report. | Bác sĩ, y tá gửi sau khi khám hoặc xem báo cáo của mẹ. |
-| ACC screens (specs/009, D-80) | You only receive information here. To report a metric or symptom, go to | Mẹ chỉ nhận thông tin ở đây. Cần báo chỉ số hay triệu chứng, mẹ vào |
-| ACC screens (specs/009, D-80) | Home › Report | Trang chủ › Báo cáo |
+| ACC screens (specs/009, D-80) | You can read notifications here. To send an update to your care team, select | Mẹ xem thông báo ở đây nhé. Để gửi thông tin cho nhân viên y tế, mẹ chọn |
 | ACC screens (specs/009, D-80) | New visit results available | Có kết quả khám mới |
 | ACC screens (specs/009, D-80) | Appointment reminder | Nhắc lịch hẹn |
 | ACC screens (specs/009, D-80) | Reminder: measure and report {metric} | Nhắc đo và báo cáo {metric} |
@@ -1056,6 +1057,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Chatbot companion (proposed D-117) | You have felt low on several days lately. A nurse can listen and help you. If you agree, your message will be sent to a nurse. | Mấy hôm nay mẹ đã buồn nhiều lần. Y tá có thể lắng nghe và hỗ trợ mẹ. Nếu mẹ đồng ý, tin nhắn sẽ được chuyển cho y tá. |
 | Chatbot companion (proposed D-117) | Send only this message, not the rest of our chat | Chỉ gửi tin nhắn này, không gửi cả đoạn trò chuyện |
 | Chatbot companion (proposed D-117) | with this message only | chỉ kèm tin nhắn này |
+| Chatbot check-in (proposed D-118) | Continue conversation | Tiếp tục trò chuyện |
 | Chatbot check-in (proposed D-118) | How are you feeling this week, Mom? | Tuần này mẹ thấy thế nào? |
 | Chatbot check-in (proposed D-118) | Happy and well | Vui vẻ, khỏe |
 | Chatbot check-in (proposed D-118) | Okay | Bình thường |
@@ -1115,10 +1117,38 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-129) | Suggested from the {source}; your doctor may set another date. | Gợi ý theo {source}; bác sĩ có thể hẹn mẹ ngày khác. |
 | Lecturer review 09/12 (proposed D-129) | WHO 2016 antenatal care model | khuyến nghị khám thai của WHO (2016) |
 | Lecturer review 09/12 (proposed D-129) | Book this check-up | Đặt lịch khám mốc này |
-| Lecturer review 09/12 (proposed D-129) | How are you this week? | Tuần này mẹ thấy thế nào? |
+| Home emergency description | Collapse | Thu gọn |
+| Home emergency description | Expand | Mở rộng |
+| Daily mood and journey | Today I feel happy | Hôm nay mình thấy vui |
+| Daily mood and journey | Today I feel calm | Hôm nay mình thấy bình yên |
+| Daily mood and journey | Today I feel nervous | Hôm nay mình thấy hồi hộp |
+| Daily mood and journey | Today I feel tired | Hôm nay mình thấy mệt |
+| Daily mood and journey | Today I feel worried | Hôm nay mình thấy lo lắng |
+| Daily mood and journey | I'm glad to hear that, Mom! What made you smile today? | Mình vui lây với mẹ! Hôm nay điều gì khiến mẹ mỉm cười vậy? |
+| Daily mood and journey | What helped you feel calm today, Mom? | Hôm nay điều gì khiến mẹ thấy bình yên vậy? |
+| Daily mood and journey | I'm listening, Mom. Would you like to tell me what's on your mind? | Mình đang lắng nghe đây. Mẹ có muốn kể điều gì khiến mẹ hồi hộp không? |
+| Daily mood and journey | Look back at my journey | Nhìn lại hành trình |
+| Daily mood and journey | Our little milestones | Những dấu mốc của mẹ và bé |
+| Daily mood and journey | From the first notes to today's memories, take a moment to look back. | Mẹ cùng nhìn lại những điều mình đã lưu cho con nhé. |
+| Daily mood and journey | Current pregnancy week | Tuần thai hiện tại |
+| Daily mood and journey | Another week together, another part of your story. | Mỗi tuần bên nhau là một chương mới trong câu chuyện của hai mẹ con. |
+| Daily mood and journey | A little time set aside for both of you. | Một khoảng thời gian dành riêng cho hai mẹ con. |
+| Daily mood and journey | A few words today can bring a whole day back. | Đôi khi chỉ vài dòng cũng đủ để mẹ nhớ lại cả một ngày. |
+| Daily mood and journey | Diary photos | Ảnh trong nhật ký |
+| Daily mood and journey | Tiny moments worth keeping close. | Có những khoảnh khắc nhỏ mà mẹ muốn giữ thật lâu. |
+| Daily mood and journey | Words for your little one to read someday. | Những lời yêu thương dành cho con đọc một ngày nào đó. |
+| Daily mood and journey | Weeks with memories | Tuần có kỷ niệm |
+| Daily mood and journey | Your story continues, one day at a time. | Mẹ và bé còn nhiều ngày để viết tiếp câu chuyện của mình. |
+| Daily mood and journey | Next card | Thẻ tiếp theo |
+| Daily mood and journey | Back to full journey | Về cả hành trình |
+| Daily mood and journey | Visits | Lần khám |
+| Daily mood and journey | Diary entries | Trang nhật ký |
+| Daily mood and journey | Close | Đóng |
+| Home mood | How are you feeling today? | Hôm nay mẹ thấy thế nào? |
+| Diary mood | Clear mood | Bỏ chọn cảm xúc |
 | Lecturer review 09/12 (proposed D-129) | You have not entered your weight this week. | Tuần này mẹ chưa nhập cân nặng. |
 | Lecturer review 09/12 (proposed D-129) | Enter my weight | Nhập cân nặng |
-| Lecturer review 09/12 (proposed D-129) | Something feels wrong: report a symptom | Có điều bất thường: báo triệu chứng |
+| Lecturer review 09/12 (proposed D-129) | Something feels wrong: report a symptom | Có điều bất thường: báo cáo triệu chứng |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Free: {name} has ended her shift | Chưa ai nhận: {name} đã hết ca |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Answering for it until someone takes it: head nurse {name} | Chịu trách nhiệm đến khi có người nhận: điều dưỡng trưởng {name} |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Answering for it until someone takes it: Dr. {name} (on duty) | Chịu trách nhiệm đến khi có người nhận: BS. {name} (trực) |

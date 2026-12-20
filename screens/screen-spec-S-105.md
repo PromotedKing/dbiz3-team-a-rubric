@@ -12,6 +12,8 @@
 
 > **S-105 layout (D-87, proposed):** The stage selector and statistics precede the visible week cards, newest first. The current week's card carries "Hiện tại" when present in the selected stage. The Highlights grid, its timeline link and the week disclosure are removed. The bottom PDF control stays available according to the selected stage's content. The album presents weeks oldest first.
 
+On first Full journey entry, offer a skippable summary and six recap cards for week, visits, diary entries, photos, messages and weeks with records. Close or finish to return to the unchanged journey and allow replay. Only the seen flag is stored locally per mother.
+
 ## 1. Purpose
 
 Let the mother look back over one stage of her pregnancy, or the whole journey, and export it as a PDF keepsake album to her device (PRD M4: "review her entire journey and compile it into a commemorative keepsake album exported directly to her device (PDF format)").

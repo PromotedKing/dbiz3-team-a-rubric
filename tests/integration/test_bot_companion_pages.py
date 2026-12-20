@@ -1,4 +1,4 @@
-"""S-034 with the companion (D-116 – D-118, proposed): next steps, talk bubbles, the weekly check-in card and what the
+"""S-034 with the companion (D-116 – D-118, proposed): next steps, talk bubbles, the daily check-in card and what the
 nurse reads when the mother sends only one message."""
 import re
 from datetime import datetime
@@ -82,11 +82,13 @@ def test_check_in_card(client, user_id):
     uid = user_id("tci-000133")
     page = client.get(f"/m/{uid}/chat").text
     assert "data-check-in" in page and vi(chat.CHECK_IN_QUESTION) in page
+    assert page.count('class="face-') == 5
     r = client.post(f"/m/{uid}/chat/check-in", data={"mood": "good"})
     assert r.status_code == 303
     page = client.get(r.headers["location"]).text
     assert vi(chat.CHECK_IN["good"][0]) in page and vi(chat.CHECK_IN["good"][1]) in page
     assert "data-check-in" not in page
+    assert "data-check-in" not in client.get(f"/m/{uid}/chat").text
     assert client.post(f"/m/{uid}/chat/check-in", data={"mood": "angry"}).status_code == 422
 
 
@@ -115,3 +117,29 @@ def test_by_default_the_nurse_reads_the_whole_chat(client, db, user_id, staff_id
     case = db.execute("SELECT case_id FROM CARE_CASE WHERE chat_message_id = ?", (q,)).fetchone()[0]
     staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
     assert re.search("đủ sắt", staff)
+
+
+def test_skipped_check_in_only_on_tab_entry(client, user_id):
+    uid = user_id("tci-000133")
+    url, conversation = ask(client, uid, "/help")
+    assert "data-check-in" not in conversation
+    entry = client.get(f"/m/{uid}/chat").text
+    assert "data-check-in" in entry and "data-help" in entry
+    assert f'action="{url}"' in entry
+    assert "data-check-in" not in client.get(url).text
+
+
+def test_diary_mood_hides_daily_prompt_but_keeps_chat(client, user_id):
+    uid = user_id("tci-000123")
+    entry = client.get(f"/m/{uid}/chat").text
+    assert 'class="me"' in entry
+    assert "data-check-in" not in entry
+
+
+def test_nervous_mood_reaches_both_daily_pickers(client, user_id):
+    uid = user_id("tci-000133")
+    response = client.post(f"/m/{uid}/chat/check-in", data={"mood": "nervous"})
+    assert response.status_code == 303
+    assert vi(chat.CHECK_IN["nervous"][1]) in client.get(response.headers["location"]).text
+    for path in ("home", "diary/new"):
+        assert 'data-saved-mood="Nervous"' in client.get(f"/m/{uid}/{path}").text

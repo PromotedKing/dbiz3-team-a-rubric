@@ -1,0 +1,17 @@
+{% macro face(m) -%}
+{% set faces = {
+  "Worried": (43, "M26 49a6 6 0 0 1 12 0"),
+  "Tired": (38, "M27 42q5 -5 10 0"),
+  "Nervous": (32, "M27 35h10"),
+  "Calm": (26, "M27 27q5 5 10 0"),
+  "Happy": (20, "M26 21a6 6 0 0 0 12 0")
+} %}
+{% set eyes, mouth = faces[m] %}
+    <span class="face-{{ m | lower }}" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="100%" height="100%" fill="currentColor">
+        <circle cx="14" cy="{{ eyes }}" r="3"/>
+        <circle cx="50" cy="{{ eyes }}" r="3"/>
+        <path d="{{ mouth }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </span>
+{%- endmacro %}

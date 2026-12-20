@@ -22,21 +22,38 @@
     <p class="t-body">{{ _("Your question:") }} {{ question.text }}</p>
     <p class="t-cap">{{ _("Sent") }} {{ question.sent_at | show_time }}</p>
   {% else %}
-    <div class="sec report-status-summary">
-      <h2 class="t-title">{{ hmr.metric | t if hmr else _("Symptom report") }}</h2>
-      {{ bits.case_status_tag(case.status if case else "No action needed") }}
-    </div>
-    <p class="t-cap">{{ _("Report code {code}", code=rep.report_code) }}</p>
-    {% if hmr %}
-      <div class="sec report-status-summary"><span class="val">{{ hmr.value | t_known }}{% if hmr.unit %} {{ hmr.unit }}{% endif %}</span>{{ label_tag(label) }}</div>
-      <p><span class="tag src">{{ hmr.source | t }}</span></p>
-      <p class="t-cap">{{ _("Measured") }} {{ hmr.measured_at | show_time }} · {{ _("Submitted") }} {{ rep.submitted_at | show_time }}</p>
-    {% else %}
+    <div class="report-detail">
+      <div class="sec report-status-summary">
+        <div class="report-identity">
+          <span class="metric-icon" aria-hidden="true">{% if hmr %}{{ icon.metric(hmr.metric) }}{% else %}{{ icon.pulse(20) }}{% endif %}</span>
+          <div><h2 class="t-title">{{ hmr.metric | t if hmr else _("Symptom report") }}</h2>
+          <p class="t-cap">{{ _("Report code {code}", code=rep.report_code) }}</p></div>
+        </div>
+        {{ bits.case_status_tag(case.status if case else "No action needed") }}
+      </div>
+      {% if hmr %}
+      <div class="report-reading">
+        <div class="sec"><span class="val">{{ hmr.value | t_known }}{% if hmr.unit %} {{ hmr.unit }}{% endif %}</span>{{ label_tag(label) }}</div>
+        <p class="t-cap">{{ hmr.source | t }}</p>
+      </div>
+      {% else %}
       <p>{{ label_tag(label) }}</p>
-      <p class="t-cap">{{ _("Submitted") }} {{ rep.submitted_at | show_time }}</p>
-    {% endif %}
-    <p class="t-body">{{ _("Symptoms:") }} {{ symptoms | map("symptom_label") | map("t") | join(", ") }}{% if rep.other_symptom_text %} ({{ rep.other_symptom_text }}){% endif %}</p>
-    {% if rep.note %}<p class="t-body">{{ _("Mother's note:") }} {{ rep.note }}</p>{% endif %}
+      {% endif %}
+      <div class="report-times t-cap">
+        {% if hmr %}<p><span>{{ _("Measured") }}</span>{{ hmr.measured_at | show_time }}</p>{% endif %}
+        <p><span>{{ _("Submitted") }}</span>{{ rep.submitted_at | show_time }}</p>
+      </div>
+      {% if symptoms or rep.other_symptom_text %}
+      <div class="report-symptoms">
+        <h3>{{ _("Symptoms:") }}</h3>
+        <ul>{% for symptom in symptoms %}
+          <li>{{ symptom | symptom_label | t }}{% if symptom == "Other" and rep.other_symptom_text %} · {{ rep.other_symptom_text }}{% endif %}</li>
+        {% endfor %}
+        {% if rep.other_symptom_text and "Other" not in symptoms %}<li>{{ rep.other_symptom_text }}</li>{% endif %}</ul>
+      </div>
+      {% endif %}
+      {% if rep.note %}<div class="report-note"><h3>{{ icon.pen(17) }}{{ _("Mother's note:") }}</h3><p>{{ rep.note }}</p></div>{% endif %}
+    </div>
   {% endif %}
 </div>
 
