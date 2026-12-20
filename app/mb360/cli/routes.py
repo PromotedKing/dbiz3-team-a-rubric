@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 from .. import clock, kpi, ui
 from . import actions, case_detail, dashboard, duty, instructions, notices, queue
 from . import assign as assigning     # D-139: `assign` below is the head nurse's route
+from . import roster as rostering     # D-140: FR-043, the roster page
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
@@ -71,7 +72,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         """D-134 (proposed): shortly before her shift ends, a nurse who still holds open cases is asked to hand them back
         or have them reassigned — otherwise they fall free silently at the end of her shift (BR-019)."""
         end = me.get("shift_end")
-        if me["role"] != "Nurse" or end is None or (end - clock.now()).total_seconds() > duty.SHIFT_END_NOTICE_MIN * 60:
+        if me["role"] != "Nurse" or not me.get("started") or end is None or (end - clock.now()).total_seconds() > duty.SHIFT_END_NOTICE_MIN * 60:
             return None
         held = [r for r in queue.list_cases(conn, None, viewer=me["staff_id"], scope=queue.OWN) if r["status"] in ("Not viewed", "Viewed")]
         return {"end": end, "n": len(held)} if held else None
@@ -302,15 +303,30 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return page(request, "staff_assign.html", me=me, need=need, board=board, done=done if done in DONE else "",
                     done_text=ui.t(DONE[done]) if done in DONE else "", badge=notices.count(conn, staff_id, me["role"]), nav="assign")
 
+    @app.get("/staff/{staff_id}/roster", response_class=HTMLResponse)
+    def roster_page(request: Request, staff_id: str):
+        """FR-043 (D-140, proposed): who works which shift this week and who is working now — every staff member, read
+        only. Unlike every other clinical-web page it writes nothing, not even the due moves (research R11)."""
+        try:
+            me = actions.staff_info(conn, staff_id)
+        except actions.ActionError as e:
+            raise HTTPException(e.status, e.message)
+        at = clock.now()
+        return page(request, "staff_roster.html", me=me, week=rostering.week(conn, at), panel=rostering.now(conn, at),
+                    badge=notices.count(conn, staff_id, me["role"]), nav="roster")
+
     def back_to(staff_id: str, back: str) -> str:
         return back if back.startswith(f"/staff/{staff_id}/") and "//" not in back else f"/staff/{staff_id}/dashboard"
 
     @app.post("/staff/{staff_id}/presence")
     def presence(staff_id: str, action: str = Form(...), back: str = Form("")):
-        """FR-041, BR-025 (D-139, proposed): "Step away" keeps her cases and gives her no new one; "I'm back" ends it."""
+        """FR-041, BR-025 (D-139, proposed): "Step away" keeps her cases and gives her no new one; "I'm back" ends it.
+        FR-044 (D-140, proposed): "Start shift" — she is present from now on, and a case nobody holds may reach her."""
         staff(staff_id)
         try:
-            if action == "away":
+            if action == "start":
+                assigning.start_shift(conn, staff_id, clock.now())
+            elif action == "away":
                 assigning.away(conn, staff_id, clock.now())
             elif action == "back":
                 assigning.back(conn, staff_id, clock.now())
@@ -334,6 +350,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(403, "Only a nurse can do this")
         if not me["on_duty"]:
             raise HTTPException(403, "You are not on shift: you can only view cases")
+        if not me["started"]:                              # FR-041 (D-140, proposed): End shift needs a start
+            raise HTTPException(409, actions.START_FIRST)
         return me
 
     @app.get("/staff/{staff_id}/end-shift", response_class=HTMLResponse)

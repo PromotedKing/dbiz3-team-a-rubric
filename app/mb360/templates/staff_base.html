@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
-  <link rel="stylesheet" href="/static/staff.css?v=20261219g">
+  <link rel="stylesheet" href="/static/staff.css?v=20261220a">
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
   {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign'] %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}
@@ -24,10 +24,14 @@
     </span>
     {% endif %}
     {#- FR-041, BR-025 (D-139, proposed): a nurse on shift steps away (keeps her cases, gets no new one) and ends her shift
-        with a handover note; there is no "Start shift" -#}
+        with a handover note. FR-044 (D-140, proposed): first she starts her shift; until then "Start shift" only -#}
     {% if me and me.role == "Nurse" and me.on_duty %}<span class="presence-actions">
+      {%- if me.started %}
       <form class="inline" method="post" action="/staff/{{ me.staff_id }}/presence"><input type="hidden" name="action" value="{{ 'back' if me.presence == 'Away' else 'away' }}"><input type="hidden" name="back" value="{{ request.url.path }}"><button class="btn sm outline" data-presence-toggle="{{ 'back' if me.presence == 'Away' else 'away' }}">{{ _("I'm back") if me.presence == "Away" else _("Step away") }}</button></form>
-      <a class="btn sm outline" href="/staff/{{ me.staff_id }}/end-shift" data-end-shift>{{ _("End shift") }}</a></span>{% endif %}
+      <a class="btn sm outline" href="/staff/{{ me.staff_id }}/end-shift" data-end-shift>{{ _("End shift") }}</a>
+      {%- else %}
+      <form class="inline" method="post" action="/staff/{{ me.staff_id }}/presence"><input type="hidden" name="action" value="start"><input type="hidden" name="back" value="{{ request.url.path }}"><button class="btn sm" data-start-shift>{{ _("Start shift") }}</button></form>
+      {%- endif %}</span>{% endif %}
     {% if me %}<button type="button" class="sound-toggle" data-sound-toggle hidden data-on="{{ _('Sound for urgent cases: on') }}" data-off="{{ _('Sound for urgent cases: off') }}">{{ _('Sound for urgent cases: off') }}</button>{% endif %}
     {% include "_language_switch.html" %}
   </header>
@@ -37,8 +41,13 @@
     <a href="/staff/{{ me.staff_id }}/board"{% if nav == "board" %} class="on" aria-current="page"{% endif %}>{{ _("Case board") }}</a>
     <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}>{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none %} <span data-home-count>({{ badge }})</span>{% endif %}</a>
     {% if me.role == "Nurse" and me.is_head_nurse %}<a href="/staff/{{ me.staff_id }}/assign"{% if nav == "assign" %} class="on" aria-current="page"{% endif %}>{{ _("Assign cases") }}</a>{% endif %}
+    <a href="/staff/{{ me.staff_id }}/roster"{% if nav == "roster" %} class="on" aria-current="page"{% endif %}>{{ _("Roster") }}</a>
     <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}>{{ _("Measures") }}</a>
   </nav>
+  {% endif %}
+  {% if me and me.role == "Nurse" and me.on_duty and not me.started and me.shift_began %}
+  {#- FR-044 (D-140, proposed): a one-line notice until she starts her shift -#}
+  <div class="shift-notice" role="status" data-start-notice>{{ _("Your shift began at {time}. Start your shift to receive cases.", time=me.shift_began.strftime("%H:%M")) }}</div>
   {% endif %}
   {% if shift_notice %}
   {#- D-134 (proposed): before her shift ends, her open cases would fall free silently (BR-019) -#}
@@ -54,7 +63,7 @@
       <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/acknowledge"><button class="btn sm" data-acknowledge>{{ _("Acknowledge") }}</button></form></li>{% endfor %}</ul>
   </dialog>
   {% endif %}
-  {% if urgent and (urgent.listed or urgent.over_cap) %}
+  {% if urgent and (urgent.listed or urgent.over_cap or urgent.absent) %}
   {#- BR-016 – BR-021 (D-125, D-130, D-131 proposed): urgent cases are pushed, by level, on every page — the nurse does not
       have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021).
       19/12/2026 (UI): one line per mother, how each stands against its limit; the open case is not pushed again on its own page -#}
@@ -74,6 +83,8 @@
     {% if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
     {#- BR-026 (D-139, proposed): every nurse present was at her cap, so a case went over it -#}
     {% for n in urgent.over_cap %}<span data-over-cap="{{ n.staff_id }}">{{ n.full_name | display_name }} · {{ _("{n} open", n=n.open) }} · {{ _("over the cap") }}</span>{% endfor %}
+    {#- BR-027 (D-140, proposed): the head nurse learns who has not started her shift past the grace (R9) -#}
+    {% for n in urgent.absent %}<span data-absent="{{ n.staff_id }}">{{ _("{name} has not started the shift ({n} min late)", name=n.full_name | display_name, n=n.late_min) }}</span>{% endfor %}
     </div>
     <ul>{% for r in urgent.listed[:3] %}<li><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}">{{ r.mother }}{% if r.n > 1 %} · {{ _("{n} cases", n=r.n) }}{% endif %} · {{ r.level | t }} · {{ _("waiting {t}", t=r.waiting | waited) }}</a>
       {%- if r.held_by and r.held_by == me.staff_id %} <span class="due" data-due="assigned">{{ _("Assigned to you") }}{% if r.moves_in is not none %} · {{ _("{t} left before it moves to a backup", t=r.moves_in | waited) }}{% endif %}</span>

@@ -11,7 +11,7 @@ import pytest
 
 from mb360.cli import actions, assign, duty, queue
 from tests.cli_helpers import (NOW, assignments, case_row, history, make_away, make_present, new_case, present_nurses,
-                               set_now)
+                               set_now, start_shift)
 
 ALARM = "Severe abdominal pain"          # an alarm symptom → Urgent (BR-016)
 S06 = "fadedc75-d27b-5ef7-b51f-d633f8dca42d"
@@ -63,6 +63,7 @@ def test_present_means_on_shift_and_not_away_or_off(db, b, yen, hanh, staff_id):
 
 
 def test_a_night_shift_crossing_midnight_ends_at_seven(db, hanh):
+    start_shift(db, hanh, at("2026-09-28 19:00"))                            # D-140: present once she started
     assert assign.present(db, hanh, at("2026-09-28 23:30"))
     assert assign.present(db, hanh, at("2026-09-29 06:59"))
     assert not assign.present(db, hanh, at("2026-09-29 07:00"))
@@ -227,6 +228,7 @@ def test_at_night_the_doctor_on_duty_answers_after_step_b(db, mai, hanh, staff_i
 
 
 def test_a_shift_that_ends_without_end_shift_moves_her_cases_without_a_note(db, mai, b, hanh):
+    start_shift(db, hanh, at("2026-09-27 19:00"))                            # D-140: the night nurse starts on time
     case = new_case(db, mai, at("2026-09-27 18:30"))
     set_now(at("2026-09-27 18:35"))
     actions.acknowledge(db, case, b, at("2026-09-27 18:35"))

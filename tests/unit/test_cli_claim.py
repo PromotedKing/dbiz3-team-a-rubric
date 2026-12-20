@@ -10,7 +10,7 @@ import uuid
 import pytest
 
 from mb360.cli import actions, queue
-from tests.cli_helpers import NOW, assignments, case_row, make_away, new_case
+from tests.cli_helpers import NOW, assignments, case_row, make_away, new_case, start_shift
 from tests.integration.helpers import vi
 
 
@@ -19,10 +19,12 @@ def staff(db, staff_id, name):
 
 
 def day_shift(db, nurse):
-    """Put a nurse on the day shift too (07:00 – 19:00, every day)."""
+    """Put a nurse on the day shift too (07:00 – 19:00, every day). D-140 (proposed, BR-025): she started it at 07:00
+    today, as the seed's day nurses did, so she is present."""
     db.execute("INSERT INTO STAFF_SHIFT SELECT ?, ?, '1234567', '07:00', '19:00', MIN(checkin_grace_min) FROM STAFF_SHIFT",
                (str(uuid.uuid4()), nurse))
     db.commit()
+    start_shift(db, nurse, NOW.replace(hour=7))
 
 
 def off_shift(db, nurse):

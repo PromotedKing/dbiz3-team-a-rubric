@@ -20,13 +20,20 @@ def build(path: str = ":memory:") -> sqlite3.Connection:
     return conn
 
 
-def schema_tables() -> set[str]:
-    """The tables the schema creates."""
+def schema_sql() -> dict[str, str]:
+    """Each table the schema creates, with its CREATE statement as SQLite keeps it (columns and checks included)."""
     probe = sqlite3.connect(":memory:")
     probe.executescript(SCHEMA.read_text(encoding="utf-8"))
-    names = {r[0] for r in probe.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    tables = dict(probe.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'").fetchall())
     probe.close()
-    return names
+    return tables
+
+
+def matches_schema(conn: sqlite3.Connection) -> bool:
+    """D-140 (proposed, research R15): a database file holds every table of the schema exactly as the schema creates it
+    now — a file built before a column or a check was added (no new table) does not match. Other tables are ignored."""
+    have = dict(conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'").fetchall())
+    return all(have.get(name) == sql for name, sql in schema_sql().items())
 
 
 def open_file(path: str) -> sqlite3.Connection:

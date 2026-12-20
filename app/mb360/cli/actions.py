@@ -15,6 +15,7 @@ from . import assign as assign_mod      # the module; `assign` below is the head
 DB_TIME = "%Y-%m-%d %H:%M"
 RESPONSE_TARGET_MIN = 30           # ALR SC-001: a first response within 30 minutes
 NOT_VIEWED, VIEWED, ESCALATED, RESOLVED = "Not viewed", "Viewed", "Escalated to doctor", "Resolved"
+START_FIRST = "Start your shift first"      # BR-025 as amended by D-140 (proposed): on shift, not started yet
 
 
 class ActionError(Exception):
@@ -152,6 +153,14 @@ def staff_info(conn: sqlite3.Connection, staff_id: str) -> dict:
     me["presence"] = row["status"] if row else None
     # D-134 (proposed): until when she is on shift, shown in the header and used for the end-of-shift reminder
     me["shift_end"] = duty.shift_end(conn, staff_id, clock.now()) if me["role"] == "Nurse" and me["on_duty"] else None
+    # D-140 (proposed, FR-044, BR-025): on shift is not enough to act — she must have started her shift; until then the
+    # header shows "Start shift" with the time her shift began, and `late_min` once she is past the grace (BR-027)
+    me["started"], me["shift_began"], me["late_min"] = False, None, None
+    if me["role"] == "Nurse" and me["on_duty"]:
+        at = clock.now()
+        me["started"] = bool(_REPLAY) or assign_mod.started(conn, staff_id, at) is not None
+        me["shift_began"] = duty.shift_began(conn, staff_id, at)
+        me["late_min"] = None if me["started"] else assign_mod.minutes_late(conn, staff_id, at)
     return me
 
 
@@ -203,9 +212,12 @@ def last_holder_left(conn: sqlite3.Connection, case) -> str | None:
 
 def nurse_blocked(conn: sqlite3.Connection, case: sqlite3.Row, me: sqlite3.Row) -> str | None:
     """BR-014 (D-125, proposed): why this nurse may only look at this case — "off_shift" (not on today's shift),
-    "taken" (it is assigned to another nurse, D-139) — or None when she may act. One nurse answers for one case."""
+    "not_started" (on shift, has not started it — BR-025 as amended by D-140, proposed), "taken" (it is assigned to
+    another nurse, D-139) — or None when she may act. One nurse answers for one case."""
     if not me["on_duty"]:
         return "off_shift"
+    if not me["started"]:
+        return "not_started"
     if holder(conn, case) not in (None, me["staff_id"]) and not _REPLAY:
         return "taken"
     return None
@@ -261,6 +273,8 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
     if role == "Nurse" and (why := nurse_blocked(conn, case, me)):            # BR-014 (D-125, proposed)
         if why == "off_shift":
             raise ActionError(403, "You are not on shift: you can only view cases")
+        if why == "not_started":
+            raise ActionError(403, START_FIRST)
         raise ActionError(409, "This case is assigned to another nurse")
     if action not in allowed(conn, case_id, staff_id):
         if action == "close" and action in _by_status(role, case["status"]):
@@ -314,6 +328,8 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, now: date
         raise ActionError(403, "This case is assigned to another nurse")
     if not me["on_duty"]:
         raise ActionError(403, "You are not on shift: you can only view cases")
+    if not me["started"]:
+        raise ActionError(403, START_FIRST)
     if case["status"] == NOT_VIEWED:
         return mark_viewed(conn, case_id, staff_id, now)
     _run(conn, lambda: assign_mod.acknowledge(conn, case_id, staff_id, now))
@@ -328,7 +344,7 @@ def hand_back(conn: sqlite3.Connection, case_id: str, staff_id: str, now: dateti
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
     if me["role"] != "Nurse":
         raise ActionError(403, "Only a nurse can do this")
-    if case["status"] in assign_mod.OPEN and holder(conn, case) == staff_id and me["on_duty"] and _hand_back_to(conn, case, staff_id, now) is None:
+    if case["status"] in assign_mod.OPEN and holder(conn, case) == staff_id and me["on_duty"] and me["started"] and _hand_back_to(conn, case, staff_id, now) is None:
         raise ActionError(409, "No other nurse is present to take this case")
     _check(conn, case_id, staff_id, "hand_back", nurse_only=True, now=now)
     to = _hand_back_to(conn, case, staff_id, now)

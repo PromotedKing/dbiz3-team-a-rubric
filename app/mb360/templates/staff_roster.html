@@ -1,0 +1,40 @@
+{% extends "staff_base.html" %}
+{% block content %}
+{#- FR-043, US-6 (D-140, proposed): the roster — who works which shift this week (STAFF_SHIFT) and who is working now
+    (BR-025, BR-027). Every staff member; read only; no mother's data. Screen ID and mockup pending (spec-CLI §10 Q37). -#}
+{% set DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}
+<div class="clinical-overview roster-page">
+<h1>{{ _("Roster") }}</h1>
+<p class="caption">{{ _("Who works which shift this week, and who is working now. Read only.") }}</p>
+<div class="roster-layout">
+<section class="card roster-week" data-roster-week>
+  <h2>{{ _("Week {from} – {to}", **{"from": week["from"] | dmy, "to": week["to"] | dmy}) }}</h2>
+  <div class="roster-scroll">
+  <table class="roster-table">
+    <thead><tr><th scope="col"></th>{% for d in week.days %}<th scope="col" data-day="{{ d.weekday }}"{% if d.today %} class="today" aria-current="date"{% endif %}>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d/%m") }}{% if d.today %}<br><span class="tag status">{{ _("Today") }}</span>{% endif %}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in week.rows %}
+      <tr data-shift-row="{{ r.start }}-{{ r.end }}"><th scope="row">{{ r.start }} – {{ r.end }}</th>
+      {%- for cell in r.cells %}<td{% if week.days[loop.index0].today %} class="today"{% endif %}>
+        {%- for n in cell %}<div data-roster-nurse="{{ n.staff_id }}">{{ n.full_name | display_name }}{% if n.is_head_nurse %} <span class="caption">· {{ _("Head nurse") }}</span>{% endif %}</div>
+        {%- else %}<span class="caption">{{ _("No nurse on this shift") }}</span>{% endfor %}</td>{% endfor %}</tr>
+    {% endfor %}</tbody>
+  </table>
+  </div>
+</section>
+<section class="card roster-now" data-roster-now>
+  <h2>{{ _("Working now") }}</h2>
+  <ul>{% for n in panel.nurses %}
+    <li data-now="{{ n.staff_id }}" data-state="{{ n.state }}"><strong>{{ n.full_name | display_name }}</strong>{% if n.is_head_nurse %} <span class="caption">· {{ _("Head nurse") }}</span>{% endif %}<br>
+      <span class="state state-{{ n.state | lower | replace(' ', '-') }}">
+      {%- if n.state == "Present" %}{{ _("Present") }}
+      {%- elif n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}
+      {%- elif n.state == "Ended" %}{{ _("Ended the shift") }}
+      {%- elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}
+      {%- else %}{{ _("Not started") }}{% endif %}</span>
+      · <span data-open="{{ n.open }}">{{ _("{n}/{max} open cases", n=n.open, max=n.cap) }}</span></li>
+  {% else %}<li class="caption">{{ _("No nurse is on shift.") }}</li>{% endfor %}</ul>
+  <p data-doctor-on-duty>{% if panel.doctor %}{{ _("Doctor on duty: Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</p>
+</section>
+</div>
+</div>
+{% endblock %}

@@ -256,7 +256,8 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
     rules = duty.rules(conn)
     rows = [r for r in list_cases(conn, None, viewer=me["staff_id"], order=PRIORITY) if r["status"] != "Resolved"]
     loud = {level for level, rule in rules.items() if rule["interrupts"]}
-    out = {"role": me["role"], "urgent": [], "high": [], "unowned_late": [], "stalled": [], "takeover": [], "popup": [], "over_cap": []}
+    out = {"role": me["role"], "urgent": [], "high": [], "unowned_late": [], "stalled": [], "takeover": [], "popup": [], "over_cap": [],
+           "absent": []}
     lead = (me["role"] == "Nurse" and me["is_head_nurse"] and assign.present(conn, me["staff_id"], at)) or (
         me["role"] == "Doctor" and me["on_duty"] and assign.head_nurse_present(conn, at) is None)
     if lead:
@@ -281,9 +282,13 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
     # BR-026: "over the cap" goes to the head nurse present, otherwise to the doctor on duty
     if lead:
         out["over_cap"] = assign.over_cap(conn, at)
+    # BR-027 (D-140, proposed; R9 confirmed by the user on 20/12/2026): who has not started her shift past the grace —
+    # to the head nurse present only
+    if me["role"] == "Nurse" and me["is_head_nurse"] and assign.present(conn, me["staff_id"], at):
+        out["absent"] = assign.absent_nurses(conn, at)
     out["interrupt"] = len({r["case_id"] for r in out["urgent"] + out["high"] + out["takeover"] if r["level"] in loud})
     out["rules"] = rules
-    if not any(out.get(k) for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "over_cap")):
+    if not any(out.get(k) for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "over_cap", "absent")):
         return None
     # 19/12/2026 (UI): the page of a case does not push that same case again; the title count stays whole, so the
     # sound does not play again when she goes back to the list

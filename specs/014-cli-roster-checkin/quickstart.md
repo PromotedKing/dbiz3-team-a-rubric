@@ -19,7 +19,7 @@ Hạnh works the night (19:00 – 07:00) and is not on shift.
 
 | # | Steps | Expected |
 |---|---|---|
-| 1 | Any staff member → "Roster" in the navigation | "Week 21/09 – 27/09"; rows "07:00 – 19:00" and "19:00 – 07:00"; Sunday marked "Today"; B, Yến (marked "Head nurse") and the boundary nurse every day on the day shift, Hạnh on the night shift; no mother's name anywhere |
+| 1 | Any staff member → "Roster" in the navigation | "Week 21/09/2026 – 27/09/2026" (dates dd/mm/yyyy, D-27); rows "07:00 – 19:00" and "19:00 – 07:00"; Sunday marked "Today"; B, Yến (marked "Head nurse") and the boundary nurse every day on the day shift, Hạnh on the night shift; no mother's name anywhere |
 | 2 | Same page, "Working now" | B "Present", "2/8 open cases" (C9, C10 — Mai's escalated case is the doctor's, R8 of D-139); Yến "Present", "0/8 open cases"; the boundary nurse "Away since 07:00"; "Doctor on duty: Dr. Vũ Minh Hải" |
 | 3 | Open the roster page twice | nothing written (row counts unchanged — the integration test checks it) |
 | 4 | Choose doctor **Nguyễn Văn A** → Roster | the same page (Q1: every staff member) |

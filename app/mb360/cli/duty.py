@@ -17,8 +17,8 @@ def covers(shift, when: datetime) -> bool:
 
 
 def shifts(conn: sqlite3.Connection, staff_id: str) -> list:
-    return conn.execute("SELECT weekdays, start_time, end_time FROM STAFF_SHIFT WHERE staff_id = ? ORDER BY start_time",
-                        (staff_id,)).fetchall()
+    return conn.execute("SELECT weekdays, start_time, end_time, checkin_grace_min FROM STAFF_SHIFT WHERE staff_id = ? "
+                        "ORDER BY start_time", (staff_id,)).fetchall()
 
 
 def on_shift(conn: sqlite3.Connection, staff_id: str, when: datetime) -> bool:
@@ -58,6 +58,42 @@ def shift_end(conn: sqlite3.Connection, staff_id: str, when: datetime) -> dateti
             return end
         at = end
     return None
+
+
+def _began(shift, when: datetime) -> datetime:
+    """The start of this shift's occurrence that covers `when` (a night shift past midnight began the day before)."""
+    h, m = (int(x) for x in shift["start_time"].split(":"))
+    start = when.replace(hour=h, minute=m, second=0, microsecond=0)
+    return start if start <= when else start - timedelta(days=1)
+
+
+def shift_start(conn: sqlite3.Connection, staff_id: str, when: datetime) -> tuple[datetime, int] | None:
+    """D-140 (proposed, BR-027): when the nurse's time on shift began, and the `checkin_grace_min` of the STAFF_SHIFT
+    row that began it — the mirror of `shift_end` (a day shift that follows a night shift at once is one stretch).
+    None when she is not on shift, or when her shifts never begin within a week (the demo nurse). The grace is read
+    from STAFF_SHIFT only, never written here (§10 Q36, Pending SME)."""
+    rows = shifts(conn, staff_id)
+    shift = next((s for s in rows if covers(s, when)), None)
+    if shift is None:
+        return None
+    for _ in range(14):
+        start = _began(shift, when)
+        before = start - timedelta(minutes=1)
+        earlier = next((s for s in rows if covers(s, before)), None)
+        if earlier is None:
+            return start, shift["checkin_grace_min"]
+        shift, when = earlier, before
+    return None
+
+
+def shift_began(conn: sqlite3.Connection, staff_id: str, when: datetime) -> datetime | None:
+    """For the header notice of FR-044 (D-140, proposed): when her time on shift began or, when her shifts never begin
+    within a week (the demo nurse), when the shift she is in now began. None when she is not on shift."""
+    began = shift_start(conn, staff_id, when)
+    if began is not None:
+        return began[0]
+    shift = next((s for s in shifts(conn, staff_id) if covers(s, when)), None)
+    return _began(shift, when) if shift is not None else None
 
 
 def nurses_on_shift(conn: sqlite3.Connection, when: datetime) -> list:

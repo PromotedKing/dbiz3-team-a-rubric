@@ -126,3 +126,39 @@ def make_away(db, staff, since="2026-09-27 07:00"):
     db.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'Away', ?, NULL)",
                (str(uuid.uuid4()), staff, since))
     db.commit()
+
+
+def start_shift(db, staff, at):
+    """D-140 (proposed, FR-044): the STAFF_PRESENCE On row "Start shift" writes — from `at` until the end of her time on
+    shift (empty when her shifts never end within a week), so she is present (BR-025 as amended)."""
+    import uuid
+    from mb360.cli import duty
+    end = duty.shift_end(db, staff, at)
+    db.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'On', ?, ?)",
+               (str(uuid.uuid4()), staff, at.strftime("%Y-%m-%d %H:%M"), end.strftime("%Y-%m-%d %H:%M") if end else None))
+    db.commit()
+
+
+def presence_rows(db, staff):
+    """Her STAFF_PRESENCE rows, oldest first."""
+    return db.execute("SELECT status, since, until FROM STAFF_PRESENCE WHERE staff_id = ? ORDER BY since, status",
+                      (staff,)).fetchall()
+
+
+def add_nurse(db, shifts=(("1234567", "07:00", "19:00"),), name="Đỗ Thị Thử"):
+    """D-140: a test nurse (invented, data model §11) with her STAFF_SHIFT rows — by default the day shift every day, not
+    started; the grace is copied from the seed's rows, never written here."""
+    import uuid
+    nurse = str(uuid.uuid4())
+    db.execute("INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty, is_head_nurse, "
+               "max_open_cases) VALUES (?, ?, 'Nurse', ?, NULL, 0, 0, 8)", (nurse, name, f"nurse.{nurse[:8]}"))
+    for weekdays, start, end in shifts:
+        db.execute("INSERT INTO STAFF_SHIFT SELECT ?, ?, ?, ?, ?, MIN(checkin_grace_min) FROM STAFF_SHIFT",
+                   (str(uuid.uuid4()), nurse, weekdays, start, end))
+    db.commit()
+    return nurse
+
+
+def set_grace(db, staff, minutes):
+    db.execute("UPDATE STAFF_SHIFT SET checkin_grace_min = ? WHERE staff_id = ?", (minutes, staff))
+    db.commit()

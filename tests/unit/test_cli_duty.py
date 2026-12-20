@@ -15,7 +15,7 @@ import pytest
 from mb360 import clock, kpi, ui
 from mb360.cli import actions, assign, duty, queue
 from tests.cli_helpers import (NOW, RPT010, assignments, case_by_code, case_row, make_away, make_present, new_case,
-                               open_boundary_case)
+                               open_boundary_case, start_shift)
 from tests.integration.helpers import vi
 
 NIGHT = NOW.replace(hour=20)
@@ -83,6 +83,7 @@ def test_when_her_shift_ends_her_case_is_free_and_the_night_nurse_takes_it(db, s
     """D-139 (BR-025): her shift ended at 19:00 without "End shift": at the next read her open case is assigned, at
     19:00 and with no note, to the night nurse."""
     day_nurse, night_nurse = staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh")
+    start_shift(db, night_nurse, NOW.replace(hour=19))                         # D-140: the night nurse starts on time
     actions.mark_viewed(db, boundary_case, day_nurse, NOW)
     with at(NIGHT):
         assert assign.settle_all(db, NIGHT) >= 1

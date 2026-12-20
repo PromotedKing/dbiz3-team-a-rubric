@@ -8,7 +8,12 @@ ends without "End shift" hands them over without one (BR-025). A move that fell 
 action reads the case — no background job — and is written with the time it fell due, so reading twice writes nothing
 more (FR-040). Time limits come from RESPONSE_RULE only (BR-017), the cap from STAFF.max_open_cases (BR-026): no limit
 is written here. Every assignment is one CASE_ASSIGNMENT row, and CARE_CASE.claimed_by / claimed_at always name the
-nurse and the time of the latest row (data model N8)."""
+nurse and the time of the latest row (data model N8).
+
+D-140 (proposed; spec-CLI v1.14.0 FR-044, BR-025 as amended, BR-027; feature specs/014-cli-roster-checkin, research
+R1 – R10): a nurse is present only once she has started her shift ("Start shift", a STAFF_PRESENCE On row); a nurse
+on shift who has not started it `checkin_grace_min` minutes after it began (read from STAFF_SHIFT only) is absent, and
+each open case she holds moves, worked out lazily like the moves above (reason "Absent")."""
 import sqlite3
 import uuid
 from datetime import datetime, timedelta
@@ -17,6 +22,7 @@ from . import duty
 
 DB_TIME = "%Y-%m-%d %H:%M"
 NEW_CASE, LATE, HANDED_BACK, SHIFT_END, HEAD_NURSE, TAKEN = "New case", "Late", "Handed back", "Shift end", "Head nurse", "Taken"
+ABSENT = "Absent"                         # BR-027 (D-140, proposed)
 OPEN = ("Not viewed", "Viewed")           # R8: a nurse's open cases; escalated cases are the doctor's (D-122)
 NOTE_MAX = 500                            # spec-CLI §6 Case Assignment: VARCHAR(500) each
 NOTE_MISSING = "Write a handover note for each open case before you end your shift"
@@ -37,21 +43,55 @@ def _error(status: int, message: str):
 
 # ---------------------------------------------------------------- who is present (BR-025, research R2)
 
-def presence(conn: sqlite3.Connection, staff_id: str, when) -> sqlite3.Row | None:
-    """Her STAFF_PRESENCE row covering `when` (Away or Off), None when there is none. An On row (D-140, proposed: she
-    started her shift) is not read here: who counts as present changes with the code of D-140, not with its data."""
+def _covering(conn, staff_id: str, when, statuses: tuple) -> sqlite3.Row | None:
     at = _text(when)
-    return conn.execute("""SELECT * FROM STAFF_PRESENCE WHERE staff_id = ? AND status IN ('Away', 'Off') AND since <= ? AND (until IS NULL OR until > ?)
-                           ORDER BY since DESC LIMIT 1""", (staff_id, at, at)).fetchone()
+    marks = ", ".join("?" for _ in statuses)
+    return conn.execute(f"""SELECT * FROM STAFF_PRESENCE WHERE staff_id = ? AND status IN ({marks}) AND since <= ?
+                            AND (until IS NULL OR until > ?) ORDER BY since DESC LIMIT 1""",
+                        (staff_id, *statuses, at, at)).fetchone()
+
+
+def presence(conn: sqlite3.Connection, staff_id: str, when) -> sqlite3.Row | None:
+    """Her STAFF_PRESENCE row covering `when` (Away or Off), None when there is none (header, Away / I'm back)."""
+    return _covering(conn, staff_id, when, ("Away", "Off"))
+
+
+def started(conn: sqlite3.Connection, staff_id: str, when) -> sqlite3.Row | None:
+    """D-140 (proposed, FR-044): her On row covering `when` — she started her shift and has not ended it."""
+    return _covering(conn, staff_id, when, ("On",))
 
 
 def present(conn: sqlite3.Connection, staff_id: str, when) -> bool:
-    """A nurse on shift (STAFF_SHIFT, BR-019) with no Away or Off row covering the time. A doctor is never present
-    in this sense: cases are given to nurses only."""
+    """BR-025 as amended by D-140 (proposed): a nurse on shift (STAFF_SHIFT, BR-019) who started her shift (an On row
+    covers the time) and is neither Away nor Off. A doctor is never present in this sense: cases go to nurses only."""
     row = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
     if row is None or row["role"] != "Nurse" or not duty.on_shift(conn, staff_id, when):
         return False
-    return presence(conn, staff_id, when) is None
+    return started(conn, staff_id, when) is not None and presence(conn, staff_id, when) is None
+
+
+def minutes_late(conn: sqlite3.Connection, staff_id: str, when: datetime) -> int | None:
+    """BR-027 (D-140, proposed): minutes since the start of her time on shift, for a nurse on shift who has neither
+    started nor ended it `checkin_grace_min` minutes after it began (the grace is read from STAFF_SHIFT only); None
+    otherwise — also for a nurse whose shifts never begin within a week (the demo nurse)."""
+    began = duty.shift_start(conn, staff_id, when)
+    if began is None or started(conn, staff_id, when) is not None or presence(conn, staff_id, when) is not None:
+        return None
+    start, grace = began
+    if when < start + timedelta(minutes=grace):
+        return None
+    return int((when - start).total_seconds() // 60)
+
+
+def absent_nurses(conn: sqlite3.Connection, when: datetime) -> list[dict]:
+    """BR-027 (D-140, proposed; research R10): each nurse on shift who has not started it past the grace, with how many
+    minutes since her time on shift began — the head nurse's banner line and the roster page."""
+    out = []
+    for n in duty.nurses_on_shift(conn, when):
+        late = minutes_late(conn, n["staff_id"], when)
+        if late is not None:
+            out.append({"staff_id": n["staff_id"], "full_name": n["full_name"], "late_min": late})
+    return out
 
 
 def nurses_present(conn: sqlite3.Connection, when) -> list[sqlite3.Row]:
@@ -187,9 +227,28 @@ def _left_shift(conn, staff_id: str, since: datetime) -> datetime:
     return duty.shift_end(conn, staff_id, since) or datetime.max
 
 
+def _absent_at(conn, staff_id: str, since: datetime) -> datetime | None:
+    """BR-027 (D-140, proposed; research R7): when the nurse who got the case at `since` is absent in that time on
+    shift — `checkin_grace_min` after it began, or `since` itself when later — if she has neither started nor ended it
+    by then; None when that never happens in this time on shift (her shifts never begin within a week: the demo nurse)."""
+    if not duty.on_shift(conn, staff_id, since):
+        return None
+    began = duty.shift_start(conn, staff_id, since)
+    if began is None:
+        return None
+    start, grace = began
+    at = max(since, start + timedelta(minutes=grace))
+    end = duty.shift_end(conn, staff_id, since)
+    if end is not None and at >= end:
+        return None
+    if started(conn, staff_id, at) is not None or presence(conn, staff_id, at) is not None:
+        return None
+    return at
+
+
 def _first_present(conn, since: datetime, now: datetime) -> datetime | None:
-    """The first moment from `since` to `now` when a nurse is present: `since` itself, a shift start or the end of an
-    Away / Off row."""
+    """The first moment from `since` to `now` when a nurse is present: `since` itself, a shift start, the end of an
+    Away / Off row or, since D-140 (proposed, research R8), a nurse's "Start shift"."""
     moments = {since}
     for s in conn.execute("SELECT f.weekdays, f.start_time FROM STAFF_SHIFT f JOIN STAFF s ON s.staff_id = f.staff_id "
                           "WHERE s.role = 'Nurse'"):
@@ -202,6 +261,9 @@ def _first_present(conn, since: datetime, now: datetime) -> datetime | None:
             day += timedelta(days=1)
     for (until,) in conn.execute("SELECT until FROM STAFF_PRESENCE WHERE until > ? AND until <= ?", (_text(since), _text(now))):
         moments.add(_time(until))
+    for (start,) in conn.execute("SELECT since FROM STAFF_PRESENCE WHERE status = 'On' AND since > ? AND since <= ?",
+                                 (_text(since), _text(now))):
+        moments.add(_time(start))
     return next((t for t in sorted(moments) if nurses_present(conn, t)), None)
 
 
@@ -221,11 +283,16 @@ def _due(conn, case, now: datetime):
         if last is not None and last["reason"] == SHIFT_END:      # the handover reaches a nurse, with the note
             note = (last["handover_status"], last["handover_done"], last["handover_next"]) if last["handover_status"] else None
             return at, nurse, SHIFT_END, note
+        if last is not None and last["reason"] == ABSENT:           # BR-027: still "Absent" when it reaches a nurse
+            return at, nurse, ABSENT, None
         return at, nurse, NEW_CASE, None
     events = []
     left = _left_shift(conn, holder, since)          # BR-025: her shift ended without "End shift"
     if left <= now:
         events.append((left, 0))
+    gone = _absent_at(conn, holder, since)           # BR-027 (D-140): she has not started her shift past the grace
+    if gone is not None and gone <= now:
+        events.append((gone, 1))
     acked_now = last["acknowledged_at"] is not None if last else case["status"] != "Not viewed"
     if not acked_now and not _head_decides(found):
         level = _level(conn, case["case_id"])
@@ -234,16 +301,19 @@ def _due(conn, case, now: datetime):
             if not any(r["reason"] == LATE and not r["is_head_nurse"] for r in found):          # (a): once per case (R7)
                 a_at = since + timedelta(minutes=rule["take_within_min"])
                 if a_at <= now:
-                    events.append((a_at, 1))
+                    events.append((a_at, 2))
             if not any(r["acknowledged_at"] for r in found):                                     # (b): never acknowledged (R7)
                 b_at = max(_time(case["created_at"]) + timedelta(minutes=rule["act_within_min"]), since)
                 if b_at <= now:
-                    events.append((b_at, 2))
+                    events.append((b_at, 3))
     for at, step in sorted(events):
         if step == 0:
             nurse, _ = choose(conn, user, at, exclude={holder}, case_id=case["case_id"])
             return at, nurse, SHIFT_END, None
         if step == 1:
+            nurse, _ = choose(conn, user, at, exclude={holder}, case_id=case["case_id"])
+            return at, nurse, ABSENT, None
+        if step == 2:
             backup, _ = choose(conn, user, at, exclude={holder}, skip_head=True, case_id=case["case_id"])
             if backup is not None:
                 return at, backup, LATE, None
@@ -321,11 +391,31 @@ def _nurse(conn, staff_id: str, now: datetime) -> None:
         raise _error(403, "You are not on shift: you can only view cases")
 
 
+def start_shift(conn: sqlite3.Connection, staff_id: str, now: datetime) -> None:
+    """"Start shift" (FR-044, D-140 proposed): she is present from now until the end of her time on shift (BR-025) —
+    one On row, empty `until` when her shifts never end within a week. Refused before her shift begins (403), when she
+    already started it or ended it (409). Then every case nobody holds is worked out, so it may reach her at once
+    (BR-023)."""
+    _nurse(conn, staff_id, now)
+    if (row := presence(conn, staff_id, now)) is not None and row["status"] == "Off":
+        raise _error(409, "You have already ended this shift")
+    if started(conn, staff_id, now) is not None:
+        raise _error(409, "You have already started your shift")
+    end = duty.shift_end(conn, staff_id, now)
+    conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'On', ?, ?)",
+                 (str(uuid.uuid4()), staff_id, _text(now), _text(end) if end else None))
+    conn.commit()
+    settle_all(conn, now)
+
+
 def away(conn: sqlite3.Connection, staff_id: str, now: datetime) -> None:
-    """"Step away": she keeps her cases and their limits, and gets no new case until "I'm back"."""
+    """"Step away": she keeps her cases and their limits, and gets no new case until "I'm back". D-140 (proposed,
+    FR-041): only once she started her shift."""
     _nurse(conn, staff_id, now)
     if presence(conn, staff_id, now) is not None:
         raise _error(409, "Not possible now")
+    if started(conn, staff_id, now) is None:
+        raise _error(409, "Start your shift first")
     conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'Away', ?, NULL)",
                  (str(uuid.uuid4()), staff_id, _text(now)))
     conn.commit()
@@ -346,10 +436,13 @@ def end_shift(conn: sqlite3.Connection, staff_id: str, now: datetime, notes: dic
     """"End shift": refused (422, nothing written) while an open case she holds has no complete handover note
     (current status, what was done, what is next; at most 500 characters each). Then she is Off until the end of her
     shift and each open case goes to a nurse present (BR-023, reason "Shift end") with her note — or to nobody, and
-    the first nurse present gets it. Returns her cases."""
+    the first nurse present gets it. Returns her cases. D-140 (proposed): only once she started her shift (409), and
+    her start ends now too (the On row lasts at least one minute)."""
     _nurse(conn, staff_id, now)
     if (row := presence(conn, staff_id, now)) is not None and row["status"] == "Off":
         raise _error(409, "Not possible now")
+    if (on := started(conn, staff_id, now)) is None:
+        raise _error(409, "Start your shift first")
     held = open_case_ids(conn, staff_id)
     clean = {}
     for case_id in held:
@@ -367,6 +460,8 @@ def end_shift(conn: sqlite3.Connection, staff_id: str, now: datetime, notes: dic
         if row is not None:                                       # she was Away: that ends now
             conn.execute("UPDATE STAFF_PRESENCE SET until = ? WHERE presence_id = ?",
                          (_text(max(now, _time(row["since"]) + timedelta(minutes=1))), row["presence_id"]))
+        conn.execute("UPDATE STAFF_PRESENCE SET until = ? WHERE presence_id = ?",
+                     (_text(max(now, _time(on["since"]) + timedelta(minutes=1))), on["presence_id"]))
         conn.execute("INSERT INTO STAFF_PRESENCE (presence_id, staff_id, status, since, until) VALUES (?, ?, 'Off', ?, ?)",
                      (str(uuid.uuid4()), staff_id, at, _text(end)))
         for case_id in held:

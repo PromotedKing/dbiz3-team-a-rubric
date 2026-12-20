@@ -74,6 +74,7 @@
   {%- if her_nurse and not owner %}{% if answering %} · {% endif %}<span data-her-nurse>{{ _("Her nurse today: {name}", name=her_nurse | display_name) }}</span>{% endif %}</p>
   {% endif %}
   {% if blocked == "off_shift" %}<p class="caption routing warn" data-blocked="off_shift">{{ _("You are not on shift: you can only view this case.") }}</p>
+  {% elif blocked == "not_started" %}<p class="caption routing warn" data-blocked="not_started">{{ _("Start your shift first") }}</p>
   {% elif blocked == "taken" %}<p class="caption routing warn" data-blocked="taken">{{ _("Another nurse answers for this case: you can only view it.") }}</p>{% endif %}
   {% if nurses and case.status != "Resolved" %}
   {#- FR-036 (D-130, D-132 proposed): the head nurse sees each nurse's open cases and who already follows this mother -#}
@@ -170,7 +171,7 @@
     handover note of a shift end (or that there was none) -#}
 {% if assignments %}
 {% set reasons = {"New case": "New case", "Late": "Late", "Handed back": "Handed back", "Shift end": "Shift end",
-                  "Head nurse": "By the head nurse", "Taken": "Taken"} %}
+                  "Head nurse": "By the head nurse", "Taken": "Taken", "Absent": "Absent"} %}
 <section class="card case-assignments" data-case-assignments>
   <h2>{{ _("Assignment history") }}</h2>
   <ol>{% for a in assignments %}<li data-reason="{{ a.reason }}"><span class="what">{{ _(reasons[a.reason]) }}</span> · {% if a.name %}{{ a.name | display_name }}{% else %}<span data-nobody>{{ _("Nobody assigned") }}</span>{% endif %}{% if a.by_name %} ({{ a.by_name | display_name }}){% endif %}<br>

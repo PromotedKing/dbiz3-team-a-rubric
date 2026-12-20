@@ -78,6 +78,10 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 
 `00-QUY-UOC` in the wireframe is the UI-conventions page (terms, statuses, formats, CTAs, tab per screen, shared empty / loading / error templates). It has no Screen ID; its content is in `docs/ui-label-reference.md`, section "UI conventions" (D-27); the image stays in the team's wireframe set.
 
+### Proposed page without a Screen ID (D-140)
+
+The roster page `/staff/{id}/roster` ("Roster" / "Lịch trực", `specs/spec-CLI.md` FR-043, US-6) is built as a proposal of D-140 (20/12/2026): every staff member, read only — the week grid of the nurses' shifts (STAFF_SHIFT) and "Working now" (each nurse on shift with her state and open cases, the doctor on duty); no mother's data. It has no mockup and no Screen ID yet: `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, for the screens owner (Chi) to decide. The "Start shift" button and its notice belong to the shared clinical header, not to a screen of their own (FR-044).
+
 ### DBIZ2 IDs `S-025`–`S-027`
 
 DBIZ2's `ST` sheet assigns `S-025`–`S-027` to "Health History", "Sync Loading" and "Sync Success Screen" — three `HLT` screens without a DBIZ2 mockup.

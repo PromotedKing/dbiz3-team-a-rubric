@@ -1694,3 +1694,43 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Readings**: Q1 – Q7 approved by the user on 20/12/2026. R9 confirmed by the user ("R9 trưởng, sang GĐ4"): "{name} has not started the shift" goes to the head nurse present only, as BR-027 is written, not to the doctor on duty.
 - **Found**: risk R15 — `mb360.server` rebuilds `.local/mb360-app.sqlite` only when a table is missing, not when a column is (task T022).
 - **Not changed**: code and tests (phase 4).
+
+## 20/12/2026: Roster page and shift check-in, phase 4 — code and tests (D-140 proposed, Trung)
+
+- **User request**: "R9 trưởng, sang GĐ4" — R9 confirmed (the absent nurse's banner line goes to the head nurse present only), phase 3 committed (`214119d`), then `/speckit-implement` on `specs/014-cli-roster-checkin/tasks.md`, test-first (each test seen failing before its code). 27 of 27 tasks done.
+- **Code**:
+  - `cli/duty.py`: `shift_start` (start of her time on shift and its `checkin_grace_min`, read from STAFF_SHIFT only) and `shift_began` (the header's time).
+  - `cli/assign.py`:
+    - `started`; `present` now needs an On row (BR-025 as amended).
+    - `start_shift` (FR-044, then `settle_all`).
+    - `away` / `end_shift` need a start (409 "Start your shift first"); `end_shift` closes the On row.
+    - `_first_present` also tries each "Start shift" (R8).
+    - `_due` step "Absent" (BR-027, R7), and `minutes_late` / `absent_nurses` (R10).
+  - `cli/actions.py`: `staff_info` adds `started`, `shift_began`, `late_min`; the gate refuses a nurse on shift who has not started (403 "Start your shift first").
+  - `cli/queue.py`: banner `absent` for the head nurse present.
+  - New `cli/roster.py` (`week`, `now`, read only).
+  - `cli/routes.py`: `POST /presence` `action=start`, `GET /staff/{id}/roster` (no `settle_all`); `/end-shift` before the start → 409.
+  - `db.py` / `server.py`: the demo server sets aside a file whose tables differ from the schema, columns included (R15; `schema_tables` replaced by `matches_schema`).
+  - Templates `staff_base.html` (header "Start shift" + notice, nav "Roster", banner line; CSS version 20261220a), new `staff_roster.html`, `case.html` (reason "Absent", "Start your shift first"), `cases.html`; `static/staff.css`.
+- **Tests**: 51 new tests.
+  - `tests/unit/test_cli_checkin.py`: 29.
+  - `tests/unit/test_cli_roster.py`: 7.
+  - `tests/integration/test_cli_roster_checkin.py`: 12.
+  - `tests/integration/test_server_restart.py`: 3 more.
+  - `tests/cli_helpers.py`: `start_shift`, `presence_rows`, `add_nurse`, `set_grace`.
+- **Existing tests whose set-up changed** (assertions unchanged, research R14):
+  - `tests/unit/test_cli_claim.py` `day_shift` now also starts her shift at 07:00 (used by 3 tests).
+  - `tests/unit/test_cli_assign.py`: `test_a_night_shift_crossing_midnight_ends_at_seven` and `test_a_shift_that_ends_without_end_shift_moves_her_cases_without_a_note` (Lê Thị Hạnh starts her night).
+  - `tests/unit/test_cli_duty.py`: `test_when_her_shift_ends_her_case_is_free_and_the_night_nurse_takes_it` (same).
+- **Readings taken while building** (none changes a spec rule; for the reviewer):
+  - (1) A case moved "Absent" to nobody keeps the reason "Absent" when it reaches the first nurse present, as "Shift end" keeps its reason.
+  - (2) The banner and pop-up of BR-016 stay on the roster page (FR-031 leaves out only "Measures"); FR-043's "no mother's data" is read as the page's own content.
+  - (3) The demo nurse's shifts never begin within a week, so her notice names the start of the shift she is in now ("Your shift began at 07:00"); BR-027 never counts her late, and End shift stays refused for her (D-139).
+  - (4) A wrong `{id}` on the roster page is answered as on every staff page (unknown staff 404).
+  - (5) R15 compares each table's CREATE statement, so any change to a table in the schema (also a comment inside it) builds the demo file again.
+- **Checks**:
+  - Full suite: 1294 passed, 1 failed (`test_profile_page`, already failing before this slice), 1 xfailed.
+  - `generate_seed.py --check` OK (30 tables, 180 rows); `check_data_model.py` OK; `start_feature.py --check` OK.
+  - No number of the grace or of RESPONSE_RULE in `app/`.
+  - Quickstart scenarios 1, 2, 4, 5 on `mb360.main` and 6, 8, 9 on `mb360.server` (temporary database file) checked in a browser.
+- **Not changed**: specs, data, schema, seed. Screen ID of the roster page still open (§10 Q37): a proposed note for Chi in `docs/screen-list.md`.
