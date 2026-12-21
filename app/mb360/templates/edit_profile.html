@@ -1,9 +1,10 @@
 {#- S-011: ACC US-3 #2, FR-020, FR-022, FR-024, BR-003; design: screens/ui-final Màn 24. -#}
 {% extends "base.html" %}
+{% import "_icons.html" as icon %}
 {% set page_title = "Edit profile" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/profile" %}
 {% set white = true %}
-{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
+{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block main %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/profile/edit">
   <div class="body" style="gap:18px">

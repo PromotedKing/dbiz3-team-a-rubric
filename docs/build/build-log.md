@@ -2072,3 +2072,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **D-156**: `knowledge.json` — 5 new NHS-sourced entries and the week table in 10 ranges following the NHS antenatal schedule. A new entry first lost its own topic to "antenatal-care" (same word length); fixed with longer words. 4 new tests.
 - **Docs**: spec-BOT v1.23.0 (Q2, Q20, Q21, Q23 decided by the BOT owner; FR-015 note), decisions D-154 – D-156, 1 label.
 - **Not decided here**: the crisis path out of hours and a screening scale (EPDS) stay with the hospital.
+
+## 21/12/2026: quieter interface, mother's app and clinical web (D-157 proposed, Sang)
+
+- **User request**: `/unslop` on the whole mother's app and the clinical web. Sang chose: code first, Figma after; keep the labels; both apps (the mother's app in full, the clinical web as a polish).
+- **Audit** (screenshots of 6 mother screens at 390 px and 3 clinical screens at 1440 px, plus the CSS): 72 gradients in `tci.css` (peach and mint washes, gradient cards, a glass week card, a glossy chat orb, gradient mood faces), 123 bold-700 rules, negative tracking on small text, pills everywhere, a "⚠" glyph before errors; on the clinical web, red fill on every reason tag, so urgent rows did not stand out.
+- **Changes**: see D-157. Only CSS, the app logo SVG, the chat orb markup and the error icon in 8 templates; no label, route or data change.
+- **Checks**: full test suite passed; local server, mother screens re-rendered at 390 px (Home, Chatbot, Journey, Timeline, Profile) and the clinical list, board and case page at 1440 px; an input error renders the new icon.
+- **Not changed**: the TCI host stand-in screens (the hospital's own app), the upper-case section labels on S-103 (label text), the greetings with "!" (kept by the BOT owner).

@@ -4,7 +4,7 @@
 {% set page_title = "Pregnancy setup" %}
 {% set white = true %}
 {% set show_close = true %}
-{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
+{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block main %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/setup" id="setup">
   <div class="body">

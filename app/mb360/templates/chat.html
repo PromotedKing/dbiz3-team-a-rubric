@@ -9,12 +9,12 @@
 {% set active_tab = "chatbot" %}
 {% block main %}
 <div class="infobar">
-  {% if conversation_id %}<span class="chat-orb" aria-hidden="true"></span>{% endif %}
+  {% if conversation_id %}<span class="chat-orb" aria-hidden="true">{{ icon.mb(24) }}</span>{% endif %}
   {{ _("The chatbot provides general reference information only and does not replace your doctor's advice.") }}</div>
 <div class="body" style="gap:12px" data-chat>
   {% if not conversation_id %}
     <div class="chat-welcome">
-      <div class="chat-orb" aria-hidden="true"></div>
+      <div class="chat-orb" aria-hidden="true">{{ icon.mb(36) }}</div>
       <h2>{{ _("Hello, Mom!") }}</h2>
       <p> {{ _("I can answer general questions about pregnancy and baby care.") }}
       <span class="t-cap" style="display:block;margin-top:6px" data-help-hint>{{ _("Type /help or ask “What can you do?” to see what you can ask.") }}</span></p>

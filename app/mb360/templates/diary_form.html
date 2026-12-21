@@ -4,7 +4,7 @@
 {% set page_title = "Add diary entry" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/timeline" %}
 {% set white = true %}
-{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
+{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block main %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/diary" enctype="multipart/form-data">
   <div class="body diary-page">

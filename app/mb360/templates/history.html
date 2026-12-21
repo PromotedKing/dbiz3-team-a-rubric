@@ -19,7 +19,7 @@
     <div class="fld"><label class="t-cap" style="font-weight:400" for="f">{{ _("From date") }}</label><input id="f" class="inp" type="date" name="from" value="{{ h.start.isoformat() }}" onchange="this.form.submit()"></div>
     <div class="fld"><label class="t-cap" style="font-weight:400" for="to">{{ _("To date") }}</label><input id="to" class="inp" type="date" name="to" value="{{ h.end.isoformat() }}" onchange="this.form.submit()"></div>
   </div>
-  {% if h.error %}<p class="err" data-error-for="from">⚠ {{ h.error | t }}</p>{% endif %}
+  {% if h.error %}<p class="err" data-error-for="from"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ h.error | t }}</p>{% endif %}
 </form>
 
 {% if h.rows %}

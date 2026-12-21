@@ -1,8 +1,9 @@
 {#- S-024; design: screens/ui-final Màn 17. No valid range is checked: D-16 is pending SME (U18). -#}
 {% extends "base.html" %}
+{% import "_icons.html" as icon %}
 {% set page_title = "Enter self-tracked metrics" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/health" %}{% set back_auto = true %}
-{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
+{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block main %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/self-tracked">
   <div class="body" style="gap:12px">
