@@ -62,6 +62,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         cell = next(d for d in weeks.week_days(w, today) if d["iso"] == day)
         return page(request, "day.html", user=user, day=cell, week=n, week_day=weeks.day_of_week(edd, when), media_exists=media_exists,
                     visits=[v for v in w["visits"] if v["visit_date"] == day],
+                    fetal_reference=dashboard.reference_range(conn), previous_weight=weeks.previous_fetal_weight(conn, user_id, day),
                     rows=next((d["rows"] for d in w["days"] if d["day"] == day), []),
                     diary=[e for e in w["diary"] if e["entry_date"] == day])
 

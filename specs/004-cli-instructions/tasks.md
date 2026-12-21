@@ -31,8 +31,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T010 Walk quickstart.md scenarios 1 – 4
-- [ ] T011 [P] Build log entry; MVP Alpha checklist G3 (ALR BR-001, BR-003, CLI BR-006 now tested)
+- [X] T010 Walk quickstart.md scenarios 1 – 4 — walked on 21/12/2026 over HTTP on the running app, with the mothers and staff of the current seed; the steps are updated in quickstart.md (`docs/build/test-report.md` §4)
+- [X] T011 [P] Build log entry; MVP Alpha checklist G3 (ALR BR-001, BR-003, CLI BR-006 now tested) — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ## Dependencies
 

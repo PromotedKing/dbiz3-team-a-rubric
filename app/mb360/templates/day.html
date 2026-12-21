@@ -22,11 +22,26 @@
         <p class="t-cap">{{ _("Ultrasound image sent by the hospital · tap to enlarge") }}</p>
       {% else %}<div style="height:180px;border-radius:12px;background:#1C2427;display:flex;align-items:flex-end;padding:10px" role="img" aria-label="{{ _('Ultrasound image, {date}', date=v.visit_date | dmy) }}"><span class="t-cap" style="color:#B4B4B4">{{ _("Ultrasound image, {date}", date=v.visit_date | dmy) }}</span></div>{% endif %}
     {% endif %}
-    <div class="grid2">
-      {% for r in visit_rows %}<div class="mini"><p class="t-cap">{{ r.metric | t }}</p><p class="t-body b">{{ r.value | t_known }}</p></div>{% endfor %}
-      {% if v.fetal_length is not none %}<div class="mini"><p class="t-cap">{{ _("Fetal length") }}</p><p class="t-body b">{{ v.fetal_length }} cm</p></div>{% endif %}
-      {% if v.estimated_fetal_weight is not none %}<div class="mini"><p class="t-cap">{{ _("Estimated weight") }}</p><p class="t-body b">{{ v.estimated_fetal_weight }} g</p></div>{% endif %}
+    {#- The baby's values apart from the mother's; measurements only with their report date (TML BR-003), never judged -#}
+    {% set heart = visit_rows | selectattr("metric", "eq", "Fetal heart rate") | list %}
+    {% set mother_rows = visit_rows | rejectattr("metric", "eq", "Fetal heart rate") | list %}
+    {% if heart or v.fetal_length is not none or v.estimated_fetal_weight is not none %}
+    <div class="bl8" data-baby-values>
+      <p class="t-body b">{{ _("Baby's measurements") }}</p>
+      <div class="grid2">
+        {% for r in heart %}<div class="mini baby"><p class="t-cap">{{ r.metric | t }}</p><p class="t-body b">{{ r.value | t_known }}</p>{% if fetal_reference %}<p class="t-cap">{{ _("Reference range {value}", value=fetal_reference) }}</p>{% endif %}</div>{% endfor %}
+        {% if v.estimated_fetal_weight is not none %}<div class="mini baby"><p class="t-cap">{{ _("Estimated weight") }}</p><p class="t-body b">{{ "%g" | format(v.estimated_fetal_weight) }} g</p>{% if previous_weight %}<p class="t-cap">{{ _("{delta} g since {date}", delta="%+g" | format(v.estimated_fetal_weight - previous_weight.g), date=previous_weight.at | dmy) }}</p>{% endif %}</div>{% endif %}
+        {% if v.fetal_length is not none %}<div class="mini baby"><p class="t-cap">{{ _("Fetal length") }}</p><p class="t-body b">{{ "%g" | format(v.fetal_length) }} cm</p></div>{% endif %}
+      </div>
+      {% if v.ultrasound_report_date and (v.fetal_length is not none or v.estimated_fetal_weight is not none) %}<p class="t-cap">{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>{% endif %}
     </div>
+    {% endif %}
+    {% if mother_rows %}
+    <div class="bl8" data-mother-values>
+      <p class="t-body b">{{ _("Your measurements") }}</p>
+      <div class="grid2">{% for r in mother_rows %}<div class="mini"><p class="t-cap">{{ r.metric | t }}</p><p class="t-body b">{{ r.value | t_known }}</p></div>{% endfor %}</div>
+    </div>
+    {% endif %}
     {% if v.doctor_note %}<div style="border-top:1px solid #E0E0E0;padding-top:12px;display:flex;flex-direction:column;gap:4px"><p class="t-cap">{{ _("Doctor's note") }}</p><p class="t-body">{{ v.doctor_note }}</p></div>{% endif %}
   </div>
 </div>

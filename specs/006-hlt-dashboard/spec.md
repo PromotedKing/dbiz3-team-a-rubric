@@ -1,4 +1,4 @@
-<!-- DBIZ3-SNAPSHOT source=specs/spec-HLT.md sha256=1204482a65ba97f67f08ecde2066af6d3628d6ec8b70ba9fd55b3269b9cdf2fe taken=2026-11-07T13:22Z -->
+<!-- DBIZ3-SNAPSHOT source=specs/spec-HLT.md sha256=62eef630afc018f03d839b4f06e311eb86d4dd2a5f109867982ec9ab66c41354 taken=2026-12-21T04:40Z -->
 <!-- Read-only copy for Spec Kit. Do not edit here. Edit specs/spec-HLT.md, then run:
      uv run tools/start_feature.py --refresh -->
 
@@ -8,7 +8,7 @@
 |---|---|
 | Module ID | `HLT` |
 | Module name | Health Visibility (Clinical Data Review) — UI: "Health metrics" |
-| Spec version | v1.8.0 (07/11/2026: v1.0.0 app — Q12 answered, entries to S-023 and number input after the review, differences §7.3) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-10, DM-22, DM-38, DM-40; gestational_week 0–42; fetal_length cm; review 29/09/2026: HLT-01 – HLT-06, X-04, X-07 / DM-25 data types; fetal heart rate = reference range only, per the latest MVP Scope) |
+| Spec version | v1.10.0 (19/12/2026: BR-009 S-023 keeps the doctor-watched metrics and visit results, light metrics move to the diary; Q20 answered — D-136 proposed) — v1.9.0 (18/12/2026: BR-008 next steps after saving, weight change, colour of visit labels — D-127 proposed, lecturer review 09/12/2026) — v1.8.2 (17/12/2026: S-024 valid ranges and S-023 fever / heart-rate hint from THRESHOLD_RULE, BR-003 kept — D-123 proposed) — v1.8.1 (17/12/2026: S-008 tiles show a newer reported value first — D-122 proposed) — v1.8.0 (07/11/2026: v1.0.0 app — Q12 answered, entries to S-023 and number input after the review, differences §7.3) — v1.7.3 (30/09/2026: data-model review decisions applied — DM-10, DM-22, DM-38, DM-40; gestational_week 0–42; fetal_length cm; review 29/09/2026: HLT-01 – HLT-06, X-04, X-07 / DM-25 data types; fetal heart rate = reference range only, per the latest MVP Scope) |
 | Author (team member) | Ánh (drafted 15/09/2026) — diagrams checked node by node by Hải Anh, 16/09/2026 (verifier ≠ converter) |
 | Date | 07/11/2026 |
 | Status | Draft |
@@ -235,6 +235,8 @@ No separate FRs are added for S-024 and S-027: group 1 entry uses FR-007 (store)
 | BR-005 | Fetal heart rate only accepts values with source "From visit"; there is no fetal heart rate field on S-024 or S-025A. The 110–160 bpm range is **for display only**: shown as a reference next to the value (S-023, S-025, S-064), with no threshold label and no check; it never creates a report, a case or an "Alert". | D-12; MVP Scope (latest) §5: the 110–160 bpm range is "shown for reference" / "for display only" and does not raise an alert. |
 | BR-006 | Height does not belong to this module (it is in the Profile, `ACC`); BMI is not displayed. | D-13. |
 | BR-007 | S-027 lists only group 2 metrics assigned by the doctor. The mother reports those metrics (via "+ Report metric") and symptoms (via "+ Report symptoms"); she cannot report a group 2 metric that is not assigned (no "+ Report another metric"). Reporting belongs to `ALR`. | MVP v8 §4 "Report a Flagged Indicator"; D-11 as revised (ALR-02). |
+| BR-008 | **After saving, say what it is for and what comes next (D-127, proposed — lecturer review 09/12/2026).** S-023 opened after "Save metrics" explains that self-entered values follow her trend between visits, are not judged against a threshold and are not sent to a nurse, and offers four next steps: metric history, report a symptom, ask the chatbot, book a visit. A weight entry shows how much it changed since her previous entry and since her latest visit (facts only, no label, BR-003). Visit results carry the colour of their THRESHOLD_RULE label (green Normal, red Above / Below threshold, grey Not assessed) with a key. | D-127 (proposed) |
+| BR-009 | **S-023 keeps what a nurse acts on (D-136, proposed — lecturer review 09/12/2026).** S-023 opens with "Metrics your doctor asked you to watch": one card per active Watch-Flag metric with its newest value (a reported value after the visit, else the visit's), coloured by its THRESHOLD_RULE label (green Normal, red Above / Below threshold) and a "Send a new value" action to S-025A. Then the latest visit results (BR-008 colours), doctor's instructions and My reports. Weight, temperature, heart rate and sleep are entered with the diary (`spec-TML.md` BR-009); S-024 redirects there and its feedback moves to the diary feedback page. | D-136 (proposed) |
 
 ## 6. Key entities
 
@@ -273,8 +275,9 @@ The "Metric history" screen uses the original DBIZ2 ID `S-025` "Health History" 
 | Item | v1.0.0 app | Source |
 |---|---|---|
 | Entry to S-023 | No "Health" tab (D-80): the title "Chỉ số của mẹ ›" and the metric tiles of S-008 open S-023; "New visit results" notices open S-023 | review (Ánh), S-008 Q3 |
-| S-008 tiles | Blood pressure, blood glucose, fetal heart rate from the last visit with the threshold label (FR-001); weight self-entered with `dd/mm/yyyy · HH:mm`; the instruction tag reads "Bác sĩ dặn theo dõi", not the source label "Bác sĩ chỉ định" | review (Ánh) |
+| S-008 tiles | Blood pressure, blood glucose, fetal heart rate from the last visit with the threshold label (FR-001); weight self-entered with `dd/mm/yyyy · HH:mm`; the instruction tag reads "Bác sĩ dặn theo dõi", not the source label "Bác sĩ chỉ định" | review (Ánh) *(17/12/2026, D-122 proposed, QA report BUG-04:)* a blood pressure or blood glucose the mother reported after the last visit (source Doctor-assigned) is shown first, with its own THRESHOLD_RULE label, date and source; the visit value follows on a second line. Every tile shows its date. |
 | S-024 | Value and time side by side; decimal comma accepted; 0 or less, nan and inf refused ("Hãy nhập một số lớn hơn 0.") — a format check, D-16 and U18 stay open; saving returns to S-023 | review (Ánh) |
+| S-024 / S-023 *(D-123, proposed)* | Valid ranges from the "Valid range" rows of THRESHOLD_RULE (ALR BR-004a; D-16 and §10 Q11 stay Pending SME): weight 30–250 kg, temperature 34–42 °C, heart rate 30–220 bpm; a measured time before this pregnancy is refused. A temperature or heart rate of the last 24 hours that meets an "Advice" row (≥ 38.0 °C or < 35.0 °C; > 120 or < 40 bpm) shows a hint on S-023 to rest and measure again, report a symptom or call. BR-003 is kept: no label, no report, no case (QA report BUG-09, BUG-14) | D-123 |
 | S-025 | Axis keeps one decimal on narrow ranges; sleep shown in hours and minutes in Vietnamese | review (Ánh) |
 
 ## 8. Success criteria (mandatory)
@@ -304,6 +307,7 @@ The "Metric history" screen uses the original DBIZ2 ID `S-025` "Health History" 
 | 17 | [NEEDS CLARIFICATION: Group 1 metric entered with a measurement time in the future] | No | UX/UI | Open |
 | 18 | Which label does a fetal heart rate below 110 bpm get? | No | Team / UX/UI | Resolved — not applicable: fetal heart rate has no label; the 110–160 bpm range is display only (latest MVP Scope §5, D-12) |
 | 19 | [NEEDS CLARIFICATION: Watch-Flag `visit_id` — how is the visit chosen when the doctor adds an instruction on S-064? Team proposal: the visit shown in the "Latest visit" card of S-064; a flag added without a visit stays allowed (Optional).] | No | Team / Doctor | Open |
+| 20 | [NEEDS CLARIFICATION: Should a fast weight gain between entries (e.g. the 87 kg tried in the lecturer review of 09/12/2026) give a hint like the fever hint of D-123? That needs a weight-gain rule by week and pre-pregnancy BMI as a THRESHOLD_RULE "Advice" row confirmed by the SME; today the app shows only the change (BR-008).] | No | SME | Resolved 19/12/2026 (D-136 proposed): no weight rule — weight is a diary entry for her own trend; the team decided a weight-gain hint is not needed |
 | DM-10 | [NEEDS CLARIFICATION: how are STAFF, PATIENT_ASSIGNMENT and GUIDANCE_TEMPLATE created in the MVP — entry screen, import, or seed data? (VISIT and PATIENT_CLINICAL_PROFILE: seed data, D-59)] | Yes (resolved) | HLT / CLI (data model) | Resolved 29/09/2026 (data-model review, S2 — Tâm): STAFF, PATIENT_ASSIGNMENT and GUIDANCE_TEMPLATE are seed data in the MVP (VISIT, PATIENT_CLINICAL_PROFILE: D-59); no entry screen. Responsible doctor = hospital assignment, D-68 |
 | DM-20 | [NEEDS CLARIFICATION: are two records of the same metric at the same measured time allowed?] | No | HLT (data model) | Open — default: Allowed |
 | DM-21 | [NEEDS CLARIFICATION: can one metric have several active instructions, and which function removes an instruction?] | No | HLT / CLI (data model) | Open — default: At most 1 active instruction per metric per mother; removal = editing `active` in CLI FR-025 |

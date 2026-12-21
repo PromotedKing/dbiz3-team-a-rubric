@@ -122,3 +122,9 @@ def test_links_to_the_screen():
     assert lookup.link("u", {"topic": "metric", "metric": "Blood pressure"}) == "/m/u/history?metric=Blood%20pressure"
     assert lookup.link("u", {"topic": "appointment"}) == "/m/u/appointments"
     assert lookup.link("u", {"intent": "general"}) is None
+
+
+def test_urine_protein_is_answered_in_the_screen_language(db, user_id):
+    uid = user_id("tci-000123")
+    text = ask(db, uid, "Lần khám trước của em là ngày nào?")[2]["text"]
+    assert "Protein niệu Âm tính" in text and "Negative" not in text

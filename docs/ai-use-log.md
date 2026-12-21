@@ -19,3 +19,30 @@ One row per artefact that an AI tool drafted or changed. "Checked by" must name 
 | `docs/env/readiness-report.md`, `docs/spec/README.md`, `README.md` (repository map) | Claude Code 2.1.281, claude-opus-5-5 | Report structure, T3 prompt adapted to the Session 4 layout, answer key; pointer to `specs/`; repository map | The answer key (26 entities, 272 rows in 26 files) was computed with a script from the files, not written by the agent; the BR-002 sentence was compared with `specs/spec-ALR.md` §5.2 | — | not yet checked by a member |
 | `data/data-model-MB360.md` §3 (CRUD matrix intro) | Claude Code 2.1.281, claude-opus-5-5 | Trace of the 68 Must FRs of `docs/prd.md` §7 through §5.1 → CRUD entity → seed rows → screen spec (rubric C5 dry run) | The 13 FRs without a CRUD row were compared by hand with §3.2 kind 4: all 13 are listed there as accepted | **Inconsistency found:** the §3 intro said only Won't FRs are missing from the matrix → sentence added naming the no-entity FRs and pointing to §3.2 | not yet checked by a member (owner of the data model) |
 | PRD alignment 14/10/2026: `docs/prd.md`, `docs/decisions.md` (D-71 – D-78), `specs/spec-ACC/ALR/APT/BOT/CLI/TML.md`, 14 screen specs (new S-104, S-105), `data/data-model-MB360.md`, `data/schema/schema-MB360.sql`, `data/seed/generate_seed.py` and seed files, `docs/function-list.md`, `docs/screen-list.md`, `docs/ui-label-reference.md`, `docs/env/readiness-report.md` | Claude Code, claude-opus-5-5 | Applied the refined PRD and the filtered fix plan ("cmt sửa") along the chain PRD → specs → screens → data model → schema → seed; new FRs ACC-FR-028, TML-FR-012 – 014, BOT-FR-010 – 011; columns `date_of_birth`, `sex`, `first_visit_date`; new symptom list | Sang chose the options (repository, identity copy + female-only, first visit date only, BR-007 kept, weekly view with daily listing); `generate_seed.py` and `check_data_model.py` print OK (271 rows, 175 columns); `check_env.py --repo` run | **not yet checked** by the module owners (Chi ACC, Tâm ALR / TML, Hải Anh APT / seed, Trung CLI, Ánh screens) | (name to add) |
+
+## From 14/10 to 21/12/2026: building the app
+
+Added on 21/12/2026 from `docs/build/build-log.md`, which has the full entry of every run (prompt or request, files, tests, what was corrected). One row here per stage. The first table stays as it was written: a row marked "not yet checked" is open until a member checks it. In "Checked by" below, the names are those the build log gives for that stage; **each person still has to confirm their row**.
+
+### Key prompts
+
+| Purpose | Prompt | Where |
+|---|---|---|
+| Plan a slice | `/speckit-plan` with the stack and the limits of the course | `docs/build/agent-prompts.md` §2 |
+| Tasks and consistency | `/speckit-tasks`, `/speckit-analyze` | §3, §4 |
+| Tests before code, then the code | Write the tests of one story, see them fail, then implement | §5, §6 |
+| Later changes | Requests in Vietnamese after each review, for example "check the visits for an ultrasound picture, test it as a user, and look for what is missing before we hand in" (21/12/2026) | build log entry of that day |
+
+### Stages
+
+| Stage | Tool | What the AI produced | What was reviewed, and what was wrong or changed | Checked by |
+|---|---|---|---|---|
+| 14/10 – 02/11: slices 001 – 011 | Claude Code | Plan, tasks, tests and code of ACC, HLT, ALR, CLI, TML, BOT | `/speckit-analyze` on each slice; the browser walk of ALR and CLI on 20 – 21/10; open points kept in each `plan.md` | Sang (build log entries 1 – 35); no review on most pull requests (`mvp-alpha-checklist.md`, G6) |
+| 03 – 08/11: one mobile app, hosting | Claude Code | The v1.0.0 app and the Render deployment | Errors seen only on the host: older SQLite refused the seed, long answers of the live model broke the 500-character limit (`docs/build/local-vs-internet.md`) | Sang |
+| 11 – 19/11: appointments, demo data | AI-assisted (build log, Hải Anh) | S-106, the simulated TCI booking, dates that follow the day of the build | Wrong or fixed dates and missing foreign keys after a reset, corrected on 18/11 | Hải Anh |
+| 15/11 – 09/12: chatbot | Claude Code | Answers from her own data, danger flag, companion talk, knowledge base with sources | Tester feedback of 17/11: a cold was refused as out of scope; corrected (D-101) | Sang |
+| 16 – 25/11: clinical web | Claude, Claude Code | Permissions, nurse and doctor views, two-column case page | Rules agreed by Ánh and Chi on 16/11 (D-96 – D-99) before building | Ánh, Chi |
+| 17/12: QA report | Claude Code | Fixes of confirmed findings, each with a test | 34 findings on the hosted demo; clinical ones left for the hospital (`docs/build/qa-report-1217.md`) | Sang |
+| 18 – 19/12: lecturer review | Claude Code | "Take case", shifts, time limits, diary metrics, three alert levels | 23 points of 09/12 judged one by one (`docs/build/lecturer-review-1209.md`) | Sang, Hải Anh |
+| 19 – 20/12: look of the mother's app | Codex | Home, onboarding, appointment cards, colours | Changed step by step after Tâm looked at each screen | Tâm |
+| 21/12: demo review and hand-in | Claude Code | Three demo mothers, baby's values on a visit day, README, user guide, test report, plans brought up to date | Hải Anh found hidden mothers still listed, photos that replaced each other and unreadable charts; corrected the same day (D-145). The hand-in documents of this row are **not yet checked by a member** | Hải Anh (demo); documents pending |

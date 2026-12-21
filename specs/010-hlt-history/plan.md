@@ -46,3 +46,13 @@ tests/integration/test_hlt_history_page.py
 | S-025 §5 #3 — tapping a measurement | Not drawn | Rows are not links |
 | S-025 ✕ and tab bar | D-80 | ← only, as the UI package |
 | U15 of `screens/ui-final/README.md` | Package makes S-027 read-only | The report buttons stay (HLT US-3 #1) |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| D-122 – D-123 | Home shows a newer reported value first; valid ranges and a fever hint from THRESHOLD_RULE | `hlt/dashboard.py`, `hlt/self_tracked.py` | `test_qa_report_group_b.py`, `test_qa_report_group_c.py`, `test_hlt_self_tracked.py` |
+| BR-008, D-127 | Next steps after saving, weight change, colour of visit labels | `hlt/dashboard.py` | `test_lecturer_review_1209.py` |
+| BR-009, D-136 | S-023 opens with the doctor-watched metrics; light metrics move to the diary | `hlt/routes.py`, `tml/routes.py` | `test_mother_feedback_1209.py`, `test_hlt_pages.py` |

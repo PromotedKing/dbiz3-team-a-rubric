@@ -99,3 +99,27 @@ def test_day_screen_refuses_bad_and_future_days(client, user_id, day):
 
 def test_saved_entry_shows_the_toast(client, user_id):
     assert 'class="toast"' in client.get(f"/m/{user_id('tci-000123')}/timeline", params={"saved": 1}).text
+
+
+def test_visit_day_keeps_the_babys_values_apart_with_the_report_date(client, db, user_id):
+    """TML BR-003 (D-146): measurements with their report date, the weight against the scan before, no judgement."""
+    lan = user_id("tci-000123")
+    db.execute("""INSERT INTO VISIT (visit_id, user_id, visit_date, facility, visit_type, fetal_length, estimated_fetal_weight, ultrasound_report_date, gestational_week)
+                  VALUES ('11111111-1111-4111-8111-111111111111', ?, '2026-07-10', 'Thu Cuc Hospital', 'Routine antenatal check-up', 14.0, 150, '2026-07-10', 16)""", (lan,))
+    db.commit()
+    page = client.get(f"/m/{lan}/timeline/day/2026-08-18").text
+    baby = page.split("data-baby-values")[1].split("data-mother-values")[0]
+    for text in ("27 cm", "480 g", vi("{delta} g since {date}", delta="+330", date="10/07/2026"),
+                 vi("Measurements per ultrasound report dated {date}", date="18/08/2026")):
+        assert text in baby
+    assert vi("Blood pressure") not in baby
+    first = client.get(f"/m/{lan}/timeline/day/2026-07-10").text
+    assert "150 g" in first and "so với phiếu" not in first
+    plain = client.get(f"/m/{lan}/timeline/day/2026-09-15").text
+    assert vi("Fetal heart rate") in plain.split("data-baby-values")[1].split("data-mother-values")[0]
+    assert vi("Measurements per ultrasound report dated {date}", date="15/09/2026") not in plain
+
+
+def test_health_links_to_the_babys_values(client, user_id):
+    lan = user_id("tci-000123")
+    assert f'href="/m/{lan}/timeline/day/2026-09-15"' in client.get(f"/m/{lan}/health").text

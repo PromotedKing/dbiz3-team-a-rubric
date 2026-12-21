@@ -32,14 +32,16 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 
 - **Tài khoản mặc định**: mở `/tci` → bấm ô **Mẹ & Bé 360**. Hệ thống vào bằng tài khoản Nguyễn Thị Mai.
 - **Đổi sang tài khoản khác**: trên bảng demo bấm **Mở bằng tài khoản TCI khác ›** (`/tci/accounts`) → bấm **Mở** cạnh tên mẹ. Trên bản host, trang này hỏi mật khẩu nhóm (mục 2.3).
+- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu và trên web nhân viên y tế.
+- Mỗi lúc chỉ dùng được một mẹ trên một trình duyệt: mở mẹ khác thì phiên của mẹ trước hết hạn.
 
 | Họ tên | Mã tài khoản TCI | Ngày sinh | Số điện thoại | Mã hồ sơ khám | Dùng để xem |
 |---|---|---|---|---|---|
-| **Nguyễn Thị Mai** (mặc định) | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca (có 1 ca đã chuyển bác sĩ), nhật ký có ảnh, lịch hẹn. Bác sĩ phụ trách: BS. Trần Thu Hà. |
-| Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | 6 lần khám, theo dõi huyết áp và đường huyết, 3 ca (1 đã xử lý, 2 chưa xem), nhiều nhật ký. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
-| Phạm Ngọc Mai | `tci-000126` | 14/02/1990 | 0900000104 | TC-00126 | 2 lần khám, theo dõi huyết áp, 1 ca đã chuyển bác sĩ. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
+| **Nguyễn Thị Mai** (mặc định) | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca (có 1 ca đã chuyển bác sĩ), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
+| Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, 3 ca (1 đã xử lý, 2 chưa xem), nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
+| Phạm Ngọc Mai | `tci-000126` | 14/02/1990 | 0900000104 | TC-00126 | 2 lần khám, theo dõi huyết áp, 2 ca (1 đã chuyển bác sĩ, 1 từ chatbot). Bác sĩ phụ trách: BS. Nguyễn Văn A. |
 | Đỗ Thị Hương | `tci-000128` | 09/01/1986 | +84 (0)900 000 1060 | TC-00128 | 9 lần khám, theo dõi huyết áp, 2 ca. Phân công BS. Phạm Quốc Dũng đã hết hạn ngày 27/09/2026. Số điện thoại có định dạng quốc tế. |
-| Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, ngày dự sinh do mẹ tự nhập, có 1 ca từ chatbot. |
+| Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. Mở lần đầu sẽ đi qua các bước Điều khoản → Hướng dẫn → Thiết lập. |
 
 **Tạo một mẹ mới (luồng lần đầu mở app)**: trên `/tci/accounts`, điền mục **Mô phỏng tài khoản TCI khác** (họ tên, ngày sinh, giới tính, số điện thoại; mã hồ sơ khám không bắt buộc) rồi mở app. Mẹ mới sẽ đi qua các bước: Điều khoản → Hướng dẫn → Thiết lập thai kỳ → Trang chủ.
 - Chọn giới tính **Nam** để xem màn báo app chỉ dành cho nữ.
@@ -105,10 +107,16 @@ uv run python app/mb360/bot/llm.py
    - Mở **Chatbot**: hỏi một câu chung về thai kỳ, rồi hỏi một câu về sức khỏe của chính mẹ. Câu sau được đề nghị chuyển cho y tá, không được trả lời trực tiếp (BOT BR-001, BR-002).
    - Mở **Thai kỳ** (dòng thời gian, nhật ký), **Thông báo** và **Hồ sơ**.
 
-### 3.2 Y tá và bác sĩ xử lý ca
+### 3.2 Xem chỉ số của con
+
+1. Mở app bằng **Nguyễn Thị Mai** → **Thai kỳ** → chọn tuần có lần khám → bấm vào lần khám (hoặc **Lịch khám › Lịch sử đặt › Xem kết quả**).
+2. Trang ngày khám có ảnh siêu âm và hai nhóm: **Chỉ số của con** (tim thai, cân nặng ước tính, chiều dài thai) và **Chỉ số của mẹ**.
+3. Cân nặng ước tính ghi mức tăng so với phiếu siêu âm trước. App chỉ nêu số, không kết luận con to hay nhỏ.
+
+### 3.3 Y tá và bác sĩ xử lý ca
 
 1. Mở `/staff` → chọn **Y tá: Phạm Thị Lan** → **Đăng nhập**.
-2. **Tổng quan** → ô **Vượt ngưỡng, chưa xem** → mở ca vừa gửi. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
+2. **Tổng quan** → ô **Vượt ngưỡng, chưa xem** → mở ca vừa gửi → bấm **Nhận ca**. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
 4. Bấm **đổi** → chọn **BS. Trần Thu Hà** → chuông **Thông báo** hoặc **Bảng xử lý** → mở ca.
 5. Bấm **Gửi hướng dẫn** → **Đóng ca**.

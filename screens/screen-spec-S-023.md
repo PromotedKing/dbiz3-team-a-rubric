@@ -13,6 +13,8 @@
 | Status | Draft (revised 29/09/2026 — screen-spec fix #1; fetal heart rate per the latest MVP Scope) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Reached from the S-008 title and tiles and from "New visit results"; protein without a value shows "Chưa đánh giá".
+>
+> **21/12/2026 (D-146, proposed):** under the latest visit results, a link "See the baby's measurements and the ultrasound image" opens the visit day (TML BR-003).
 
 ## 1. Purpose
 

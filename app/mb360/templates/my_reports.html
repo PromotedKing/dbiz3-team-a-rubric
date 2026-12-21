@@ -37,7 +37,7 @@
       {% if r.kind == "chatbot" %}{{ icon.tab_icon("chatbot") }}{% elif r.title == "Symptom" %}{{ icon.pen(18) }}{% else %}{{ icon.metric(r.title) }}{% endif %}
     </div>
     <div class="report-content">
-      <h2 class="t-body b report-title" id="report-title-{{ loop.index }}">{% if r.kind == "chatbot" %}{{ r.question }}{% elif r.value %}{{ r.title | t }} {{ r.value | t_known }}{% else %}{{ r.symptoms | t_list }}{% endif %}</h2>
+      <h2 class="t-body b report-title" id="report-title-{{ loop.index }}">{% if r.kind == "chatbot" %}{{ r.question | t_known }}{% elif r.value %}{{ r.title | t }} {{ r.value | t_known }}{% else %}{{ r.symptoms | t_list }}{% endif %}</h2>
       <div class="report-meta">
         <span class="t-cap report-kind">{{ ("Chatbot" if r.kind == "chatbot" else "Symptom" if r.title == "Symptom" else "Metric report") | t }}</span>
         <span class="t-cap">{{ r.sent_at | show_time }}</span>

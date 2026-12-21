@@ -28,7 +28,7 @@
   {% if w.messages %}
   <div class="bl8 journey-letters"{% if not journey_screen %} style="border-top:1px solid #E0E0E0;padding-top:8px"{% endif %}>
     <p class="t-cap b">{% if journey_screen %}{{ icon.metric("Fetal heart rate") }}{% endif %}{{ _("Messages to Baby") }}</p>
-    {% for m in w.messages %}<p class="t-body"><span class="b">{{ _("From Mom") if m.author == "Mother" else _("From Dad") }} · {{ m.created_at | dmy }}</span>{% if journey_screen %}<br>{% else %} — {% endif %}"{{ m.text }}"</p>{% endfor %}
+    {% for m in w.messages %}<p class="t-body"><span class="b">{{ _("From Mom") if m.author == "Mother" else _("From Dad") }} · {{ m.created_at | dmy }}</span>{% if journey_screen %}<br>{% else %} — {% endif %}"{{ m.text | t_known }}"</p>{% endfor %}
   </div>
   {% endif %}
 </section>

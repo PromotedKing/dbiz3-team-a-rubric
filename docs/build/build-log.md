@@ -1,5 +1,15 @@
 # Build Log
 
+## 21/12/2026: baby's values on a visit day, small defects, hand-in documents (Hải Anh, with Claude Code)
+
+- **Base**: `main` at 1d854a0, branch `haianh/submission-package`. Request: propose how to show the baby's values in the visit report, check the ultrasound pictures, test as a user, check the repository against the hand-in list; then "Làm hết đi".
+- **Chain**: D-146 (proposed) → spec-TML BR-003 (v1.7.1), S-048, S-023 → `docs/ui-label-reference.md` → `tml/weeks.py`, `day.html`, `timeline.html`, `health.html`. No schema or CSV change.
+- **Defects fixed**: chatbot said "Negative"; ultrasound pictures with the wrong week (`art.py`, demo fixture in `generate_seed.py`, `persona.py`); English sample text on Vietnamese screens (labels existed, five templates did not use them).
+- **Spec Kit**: all 12 snapshots refreshed (every one had drifted; `--check` only looks at the active slice). "Changes after this plan" added to 11 plans. 012 got its plan, tasks and quickstart, written after the code and marked so. Quickstarts named mothers who are no longer in the seed: rewritten and walked.
+- **New**: `docs/build/test-report.md`, `docs/team-sheet.md` (draft); README has the run commands and the live link; user guide and AI use log brought up to date; the counts in AGENTS.md §5 corrected.
+- **Tests**: 3 new. 1234 passed, 1 expected failure, 0 failed.
+- **Not done**: real user feedback, demo video, shares of the work, member checks in the AI use log; task 001 T027 (two laptops).
+
 ## 21/12/2026: three demo mothers, photo picker, type scale (Hải Anh, with Claude Code)
 
 - **Base**: `sang/lecturer-review` at ecfbb8f. Proposed D-145; the full list of changes is in `docs/decisions.md`.

@@ -47,12 +47,12 @@
       <div class="report-symptoms">
         <h3>{{ _("Symptoms:") }}</h3>
         <ul>{% for symptom in symptoms %}
-          <li>{{ symptom | symptom_label | t }}{% if symptom == "Other" and rep.other_symptom_text %} · {{ rep.other_symptom_text }}{% endif %}</li>
+          <li>{{ symptom | symptom_label | t }}{% if symptom == "Other" and rep.other_symptom_text %} · {{ rep.other_symptom_text | t_known }}{% endif %}</li>
         {% endfor %}
-        {% if rep.other_symptom_text and "Other" not in symptoms %}<li>{{ rep.other_symptom_text }}</li>{% endif %}</ul>
+        {% if rep.other_symptom_text and "Other" not in symptoms %}<li>{{ rep.other_symptom_text | t_known }}</li>{% endif %}</ul>
       </div>
       {% endif %}
-      {% if rep.note %}<div class="report-note"><h3>{{ icon.pen(17) }}{{ _("Mother's note:") }}</h3><p>{{ rep.note }}</p></div>{% endif %}
+      {% if rep.note %}<div class="report-note"><h3>{{ icon.pen(17) }}{{ _("Mother's note:") }}</h3><p>{{ rep.note | t_known }}</p></div>{% endif %}
     </div>
   {% endif %}
 </div>
@@ -76,7 +76,7 @@
 <div class="card bl8" data-response>
   <h2 class="t-title">{{ r.heading | t }}</h2>
   <p class="t-cap">{{ r.at }}</p>
-  <p class="t-body" style="white-space:pre-line">{{ r.text }}</p>
+  <p class="t-body" style="white-space:pre-line">{{ r.text | t_known }}</p>
 </div>
 {% endfor %}
 
@@ -86,7 +86,7 @@
   {% for f in instruction_cards %}
   <div class="bl8">
     <h3 class="t-body b">{{ f.metric | t }}</h3>
-    {% if f.note %}<p class="t-body" style="white-space:pre-line">{{ f.note }}</p>{% endif %}
+    {% if f.note %}<p class="t-body" style="white-space:pre-line">{{ f.note | t_known }}</p>{% endif %}
     {% include "_instruction_latest.html" %}
     <div><a class="btn so" href="/m/{{ user.user_id }}/history?metric={{ f.metric | urlencode }}">{{ _("View metric history") }}</a></div>
   </div>

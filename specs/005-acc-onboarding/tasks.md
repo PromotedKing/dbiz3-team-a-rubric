@@ -34,7 +34,7 @@
 ## Phase 4: Polish
 
 - [X] T012 Walk quickstart.md scenarios 1 – 9 in the browser
-- [ ] T013 [P] Build log entries; MVP Alpha checklist limitation 3 and 12 updated
+- [X] T013 [P] Build log entries; MVP Alpha checklist limitation 3 and 12 updated — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ## Dependencies
 

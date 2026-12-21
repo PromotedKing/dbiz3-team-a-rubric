@@ -31,7 +31,7 @@
 ## Phase 4: Polish
 
 - [X] T009 Walk quickstart.md scenarios 1 – 5
-- [ ] T010 [P] Build log entries
+- [X] T010 [P] Build log entries — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ## Dependencies
 

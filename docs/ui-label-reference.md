@@ -1304,6 +1304,14 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | One language per page: stored demo and seed text (proposed D-144) | I am bleeding and want to ask a nurse. | Em thấy ra máu và muốn hỏi y tá. |
 | One language per page: stored demo and seed text (proposed D-144) | built-in answers (GROQ_API_KEY or GEMINI_API_KEY not set) | câu trả lời có sẵn (chưa đặt GROQ_API_KEY hay GEMINI_API_KEY) |
 | One language per page: stored demo and seed text (proposed D-144) | sample answers | câu trả lời mẫu |
+| One language per page: stored demo and seed text (proposed D-144) | Measured a second time, still high | Đo lại lần hai vẫn cao |
+| One language per page: stored demo and seed text (proposed D-144) | Back ache worse in the afternoon | Đau lưng nhiều hơn vào buổi chiều |
+| One language per page: stored demo and seed text (proposed D-144) | Mom loves you so much. | Mẹ yêu con nhiều lắm. |
+| One language per page: stored demo and seed text (proposed D-144) | Dad is counting the days until you arrive. | Bố đang đếm từng ngày chờ con chào đời. |
+| Visit results, mother and baby apart (proposed D-146) | Baby's measurements | Chỉ số của con |
+| Visit results, mother and baby apart (proposed D-146) | Your measurements | Chỉ số của mẹ |
+| Visit results, mother and baby apart (proposed D-146) | {delta} g since {date} | {delta} g so với phiếu ngày {date} |
+| Visit results, mother and baby apart (proposed D-146) | See the baby's measurements and the ultrasound image | Xem chỉ số của con và ảnh siêu âm |
 
 ## Proposed S-106 labels
 

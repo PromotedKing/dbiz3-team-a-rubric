@@ -35,7 +35,7 @@ Expected once the slice is built: all tests pass; one test is `xfail` (valid ran
 ## 5. Start the app
 
 ```bash
-uv run python -m uvicorn mb360.main:app --app-dir app --reload
+uv run python -m uvicorn mb360.server:app --app-dir app --port 8000
 ```
 
 Use `python -m uvicorn` instead of the `uvicorn.exe` shim: Windows Smart App Control blocks the unsigned shim that uv creates (readiness report W1).
@@ -44,13 +44,15 @@ Open http://127.0.0.1:8000, choose a mother, then follow the validation scenario
 
 ## 6. Validation scenarios (US-1)
 
+*Steps updated on 21/12/2026 for the current demo: Vietnamese screens, three demo mothers (D-145). Open a mother on http://127.0.0.1:8000/tci/accounts.*
+
 | # | Steps | Expected |
 |---|---|---|
-| 1 | Choose **Ngô Thị Thảo** (U09) → "+ Report metric" on Blood pressure → 141/88, symptoms "No symptoms" → Submit | S-028 "Metric alert"; a new case "Not viewed" |
-| 2 | Same mother → Blood pressure 120/80, symptom "Palpitations" → Submit | "Report submitted" → S-026 with status "Not viewed" (Symptom case, BR-007) |
-| 3 | Same mother → Blood pressure 120/80, "No symptoms" → Submit | "Report submitted" → back to S-027; no case |
-| 4 | A mother with a blood-glucose instruction (U03) → glucose without choosing the timing → Submit | field error; nothing stored |
-| 5 | Any mother → Submit with no symptom selected | error under the symptom field (BR-017) |
-| 6 | A mother with no instruction (U06) → S-027 | only "+ Report symptoms" is available |
+| 1 | **Nguyễn Thị Lan** → **Báo cáo chỉ số / triệu chứng** → Huyết áp 141/88, "Không có triệu chứng" → send | S-028 above-threshold page; a new case "Chưa xem" |
+| 2 | Same mother → 120/80 with "Thai máy ít hơn bình thường" → send | S-026 with status "Chưa xem" (symptom case, BR-007) |
+| 3 | Same mother → 128/82, "Không có triệu chứng" → send | Saved, back to S-027; no case |
+| 4 | Same mother → Đường huyết without choosing the timing → send | Field error; nothing stored |
+| 5 | Any mother → send with no symptom selected | Error under the symptom field (BR-017) |
+| 6 | A mother without an instruction (**Nguyễn Thị An Nhiên**) → S-027 | Only the symptom report is offered |
 
-Seed facts the tests also check: 272 rows load; report RPT-006 (exactly 140/90) has case C6.
+The seed loads 163 rows in 28 tables (`data/seed/seed-report.md`).

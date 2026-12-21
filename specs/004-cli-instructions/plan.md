@@ -47,3 +47,14 @@ tests/integration/test_cli_instructions_page.py
 | DM-21 default — one active instruction per (mother, metric) | Adding a metric that already has an active instruction | The form edits that instruction instead of adding a second one |
 | Removing / deactivating an instruction | BR-001 says only a doctor may remove one; FR-025 covers add / edit only | Not built; no "Remove" button |
 | FR-019 trigger | No visit-insert path in the MVP (D-59) | `notify_visit_result(conn, visit_id, now)` is ready for that path and tested directly; seed visits are not re-notified at start-up (the seed already holds their notifications) |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| BR-010 – BR-013, D-96 – D-99 | Who sees which case, routing to a doctor who is present, cases a nurse must escalate | `cli/actions.py`, `cli/queue.py` | `test_cli_routing.py`, `test_cli_visibility_page.py`, `test_cli_must_escalate.py`, `test_cli_permissions.py` |
+| BR-014 – BR-016, D-125 | "Take case", head nurse assigns, urgent cases on every page | `cli/actions.py`, `cli/routes.py` | `test_cli_claim.py` |
+| BR-017 – BR-022, D-130 – D-132 | Time limits by level (RESPONSE_RULE), shifts (STAFF_SHIFT), "Hand back", doctor on duty | `cli/duty.py` | `test_cli_duty.py`, `test_cli_claim.py` |
+| S-059, D-109 | Notifications inside the clinical web | `cli/notices.py` | `test_cli_notices.py`, `test_cli_notices_page.py` |

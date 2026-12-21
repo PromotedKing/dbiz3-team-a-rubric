@@ -55,6 +55,7 @@
         <p><span class="dot al"></span>{{ _("Red: outside the threshold, your doctor needs to know") }}</p>
         <p><span class="dot un"></span>{{ _("Grey: not assessed") }}</p>
       </div>
+      <a class="lnk" href="/m/{{ user.user_id }}/timeline/day/{{ d.visit_date }}">{{ _("See the baby's measurements and the ultrasound image") }} ›</a>
     {% else %}
       <p class="t-body" style="color:#6F6F6F">{{ _("No visit results yet.") }}</p>
     {% endif %}

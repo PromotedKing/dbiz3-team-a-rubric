@@ -43,3 +43,12 @@ tests/integration/test_tml_journey_pages.py
 | Messages to Baby `[PENDING CLIENT: D-03]` | FR-013 includes them | Shown when the seed has them; none can be written (US-3) |
 | Photos not on disk | Seed rows name files that are not in the repository | A captioned placeholder, as on S-048 |
 | S-105 entry | Spec: S-048; package: Profile | Both |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| BR-009, D-136 | The diary takes today's light metrics and ends on a feedback page | `tml/routes.py`, `diary_form.html` | `test_mother_feedback_1209.py` |
+| BR-003, D-146 | Baby's and mother's values in two groups on a visit day, with the report date | `tml/weeks.py`, `day.html` | `test_tml_pages.py` |

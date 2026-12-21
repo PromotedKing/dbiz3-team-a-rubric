@@ -33,7 +33,7 @@
 ## Phase 4: Polish
 
 - [X] T011 Walk quickstart.md scenarios 1 – 6 with the fake LLM
-- [ ] T012 [P] Build log entries; note that the Gemini client is untested until a member adds a key
+- [X] T012 [P] Build log entries; note that the Gemini client is untested until a member adds a key — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ## Dependencies
 
