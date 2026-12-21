@@ -389,8 +389,7 @@
     "late_hours": [23, 5],
     "long_talk_turns": 6,
     "low_mood_days": 3,
-    "low_mood_window_days": 14,
-    "check_in_days": 7
+    "low_mood_window_days": 14
   },
   "danger_clusters": {
     "status": "PROVISIONAL — team draft 09/12/2026, D-117 proposed, Pending SME (spec-BOT FR-011, §10 Q20). Signs that each get the nurse offer but together, in one message or across the mother's messages of the last 'hours', get the medical-attention notice. Matching: bot/classify.py.",

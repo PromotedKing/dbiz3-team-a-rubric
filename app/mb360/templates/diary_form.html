@@ -7,20 +7,28 @@
 {% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block main %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/diary" enctype="multipart/form-data">
-  <div class="body" style="gap:22px">
-    <p class="t-cap">{{ _("Week {n} – current week", n=current) }} · {{ _("Date {date} (automatic)", date=today.strftime("%d/%m/%Y")) }}</p>
-    <div class="fld">
-      <p class="lbl">{{ _("How do you feel today?") }} <span class="opt">{{ _("(optional)") }}</span></p>
-      <div class="chips">
-        {% for m in moods %}<label><input type="radio" name="mood" value="{{ m }}" {% if form.get('mood') == m %}checked{% endif %}><span class="chip">{{ m | t }}</span></label>{% endfor %}
-      </div>{{ err("mood") }}
+  <div class="body diary-page">
+    <div class="diary-date">
+      {% if progress is not none %}
+      <div class="diary-ring" role="img" aria-label="{{ _('Week {n} – current week', n=current) }} · {{ progress }}%" style="--done:{{ progress }}%">
+        <div>{{ icon.pen(20) }}<strong>{{ _("Week {n}", n=current) }}</strong><span>{{ progress }}%</span></div>
+      </div>
+      {% endif %}
+      <p class="t-cap">{{ _("Date {date} (automatic)", date=today.strftime("%d/%m/%Y")) }}</p>
     </div>
-    <div class="fld">
+    <div class="fld card">
+      <p class="lbl">{{ _("How do you feel today?") }} <span class="opt">{{ _("(optional)") }}</span></p>
+      {% set today_iso = today.isoformat() %}
+      {% include "_moods.html" %}
+      <button class="lnk clear-mood" type="button" data-clear-mood hidden>{{ _("Clear mood") }}</button>
+      {{ err("mood") }}
+    </div>
+    <div class="fld card">
       <label for="text">{{ _("Content") }}</label>
       <textarea id="text" class="inp" style="height:140px" name="text" placeholder="{{ _('When the baby kicked, something tasty, or a note for your baby…') }}">{{ form.get('text', '') }}</textarea>{{ err("text") }}
     </div>
     {#- D-136 (proposed): today's light metrics live in the diary; blood pressure, glucose and urine protein stay in "Report metric" -#}
-    <fieldset class="fld diary-metrics" data-diary-metrics>
+    <fieldset class="fld card diary-metrics" data-diary-metrics>
       <legend class="lbl">{{ _("Today's metrics") }} <span class="opt">{{ _("(optional)") }}</span></legend>
       <p class="t-cap">{{ _("Fill in what you measured today. Blood pressure and blood glucose go through \"Report metric\" so a nurse sees them.") }}</p>
       {{ err("form") }}
@@ -37,7 +45,7 @@
       </div>
       {{ err("bedtime") }}{{ err("wakeup") }}
     </fieldset>
-    <div class="fld">
+    <div class="fld card">
       <p class="lbl">{{ _("Photos") }} <span class="opt">{{ _("(optional)") }}</span></p>
       <div class="ph-row" data-photo-list>
         <label class="add" for="photos">{{ icon.camera() }}{{ _("Take / choose photo") }}</label>

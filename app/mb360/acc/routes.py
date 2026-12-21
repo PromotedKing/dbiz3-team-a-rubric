@@ -8,12 +8,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .. import appointment_demo, clock, persona, tci_booking, tci_feed, ui, visit_plan, webguard
+from .. import appointment_demo, clock, moods, persona, tci_booking, tci_feed, ui, visit_plan, webguard
 from ..alr import my_reports
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
-from ..hlt import dashboard
-from ..tml import weeks
+from ..hlt import dashboard, history
+from ..tml import diary, weeks
 from . import entry, notices, profile, setup
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -165,7 +165,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         appointment = tci_feed.next_appointment(conn, user_id, clock.now())
         routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week))   # D-129
         return page(request, "home.html", user=user, given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
-                    routine_visit=routine, weighed=visit_plan.weighed_recently(conn, user_id, clock.now()),
+                    routine_visit=routine, moods=diary.MOODS, saved_mood=moods.saved(conn, user_id, today),
                     week=week, week_day=weeks.day_of_week(edd, today), edd=profile["edd"], days_left=(edd - today).days,
                     progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
                     flags=[m for m in GROUP2 if m in {f["metric"] for f in flags}], handling=handling, unread_count=ui.unread(user_id),
@@ -173,7 +173,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     requested_visits=notices.requested_visits(conn, user_id, clock.now()), open_alert=my_reports.open_alert(conn, user_id),
                     diary_today=conn.execute("SELECT 1 FROM DIARY_ENTRY WHERE user_id = ? AND entry_date = ?",
                                              (user_id, today.isoformat())).fetchone() is not None,
-                    d=health, last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)
+                    d=health, trends=history.previews(conn, user_id, clock.now()), last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)
 
     @app.get("/m/{user_id}/notices", response_class=HTMLResponse)
     def notices_page(request: Request, user_id: str, type: str = "", unread: bool = False):
@@ -183,6 +183,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         active = type if type in notices.TYPES else ""
         unread_only = unread or type == notices.UNREAD
         return page(request, "notices.html", user=mother(user_id),
+                    open_alert=my_reports.open_alert(conn, user_id),
                     rows=notices.cards_for(conn, user_id, active, unread_only=unread_only), active=active,
                     types=notices.TYPES, unread_count=notices.unread_count(conn, user_id), unread_only=unread_only)
 

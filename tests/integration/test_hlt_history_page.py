@@ -74,3 +74,21 @@ def test_instruction_cards_show_doctor_date_latest_and_history(client, user_id):
 def test_no_instructions_state(client, user_id):
     page = client.get(f"/m/{user_id('tci-000128')}/instructions").text
     assert vi("Your doctor has not given you any instructions yet.") in page and vi("+ Report symptoms") in page
+
+
+def test_home_trends_use_history_points(client, user_id):
+    import re
+
+    lan = user_id("tci-000123")
+    page = client.get(f"/m/{lan}/home").text
+    charts = re.findall(r'<svg class="trend".*?</svg>', page, re.S)
+    for metric in ("Blood pressure", "Fetal heart rate", "Weight"):
+        preview = next(svg for svg in charts if vi(metric) in svg)
+        detail = client.get(f"/m/{lan}/history", params={"metric": metric}).text
+        if metric == "Blood pressure":
+            for name in ("Systolic", "Diastolic"):
+                assert f'data-trend-tip="{vi(name)}"' in preview
+                assert f'data-trend-tip="{vi(name)} · ' in preview
+        points = re.findall(r'<circle cx="([^"]+)" cy="([^"]+)"', preview)
+        assert points and points == re.findall(r'<circle cx="([^"]+)" cy="([^"]+)"', detail)
+        assert ("<polyline" in preview) == (detail.count("data-measure") > 1)

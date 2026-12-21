@@ -10,7 +10,11 @@ def test_profile_page(client, user_id):
         assert t in page, t
     for href in ("profile/edit", "instructions", "settings/notifications"):
         assert f'href="/m/{lan}/{href}"' in page, href
-    assert "<input" not in page                              # read-only view (FR-023)
+    # FR-023: profile data is read-only. Only the language form carries a hidden return path.
+    hidden = f'<input type="hidden" name="return_to" value="/m/{lan}/profile">'
+    assert hidden in page
+    assert "<input" not in page.replace(hidden, "")
+    assert "<textarea" not in page and "<select" not in page
     for absent in ("Log out", "Đăng xuất", "password", "Mật khẩu"):
         assert absent not in page                            # S-103 SR-001
 

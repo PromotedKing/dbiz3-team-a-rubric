@@ -8,11 +8,17 @@
 {% set page_title = "Health chatbot" %}
 {% set active_tab = "chatbot" %}
 {% block main %}
-<div class="infobar">{{ _("The chatbot provides general reference information only and does not replace your doctor's advice.") }}</div>
+<div class="infobar">
+  {% if conversation_id %}<span class="chat-orb" aria-hidden="true"></span>{% endif %}
+  {{ _("The chatbot provides general reference information only and does not replace your doctor's advice.") }}</div>
 <div class="body" style="gap:12px" data-chat>
   {% if not conversation_id %}
-    <p class="bot"><span class="b">{{ _("Hello, Mom!") }}</span> {{ _("I can answer general questions about pregnancy and baby care.") }}
+    <div class="chat-welcome">
+      <div class="chat-orb" aria-hidden="true"></div>
+      <h2>{{ _("Hello, Mom!") }}</h2>
+      <p> {{ _("I can answer general questions about pregnancy and baby care.") }}
       <span class="t-cap" style="display:block;margin-top:6px" data-help-hint>{{ _("Type /help or ask “What can you do?” to see what you can ask.") }}</span></p>
+    </div>
   {% else %}
     {% for b in bubbles %}
       {% if b.kind == "question" %}
@@ -102,12 +108,16 @@
     {% endfor %}
   {% endif %}
   {% if check_in %}
-    {#- FR-015 (D-118 proposed): once a week, one tap; no LLM -#}
-    <div class="bot" data-check-in><p class="b">{{ _(check_in_question) }}</p>
-      <form method="post" action="/m/{{ user.user_id }}/chat/check-in" class="chips" style="margin-top:6px">
+    <div class="bot" data-check-in data-mother-id="{{ user.user_id }}" data-day="{{ today_iso }}">
+      <p class="b" id="daily-question">{{ _(check_in_question) }}</p>
+      <form method="post" action="/m/{{ user.user_id }}/chat/check-in" class="chat-faces" aria-labelledby="daily-question">
+        {% from "_face.html" import face %}
         {% if conversation_id %}<input type="hidden" name="conversation_id" value="{{ conversation_id }}">{% endif %}
-        {% for v, label in check_in_choices %}<button class="chip" name="mood" value="{{ v }}">{{ _(label) }}</button>{% endfor %}
-      </form></div>
+        {% for v, label in check_in_choices %}
+        <button type="submit" name="mood" value="{{ v }}">{{ face(label) }}{{ label | t }}</button>
+        {% endfor %}
+      </form>
+    </div>
   {% endif %}
   <p id="typing" class="bot typing" aria-label="{{ _('Type your question…') }}"><i></i><i></i><i></i></p>
   {% if error %}<p class="err" data-error-for="text">{{ error | t }}</p>{% endif %}
@@ -119,7 +129,9 @@
   <form class="composer" method="post" data-composer action="/m/{{ user.user_id }}/chat{% if conversation_id %}/{{ conversation_id }}{% endif %}">
     <label for="ask" class="sr">{{ _("Type your question…") }}</label>
     <input id="ask" class="inp" name="text" maxlength="500" autocomplete="off" placeholder="{{ _('Type your question…') }}" value="{{ text }}">
-    <button class="btn">{{ _("Send") }}</button>
+    <button class="btn chat-send" aria-label="{{ _('Send') }}">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg>
+    </button>
   </form>
 </div>
 {% endblock %}

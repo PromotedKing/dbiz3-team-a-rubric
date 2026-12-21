@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from .. import ui
+from .. import moods
 from .. import clock
 from ..hlt import dashboard, self_tracked
 from . import diary, journey, weeks
@@ -67,8 +68,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def form_page(request: Request, user, form: dict, errors: dict, status: int = 200):
         edd = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user["user_id"],)).fetchone()
         current = weeks.current_week(date.fromisoformat(edd[0]), clock.now().date()) if edd else None
-        return page(request, "diary_form.html", status, user=user, form=form, errors=errors, moods=diary.MOODS,
-                    current=current, today=clock.now().date())
+        return page(request, "diary_form.html", status, user=user, form=form, errors=errors, moods=diary.MOODS, saved_mood=moods.saved(conn, user["user_id"], clock.now().date()),
+                    current=current, today=clock.now().date(),
+                    progress=weeks.progress(date.fromisoformat(edd[0]), clock.now().date()) if edd else None)
 
     @app.get("/m/{user_id}/diary/new", response_class=HTMLResponse)
     def diary_new(request: Request, user_id: str):

@@ -63,3 +63,11 @@ def test_active_instructions_render_in_a_card_after_responses(client, db):
     assert 'class="sec instruction-latest"' in instructions
     assert f'href="/m/{row["user_id"]}/history?metric=' in instructions
     assert f'href="/m/{row["user_id"]}/report?' not in instructions
+
+
+def test_filtered_empty_state_offers_reset(client, user_id):
+    path = f"/m/{user_id('tci-000123')}/my-reports"
+    page = client.get(path, params={"type": "Urine protein", "status": "Resolved"}).text
+    assert vi("No matching reports found.") in page
+    assert vi("You have not submitted any reports.") not in page
+    assert f'href="{path}">{vi("Show all")}</a>' in page

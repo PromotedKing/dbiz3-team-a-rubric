@@ -1817,3 +1817,313 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
   - The doctor on duty sees "Take over this case" on C9 (BR-020: Urgent, not acknowledged, past `doctor_after_min` since creation), not "Pass to another doctor" (the case is not given to him now).
 - **Walk on the live demo** (`mb360.server`, real clock, temporary database file): the staff picker writes nothing; the demo nurse's first page writes one On row (until none: she is always on shift), a second page writes nothing; the doctor gets no presence row; the roster page shows "0/16 điểm".
 - **Not changed**: nothing but this entry and the T018 mark.
+### 20/12/2026 — Tâm · Codex · Mother app styling and metric previews
+
+- Updated the mother shell, home pregnancy progress, health and history templates, tci.css, ACC/HLT routes and HLT history helper. Inline SVG previews reuse the history window, points and rule lines. No data, schema, spec or dependency changes.
+- Verified demo profiles with and without readings, emergency button contrast and history at 390 px. Full pytest before adding the preview test had 1191 passed, 1 xfailed and 1 failure in test_profile_page (hidden language field, reproduced on pristine bdaba57). All 12 history page tests passed including the new point comparison.
+
+### 20/12/2026 — Tâm · Codex · S-008 home layout
+
+- Simplified greeting and pregnancy summary in home.html and tci.css. Added four persistent metric tiles with icons in _icons.html, explicit empty states and existing history previews. Urgent guidance remains above the tiles.
+- Checked Nhiên and Lan in the browser. Full suite before the new empty-state test had 1192 passed, 1 xfailed and the known profile hidden-input failure. All 19 app shell tests passed including the new regression test.
+
+### 20/12/2026 — Tâm · Codex · S-008 full-width header
+
+- Joined the greeting and pregnancy summary on a green background and rounded the top of the content area in home.html and tci.css. Verified at 390 px with the Nhiên demo and ran the app shell, Group B QA and history page suites (45 passed).
+
+### 20/12/2026 — Tâm · Codex · Daily mood from Home
+
+- User approved replacing the weight reminder. Updated APT BR-005, S-008 and label reference. Home and diary share the TML mood choices via _moods.html and app.js. The draft is scoped to the mother, app date and tab. Existing diary save rules, schema and seed remain unchanged. Adjusted home gradient and spacing.
+- Verified preselection, change and clear at 390 px without submitting. Node syntax check passed. Pytest reported 1193 passed, 1 xfailed and the existing profile hidden-input failure.
+
+### 20/12/2026 — Tâm · Codex · Home symptom link
+
+- Restored the symptom action wording with the requested Vietnamese label in S-008, the label reference, home template and regression test. Applied a peach background and dark orange text only to this action. All 29 lecturer review and app shell tests passed.
+
+### 20/12/2026 — Tâm · Codex · Home section order
+
+- Moved the mood picker, routine visit and appointment section above the report action in home.html. Preserved urgent and requested visits first. Updated the ordering assertion in test_app_shell.py. All 29 app shell and lecturer review tests passed.
+
+### 20/12/2026 — Tâm · Codex · Unified home appointment card
+
+- Combined appointment status, visit context and routine recommendation in home.html and tci.css. Added a regression assertion for one TCI booking link in the combined card. App shell, booking and lecturer review tests passed (42).
+
+### 20/12/2026 — Tâm · Codex · Home notification and mood card
+
+- Moved the latest notice before the mood picker in home.html, after urgent and requested visits. Updated tci.css with a light green symptom action and 16px before the diary divider. All 29 app shell and lecturer review tests passed.
+
+### 20/12/2026 — Tâm · Codex · Home appointment link
+
+- Removed the duplicate chevron in home.html. All 13 TCI booking tests passed.
+
+### 20/12/2026 — Tâm · Codex · S-048, S-051 and S-103 layout
+
+- Updated timeline, diary form and profile templates with scoped tci.css styles. TML form context uses the existing pregnancy progress calculation. Profile uses the mother's initial. No schema or seed changes.
+- Checked all three screens at 390 px and adjusted profile icon sizing and the heart rate field. Full pytest run before final CSS tweaks reported 1193 passed, 1 xfailed and the previously reproduced test_profile_page failure for the hidden language return field.
+
+### 20/12/2026 — Tâm · Codex · Home greeting gradient
+
+- Updated home.html and tci.css with a two-line greeting, pastel gradient and contrasting pregnancy progress. Refreshed the stylesheet version in base.html. Verified at 390px and ran 22 passing home and shell tests.
+
+### 20/12/2026 — Tâm · Codex · Home and timeline polish
+
+- Updated home.html, _bits.html, base.html and tci.css for the green greeting, reported BP layout, softer diary background and user-approved S-008 description disclosure. Updated S-008, label reference and mother feedback regression coverage. Title and call actions remain pinned.
+- 60 integration tests passed. Verified both disclosure states, reported BP and timeline at 390px.
+
+### 20/12/2026 — Tâm · Codex · S-008 emergency card disclosure
+
+- User approved collapsing the urgent title, description and both call links on Home. The red warning and Expand remain visible. Updated S-008, _bits.html, tci.css, base.html and regression coverage. All 11 mother feedback tests passed.
+
+### 20/12/2026 — Tâm · Codex · Mother app mint palette
+
+- Updated tci.css and base.html for mint backgrounds, deep green actions and a continuous white bottom navigation edge. Scoped to the mother shell. Checked all five tabs at 390px. Full pytest run produced 1193 passes, 1 expected failure and the known profile hidden-input failure.
+
+### 20/12/2026 — Tâm · Codex · Card colors
+
+- Applied green, mint, grey-green and white to shortcuts, metric cards, selections and profile summaries in tci.css, home.html, notices.html and base.html. Verified mobile layouts and corrected title contrast. Pytest before the contrast tweak reported 1193 passed, 1 xfailed and the known profile hidden-input failure.
+
+### 20/12/2026 — Tâm · Codex · White metric cards
+
+- Unified home metric backgrounds in tci.css and refreshed the stylesheet version in base.html. All 22 home and shell tests passed.
+
+### 20/12/2026 — Tâm · Codex · Taller home header
+
+- Extended the home gradient and added 40px of spacing to the pregnancy summary in tci.css. Updated the CSS version in base.html.
+
+### 20/12/2026 — Tâm · Codex · Home header spacing
+
+- Extended the home summary and gradient by another 40px in tci.css and refreshed the CSS version in base.html.
+
+### 20/12/2026 — Tâm · Codex · Home header height
+
+- Added 100px to the home summary in tci.css, extended the gradient and updated the stylesheet version in base.html.
+
+### 20/12/2026 — Tâm · Codex · Home header adjustment
+
+- Reduced the pregnancy summary padding by 25px on each side vertically, shortened the gradient in tci.css and refreshed the CSS version in base.html.
+
+### 20/12/2026 — Tâm · Codex · Stitch consistency review
+
+- Used private Google Stitch project (generic timeline prompt) for Maternity Care colors, type hierarchy, spacing and card shapes. Retained the app system font. Adjusted mother-only styles in tci.css, base.html and timeline.html. Verified main tabs, diary and report form across 360 and 390px checks.
+- Updated test_acc_profile_pages.py to allow only the language switch's hidden return path and continue rejecting editable fields. Full pytest run had 1194 passed and 1 expected failure. After narrow-screen refinements 42 profile, timeline and shell tests passed.
+
+### 20/12/2026 — Tâm · Codex · Mother app mobile layout review
+
+- Added original mother.svg and journal.svg illustrations, shared responsive gutters and header alignment, empty-state icons, colored metric icons and history summary styling in tci.css and the mother templates. Preserved clinical content and white metric cards.
+- Checked 11 demo views at 320, 390 and 430px for horizontal overflow in page containers, controls and cards. Verified the appointment view at 320px through the simulated TCI entry and checked navigation back. Full pytest run had 1194 passes, one expected failure and one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · Mother app gradients
+
+- Replaced the greeting and diary illustrations with CSS gradients and paired the profile summary cards with soft mint, blue and cream backgrounds. Updated the stylesheet version in base.html.
+- All 45 shell, home, timeline and profile integration tests passed with one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · Mood picker
+
+- Replaced native emoji with gradient faces in the shared home and diary picker. Preserved radio values and added a selection ring. Updated the CSS version.
+- All 16 home and timeline integration tests passed with one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · Softer backgrounds
+
+- Replaced concentric rings on the home greeting and timeline diary card with blended mint, yellow and peach gradients. Bumped the stylesheet version.
+
+### 20/12/2026 — Tâm · Codex · Mother palette
+
+- Reused existing mother green tokens in the greeting and diary gradients and refreshed the CSS version.
+
+### 20/12/2026 — Tâm · Codex · Green and orange gradients
+
+- Blended the existing mother greens with orange and peach on the greeting and diary card. Updated the stylesheet version.
+
+### 20/12/2026 — Tâm · Codex · Home appointment typography
+
+- Adjusted title, milestone, action and supporting text hierarchy within the home appointment card. Preserved tap areas and updated the CSS version.
+- Reused the plain diary title beside the pen icon on the timeline and updated the timeline test expectation.
+
+### 20/12/2026 — Tâm · Codex · Chat welcome
+
+- Added a green and peach CSS orb, centered welcome, two-column check-in and rounded composer with an accessible send icon. Kept the welcome at the top and retained scrolling for conversation history and errors.
+- Checked the mobile layout and ran 29 chatbot integration tests successfully with one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · Chat spacing
+
+- Increased vertical spacing around the welcome orb, greeting and weekly check-in with smaller padding on short screens. Kept the composer outside the scroll area.
+
+### 20/12/2026 — Tâm · Codex · Reports and profile cards
+
+- Scoped the green and orange gradient to the reports shortcut in Notifications. Paired mint and peach backgrounds with matching icons for due date and gestational age in Profile.
+
+### 20/12/2026 — Tâm · Codex · Home button consistency
+
+- Reused the white outlined booking button style for the symptom link and preserved balanced wrapping.
+
+### 20/12/2026 — Tâm · Codex · Report shortcut gradient
+
+- Deepened the green and blended it directly into orange without a white center. Darkened the caption for contrast.
+
+### 20/12/2026 — Tâm · Codex · Symptom heading
+
+- Rendered a plain heading for symptom-only reporting. Kept the metric selector when additional choices exist.
+
+### 20/12/2026 — Tâm · Codex · Reports shortcut
+
+- Restored the shared solid green feature tile with white text in Notifications.
+
+### 20/12/2026 — Tâm · Codex · Symptom-only report
+
+- Removed the redundant heading and its wrapper when there are no other report choices.
+
+### 20/12/2026 — Tâm · Codex · Chart hover labels
+
+- Added localized hover labels to home and health chart previews for series, measurements, thresholds and references. Used existing rule components and units. Extended preview integration coverage.
+
+### 20/12/2026 — Tâm · Codex · Health metric edges
+
+- Removed grey and red side borders and aligned green visit markers with the card edge. Kept status labels, values and warning backgrounds.
+
+### 20/12/2026 — Tâm · Codex · Latest visit card
+
+- Added a dated header and metric icons, aligned readings above status badges and separated the legend into three lines. Preserved reference text and green markers.
+- Checked the 390px layout and verified all five rows at 320px without horizontal overflow. All 28 health and review tests passed.
+
+### 20/12/2026 — Tâm · Codex · Dropdown alignment
+
+- Shared a centered chevron with a 12px right inset across mother report and filter selects. Changed the idle input fill to background-color to avoid erasing the history chevron.
+- Checked 14 demo views and states at 320, 390 and 430px. No visible field or button overflow was detected. The diary screen-reader-only control remains intentionally clipped.
+
+### 20/12/2026 — Tâm · Codex · Threshold badge contrast
+
+- Used white text on the reading's dark red for threshold badges on pink watched metric cards.
+
+### 20/12/2026 — Tâm · Codex · Pregnancy progress glass card
+
+- Added a translucent gradient, backdrop blur, light rim and soft shadow to the home week link. Retained dark text and responsive spacing.
+
+### 20/12/2026 — Tâm · Codex · Mood selection feedback
+
+- Added a brief bounce to the selected mood and grayscale to unselected faces in the shared picker. Respects reduced motion and restores color when cleared.
+
+### 20/12/2026 — Tâm · Codex · Chat and mood polish
+
+- Applied the welcome gradient and two-column weekly check-in to existing chats. Used a compact orb beside the disclaimer so the conversation remains visible.
+- Fixed clearing restored moods and stale tab drafts. Verified selection and clearing between Home and Diary in a separate demo tab and reviewed active chat at 320 and 390px.
+- Full pytest run returned 1194 passed, 1 expected failure and 1 dependency warning. JavaScript syntax and diff checks passed.
+
+### 20/12/2026 — Tâm · Codex · Calendar-week chatbot check-in
+
+- Applied the confirmed Monday-to-Sunday rule to BOT FR-015, S-031, UI labels, bot routes and chat logic. Kept existing message storage, four mood values and nurse escalation. No schema or seed changes.
+- Shared the home emoji artwork with the welcome screen. Added a resume link for existing conversations and guarded against duplicate submissions. Verified the welcome and conversation views at 390px.
+- Added week-boundary, skipped-prompt and duplicate tests. Full suite returned 1195 passes, one expected failure and one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · Journey and week calendar
+
+- Made day cells 84px tall. Restyled stage navigation and counts, week headers, visits, mood entries and family notes with the existing palette and shared face macro. Retained album export and the print layout.
+- Checked the journey at 390px and 320px and the calendar at 320px. All 24 timeline and journey integration tests passed with one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · Notification guidance
+
+- Reworded the notification footer and reused the full home reporting action label for the direct link.
+
+### 20/12/2026 — Tâm · Codex · Full journey recap and daily chatbot mood
+
+- Updated BOT FR-015, TML FR-013, S-031, S-105 and bilingual labels for the approved daily picker and six-card recap. Reused existing diary and chat data, with no schema or seed edits.
+- Added a first-view summary, replay, navigation and a local seen flag per demo mother. Reopened latest chat history, shared five daily mood choices, suppressed repeat prompts for same-tab drafts and saved daily moods, and retained fixed replies and nurse escalation.
+- Tested six-card navigation, return and replay availability, existing chat, daily mood suppression and 320px layout. Full suite had 1198 passes, one expected failure and one dependency warning. Node syntax and diff checks passed.
+
+### 20/12/2026 — Tâm · Codex · Timeline diary action
+
+- Restored the full-width diary button at the bottom of the Today card, increased the touch target to 52px and tightened the gap above it.
+
+### 20/12/2026 — Tâm · Codex · Report detail readability
+
+- Reorganized the mother report detail into a metric header, highlighted reading, separate measurement and submission times, individual symptoms and a note panel. Preserved safety messages, report data and handling progress.
+- Checked the blood pressure report in the mobile browser and ran 37 report integration tests successfully with one dependency warning.
+
+### 20/12/2026 — Tâm · Codex · S-029 and S-026 report polish
+
+- Applied the user-selected filtered empty message, added filter reset and report type wording, improved narrow-screen controls, metric icons and text wrapping, and hid empty symptom groups. No change to clinical rules.
+- Verified the local filtered response and added a regression test. Full pytest run yielded 1199 passed, 1 expected failure and 1 dependency warning.
+
+### 20/12/2026 — Tâm · Codex · S-008 report tile
+
+- Matched the notification tile layout and displayed monitored metrics or the symptom action. Preserved the link and hint. All 22 app shell and home tests passed.
+
+### 20/12/2026 — Tâm · Codex · TCI host home
+
+- Used the supplied TCI reference as a local CSS sprite for the logo, banner, shortcuts and guide photos. Aligned the five shortcuts and kept the signed sub-app form. The original screenshot contains a Q&A name, so exclude the raw reference from commits and deployment.
+- Checked the local page and ran 27 app shell and onboarding tests.
+
+### 20/12/2026 — Tâm · Codex · Chat bubble spacing
+
+- Preserve explicit line breaks on message paragraphs only so template indentation adds no blank lines. 26 BOT integration tests passed.
+
+### 20/12/2026 — Tâm · Codex · Release preparation
+
+- Excluded phone chrome and personal Q&A from the packaged TCI sprite and adjusted background positions. Verified the exported region. Both home diary links remain unchanged.
+
+- The release suite caught undersized TCI labels. Raised the host tagline and shortcut labels to a minimum of 14px and enabled wrapping.
+
+### 20/12/2026 — Tâm · Codex · S-008 report status card
+
+- Updated level 2 card styling and status link, preserving level 3 emergency actions and all routing. Checked computed colors in the Mai demo and ran 30 integration tests successfully.
+
+- Reverted the level 2 styling and stylesheet version at user request, restoring the previous light card.
+
+### 20/12/2026 — Tâm · Codex · S-008 level 2 report card
+
+- Grouped the reading and follow-up message in a blush inset on a white card. Preserved status, report target and emergency handling. Verified the local Mai HTML and 30 integration tests.
+
+### 20/12/2026 — Tâm · Codex · TCI booking and shortcut
+
+- Refined the mother and baby shortcut, grouped appointment and confirmation details, inset the select arrow and reserved bottom clearance. Checked both local HTML responses and ran 32 passing TCI and shell tests.
+
+### 20/12/2026 — Tâm · Codex · TCI shortcut consistency
+
+- Matched the mother shortcut to the green outline and oval artwork of adjacent tiles, removing its separate tinted panel. Kept the signed entry action and New badge.
+
+### 20/12/2026 — Tâm · Codex · Booking name
+
+- Removed the self label after the patient name on booking and confirmation.
+
+### 20/12/2026 — Tâm · Codex · TCI mother icon refinement
+
+- Simplified the embrace using solid green shapes and added small facial details for the mother and child.
+
+### 20/12/2026 — Tâm · Codex · First visit UI
+
+- Styled TCI consent, four guide pages and pregnancy setup. Added previous-page navigation, consolidated Skip, grouped date and optional fields. Checked four local guide responses and 56 passing integration tests.
+
+### 20/12/2026 — Tâm · Codex · Full-screen guide gradients
+
+- Extended the mint and peach background behind all four S-104 screens, with slide-specific gradient positions and a translucent reading panel. 19 integration tests passed.
+
+### 20/12/2026 — Tâm · Codex · Home greeting
+
+- Increased responsive greeting type by roughly 7 percent while keeping the name hierarchy.
+
+### 20/12/2026 — Tâm · Codex · S-008 and S-009 report notification
+
+- User approved BR-018 display update. Level 2 uses one home bell and pins details in Notifications until resolution, independent of unread state. Level 3 unchanged. Updated screen references and regression test. Verified Mai routes and 61 integration tests.
+
+### 20/12/2026 — Tâm · Codex · S-008 notification heading
+
+- Unified the unread count heading for all senders per user wording. Updated ACC, S-008 and the demo regression assertion.
+
+### 20/12/2026 — Tâm · Codex · S-008 threshold wording
+
+- Distinguished above and below threshold notification subtitles using the existing evaluation result.
+
+### 20/12/2026 — Tâm · Codex · Appointment list consistency
+
+- Shared current/history controls, appointment cards and empty states between TCI and MB360. Preserved TCI cancellation and MB360 result links. Updated both stylesheet versions. All 13 TCI booking integration tests passed.
+
+### 20/12/2026 — Tâm · Codex · S-008 upcoming appointment
+
+- Updated home.html and tci.css with a taller green appointment card, countdown and separate date/time row. Kept the schedule link and empty state. Appointment demo and booking tests passed (22).
+
+### 20/12/2026 — Tâm · Codex · S-008 appointment palette
+
+- Softened the next appointment gradient in tci.css to mint and peach with dark green text.
+
+### 20/12/2026 — Tâm · Codex · Home report hint
+
+- Removed the introductory report hint, its dismissal script and styles. Retained the report link.

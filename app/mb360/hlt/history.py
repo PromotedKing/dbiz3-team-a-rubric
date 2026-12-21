@@ -33,7 +33,8 @@ def _lines(conn: sqlite3.Connection, metric: str, context: str | None) -> list[d
         rows = sorted(rows, key=lambda r: r["component"] != "systolic")
     if metric == "Urine protein":
         return [{"value": float(thresholds.URINE_SCALE.index(r["threshold_values"])), "kind": "threshold", "label": r["threshold_values"]} for r in rows]
-    return [{"value": float(r["threshold_values"]), "kind": "threshold", "label": r["threshold_values"]} for r in rows]
+    return [{"value": float(r["threshold_values"]), "kind": "threshold", "label": r["threshold_values"], "unit": r["unit"],
+             "component": (r["component"] or "").capitalize()} for r in rows]
 
 
 def line_text(conn: sqlite3.Connection, metric: str, context: str | None) -> tuple[str, str] | None:
@@ -147,3 +148,23 @@ def instruction_cards(conn: sqlite3.Connection, user_id: str) -> list[dict]:
                       "latest_at": last["measured_at"] if last else None,
                       "latest_label": thresholds.evaluate(conn, last["metric"], last["value"], last["glucose_context"]) if last else None})
     return sorted(cards, key=lambda c: GROUP2.index(c["metric"]))
+
+
+def previews(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
+    """Use the history window and compare glucose readings at the same meal timing."""
+    glucose = conn.execute("""SELECT glucose_context FROM HEALTH_METRIC_RECORD
+                              WHERE user_id = ? AND metric = 'Blood glucose' AND measured_at < ?
+                              ORDER BY measured_at DESC, created_at DESC LIMIT 1""",
+                           (user_id, (now.date() + timedelta(days=1)).isoformat())).fetchone()
+    result = {}
+    for metric in (*GROUP2, "Fetal heart rate", "Weight"):
+        context = glucose[0] if glucose and metric == "Blood glucose" else None
+        h = load(conn, user_id, metric, None, None, context, now)
+        if h["chart"]:
+            if metric == "Blood pressure":
+                for series, component in zip(h["chart"]["series"], (0, 1)):
+                    for point, row in zip(series["points"], reversed(h["rows"])):
+                        pair, _, unit = row["value"].partition(" ")
+                        point["reading"] = _with_unit(pair.split("/")[component], unit)
+            result[metric] = h
+    return result

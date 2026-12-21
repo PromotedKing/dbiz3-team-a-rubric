@@ -48,10 +48,11 @@ def open_alert(conn: sqlite3.Connection, user_id: str) -> dict | None:
            WHERE r.user_id = ? AND c.status <> 'Resolved' ORDER BY r.submitted_at DESC""", (user_id,)):
         syms = {x[0] for x in conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ?", (r["report_id"],))}
         measured = r["value"] is not None
-        flagged = measured and thresholds.evaluate(conn, r["metric"], r["value"], r["glucose_context"]) in thresholds.FLAGGED
+        label = thresholds.evaluate(conn, r["metric"], r["value"], r["glucose_context"]) if measured else None
+        flagged = label in thresholds.FLAGGED
         urgent = bool(ALARM_SYMPTOMS & syms) or (measured and thresholds.severe(conn, r["metric"], r["value"], r["glucose_context"]))
         if flagged or urgent:
-            return {"report_id": r["report_id"], "metric": r["metric"], "status": r["status"], "level": 3 if urgent else 2,
+            return {"label": label, "report_id": r["report_id"], "metric": r["metric"], "status": r["status"], "level": 3 if urgent else 2,
                     "value": (f"{r['value']} {r['unit']}" if r["unit"] else r["value"]) if measured else None,
                     "symptoms": sorted(SYMPTOM_LABELS.get(x, x) for x in syms)}
     return None

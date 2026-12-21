@@ -1,23 +1,13 @@
-{#- Màn 1: the home screen of the TCI app, laid out like the real host app's home (09/12/2026, Hải Anh). Pictures are drawn
-stand-ins, not TCI photos or logos. Only "Lịch hẹn", the "Đặt lịch" button and the "Mẹ & Bé 360" tile work: it opens the sub-app with the signed-in identity (FR-015);
-every other tile, link and tab on this screen is decoration. -#}
+{# TCI host shortcuts keep the signed-in sub-app handoff (FR-015). #}
 {% extends "tci_base.html" %}
 {% set tci_tab = "home" %}
 {% block content %}
-<div class="tci-promo" aria-hidden="true">
-  <div class="txt">
-    <p class="k">Nuôi con khoẻ mạnh</p>
-    <p class="h">Chăm sóc mẹ và bé trọn gói</p>
-    <p class="s">Bác sĩ sản nhi đồng hành từ thai kỳ đến những năm đầu đời của bé</p>
-    <span class="pcta">XEM NGAY</span>
-  </div>
-  <svg viewBox="0 0 160 170"><circle cx="118" cy="38" r="16" fill="#fff" opacity=".5"/><circle cx="58" cy="58" r="15" fill="#7C4A2D"/><circle cx="58" cy="62" r="12" fill="#F3C9A8"/><path d="M34 170c0-50 10-80 24-80s26 30 26 80z" fill="#fff"/><circle cx="84" cy="88" r="10" fill="#F3C9A8"/><path d="M72 130c0-20 5-32 12-32s12 12 12 32z" fill="#FDE7C7"/><circle cx="124" cy="60" r="14" fill="#3F3F46"/><circle cx="124" cy="64" r="11" fill="#E8B996"/><path d="M100 170c0-52 10-82 24-82s24 30 24 82z" fill="#F8FAFC"/><path d="M118 96l6 22 6-22" stroke="#16A34A" stroke-width="3" fill="none"/></svg>
-</div>
+<div class="tci-photo tci-promo" role="img" aria-label="Nuôi con khỏe mạnh bắt đầu từ dinh dưỡng khoa học. Ưu đãi 40%."></div>
 <div class="tiles">
-  <a class="feat lnk live" href="/tci/appointments">{{ icon.tci_tile("calendar") }}Lịch hẹn</a>
-  <div class="feat soon" aria-disabled="true">{{ icon.tci_tile("record") }}Hồ sơ khám<span class="soon-tag">Sắp có</span></div>
-  <div class="feat soon" aria-disabled="true">{{ icon.tci_tile("voucher") }}Voucher<span class="soon-tag">Sắp có</span></div>
-  <div class="feat soon" aria-disabled="true">{{ icon.tci_tile("service") }}Dịch vụ<span class="soon-tag">Sắp có</span></div>
+  <a class="feat live" href="/tci/appointments"><span class="tci-photo shortcut-calendar" aria-hidden="true"></span>Lịch hẹn</a>
+  <div class="feat soon" aria-disabled="true"><span class="tci-photo shortcut-record" aria-hidden="true"></span>Hồ sơ khám<span class="soon-tag">Sắp có</span></div>
+  <div class="feat soon" aria-disabled="true"><span class="tci-photo shortcut-voucher" aria-hidden="true"></span>Voucher<span class="soon-tag">Sắp có</span></div>
+  <div class="feat soon" aria-disabled="true"><span class="tci-photo shortcut-service" aria-hidden="true"></span>Dịch vụ<span class="soon-tag">Sắp có</span></div>
   <form method="post" action="/tci/open" style="display:contents">
     {% for f in fields %}<input type="hidden" name="{{ f }}" value="{{ account[f] or '' if account else '' }}">{% endfor %}
     <input type="hidden" name="sex" value="Female">
@@ -31,8 +21,8 @@ every other tile, link and tab on this screen is decoration. -#}
 <div class="bl">
   <p class="t-title">Hướng dẫn khách hàng</p>
   <div class="grid2">
-    <div class="gd"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#E8EEF2"/><rect x="0" y="0" width="160" height="40" fill="#D7E1E7"/><rect x="10" y="10" width="26" height="16" rx="2" fill="#fff"/><text x="23" y="22" font-size="10" font-weight="700" text-anchor="middle" fill="#16A34A">+</text><rect x="0" y="78" width="70" height="42" fill="#8B5E3C"/><circle cx="40" cy="52" r="9" fill="#F3C9A8"/><path d="M28 100c0-28 5-38 12-38s12 10 12 38z" fill="#16A34A"/><circle cx="84" cy="46" r="9" fill="#2F2F2F"/><circle cx="84" cy="49" r="7" fill="#F3C9A8"/><path d="M72 120c0-40 5-58 12-58s12 18 12 58z" fill="#fff" stroke="#D4D4D8"/><circle cx="112" cy="48" r="9" fill="#5B3A1A"/><circle cx="112" cy="51" r="7" fill="#F3C9A8"/><path d="M98 120c0-40 6-58 14-58s14 18 14 58z" fill="#FAFAFA" stroke="#D4D4D8"/><rect x="90" y="70" width="16" height="12" fill="#fff" stroke="#A1A1AA"/></svg><p>Hướng dẫn khám chữa bệnh tại bệnh viện</p></div>
-    <div class="gd"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#EAF4EC"/><path d="M0 70h160v50H0z" fill="#DCE9DF"/><g fill="#E0A93B"><rect x="104" y="64" width="22" height="34" rx="4"/><rect x="132" y="64" width="22" height="34" rx="4"/></g><path d="M14 30c10 0 14 20 4 30M146 20c-10 4-12 22-2 30" stroke="#4CAF50" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="40" r="15" fill="#1F1F1F"/><circle cx="70" cy="45" r="11" fill="#F3C9A8"/><path d="M48 120c0-42 9-62 22-62s22 20 22 62z" fill="#1F2937"/><path d="M62 60l8 8 8-8" fill="#fff"/><rect x="74" y="72" width="10" height="16" rx="2" fill="#3F3F46"/><rect x="75.5" y="74" width="7" height="11" fill="#9AE6B4"/></svg><p>Đặt lịch khám nhanh trên ứng dụng</p></div>
+    <div class="gd"><div class="tci-photo guide-hospital" aria-hidden="true"></div><p>Hướng dẫn khám chữa bệnh tại TCI Hospital</p></div>
+    <div class="gd"><div class="tci-photo guide-booking" aria-hidden="true"></div><p>Đặt lịch khám nhanh trên App TCI Hospital</p></div>
   </div>
 </div>
 <div class="bl">

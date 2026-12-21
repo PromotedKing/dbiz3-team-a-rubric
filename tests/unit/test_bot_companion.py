@@ -104,15 +104,25 @@ def test_low_days_outside_the_window_do_not_count(db, user_id):
     assert rows(db, conv)[0]["is_risk"] == 0
 
 
-def test_weekly_check_in(db, user_id):
+def test_daily_check_in(db, user_id):
     uid = mother(user_id)
     assert chat.check_in_due(db, uid, NOW)
     conv = chat.check_in(db, uid, None, "tired", NOW)
     q, a = rows(db, conv)
     assert q["text"] == chat.CHECK_IN["tired"][0] and parsed(q) == {"intent": "check_in", "check_in": "tired"}
     assert a["text"] == chat.CHECK_IN["tired"][1]
-    assert not chat.check_in_due(db, uid, NOW + timedelta(days=6))
-    assert chat.check_in_due(db, uid, NOW + timedelta(days=8))
+    sunday = NOW.replace(hour=23, minute=59)
+    assert not chat.check_in_due(db, uid, sunday)
+    with pytest.raises(chat.ChatError) as duplicate:
+        chat.check_in(db, uid, conv, "good", sunday)
+    assert duplicate.value.status == 409
+    assert len(rows(db, conv)) == 2
+    monday = sunday + timedelta(minutes=1)
+    assert chat.check_in_due(db, uid, monday)
+    assert chat.check_in_due(db, uid, monday + timedelta(days=3))
+    chat.check_in(db, uid, conv, "good", monday + timedelta(days=3))
+    assert not chat.check_in_due(db, uid, monday + timedelta(days=3, hours=12))
+    assert chat.check_in_due(db, uid, monday + timedelta(days=4))
     with pytest.raises(chat.ChatError):
         chat.check_in(db, uid, None, "angry", NOW)
 
