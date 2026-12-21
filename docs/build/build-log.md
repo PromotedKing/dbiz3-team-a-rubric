@@ -2080,3 +2080,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Changes**: see D-157. Only CSS, the app logo SVG, the chat orb markup and the error icon in 8 templates; no label, route or data change.
 - **Checks**: full test suite passed; local server, mother screens re-rendered at 390 px (Home, Chatbot, Journey, Timeline, Profile) and the clinical list, board and case page at 1440 px; an input error renders the new icon.
 - **Not changed**: the TCI host stand-in screens (the hospital's own app), the upper-case section labels on S-103 (label text), the greetings with "!" (kept by the BOT owner).
+
+## 21/12/2026: mother's app interface restored (D-157 mother's app part withdrawn, Sang)
+
+- **User request**: go back to the earlier interface for the mother's app; keep the clinical web change.
+- **Changes**: `tci.css`, `icon.svg`, `chat.html` and the 8 form templates restored to their state before `d5520e8`; stylesheet version bumped to `20261221v` so browsers reload it. `staff.css` (clinical web polish) unchanged.
+- **Checks**: full test suite passed.

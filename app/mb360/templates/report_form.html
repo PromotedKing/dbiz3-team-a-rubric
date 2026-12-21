@@ -4,7 +4,7 @@
 {% set page_title = "Report metric / symptom" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/home" %}
 {% set white = true %}
-{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ errors[field] | t }}</p>{% endif %}{% endmacro %}
+{% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block header_actions %}<a class="ib" href="/m/{{ user.user_id }}/my-reports" aria-label="{{ _('My reports') }}">{{ icon.clock(24) }}</a>{% endblock %}
 {% block main %}
 {% if metrics %}

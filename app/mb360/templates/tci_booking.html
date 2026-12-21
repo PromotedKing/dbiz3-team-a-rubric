@@ -1,7 +1,6 @@
 {% extends "tci_base.html" %}
-{% import "_icons.html" as icon %}
 {#- QA BUG-26 (D-121 proposed): a rejected value is explained at its field and what the mother typed is kept -#}
-{% macro err(field) %}{% if error and error.field == field %}<p class="err" role="alert" data-error-for="{{ field }}"><span class="err-ic">{{ icon.warn(16, "currentColor") }}</span>{{ error.detail }}</p>{% endif %}{% endmacro %}
+{% macro err(field) %}{% if error and error.field == field %}<p class="err" role="alert" data-error-for="{{ field }}">⚠ {{ error.detail }}</p>{% endif %}{% endmacro %}
 {% block content %}
 <h1 class="t-title booking-title">Đặt lịch khám</h1>
 <div class="card booking-person"><span aria-hidden="true">{{ icon.tab_icon("profile") }}</span><div><strong>{{ account.full_name }}</strong><p class="t-cap">{{ account.date_of_birth | dmy }} · {{ _(account.sex) }}</p></div></div>
