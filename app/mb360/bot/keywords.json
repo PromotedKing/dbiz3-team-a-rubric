@@ -17,9 +17,14 @@
     "nhìn mờ", "mờ mắt", "mắt mờ", "mờ mờ", "nhìn không rõ", "phù cả mặt", "sưng mặt", "sưng cả mặt",
     "đạp ít", "chưa thấy đạp", "chưa thấy con đạp", "chưa thấy bé đạp", "không thấy bé đạp", "thai máy ít", "ít thấy máy", "máy ít",
     "sốt cao", "sốt 39", "sốt 40", "sốt 41", "rét run", "khó thở", "thở không nổi",
-    "baby moving less", "fewer kicks", "kicking less", "high fever", "short of breath", "can't breathe", "cannot breathe"
+    "baby moving less", "fewer kicks", "kicking less", "high fever", "short of breath", "can't breathe", "cannot breathe",
+    "không thiết sống", "chẳng thiết sống", "chả thiết sống", "không muốn tồn tại", "chẳng muốn tồn tại", "muốn biến mất",
+    "sống làm gì", "sống để làm gì", "muốn kết thúc tất cả", "kết thúc cuộc đời", "kết thúc cuộc sống", "kết liễu", "chết quách", "chết cho xong",
+    "chết đi cho xong", "không còn lý do để sống", "ngủ luôn không dậy", "ngủ một giấc không dậy", "ôm con đi theo", "ôm con chết",
+    "want to disappear", "no reason to live",
+    "máu hồng", "máu nâu", "vệt máu", "đốm máu", "lấm tấm máu", "dính máu", "rỉ máu", "spotting"
   ],
-  "danger_phrases_note": "D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2).",
+  "danger_phrases_note": "D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2). D-149 (proposed, companion probe 21/12/2026): the last 5 lines add wishes to die or to disappear said in everyday words (self-harm is a danger sign, D-93) and spotting of any colour; Pending SME (§10 Q2, Q20).",
   "personal_health_markers": [
     "i have", "i've had", "i feel", "i am feeling", "i'm feeling", "my baby is", "my blood", "my result", "is that normal",
     "is it normal", "is that okay", "should i worry", "do i need to see",
@@ -28,6 +33,9 @@
   "emotional_markers": [
    "hay khóc", "khóc nhiều", "khóc suốt", "khóc mỗi ngày", "ngày nào cũng khóc", "chán nản", "bế tắc", "tuyệt vọng", "không ai quan tâm", "không quan tâm em", "không quan tâm mình", "không muốn làm gì", "chẳng muốn làm gì", "không thiết gì", "chẳng thiết gì", "mất hết hứng thú", "không còn hứng thú", "buồn cả tuần", "buồn mấy tuần", "buồn suốt", "hoảng loạn", "lên cơn hoảng sợ", "i keep crying", "i feel depressed", "i'm depressed", "hopeless", "panic attack*",
    "chồng đánh", "đánh em", "đánh mình", "đánh tôi", "bị đánh", "bạo hành", "bạo lực", "bị đe doạ", "bị đe dọa", "hits me", "hit me", "abuse*",
+   "đánh e", "chồng chửi", "chửi em", "chửi e", "chửi mắng", "mắng chửi", "tát em", "tát e", "bóp cổ", "đẩy em ngã", "xô em ngã",
+   "đập phá", "dọa giết", "doạ giết", "đe dọa em", "đe doạ em", "xúc phạm em", "nhục mạ", "ép em quan hệ", "ép quan hệ",
+   "không thấy lối thoát", "không còn lối thoát", "là gánh nặng", "không yêu con", "không thương con", "muốn bỏ con",
    "bỏ thai", "phá thai", "bỏ cái thai", "không muốn giữ thai", "không muốn giữ cái thai", "đình chỉ thai", "abortion", "terminate the pregnancy"
   ],
   "nurse_requests": [
@@ -368,7 +376,7 @@
       "em lo", "mình lo", "tôi lo", "lo lắng", "lo quá", "em buồn", "mình buồn", "tôi buồn", "buồn quá", "buồn ghê", "muốn khóc", "chán quá", "căng thẳng", "stress", "cô đơn", "tủi thân", "sợ quá", "em sợ", "mình sợ", "tôi sợ", "hồi hộp", "bất an", "nhớ nhà", "i feel sad", "i'm sad", "i am sad", "i feel anxious", "i'm anxious", "i'm worried", "i am worried", "i feel alone", "i feel lonely", "i'm lonely", "i'm scared", "i am scared", "i'm stressed"
     ],
     "life": [
-      "mệt quá", "mệt lắm", "mệt mỏi", "uể oải", "hay cáu", "dễ cáu", "cáu gắt", "cáu với", "cãi nhau", "giận chồng", "giận nhau", "chồng không hiểu", "mẹ chồng", "nhà chồng", "bố mẹ chồng", "đi làm xa", "áp lực", "xấu đi", "béo quá", "thấy mình xấu", "rạn da quá", "sợ đẻ", "sợ sinh", "lo sinh", "sợ đau đẻ", "nghỉ thai sản", "đi làm lại", "i'm tired", "i feel tired", "mother-in-law", "argue*", "fight with"
+      "mệt quá", "mệt lắm", "mệt mỏi", "uể oải", "hay cáu", "dễ cáu", "cáu gắt", "cáu với", "cãi nhau", "giận chồng", "giận nhau", "chồng không hiểu", "mẹ chồng", "nhà chồng", "bố mẹ chồng", "đi làm xa", "áp lực", "xấu đi", "béo quá", "thấy mình xấu", "rạn da quá", "sợ đẻ", "sợ sinh", "lo sinh", "sợ đau đẻ", "nghỉ thai sản", "đi làm lại", "em mất ngủ", "mình mất ngủ", "tôi mất ngủ", "em bị mất ngủ", "mình bị mất ngủ", "em khó ngủ", "mình khó ngủ", "tôi khó ngủ", "em không ngủ được", "mình không ngủ được", "tôi không ngủ được", "trằn trọc", "thức trắng", "i'm tired", "i feel tired", "mother-in-law", "argue*", "fight with"
     ],
     "want_to_talk": [
       "tâm sự", "trò chuyện", "nói chuyện với mình", "nói chuyện với em", "nói chuyện với tôi", "nói chuyện chút", "kể cho bạn nghe", "nghe em kể", "nghe mình kể", "nghe tôi kể", "talk to me", "can we talk", "someone to talk to", "chat with me"

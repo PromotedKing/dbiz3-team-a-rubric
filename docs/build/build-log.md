@@ -2037,3 +2037,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - New block with the baby's heart rate, estimated weight and length on Home and S-023; the S-048 visit card lists them. One shared template `_baby.html` with the visit day.
 - New test: `test_the_babys_values_show_on_home_health_and_the_week`; two assertions of older tests follow the new place of the heart rate and of the link.
+
+## 21/12/2026: the companion hears wishes to die, violence at home and spotting in everyday words (D-149 proposed, Sang)
+
+- **User request**: continue the chatbot companion (D-116 – D-118).
+- **Probe**: 72 everyday messages run through `classify()` — with and without accents, "k" / "ko" for "không", "e" for "em". Missed: wishes to die or to disappear (companion reply, general answer or decline), violence and coercion at home, "em không yêu con được" and "không thấy lối thoát" (declined), pink or brown spotting (declined), her own sleeplessness (general answer).
+- **Change**: `bot/keywords.json` only — danger list (self-harm wishes, spotting), distress markers (violence, coercion, hopelessness, not loving the baby), companion talk (her own sleep). Two first tries flagged ordinary sentences ("đã kết thúc tất cả các buổi học", "mẹ bầu mất ngủ nên làm gì") and were narrowed. Docs: decisions D-149, spec-BOT v1.20.1 §10 Q2 and Q20. Every list stays Pending SME.
+- **Tests**: `tests/unit/bot_eval_set.json` gains 19 cases (12 that were missed, 7 that must not be flagged); full suite 1255 passed, 1 xfailed; `test_profile_page` deselected (already failing on main).
+- **Daily check-in (D-150 proposed)**: Tâm made the check-in daily and shared with the Home and Diary mood on 20/12/2026 and rewrote the FR-015 row; the rest still said weekly. Aligned: spec-BOT §1 and §10 Q21, decisions D-150 (D-118 marked as amended), function list row 91, the comment in `bot/chat.py`. No behaviour change.
