@@ -53,6 +53,8 @@
 
 {#- D-144 (proposed, W1 of the Figma file): what she can do with the case sits right under its head, the main action first -#}
 <section class="card case-actbar" aria-label="{{ _('Go to actions') }}">
+  {#- D-159 (proposed): the actions read as the next step of the case, a green panel under its head -#}
+  <p class="next-label">{{ _("Next step") }}</p>
   {#- FR-026 / FR-027 (D-96, D-97 proposed): the nurse sees who the case would go to before she confirms;
       every reader sees the mother's responsible doctor and whether he is present. The nurse never chooses. -#}
   {% if "escalate" in can %}
@@ -198,13 +200,15 @@
 
 </div>
 <aside class="case-side" aria-label="{{ _('Mother quick profile') }}">
-{#- D-134 (proposed): what happened to the case and who did it, oldest first -#}
-{% if timeline %}
-<section class="card case-timeline" data-timeline>
-  <h2>{{ _("Case history") }}</h2>
-  <ol>{% for e in timeline %}<li class="ev-{{ e.what | lower | replace(' ', '-') }}"><span class="what">{{ _(e.what) }}</span>{% if e.who %} · {{ (_("Dr. {name}", name=e.who | display_name) if e.role == "Doctor" else e.who | display_name) }}{% endif %}<br><span class="caption">{{ e.at | show_time }}</span></li>{% endfor %}</ol>
-</section>
-{% endif %}
+{#- D-159 (proposed): the mother's context in three tabs (the team's "Ref UI màn Y tá v8"): Pregnancy — her mood, the latest
+    visit, the doctor's instructions, history and visits; Readings — the metric history; Case history — who did what, oldest
+    first. staff.js turns them into tabs; without it every part shows, one under the other. -#}
+<div class="side-tabs" role="tablist" aria-label="{{ _('Mother quick profile') }}" data-side-tabs hidden>
+  <button type="button" role="tab" id="tab-pregnancy" aria-controls="panel-pregnancy" data-tab="pregnancy">{{ _("Pregnancy details") }}</button>
+  <button type="button" role="tab" id="tab-readings" aria-controls="panel-readings" data-tab="readings">{{ _("Readings") }}</button>
+  {% if timeline %}<button type="button" role="tab" id="tab-history" aria-controls="panel-history" data-tab="history">{{ _("Case history") }}</button>{% endif %}
+</div>
+<div class="side-panel" id="panel-pregnancy" role="tabpanel" aria-labelledby="tab-pregnancy">
 
 {#- D-151, D-153, D-154 (BOT §10 Q21): the mood tags she chose herself (Home, Diary, chatbot check-in), never the diary text -#}
 <section class="card case-mood" data-mood>
@@ -243,21 +247,45 @@
   </ul>
 </section>
 
-{#- Nurse: the one latest value is in the report on the left, the whole history is one click away; doctor: the trend stays open (S-064 vs S-064D) -#}
-<{{ "details" if nurse else "section" }} class="card"{% if nurse %} data-history-collapsed{% endif %}>
-  {% if nurse %}<summary><h2 style="display:inline">{{ _("Metric history — {metric}", metric=history_metric | t) }}</h2></summary>{% else %}<h2>{{ _("Metric history — {metric}", metric=history_metric | t) }}</h2>{% endif %}
-  {% if threshold %}<p class="caption">{{ threshold | t }}</p>{% endif %}
-  <table>
-    <tr><th>{{ _("Measured at") }}</th><th>{{ _("Value") }}</th><th>{{ _("Source") }}</th></tr>
-    {% for h in history %}<tr><td>{{ h.measured_at | show_time }}</td><td>{{ h.value | t_known }}{% if h.unit %} {{ h.unit }}{% endif %}</td><td><span class="tag source">{{ h.source | t }}</span></td></tr>{% endfor %}
-  </table>
-</{{ "details" if nurse else "section" }}>
-
 <section class="card">
   <h2>{{ _("Visit history") }}</h2>
   {% for v in visits %}<p>{{ v.visit_date | show_date }} · {{ v.visit_type | t_known }}{% if v.conclusion %} — {{ _("Conclusion:") }} {{ v.conclusion | t_known }}{% endif %}</p>
   {% else %}<p class="caption">{{ _("No visit yet.") }}</p>{% endfor %}
 </section>
+</div>
+
+<div class="side-panel" id="panel-readings" role="tabpanel" aria-labelledby="tab-readings">
+{#- Nurse: the one latest value is in the report on the left, the whole history is one click away; doctor: the trend stays open (S-064 vs S-064D) -#}
+<{{ "details" if nurse else "section" }} class="card"{% if nurse %} data-history-collapsed{% endif %}>
+  {% if nurse %}<summary><h2 style="display:inline">{{ _("Metric history — {metric}", metric=history_metric | t) }}</h2></summary>{% else %}<h2>{{ _("Metric history — {metric}", metric=history_metric | t) }}</h2>{% endif %}
+  {% if threshold and not (chart and chart.limits) %}<p class="caption">{{ threshold | t }}</p>{% endif %}
+  {#- D-159 (proposed, look only): the same readings as the table below, as lines; the dashed lines are THRESHOLD_RULE -#}
+  {% if chart %}<figure class="trend" data-trend>
+    <svg viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="{{ _('Metric history — {metric}', metric=history_metric | t) }}">
+      {% for t in chart.ticks %}<line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text class="tick" x="{{ chart.left - 6 }}" y="{{ t.y + 4 }}">{{ t.v }}</text>{% endfor %}
+      {% for l in chart.limits %}<line class="limit" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ l.y }}" y2="{{ l.y }}"/>{% endfor %}
+      {% for l in chart.lines %}<path class="line {{ l.key }}" d="{{ l.path }}"/>{% for d in l.dots %}<circle class="dot {{ l.key }}{% if d.over %} over{% endif %}{% if d.now %} now{% endif %}" cx="{{ d.x }}" cy="{{ d.y }}" r="{{ 4.5 if d.now else 3 }}"/>{% endfor %}{% endfor %}
+      <text class="tick start" x="{{ chart.left }}" y="{{ chart.h - 6 }}">{{ chart.first | show_date }}</text><text class="tick end" x="{{ chart.right }}" y="{{ chart.h - 6 }}">{{ chart.last | show_date }}</text>
+    </svg>
+    {% if chart.lines | length > 1 %}<figcaption class="caption trend-key"><span class="k-systolic">{{ _("Systolic") }}</span><span class="k-diastolic">{{ _("Diastolic") }}</span>{% if chart.limits and threshold %}<span class="k-limit">{{ threshold | t }}</span>{% endif %}</figcaption>
+    {% elif chart.limits and threshold %}<figcaption class="caption trend-key"><span class="k-limit">{{ threshold | t }}</span></figcaption>{% endif %}
+  </figure>{% endif %}
+  <table>
+    <tr><th>{{ _("Measured at") }}</th><th>{{ _("Value") }}</th><th>{{ _("Source") }}</th></tr>
+    {% for h in history %}<tr><td>{{ h.measured_at | show_time }}</td><td>{{ h.value | t_known }}{% if h.unit %} {{ h.unit }}{% endif %}</td><td><span class="tag source">{{ h.source | t }}</span></td></tr>{% endfor %}
+  </table>
+</{{ "details" if nurse else "section" }}>
+</div>
+
+{% if timeline %}
+<div class="side-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+{#- D-134 (proposed): what happened to the case and who did it, oldest first -#}
+<section class="card case-timeline" data-timeline>
+  <h2>{{ _("Case history") }}</h2>
+  <ol>{% for e in timeline %}<li class="ev-{{ e.what | lower | replace(' ', '-') }}"><span class="what">{{ _(e.what) }}</span>{% if e.who %} · {{ (_("Dr. {name}", name=e.who | display_name) if e.role == "Doctor" else e.who | display_name) }}{% endif %}<br><span class="caption">{{ e.at | show_time }}</span></li>{% endfor %}</ol>
+</section>
+</div>
+{% endif %}
 
 </aside>
 </div>

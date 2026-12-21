@@ -2087,6 +2087,14 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Changes**: `tci.css`, `icon.svg`, `chat.html` and the 8 form templates restored to their state before `d5520e8`; stylesheet version bumped to `20261221v` so browsers reload it. `staff.css` (clinical web polish) unchanged.
 - **Checks**: full test suite passed.
 
+## 22/12/2026: clinical web in the look of "Ref UI màn Y tá v8" (D-159 proposed, Sang, with Claude Code)
+
+- **User request**: "apply UI mới cho web" with the team's design canvas "Ref UI màn Y tá - Mẹ & Bé 360" (Duplicated into Sang's account to read its 29 HTML frames). The design also changes the flow on top of spec-CLI v1.15.0 (PR #83, not merged); Sang chose **look only**.
+- **Changes**: `staff_base.html` (menu on the left with groups, who at its foot, fold button, the doctor's bell as a menu item; urgent banner as a head line + one row per mother with a time-left bar and "Open case"); `cli/queue.py` `listed()` also returns the take limit for that bar; `case.html` ("Next step" panel; the right column in three tabs, every part still in the page without JavaScript); `staff_dashboard.html` ("Where cases stand" moved under the numbers as tiles); `staff.js` (fold the menu, tabs with arrow keys, sound button red when off, live refresh swaps the menu's "who"); `staff.css` one D-159 block at the end; 7 labels in group "Clinical web look (proposed D-159)".
+- **Polish pass** (`/unslop` "hãy thiết kế lại", Sang chose "polish on top of v8" and the chart): colours, weights, sentence-case labels, time-left bar colour by the share of the limit left, clock icon; `cli/case_detail.py` `trend()` gives the chart its points and the THRESHOLD_RULE lines (look only, nothing stored), drawn as inline SVG in `case.html` with the table kept below; new `tests/integration/test_cli_trend_chart.py` (4 tests: the dashed lines equal THRESHOLD_RULE, readings over them are marked, no chart for a scale or one reading).
+- **Not done**: the flow changes of the design (no Case board, Measures for the head nurse only, reminders at 5/10/15/30 min, one-tap assign, roster, no "Hand back") — they need PR #83 and Trung's spec first. Figma not updated.
+- **Checks**: full test suite (see the commit); pages compared with the design at 1440 × 900 for nurse, head nurse and doctor, and at 900 and 390 px wide; folded menu and the three tabs checked in Edge.
+
 ## 21/12/2026: Home tour after pregnancy setup and a walkthrough video (D-158 proposed, Sang)
 
 - **User request**: an onboarding session that helps the mother understand the app, and a demo video. Sang chose a tour inside the app (not a new S-104 or a handout) and an MP4 recorded with tools installed outside the repository.

@@ -5,36 +5,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
-  <link rel="stylesheet" href="/static/staff.css?v=20261221u">
+  {#- D-159 (proposed): the clinical web takes the look of the team's "Ref UI màn Y tá v8" — Be Vietnam Pro for the text,
+      Source Serif 4 for page titles and big numbers; without the font service the page falls back to the system font -#}
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+  <link rel="stylesheet" href="/static/staff.css?v=20261222b">
+  <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
   {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign'] %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}
   {% include "_speculation.html" %}
 </head>
-<body class="staff{% if nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'metrics'] %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' %} cases-page{% endif %}">
+<body class="staff{% if me %} has-side{% endif %}{% if nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'metrics'] %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' %} cases-page{% endif %}">
+  {% if me %}
+  {#- D-159 (proposed): a dark green menu on the left — the product, the pages grouped, and who is signed in at the foot
+      (the team's "Ref UI màn Y tá v8"). The pages, their order and who sees which stay as they were. -#}
+  <aside class="staff-side" aria-label="{{ _('Clinical web') }}">
+    <a class="side-brand" href="/staff/{{ me.staff_id }}/dashboard"><span class="logo">{{ icon.mb(22) }}</span><span class="side-name"><b>{{ _("Mother & Baby 360") }}</b><span>{{ _("Clinical web") }}</span></span></a>
+    <nav class="staff-nav" aria-label="{{ _('Clinical web') }}">
+    <p class="nav-group">{{ _("Work") }}</p>
+    <a href="/staff/{{ me.staff_id }}/dashboard"{% if nav == "dashboard" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 20) }}</span><span class="nl">{{ _("Overview") }}</span></a>
+    <a href="/staff/{{ me.staff_id }}/board"{% if nav == "board" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>', 20) }}</span><span class="nl">{{ _("Case board") }}</span></a>
+    <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', 20) }}</span><span class="nl">{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none %} <span class="nav-count{% if not badge %} zero{% endif %}" data-home-count>{{ badge }}</span>{% endif %}</span></a>
+    {% if me.role == "Nurse" and me.is_head_nurse %}<a href="/staff/{{ me.staff_id }}/assign"{% if nav == "assign" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/>', 20) }}</span><span class="nl">{{ _("Assign cases") }}</span></a>{% endif %}
+    <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 20) }}</span><span class="nl">{{ _("Measures") }}</span></a>
+    {#- S-059 bell: the doctor keeps it — cases escalated to him (S-061D #4, D-109); the nurse has none (D-105).
+        D-159: it moves from the header into the menu, under "System" -#}
+    {% if badge is not none and me.role == "Doctor" %}<p class="nav-group">{{ _("System") }}</p>
+    <a class="bell{% if nav | default('') == 'notifications' %} on{% endif %}" href="/staff/{{ me.staff_id }}/notifications" title="{{ _('Notifications') }}"{% if nav | default('') == 'notifications' %} aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.bell() }}</span><span class="nl">{{ _("Notifications") }} <span class="badge{% if not badge %} zero{% endif %}">{{ badge }}</span></span></a>{% endif %}
+    </nav>
+    <div class="who">
+      <div class="who-line"><span class="avatar">{{ initials(me.full_name | display_name) }}</span>
+      <span class="who-text"><b class="role-name">{{ (_("Head nurse: {name}", name=me.full_name | display_name) if me.is_head_nurse else _("Nurse: {name}", name=me.full_name | display_name)) if me.role == "Nurse" else _("Dr. {name}", name=me.full_name | display_name) }}</b>{% if me.role == "Nurse" %}
+        <span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{% if me.on_duty and me.shift_end %}{{ _("On shift until {time}", time=me.shift_end.strftime("%H:%M")) }}{% elif me.on_duty %}{{ _("On shift") }}{% else %}{{ _("Off shift") }}{% endif %}</span>{% endif %}</span></div>
+      <div class="who-acts">{% include "_language_switch.html" %}<a href="/staff" class="who-change">{{ _("change") }}</a></div>
+    </div>
+  </aside>
+  {% endif %}
   <header class="staff-top">
+    {% if me %}
+    <button type="button" class="side-toggle" data-side-toggle aria-expanded="true" data-hide="{{ _('Hide menu') }}" data-show="{{ _('Show menu') }}" aria-label="{{ _('Hide menu') }}" title="{{ _('Hide menu') }}">{{ icon.o('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>', 20) }}</button>
+    <span class="top-gap"></span>
+    <button type="button" class="sound-toggle" data-sound-toggle hidden data-on="{{ _('Sound for urgent cases: on') }}" data-off="{{ _('Sound for urgent cases: off') }}">{{ _('Sound for urgent cases: off') }}</button>
+    {% else %}
     <span class="logo">{{ icon.mb(24) }}</span>
     <span class="tci-name">{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</span>
-    {% if me %}
-    <span class="who">
-      {#- S-059 bell: the doctor keeps it — cases escalated to him (S-061D #4, D-109); the nurse has none (D-105) -#}
-      {% if badge is not none and me.role == "Doctor" %}<a class="bell{% if nav | default('') == 'notifications' %} on{% endif %}" href="/staff/{{ me.staff_id }}/notifications" title="{{ _('Notifications') }}" aria-label="{{ _('Notifications') }}">{{ icon.bell() }} <span class="badge{% if not badge %} zero{% endif %}">{{ badge }}</span></a>{% endif %}
-      <span class="avatar">{{ initials(me.full_name | display_name) }}</span>
-      <span><b class="role-name">{{ (_("Head nurse: {name}", name=me.full_name | display_name) if me.is_head_nurse else _("Nurse: {name}", name=me.full_name | display_name)) if me.role == "Nurse" else _("Dr. {name}", name=me.full_name | display_name) }}</b>{% if me.role == "Nurse" %}<br><span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{% if me.on_duty and me.shift_end %}{{ _("On shift until {time}", time=me.shift_end.strftime("%H:%M")) }}{% elif me.on_duty %}{{ _("On shift") }}{% else %}{{ _("Off shift") }}{% endif %}</span> · {% else %}<br>{% endif %}<a href="/staff" class="caption">{{ _("change") }}</a></span>
-    </span>
-    {% endif %}
-    {% if me %}<button type="button" class="sound-toggle" data-sound-toggle hidden data-on="{{ _('Sound for urgent cases: on') }}" data-off="{{ _('Sound for urgent cases: off') }}">{{ _('Sound for urgent cases: off') }}</button>{% endif %}
     {% include "_language_switch.html" %}
+    {% endif %}
   </header>
-  {% if me %}
-  <nav class="staff-nav" aria-label="{{ _('Clinical web') }}">
-    <a href="/staff/{{ me.staff_id }}/dashboard"{% if nav == "dashboard" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 22) }}</span><span class="nl">{{ _("Overview") }}</span></a>
-    <a href="/staff/{{ me.staff_id }}/board"{% if nav == "board" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>', 22) }}</span><span class="nl">{{ _("Case board") }}</span></a>
-    <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', 22) }}</span><span class="nl">{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none %} <span class="nav-count{% if not badge %} zero{% endif %}" data-home-count>{{ badge }}</span>{% endif %}</span></a>
-    {% if me.role == "Nurse" and me.is_head_nurse %}<a href="/staff/{{ me.staff_id }}/assign"{% if nav == "assign" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/>', 22) }}</span><span class="nl">{{ _("Assign cases") }}</span></a>{% endif %}
-    <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 22) }}</span><span class="nl">{{ _("Measures") }}</span></a>
-  </nav>
-  {% endif %}
   {% if shift_notice %}
   {#- D-134 (proposed): before her shift ends, her open cases would fall free silently (BR-019) -#}
   <div class="shift-notice" role="status" data-shift-notice="{{ shift_notice.n }}">{{ _("Your shift ends at {time} and you still hold {n} cases: hand them back or ask the head nurse to reassign them.", time=shift_notice.end.strftime("%H:%M"), n=shift_notice.n) }}
@@ -45,6 +63,9 @@
       have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021).
       19/12/2026 (UI): one line per mother, how each stands against its limit; the open case is not pushed again on its own page -#}
   <div class="urgent-banner{% if urgent.urgent or urgent.takeover %} level-urgent{% else %} level-high{% endif %}" aria-live="assertive" data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}" data-interrupt="{{ urgent.interrupt }}">
+    {#- D-159 (proposed): a red head line with the count and the way to the whole list, then one row per mother: her level,
+        name and wait, how she stands against the take limit (RESPONSE_RULE, BR-017) as words and a bar, and her case -#}
+    <div class="ub-head"><span class="ub-dot" aria-hidden="true"></span>
     <div class="ub-text">
     {% if urgent.role == "Doctor" %}
     {% if urgent.urgent %}<strong>{{ _("{n} urgent cases are waiting for you", n=urgent.urgent | length) }}</strong>{% endif %}
@@ -56,22 +77,21 @@
     {% if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time: assign them", n=urgent.unowned_late | length) }}</span>{% endif %}
     {% if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
     </div>
-    {#- 19/12/2026 (UI): each mother is a card of her own: name, level tag, how long she has waited, how she stands
-        against the limit, so the line reads at a glance instead of as one run of text -#}
-    <ul>{% for r in urgent.listed[:3] %}<li class="ub-case lv-{{ r.level | lower }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}"><span class="ub-name">{{ r.mother }}</span>
-      <span class="ub-level">{{ r.level | t }}</span>{% if r.n > 1 %}<span class="ub-n">{{ _("{n} cases", n=r.n) }}</span>{% endif %}
-      <span class="ub-wait">{{ _("waiting {t}", t=r.waiting | waited) }}</span></a>
-      {%- if r.stalled %} <span class="due late" data-due="stalled">{{ _("no action in time") }}</span>
-      {%- elif r.left is not none and r.left <= 0 %} <span class="due late" data-due="late">{{ _("late") }}</span>
-      {%- elif r.left is not none %} <span class="due" data-due="left">{{ _("{t} left to take it", t=r.left | waited) }}</span>{% endif %}</li>{% endfor %}
-      {%- if urgent.listed | length > 3 %}<li class="caption">{{ _("and {n} more", n=urgent.listed | length - 3) }}</li>{% endif %}</ul>
-    <a class="btn sm" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }}</a>
+    <a class="ub-all" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }} ›</a></div>
+    <ul>{% for r in urgent.listed[:3] %}<li class="ub-case lv-{{ r.level | lower }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}"><span class="ub-level">{{ r.level | t }}</span><span class="ub-name">{{ r.mother }}</span>
+      <span class="ub-meta">{% if r.n > 1 %}<span class="ub-n">{{ _("{n} cases", n=r.n) }}</span> · {% endif %}<span class="ub-wait">{{ _("waiting {t}", t=r.waiting | waited) }}</span></span></a>
+      <span class="ub-due">
+      {%- if r.stalled %}<span class="due late" data-due="stalled">{{ _("no action in time") }}</span>
+      {%- elif r.left is not none and r.left <= 0 %}<span class="due late" data-due="late">{{ _("late") }}</span><i class="ub-bar late" aria-hidden="true"><u style="width:100%"></u></i>
+      {%- elif r.left is not none %}<span class="due" data-due="left">{{ _("{t} left to take it", t=r.left | waited) }}</span>{% if r.limit %}{% set pct = [100, [4, (r.left * 100 / r.limit) | round | int] | max] | min %}<i class="ub-bar {{ 'ok' if pct > 50 else 'soon' }}" aria-hidden="true"><u style="width:{{ pct }}%"></u></i>{% endif %}{% endif %}</span>
+      <a class="ub-open" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("Open case") }}</a></li>{% endfor %}
+      {%- if urgent.listed | length > 3 %}<li class="caption ub-more">{{ _("and {n} more", n=urgent.listed | length - 3) }}</li>{% endif %}</ul>
   </div>
   {% elif urgent %}
   {#- the open case was the only one: nothing to push, the title count stays (BR-021) -#}
   <div class="urgent-banner" hidden data-interrupt="{{ urgent.interrupt }}"></div>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
-  <script src="/static/staff.js?v=20261219f"></script>
+  <script src="/static/staff.js?v=20261222b"></script>
 </body>
 </html>

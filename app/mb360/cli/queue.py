@@ -280,9 +280,10 @@ def listed(summary: dict, rules: dict) -> list[dict]:
             left = None
             if r["case_id"] not in stalled and r["claimed_by"] is None and rule and r["waiting"] is not None:
                 left = rule["take_within_min"] - r["waiting"]
+            # D-159 (proposed, look only): the take limit itself, so the banner draws the time left as a bar
             lines[r["user_id"]] = line = {"case_id": r["case_id"], "mother": r["mother"], "level": r["level"],
                                           "waiting": r["waiting"], "left": left, "stalled": r["case_id"] in stalled,
-                                          "cases": set()}
+                                          "limit": rule["take_within_min"] if rule else None, "cases": set()}
         line["cases"].add(r["case_id"])
         if r["waiting"] is not None and (line["waiting"] is None or r["waiting"] > line["waiting"]):
             line["waiting"] = r["waiting"]

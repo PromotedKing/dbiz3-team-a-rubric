@@ -1336,6 +1336,13 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Home tour (proposed D-158) | Answers to your reports, new visit results and reminders arrive here. | Câu trả lời cho báo cáo của mẹ, kết quả khám mới và lời nhắc đều về đây. |
 | Home tour (proposed D-158) | Step {n} of {total} | Bước {n}/{total} |
 | Home tour (proposed D-158) | Show the app tour again | Xem lại hướng dẫn sử dụng |
+| Clinical web look (proposed D-159) | Work | Làm việc |
+| Clinical web look (proposed D-159) | System | Hệ thống |
+| Clinical web look (proposed D-159) | Hide menu | Ẩn menu |
+| Clinical web look (proposed D-159) | Show menu | Hiện menu |
+| Clinical web look (proposed D-159) | Next step | Bước tiếp theo |
+| Clinical web look (proposed D-159) | Readings | Chỉ số |
+| Clinical web look (proposed D-159) | Pregnancy details | Thai kỳ |
 
 ## Proposed S-106 labels
 
