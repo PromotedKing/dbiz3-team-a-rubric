@@ -57,6 +57,7 @@ CREATE TABLE CONSENT_RECORD (
     accepted INTEGER NOT NULL CHECK (accepted IN (0, 1)),  -- BOOLEAN
     terms_version VARCHAR(20) CHECK (length(terms_version) <= 20),  -- VARCHAR(20) — provisional (ACC §10 Q17)
     tci_data_permission INTEGER NOT NULL CHECK (tci_data_permission IN (0, 1)),  -- BOOLEAN
+    mood_sharing INTEGER NOT NULL DEFAULT 0 CHECK (mood_sharing IN (0, 1)),  -- BOOLEAN — BOT FR-018 (D-153 proposed): her mood tags shown to the care team; off until she turns it on
     PRIMARY KEY (user_id, accepted_at),
     FOREIGN KEY (user_id) REFERENCES USER_ACCOUNT (user_id),
     CONSTRAINT ck_consent_accepted CHECK (accepted = 1)  -- ACC §5.2 BR-004; DM-08

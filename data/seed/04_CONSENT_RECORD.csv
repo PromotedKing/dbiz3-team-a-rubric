@@ -1,5 +1,5 @@
-user_id,accepted_at,accepted,terms_version,tci_data_permission
-1caea305-fe98-5397-8772-2e5f7f15cb09,2026-09-27 10:00,1,v1.0,1
-5922a028-7ad1-5bb1-8034-1077cbdf6a1d,2026-06-10 19:00,1,v1.0,1
-a7354260-026f-5459-bc86-fdb7192e9b9c,2026-05-20 10:00,1,v1.0,1
-d732d88d-8724-52dc-bcda-2cdaef98a917,2026-02-01 09:00,1,v1.0-2026-02 sample ,1
+user_id,accepted_at,accepted,terms_version,tci_data_permission,mood_sharing
+1caea305-fe98-5397-8772-2e5f7f15cb09,2026-09-27 10:00,1,v1.0,1,0
+5922a028-7ad1-5bb1-8034-1077cbdf6a1d,2026-06-10 19:00,1,v1.0,1,1
+a7354260-026f-5459-bc86-fdb7192e9b9c,2026-05-20 10:00,1,v1.0,1,0
+d732d88d-8724-52dc-bcda-2cdaef98a917,2026-02-01 09:00,1,v1.0-2026-02 sample ,1,0

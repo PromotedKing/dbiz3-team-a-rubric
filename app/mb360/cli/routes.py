@@ -238,6 +238,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
                     done=done, done_labels={k: ui.t(v) for k, v in DONE.items()},          # 19/12/2026 (UI): what the action did
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012
+                    sees_mood=case_detail.sees_mood(conn, data["case"], me, clock.now().date()),   # D-154
                     routing=actions.route_to(conn, case_row["user_id"], clock.now().date()),   # FR-026, FR-027
                     owner=actions.owner_name(conn, actions._case(conn, case_id)),                  # BR-014
                     blocked=actions.nurse_blocked(conn, actions._case(conn, case_id), me) if me["role"] == "Nurse" else None,

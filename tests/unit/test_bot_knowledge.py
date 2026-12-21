@@ -35,6 +35,9 @@ def test_ids_are_unique():
     ("Cần chuẩn bị đồ đi sinh những gì?", "hospital-bag"),
     ("Làm sao để có sữa non cho con bú?", "breastfeeding-first-days"),
     ("Tập cơ sàn chậu sau sinh thế nào?", "post-pregnancy-body"),
+    ("Khi nào làm xét nghiệm tiểu đường thai kỳ?", "glucose-test"),          # D-156
+    ("Siêu âm hình thái làm vào tuần mấy?", "screening-scans"),
+    ("Ngôi mông thì có sinh thường được không?", "baby-position"),
 ])
 def test_general_questions_find_their_entry(q, entry):
     assert classify.classify(q)["category"] == "general"
@@ -69,3 +72,12 @@ def test_reference_is_added_to_the_question():
 
 def test_local_answers_use_the_entry():
     assert llm.LocalAnswers().answer("Mẹ bầu có nên uống cà phê không?", {}).startswith(knowledge.by_id("caffeine")["text"])
+
+
+
+@pytest.mark.parametrize("week, entry", [(12, "antenatal-care"), (20, "weight-gain"), (24, "glucose-test"), (36, "baby-position")])
+def test_the_week_table_follows_the_antenatal_schedule(week, entry):
+    """D-156 (BOT owner, §10 Q23): the scans at 11 – 14 and 18 – 21 weeks, the glucose test at 24 – 28, the position from 36."""
+    assert knowledge.for_week(week)["id"] == entry
+    ids = {i for r in knowledge.json.loads(knowledge.Path(knowledge.KNOWLEDGE_FILE).read_text(encoding="utf-8"))["weekly"]["ranges"] for i in r["ids"]}
+    assert ids <= {e["id"] for e in ENTRIES}

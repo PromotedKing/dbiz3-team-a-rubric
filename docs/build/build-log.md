@@ -2054,3 +2054,21 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Phase 3 (D-152)**: `knowledge.json` → `weekly` and `knowledge.for_week()`; the "This week" card in `chat.html` on tab entry; `routes.actions()` gives "Report a reading" and "Write in my diary" after a talk; `guard.check(talk=True)` holds a named mental illness (`answer_checks.talk_illness`); `tools/bot_eval.py --talk`.
 - **Docs**: spec-BOT v1.21.0 (FR-014, FR-015, new FR-017, BR-007, §10 Q21, new Q23); function list row 93 BOT-FR-017, rows after it renumbered, 140 FRs; decisions D-151, D-152; 7 labels in group "Chatbot companion phases 2 – 3".
 - **Tests**: 7 new (week card, diary chip after a happy talk, no diary chip after a low mood, reading after a talk, the case page mood card, `--talk` tool, the illness check); full suite 1262 passed, 1 xfailed; `test_profile_page` deselected. Checked in the browser on a local server: the week card (week 6), the diary chip after "Hôm nay em vui lắm", the mood card on a case page — a CSS specificity bug left every square grey and was fixed.
+
+## 21/12/2026: the mother agrees before the care team sees her mood (D-153, Sang)
+
+- **User request**: the BOT owner decided that sharing the mood needs the mother's consent (BOT §10 Q21).
+- **Chain**: spec-BOT v1.22.0 (new FR-018, FR-015, Q21 partly decided) and spec-ACC v1.12.0 §6 Consent Record → data model (`mood_sharing`, 194 columns, CRUD) → schema → `generate_seed.py` (U01 Nguyễn Thị Lan shares, the others do not) → seed command (`04_CONSENT_RECORD.csv` only); `check_data_model.py` OK.
+- **Code**: `moods.shared()` / `moods.set_shared()` (a new consent row per change, the same minute updates it); `POST /m/{id}/profile/mood-sharing`; the Profile switch; the case page shows the 14 days only when shared; the check-in card says who sees the mood. `server._open` now also rebuilds a local demo database that lacks a new column (`db.schema_columns`).
+- **Found in the browser**: the new route took the database lock that `mb360.server` already holds around the request, so the local server hung on the first switch (the test app has no such middleware, so the tests passed). Fixed, with a regression test that no route outside `serial.locks_itself()` takes the lock.
+- **Labels**: 5 in group "Mood sharing consent (proposed D-153)". Function list row 94 BOT-FR-018, 141 FRs.
+- **Tests**: 2 new and 1 changed; full suite passed (see below). Checked on a local server: the switch off → on, the chat note, the case page with and without sharing.
+
+## 21/12/2026: BOT owner decisions on Q2, Q20, Q21, Q23 (D-154 – D-156, Sang)
+
+- **User request**: Q21 — the nurse in charge, the head nurse and the doctor in charge follow the mood; Q2, Q20 — research and extend the keyword lists; Q23 — explain the week table and build it from research.
+- **D-154**: `cli/case_detail.sees_mood()`; the case page shows the 14 days only to the nurse who took the case, the head nurse and her doctor (with her consent, D-153); others see who can.
+- **D-155**: `keywords.json` checked against the CDC "Urgent Maternal Warning Signs" and NHS pages (read 21/12/2026); new danger, distress, talk and symptom words and a second danger cluster. Probed near misses: "bị tai nạn" and "cục máu đông" were too broad (a benefit question and a definition became danger) and were narrowed to "em bị tai nạn" and "ra cục máu"; "tim đập nhanh" was narrowed to first-person forms so the baby's heart stays general. 15 eval cases added.
+- **D-156**: `knowledge.json` — 5 new NHS-sourced entries and the week table in 10 ranges following the NHS antenatal schedule. A new entry first lost its own topic to "antenatal-care" (same word length); fixed with longer words. 4 new tests.
+- **Docs**: spec-BOT v1.23.0 (Q2, Q20, Q21, Q23 decided by the BOT owner; FR-015 note), decisions D-154 – D-156, 1 label.
+- **Not decided here**: the crisis path out of hours and a screening scale (EPDS) stay with the hospital.

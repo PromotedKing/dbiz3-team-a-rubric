@@ -21,9 +21,9 @@ def _open():
     DB_FILE.parent.mkdir(parents=True, exist_ok=True)
     if DB_FILE.exists():
         conn = dbmod.open_file(str(DB_FILE))
-        if dbmod.schema_tables() <= {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}:
+        if dbmod.schema_columns() <= dbmod.columns(conn):
             return conn
-        conn.close()                       # built before a schema change (e.g. D-130 RESPONSE_RULE): keep it aside, start again
+        conn.close()                       # built before a schema change (a table, D-130; a column, D-153): keep it aside, start again
         DB_FILE.replace(DB_FILE.with_name(DB_FILE.name + ".old"))
     conn = dbmod.build(str(DB_FILE))
     ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began

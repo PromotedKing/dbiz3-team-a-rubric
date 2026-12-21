@@ -86,3 +86,15 @@ def test_urine_protein_without_a_value_is_not_assessed(client, db, user_id):
     page = client.get(f"/m/{row[0]}/health").text
     cell = page[page.index(vi("Urine protein")):]
     assert vi("Not assessed") in cell[:600]
+
+
+def test_only_the_routes_the_server_leaves_unlocked_take_the_lock_themselves():
+    """D-153 regression: mb360.server holds serial.LOCK around every request except serial.locks_itself(); a route that
+    takes the lock again waits for itself for ever (the mood-sharing switch hung the local server, 21/12/2026)."""
+    app_dir = Path(__file__).resolve().parents[2] / "app" / "mb360"
+    for source in app_dir.rglob("*.py"):
+        text = source.read_text(encoding="utf-8")
+        for m in re.finditer(r'@app\.(get|post)\("([^"]+)"[^\n]*\n(.*?)(?=\n    @app\.|\Z)', text, re.S):
+            if "serial.LOCK" in m.group(3):
+                path = re.sub(r"\{[^}]+\}", "x", m.group(2))
+                assert serial.locks_itself(m.group(1).upper(), path), f"{source.name}: {m.group(2)} takes serial.LOCK under the server's lock"

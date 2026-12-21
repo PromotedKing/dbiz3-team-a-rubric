@@ -180,7 +180,9 @@ for k, kind, note, when, acc, perm, ver in [
     ('U09', 'ordinary', '', dt('2026-08-01 20:00'), True, True, 'v1.0'),
     ('U10', 'empty', 'terms_version empty (ACC §10 Q17)', dt('2026-03-01 06:30'), True, True, None),
 ]:
-    add('CONSENT_RECORD', kind, note, user_id=U[k], accepted_at=when, accepted=acc, terms_version=ver, tci_data_permission=perm)
+    # D-153 (proposed): U01 (Nguyễn Thị Lan, the nurse's demo case) shares her mood with the care team; every other mother has not turned it on
+    add('CONSENT_RECORD', kind, note, user_id=U[k], accepted_at=when, accepted=acc, terms_version=ver, tci_data_permission=perm,
+        mood_sharing=(k == 'U01'))
     if acc:
         CONSENT.setdefault(k, when)
 
@@ -640,7 +642,7 @@ for k, ref, name, phone, offset in [
         user_id=U[k], tci_account_ref=ref, full_name=name, phone=phone,
         date_of_birth=date(1997, 5, 16), sex='Female', record_code=None, role='Mother')
     add('CONSENT_RECORD', 'ordinary', 'invented demo consent', user_id=U[k], accepted_at=NOW,
-        accepted=True, terms_version='v1.0', tci_data_permission=True)
+        accepted=True, terms_version='v1.0', tci_data_permission=True, mood_sharing=False)
     add('PREGNANCY_PROFILE', 'ordinary', 'demo EDD rebased by host on first install', user_id=U[k],
         edd=EDD[k], lmp=None, edd_source='Self-entered', height_cm=None, first_visit_date=None)
     add('NOTIFICATION_PREFERENCE', 'ordinary', 'appointment demo defaults', user_id=U[k],

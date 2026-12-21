@@ -30,3 +30,30 @@ def history(conn, user_id, today, days=14):
     on Home, in Diary or in the chatbot check-in (the same `saved` rule). Only the mood tag, never the diary text."""
     out = [(today - timedelta(days=i), saved(conn, user_id, today - timedelta(days=i))) for i in range(days - 1, -1, -1)]
     return {"days": out, "low": sum(1 for _, m in out if m == LOW), "chosen": sum(1 for _, m in out if m), "window": days}
+
+
+def shared(conn, user_id) -> bool:
+    """BOT FR-018 (D-153 proposed): her latest consent row says whether the care team may see her mood tags."""
+    row = conn.execute("""SELECT mood_sharing FROM CONSENT_RECORD WHERE user_id = ? AND accepted = 1
+                          ORDER BY accepted_at DESC LIMIT 1""", (user_id,)).fetchone()
+    return bool(row and row[0])
+
+
+def set_shared(conn, user_id, on: bool, now) -> None:
+    """BOT FR-018 (D-153 proposed): turning mood sharing on or off adds a consent row (the other columns copied from her
+    latest row), so the record keeps when she chose what; a second change in the same minute updates that row."""
+    latest = conn.execute("""SELECT * FROM CONSENT_RECORD WHERE user_id = ? AND accepted = 1
+                             ORDER BY accepted_at DESC LIMIT 1""", (user_id,)).fetchone()
+    if latest is None:
+        raise ValueError("No consent to the terms yet")     # ACC BR-004: nothing is shared before she agrees
+    at = now.strftime("%Y-%m-%d %H:%M")
+    try:
+        if latest["accepted_at"] == at:
+            conn.execute("UPDATE CONSENT_RECORD SET mood_sharing = ? WHERE user_id = ? AND accepted_at = ?", (int(on), user_id, at))
+        else:
+            conn.execute("""INSERT INTO CONSENT_RECORD (user_id, accepted_at, accepted, terms_version, tci_data_permission, mood_sharing)
+                            VALUES (?, ?, 1, ?, ?, ?)""", (user_id, at, latest["terms_version"], latest["tci_data_permission"], int(on)))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise

@@ -125,6 +125,7 @@
         <button type="submit" name="mood" value="{{ v }}">{{ face(label) }}{{ label | t }}</button>
         {% endfor %}
       </form>
+      <p class="t-cap" style="margin-top:6px" data-mood-who>{{ _("Your nurse and doctor can see the mood you choose. Change this in Profile.") if mood_shared else _("Only you see the mood you choose, unless you share it in Profile.") }} <a class="lnk" href="/m/{{ user.user_id }}/profile">›</a></p>
     </div>
   {% endif %}
   <p id="typing" class="bot typing" aria-label="{{ _('Type your question…') }}"><i></i><i></i><i></i></p>

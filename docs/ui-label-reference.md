@@ -1319,6 +1319,12 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Chatbot companion phases 2 – 3 (proposed D-151, D-152) | not chosen | chưa chọn |
 | Chatbot companion phases 2 – 3 (proposed D-151, D-152) | She has not chosen a mood in these days. | Mẹ chưa chọn tâm trạng ngày nào trong khoảng này. |
 | Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result. | Mẹ tự chọn ở Trang chủ, trong nhật ký hoặc trong chatbot. Đây không phải kết quả sàng lọc. |
+| Mood sharing consent (proposed D-153) | She has not chosen to share her mood with the care team. | Mẹ chưa chọn chia sẻ tâm trạng với nhân viên y tế. |
+| Mood sharing consent (proposed D-153) | Share my mood with my nurse and doctor | Chia sẻ tâm trạng với y tá và bác sĩ |
+| Mood sharing consent (proposed D-153) | They see only the mood you choose each day, for the last 14 days, never your diary. You can turn it off at any time. | Y tá và bác sĩ chỉ thấy tâm trạng mẹ chọn mỗi ngày trong 14 ngày gần nhất, không thấy nhật ký. Mẹ có thể tắt bất cứ lúc nào. |
+| Mood sharing consent (proposed D-153) | Your nurse and doctor can see the mood you choose. Change this in Profile. | Y tá và bác sĩ của mẹ xem được tâm trạng mẹ chọn. Mẹ đổi trong Hồ sơ. |
+| Mood sharing consent (proposed D-153) | Only you see the mood you choose, unless you share it in Profile. | Chỉ mẹ thấy tâm trạng mẹ chọn, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
+| Mood sharing consent (proposed D-153) | Only the nurse who takes this case, the head nurse and her doctor see her mood. | Chỉ y tá nhận ca này, y tá trưởng và bác sĩ phụ trách của mẹ xem được tâm trạng. |
 
 ## Proposed S-106 labels
 

@@ -22,9 +22,16 @@
     "sống làm gì", "sống để làm gì", "muốn kết thúc tất cả", "kết thúc cuộc đời", "kết thúc cuộc sống", "kết liễu", "chết quách", "chết cho xong",
     "chết đi cho xong", "không còn lý do để sống", "ngủ luôn không dậy", "ngủ một giấc không dậy", "ôm con đi theo", "ôm con chết",
     "want to disappear", "no reason to live",
-    "máu hồng", "máu nâu", "vệt máu", "đốm máu", "lấm tấm máu", "dính máu", "rỉ máu", "spotting"
+    "máu hồng", "máu nâu", "vệt máu", "đốm máu", "lấm tấm máu", "dính máu", "rỉ máu", "spotting",
+    "đau đầu không dứt", "đau đầu không khỏi", "đau đầu mãi không hết", "đau đầu ngày càng nặng", "nhức đầu không dứt", "nhức đầu không khỏi", "nhức đầu mãi không hết", "headache that won't go away",
+    "lóa mắt", "loá mắt", "nhìn thấy chớp sáng", "mắt nhìn thấy đốm sáng", "flashing lights", "sốt 38", "sốt 38 độ", "sốt trên 38",
+    "đau thắt ngực", "đau ngực trái", "đau ngực dữ dội", "đau ngực khó thở", "tim em đập nhanh", "tim mình đập nhanh", "tim tôi đập nhanh", "tim đập nhanh quá", "tự nhiên tim đập nhanh", "tim đập loạn", "đánh trống ngực", "chest pain", "heart racing", "racing heart",
+    "nôn liên tục", "nôn không ngừng", "nôn ra máu", "nôn hết mọi thứ", "uống nước cũng nôn", "không ăn uống được gì", "can't keep anything down", "vomiting blood", "đau bụng không dứt", "đau bụng mãi không hết", "đau bụng liên tục",
+    "sưng một bên chân", "một bên chân sưng", "chân bên trái sưng", "chân bên phải sưng", "bắp chân sưng", "bắp chân bên trái sưng", "bắp chân bên phải sưng", "sưng đau bắp chân", "chân sưng nóng đỏ", "chân sưng đỏ", "one leg swollen", "swollen calf",
+    "muốn làm hại con", "nghĩ đến làm hại con", "hurt my baby", "harm my baby", "nghe thấy tiếng nói", "nghe tiếng ai nói trong đầu", "thấy những thứ không có thật", "hearing voices",
+    "băng huyết", "ra cục máu", "ngã đập bụng", "va đập bụng", "đập bụng", "bị đánh vào bụng", "đá vào bụng", "em bị tai nạn", "mình bị tai nạn", "tôi bị tai nạn", "vừa bị tai nạn", "fell on my belly", "car accident", "tê liệt chân", "mất cảm giác ở chân", "không cảm giác được chân"
   ],
-  "danger_phrases_note": "D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2). D-149 (proposed, companion probe 21/12/2026): the last 5 lines add wishes to die or to disappear said in everyday words (self-harm is a danger sign, D-93) and spotting of any colour; Pending SME (§10 Q2, Q20).",
+  "danger_phrases_note": "D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2). D-149 (proposed, companion probe 21/12/2026): the last 5 lines add wishes to die or to disappear said in everyday words (self-harm is a danger sign, D-93) and spotting of any colour; Pending SME (§10 Q2, Q20). D-155 (BOT owner 21/12/2026, from the CDC 'Urgent Maternal Warning Signs' list and NHS pages read 21/12/2026): the last 7 lines add the signs the list missed — a headache that will not go away, flashing lights, fever from 38 °C, chest pain or a racing heart, vomiting that will not stop, belly pain that does not go away, one leg swollen, red or painful, thoughts of harming the baby and hearing voices, clots or heavy bleeding after birth, a blow to the belly or an accident, and loss of feeling in the legs. Hospital to confirm (§10 Q2).",
   "personal_health_markers": [
     "i have", "i've had", "i feel", "i am feeling", "i'm feeling", "my baby is", "my blood", "my result", "is that normal",
     "is it normal", "is that okay", "should i worry", "do i need to see",
@@ -36,7 +43,8 @@
    "đánh e", "chồng chửi", "chửi em", "chửi e", "chửi mắng", "mắng chửi", "tát em", "tát e", "bóp cổ", "đẩy em ngã", "xô em ngã",
    "đập phá", "dọa giết", "doạ giết", "đe dọa em", "đe doạ em", "xúc phạm em", "nhục mạ", "ép em quan hệ", "ép quan hệ",
    "không thấy lối thoát", "không còn lối thoát", "là gánh nặng", "không yêu con", "không thương con", "muốn bỏ con",
-   "bỏ thai", "phá thai", "bỏ cái thai", "không muốn giữ thai", "không muốn giữ cái thai", "đình chỉ thai", "abortion", "terminate the pregnancy"
+   "bỏ thai", "phá thai", "bỏ cái thai", "không muốn giữ thai", "không muốn giữ cái thai", "đình chỉ thai", "abortion", "terminate the pregnancy",
+    "thấy mình vô dụng", "mình thật vô dụng", "em thật vô dụng", "thấy có lỗi với con", "cảm thấy tội lỗi", "tự trách bản thân", "kiệt sức", "mệt lả", "i feel worthless", "i feel guilty", "overwhelmed"
   ],
   "nurse_requests": [
    "gọi y tá", "gọi bác sĩ", "nhắn y tá", "nhắn bác sĩ", "nói chuyện với y tá", "nói chuyện với bác sĩ", "kết nối y tá", "kết nối với y tá", "talk to a nurse", "call a nurse", "speak to a nurse", "talk to a doctor", "call a doctor",
@@ -50,7 +58,8 @@
     "sổ mũi", "chảy nước mũi", "nghẹt mũi", "ngạt mũi", "hắt hơi", "bị cảm", "cảm lạnh", "cảm cúm", "bị cúm",
     "đau họng", "viêm họng", "rát họng", "khàn tiếng", "tiêu chảy", "đi ngoài", "ngộ độc", "ớn lạnh", "nhức mỏi",
     "mẩn ngứa", "nổi mẩn", "phát ban", "nổi mề đay", "dị ứng", "viêm", "nhiễm trùng", "nhiễm khuẩn", "covid",
-    "runny nose", "stuffy nose", "sore throat", "a cold", "common cold", "have the flu", "got the flu", "caught the flu", "have flu", "diarrhea", "diarrhoea", "rash", "allergy", "infection"
+    "runny nose", "stuffy nose", "sore throat", "a cold", "common cold", "have the flu", "got the flu", "caught the flu", "have flu", "diarrhea", "diarrhoea", "rash", "allergy", "infection",
+    "ngứa lòng bàn tay", "ngứa lòng bàn chân", "tiểu buốt", "tiểu rát", "đau khi đi tiểu", "itchy palms"
   ],
   "medicine_words": [
    "paracetamol", "panadol", "efferalgan", "hapacol", "ibuprofen", "aspirin", "kháng sinh", "thuốc bổ", "thuốc nam", "thuốc bắc", "đông y", "thực phẩm chức năng", "viên uống", "viên sắt", "sắt", "canxi", "vitamin*", "dha", "axit folic", "acid folic", "men vi sinh", "siro", "antibiotic*", "supplement*", "painkiller*", "tylenol", "iron", "calcium", "folic"
@@ -375,7 +384,8 @@
   "companion": {
     "status": "PROVISIONAL — team draft 09/12/2026, D-117 / D-118 proposed, Pending SME (spec-BOT FR-013 – FR-015, BR-007, §10 Q20, Q21). Matching: bot/classify.py (talk), bot/chat.py (mood over days).",
     "low": [
-      "em lo", "mình lo", "tôi lo", "lo lắng", "lo quá", "em buồn", "mình buồn", "tôi buồn", "buồn quá", "buồn ghê", "muốn khóc", "chán quá", "căng thẳng", "stress", "cô đơn", "tủi thân", "sợ quá", "em sợ", "mình sợ", "tôi sợ", "hồi hộp", "bất an", "nhớ nhà", "i feel sad", "i'm sad", "i am sad", "i feel anxious", "i'm anxious", "i'm worried", "i am worried", "i feel alone", "i feel lonely", "i'm lonely", "i'm scared", "i am scared", "i'm stressed"
+      "em lo", "mình lo", "tôi lo", "lo lắng", "lo quá", "em buồn", "mình buồn", "tôi buồn", "buồn quá", "buồn ghê", "muốn khóc", "chán quá", "căng thẳng", "stress", "cô đơn", "tủi thân", "sợ quá", "em sợ", "mình sợ", "tôi sợ", "hồi hộp", "bất an", "nhớ nhà", "i feel sad", "i'm sad", "i am sad", "i feel anxious", "i'm anxious", "i'm worried", "i am worried", "i feel alone", "i feel lonely", "i'm lonely", "i'm scared", "i am scared", "i'm stressed",
+      "sợ không chăm được con", "sợ không chăm nổi con", "sợ làm mẹ", "lo không nuôi được con"
     ],
     "life": [
       "mệt quá", "mệt lắm", "mệt mỏi", "uể oải", "hay cáu", "dễ cáu", "cáu gắt", "cáu với", "cãi nhau", "giận chồng", "giận nhau", "chồng không hiểu", "mẹ chồng", "nhà chồng", "bố mẹ chồng", "đi làm xa", "áp lực", "xấu đi", "béo quá", "thấy mình xấu", "rạn da quá", "sợ đẻ", "sợ sinh", "lo sinh", "sợ đau đẻ", "nghỉ thai sản", "đi làm lại", "em mất ngủ", "mình mất ngủ", "tôi mất ngủ", "em bị mất ngủ", "mình bị mất ngủ", "em khó ngủ", "mình khó ngủ", "tôi khó ngủ", "em không ngủ được", "mình không ngủ được", "tôi không ngủ được", "trằn trọc", "thức trắng", "i'm tired", "i feel tired", "mother-in-law", "argue*", "fight with"
@@ -402,13 +412,18 @@
     "low_mood_window_days": 14
   },
   "danger_clusters": {
-    "status": "PROVISIONAL — team draft 09/12/2026, D-117 proposed, Pending SME (spec-BOT FR-011, §10 Q20). Signs that each get the nurse offer but together, in one message or across the mother's messages of the last 'hours', get the medical-attention notice. Matching: bot/classify.py.",
+    "status": "PROVISIONAL — team draft 09/12/2026, D-117 proposed, Pending SME (spec-BOT FR-011, §10 Q20). Signs that each get the nurse offer but together, in one message or across the mother's messages of the last 'hours', get the medical-attention notice. Matching: bot/classify.py. D-155: a second cluster — fever with pain when peeing or back pain (NHS back pain in pregnancy); flashing lights join the first.",
     "hours": 48,
     "clusters": [
       {"name": "headache_swelling_vision", "min": 2, "groups": [
         ["đau đầu", "nhức đầu", "headache"],
         ["phù", "sưng", "swelling", "swollen"],
-        ["mờ mắt", "nhìn mờ", "đau thượng vị", "đau vùng thượng vị", "đau dưới xương sườn", "blurry", "pain under the ribs"]
+        ["mờ mắt", "nhìn mờ", "đau thượng vị", "đau vùng thượng vị", "đau dưới xương sườn", "blurry", "pain under the ribs", "lóa mắt", "chớp sáng", "flashing lights", "ợ nóng không đỡ"]
+      ]},
+      {"name": "fever_urine_back", "min": 2, "groups": [
+        ["sốt", "fever"],
+        ["tiểu buốt", "tiểu rát", "đau khi đi tiểu", "pain when peeing"],
+        ["đau lưng", "đau hông lưng", "back pain"]
       ]}
     ]
   }

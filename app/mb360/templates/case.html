@@ -206,15 +206,17 @@
 </section>
 {% endif %}
 
-{#- D-151 (proposed, BOT §10 Q21): the mood tags she chose herself (Home, Diary, chatbot check-in), never the diary text -#}
+{#- D-151, D-153, D-154 (BOT §10 Q21): the mood tags she chose herself (Home, Diary, chatbot check-in), never the diary text -#}
 <section class="card case-mood" data-mood>
-  <h2>{{ _("Her mood, last {n} days", n=mood.window) }}</h2>
-  {% if mood.chosen %}
+  <h2>{{ _("Her mood, last {n} days", n=14) }}</h2>
+  {% if mood is none %}<p class="caption" data-mood-private>{{ _("She has not chosen to share her mood with the care team.") }}</p>
+  {% elif not sees_mood %}<p class="caption" data-mood-others>{{ _("Only the nurse who takes this case, the head nurse and her doctor see her mood.") }}</p>
+  {% elif mood.chosen %}
   <ol class="mood-days">{% for d, m in mood.days %}<li class="md-{{ (m or 'none') | lower }}" title="{{ d.isoformat() | show_date }}{% if m %} · {{ _(m) }}{% endif %}"><span class="sr">{{ d.isoformat() | show_date }}: {{ _(m) if m else _("not chosen") }}</span></li>{% endfor %}</ol>
   <p class="caption">{{ _("{low} of {n} days Worried · {chosen} days chosen", low=mood.low, n=mood.window, chosen=mood.chosen) }}</p>
   <p class="caption mood-key" aria-hidden="true">{% for m in ["Worried", "Tired", "Nervous", "Calm", "Happy"] %}<span class="md-{{ m | lower }}">{{ _(m) }}</span>{% endfor %}</p>
   {% else %}<p class="caption" data-no-mood>{{ _("She has not chosen a mood in these days.") }}</p>{% endif %}
-  <p class="caption">{{ _("Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result.") }}</p>
+  {% if mood is not none and sees_mood %}<p class="caption">{{ _("Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result.") }}</p>{% endif %}
 </section>
 
 <section class="card">

@@ -102,6 +102,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             "suggested": SUGGESTED, "hotline": HOTLINE, "help_guide": chat.HELP_GUIDE, "error": error, "text": text,
             "nurse_chip": NURSE_CHIP, "check_in": check_in, "week_note": week_note, "week": week,
             "check_in_question": chat.CHECK_IN_QUESTION, "check_in_choices": moods.CHOICES,
+            "mood_shared": moods.shared(conn, user["user_id"]) if check_in else None,              # D-153: say who sees it
             "today_iso": clock.now().date().isoformat()}, status_code=status)
 
     async def handle_ask(request: Request, user_id: str, conversation_id: str | None):
@@ -138,6 +139,19 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/m/{user_id}/chat", response_class=HTMLResponse)
     async def first_question(request: Request, user_id: str):
         return await handle_ask(request, user_id, None)
+
+    @app.post("/m/{user_id}/profile/mood-sharing")
+    async def mood_sharing(request: Request, user_id: str):
+        """BOT FR-018 (D-153 proposed): the mother turns sharing her mood with the care team on or off (S-103)."""
+        mother(user_id)
+        value = (await request.form()).get("value")
+        if value not in ("0", "1"):
+            raise HTTPException(422, "Unknown choice")
+        try:                                     # mb360.server already holds the database lock around this request
+            moods.set_shared(conn, user_id, value == "1", clock.now())
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        return RedirectResponse(f"/m/{user_id}/profile", status_code=303)
 
     @app.post("/m/{user_id}/chat/check-in")
     async def check_in(request: Request, user_id: str):

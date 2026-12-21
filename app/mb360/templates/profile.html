@@ -56,6 +56,13 @@
       <p class="t-cap" style="padding:8px 0">{{ _("Data used in Mother & Baby 360: results of prenatal visits, due date set by the hospital.") }}</p>
     </details>
     {% endif %}
+    {#- BOT FR-018 (D-153 proposed): off until she turns it on; each change is a consent row -#}
+    <form class="row" method="post" action="/m/{{ user.user_id }}/profile/mood-sharing" data-mood-sharing>
+      <input type="hidden" name="value" value="{{ 0 if p.mood_sharing else 1 }}">
+      <div class="grow"><p class="t-body">{{ _("Share my mood with my nurse and doctor") }}</p>
+        <p class="t-cap">{{ _("They see only the mood you choose each day, for the last 14 days, never your diary. You can turn it off at any time.") }}</p></div>
+      <button class="sw{% if p.mood_sharing %} on{% endif %}" role="switch" aria-checked="{{ 'true' if p.mood_sharing else 'false' }}" aria-label="{{ _('Share my mood with my nurse and doctor') }}"></button>
+    </form>
     <a href="/m/{{ user.user_id }}/settings/notifications" class="row"><span class="profile-icon">{{ icon.bell() }}</span><span class="grow">{{ _("Notification settings") }}</span><span class="t-cap">{{ _("On") if p.reminders_on else _("Off") }}</span>{{ icon.chev() }}</a>
     
   </div>
