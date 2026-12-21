@@ -32,6 +32,27 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def media_exists(rel: str | None) -> bool:
         return bool(rel) and (Path(diary.MEDIA_DIR) / rel).is_file()
 
+    @app.get("/m/{user_id}/metrics/baby", response_class=HTMLResponse)
+    def baby_history(request: Request, user_id: str):
+        user = mother(user_id)
+        today = clock.now().date().isoformat()
+        visits = conn.execute("""SELECT * FROM VISIT WHERE user_id=? AND visit_date<=?
+                                 ORDER BY visit_date DESC, visit_id""", (user_id, today)).fetchall()
+        hearts = {}
+        for row in conn.execute("""SELECT visit_id, value, unit FROM HEALTH_METRIC_RECORD
+                                   WHERE user_id=? AND metric='Fetal heart rate' AND source='From visit'
+                                   AND substr(measured_at,1,10)<=? ORDER BY measured_at DESC""", (user_id, today)):
+            hearts.setdefault(row["visit_id"], []).append({"metric": "Fetal heart rate",
+                                                          "value": f"{row['value']} {row['unit'] or ''}".strip()})
+        previous = {}
+        last = None
+        for visit in reversed(visits):
+            if visit["estimated_fetal_weight"] is not None and visit["ultrasound_report_date"]:
+                previous[visit["visit_id"]] = last
+                last = {"g": visit["estimated_fetal_weight"], "at": visit["ultrasound_report_date"]}
+        return page(request, "baby_history.html", user=user, visits=visits, hearts=hearts, media_exists=media_exists,
+                    previous=previous, fetal_reference=dashboard.reference_range(conn))
+
     @app.get("/m/{user_id}/timeline", response_class=HTMLResponse)
     def timeline(request: Request, user_id: str, week: int | None = None, saved: int = 0):
         user = mother(user_id)
@@ -44,7 +65,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     today_cell=next((d for d in strip if d["is_today"]), None))
 
     @app.get("/m/{user_id}/timeline/day/{day}", response_class=HTMLResponse)
-    def timeline_day(request: Request, user_id: str, day: str):
+    def timeline_day(request: Request, user_id: str, day: str, baby_only: bool = False):
         """One day of the week view (D-75, D-80): the same data as S-048, read-only."""
         user = mother(user_id)
         edd_row = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()
@@ -60,7 +81,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             raise HTTPException(404, "Unknown day")
         w = weeks.load_week(conn, user_id, n, today)
         cell = next(d for d in weeks.week_days(w, today) if d["iso"] == day)
-        return page(request, "day.html", user=user, day=cell, week=n, week_day=weeks.day_of_week(edd, when), media_exists=media_exists,
+        return page(request, "day.html", user=user, baby_only=baby_only, day=cell, week=n, week_day=weeks.day_of_week(edd, when), media_exists=media_exists,
                     visits=[v for v in w["visits"] if v["visit_date"] == day],
                     fetal_reference=dashboard.reference_range(conn), previous_weight=weeks.previous_fetal_weight(conn, user_id, day),
                     rows=next((d["rows"] for d in w["days"] if d["day"] == day), []),

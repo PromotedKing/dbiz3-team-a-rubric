@@ -33,7 +33,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return page(request, "health.html", user=mother(user_id), d=dashboard.load(conn, user_id, clock.now()), baby=weeks.latest_baby(conn, user_id), trends=history.previews(conn, user_id, clock.now()), refreshed=refreshed)
 
     @app.get("/m/{user_id}/history", response_class=HTMLResponse)
-    def metric_history(request: Request, user_id: str, metric: str = "", context: str = "",
+    def metric_history(request: Request, user_id: str, metric: str = "", context: str = "", single: bool = False,
                        start: str = Query("", alias="from"), end: str = Query("", alias="to")):
         """S-025: HLT US-4, FR-009 – FR-012."""
         def day(text: str) -> date | None:
@@ -44,7 +44,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
         if metric == "Blood glucose" and not context:      # Ánh 3.B.3: one timing at a time by default (thresholds differ, SR-002)
             context = "fasting"
-        return page(request, "history.html", user=mother(user_id), metrics=history.METRICS,
+        return page(request, "history.html", user=mother(user_id), single=single,
+                    metrics=history.BABY if metric in history.BABY else history.MOTHER,
                     h=history.load(conn, user_id, metric, day(start), day(end), "" if context == "all" else context, clock.now()),
                     contexts=list(CONTEXT_LABELS.items()), context_labels=CONTEXT_LABELS)
 

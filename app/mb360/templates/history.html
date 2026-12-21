@@ -6,9 +6,15 @@
 {% set colors = ["#00A651", "#009788"] %}
 {% block content %}
 <form class="bl8 card history-filter" method="get" action="/m/{{ user.user_id }}/history">
+  {% if single %}
+  <h2 class="t-title">{{ h.metric | t }}</h2>
+  <input type="hidden" name="metric" value="{{ h.metric }}">
+  <input type="hidden" name="single" value="1">
+  {% else %}
   <select class="inp history-select" name="metric" aria-label="{{ _('Metric') }}" onchange="this.form.submit()">
     {% for m in metrics %}<option value="{{ m }}"{% if m == h.metric %} selected{% endif %}>{{ m | t }}</option>{% endfor %}
   </select>
+  {% endif %}
   {% if h.metric == "Blood glucose" %}
   <select class="inp history-select" name="context" aria-label="{{ _('Measurement time') }}" onchange="this.form.submit()">
     <option value="all"{% if not h.context %} selected{% endif %}>{{ _("All") }}</option>
@@ -24,7 +30,7 @@
 
 {% if h.rows %}
 <div class="card bl8" style="padding:14px">
-  <div class="history-latest"><p class="t-cap">{{ h.metric | t }} · {{ h.rows[0].at | show_time }}</p>
+  <div class="history-latest"><p class="t-cap">{{ h.metric | t }} · {{ h.rows[0].at | dmy if h.rows[0].at | length == 10 else h.rows[0].at | show_time }}</p>
     <p class="t-disp">{{ h.rows[0].value | t_known }}</p><p class="t-cap">{{ h.rows[0].source | t }}</p></div>
   <div style="display:flex;gap:14px;flex-wrap:wrap">
     {% if h.chart.series | length > 1 %}{% for s in h.chart.series %}
@@ -62,7 +68,7 @@
   {% for r in h.rows %}
   <div class="row" data-measure>
     <div class="grow"><p class="t-body b">{{ r.value | t_known }}</p>
-      <p class="t-cap">{{ r.at | show_time }} · {{ r.source | t }}{% if r.context %} · {{ context_labels[r.context] | t }}{% endif %}</p></div>
+      <p class="t-cap">{{ r.at | dmy if r.at | length == 10 else r.at | show_time }} · {{ r.source | t }}{% if r.context %} · {{ context_labels[r.context] | t }}{% endif %}</p></div>
     {% if r.label %}<span class="tag {{ 'al' if r.label in ('Above threshold', 'Below threshold') else 'ok' }}">{{ r.label | t }}</span>{% endif %}
   </div>
   {% endfor %}

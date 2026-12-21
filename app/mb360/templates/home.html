@@ -105,9 +105,13 @@
 {% for metrics in (("Fetal heart rate",), ("Blood pressure", "Blood glucose", "Weight")) %}
 {% set of_baby = loop.first %}
 <div class="sec">
-  {% if of_baby %}<p class="t-title">{{ _("Baby's measurements") }}</p>
-  {% else %}<a href="/m/{{ user.user_id }}/health" class="t-title" style="color:#212121" data-health-link>{{ _("My metrics") }} ›</a>
-  <a href="/m/{{ user.user_id }}/history" class="lnk">{{ _("Metric history") }} ›</a>{% endif %}
+  {% if of_baby %}
+  <a href="/m/{{ user.user_id }}/{{ 'timeline/day/' ~ d.visit_date ~ '?baby_only=1' if d.visit_date else 'metrics/baby' }}" class="t-title" style="color:#212121">{{ _("Baby's measurements") }} ›</a>
+  <a href="/m/{{ user.user_id }}/metrics/baby" class="lnk">{{ _("Metric history") }} ›</a>
+  {% else %}
+  <a href="/m/{{ user.user_id }}/health?mother_only=1" class="t-title" style="color:#212121" data-health-link>{{ _("My metrics") }} ›</a>
+  <a href="/m/{{ user.user_id }}/history" class="lnk">{{ _("Metric history") }} ›</a>
+  {% endif %}
 </div>
 <div class="grid2 metric-grid"{% if of_baby %} data-baby-values{% endif %}>
   {% for metric in metrics %}
@@ -115,8 +119,7 @@
     {% set rows = d.self_tracked if weight else d.visit_rows %}
     {% set r = rows | selectattr("metric", "eq", metric) | first %}
     {% set newest = (r.reported or r) if r else none %}
-    {% set target = ("history?metric=Weight" if r else "diary/new") if weight else "health" %}
-    <a href="/m/{{ user.user_id }}/{{ target }}" class="tile"{% if r and r.reported %} data-reported{% endif %}>
+    <a href="/m/{{ user.user_id }}/history?metric={{ metric | urlencode }}&amp;single=1" class="tile"{% if r and r.reported %} data-reported{% endif %}>
       <div class="metric-heading">
         <span class="metric-icon" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
         {{ metric | t }}
@@ -137,7 +140,7 @@
   {% if of_baby and baby.visit %}
   {% set v = baby.visit %}
   {% for label, value, unit in (("Estimated weight", v.estimated_fetal_weight, "g"), ("Fetal length", v.fetal_length, "cm")) if value is not none %}
-    <a href="/m/{{ user.user_id }}/timeline/day/{{ v.visit_date }}" class="tile">
+    <a href="/m/{{ user.user_id }}/history?metric={{ label | urlencode }}&amp;single=1" class="tile">
       <div class="metric-heading"><span class="metric-icon" data-icon="{{ 'Weight' if unit == 'g' else label }}">{{ icon.metric("Weight" if unit == "g" else label) }}</span>{{ label | t }}</div>
       <div class="metric-reading"><strong>{{ "%g" | format(value) }}</strong> <span>{{ unit }}</span></div>
       <p class="t-cap metric-source">{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>
