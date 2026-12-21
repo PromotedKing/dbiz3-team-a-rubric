@@ -13,6 +13,13 @@ SHORT_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 LONG_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
+def illustration(week: int):
+    if not 4 <= week <= 40:
+        return None
+    stage = sum(week >= first for first in (6, 8, 10, 13, 16, 21, 28, 36))
+    return {"x": (stage % 3) * 50, "y": (stage // 3) * 50}
+
+
 def current_week(edd: date, today: date) -> int:
     return (PREGNANCY_DAYS - (edd - today).days) // 7
 

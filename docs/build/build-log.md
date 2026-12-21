@@ -1,5 +1,41 @@
 # Build Log
 
+## 21/12/2026 — Mint and peach week panel (Tâm, with Codex)
+
+- S-048. Updated tci.css and the stylesheet version in base.html to apply the same mint and peach gradient across all weeks. No layout or behaviour changes.
+
+## 21/12/2026 — Combined current week and diary (Tâm, with Codex)
+
+- S-048. Moved today’s diary action inside the week panel in timeline.html. Updated tci.css and stylesheet version in base.html. Preserved current-week visibility.
+
+## 21/12/2026 — Remove food comparisons (Tâm, with Codex)
+
+- S-048 retains the stage artwork and week controls. Removed comparisons from the TML proposal, label reference, weeks.py and timeline.html. Adjusted tci.css, base.html and TML tests.
+
+## 21/12/2026 — Week selector and arrows (Tâm, with Codex)
+
+- S-048. Restored native selector without caret alongside both navigation arrows. Updated TML proposal, routes, timeline and base templates, tci.css and boundary tests.
+
+## 21/12/2026 — S-048 week arrows (Tâm, with Codex)
+
+- Restored visible side arrows and swipe, removed dropdown and secondary caption, adjusted mint backdrop. Updated TML proposal, labels, routes, timeline and base templates, tci.css and week boundary tests.
+
+## 21/12/2026 — S-048 visual comparison (Tâm, with Codex)
+
+- tam/tci-home-ui. TML proposal, labels, weeks.py, routes.py, timeline.html, base.html, tci.css and generated prenatal.png. Nine decorative stages, food comparison for weeks 4–40 from [Pregnancy, Birth and Baby](https://www.pregnancybirthbaby.org.au/pregnancy/pregnancy-stages/how-big-is-your-baby-infographic). No clinical values or seed changes. Tests in test_tml_pages.py.
+
+## 21/12/2026 — Tap week label (Tâm, with Codex)
+
+- S-048. Removed visible arrows in timeline.html, retained swipe targets and centered the native selector in tci.css. Updated base.html CSS version.
+
+## 21/12/2026 — Week navigation refinement (Tâm, with Codex)
+
+- S-048, tam/tci-home-ui. Grouped the arrows and selector in timeline.html and tci.css, added a rounded SVG chevron and updated base.html CSS version.
+
+## 21/12/2026 — Timeline week picker (Tâm, with Codex)
+
+- S-048 on tam/tci-home-ui. Added a native week selector using the existing TML week bounds in routes.py and timeline.html. Updated tci.css and base.html. Preserved swipe and arrows. Added test_tml_pages.py coverage for weeks 0, 24 and 42. No data changes.
+
 ## 21/12/2026 — Welcome-only chat gradient (Tâm, with Codex)
 
 - Updated tci.css and base.html. Independent gradient positions drift only inside .chat-welcome. The conversation header stays static. No rotation or scaling.

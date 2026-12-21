@@ -6,14 +6,29 @@
 {% set active_tab = "timeline" %}
 {% block content %}
 {% if saved %}{{ bits.toast(_("Diary entry saved")) }}{% endif %}
-<p class="t-cap" style="text-align:center">{{ _("Your visits and diary, week by week.") }}</p>
+
 
 <div class="card week-panel" data-swipe>
-  <div style="display:flex;align-items:center;justify-content:space-between">
-    {% if w.prev is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.prev }}" class="ib" data-week-prev aria-label="{{ _('‹ Week {n}', n=w.prev) }}">{{ icon.prev() }}</a>{% else %}<span class="ib"></span>{% endif %}
-    <div style="text-align:center"><p class="t-disp">{{ _("Week {n}", n=w.week) }}</p><p class="t-cap">{{ w.start | dmy }} – {{ w.end | dmy }}</p></div>
-    {% if w.next is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.next }}" class="ib" data-week-next aria-label="{{ _('Week {n} ›', n=w.next) }}">{{ icon.next() }}</a>{% else %}<span class="ib"></span>{% endif %}
+  <div class="week-switch">
+    {% if w.prev is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.prev }}" class="ib" data-week-prev aria-label="{{ _('‹ Week {n}', n=w.prev) }}">{{ icon.prev() }}</a>{% endif %}
+    <form class="week-picker" method="get" action="/m/{{ user.user_id }}/timeline">
+      <select name="week" aria-label="{{ _('Pregnancy timeline') }}" onchange="this.form.submit()">
+        {% for n in week_options %}
+        <option value="{{ n }}"{% if n == w.week %} selected{% endif %}>{{ _("Week {n}", n=n) }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit">{{ _("Next") }}</button></noscript>
+    </form>
+    {% if w.next is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.next }}" class="ib" data-week-next aria-label="{{ _('Week {n} ›', n=w.next) }}">{{ icon.next() }}</a>{% endif %}
   </div>
+  <p class="t-cap week-dates">{{ w.start | dmy }} – {{ w.end | dmy }}</p>
+  {% if growth %}
+  <figure class="growth">
+    <div class="growth-halo" aria-hidden="true">
+      <span data-stage-row="{{ growth.y // 50 }}" style="background-position-x:{{ growth.x }}%"></span>
+    </div>
+  </figure>
+  {% endif %}
   <div class="week7">
     {% for d in strip %}
       {% set mark = "#F66A0B" if d.has_visit else ("#00A651" if d.has_diary else "") %}
@@ -26,15 +41,14 @@
     <span class="t-cap" style="display:flex;align-items:center;gap:6px"><span class="dt" style="background:#F66A0B"></span>{{ _("Visit day") }}</span>
     <span class="t-cap" style="display:flex;align-items:center;gap:6px"><span class="dt" style="background:#00A651"></span>{{ _("Has diary") }}</span>
   </div>
+  {% if today_cell %}
+  <div class="bl today-panel">
+    <div class="sec"><p class="t-body b">{{ _("Today") }} · {{ _(today_cell.long) }} {{ today_cell.iso | dmy }}</p>
+      {% if not today_cell.has_diary %}<span class="tag un">{{ _("No diary yet") }}</span>{% endif %}</div>
+    <a href="/m/{{ user.user_id }}/diary/new" class="btn full">{{ icon.pen(19) }}{{ _("Add diary entry") }}</a>
+  </div>
+  {% endif %}
 </div>
-
-{% if today_cell %}
-<div class="card bl today-panel">
-  <div class="sec"><p class="t-body b">{{ _("Today") }} · {{ _(today_cell.long) }} {{ today_cell.iso | dmy }}</p>
-    {% if not today_cell.has_diary %}<span class="tag un">{{ _("No diary yet") }}</span>{% endif %}</div>
-  <a href="/m/{{ user.user_id }}/diary/new" class="btn full">{{ icon.pen(19) }}{{ _("Add diary entry") }}</a>
-</div>
-{% endif %}
 
 <div class="bl">
   <div class="sec"><p class="t-title">{{ _("This week") }}</p><a class="lnk" style="flex:none" href="/m/{{ user.user_id }}/journey">{{ _("My journey") }} ›</a></div>
