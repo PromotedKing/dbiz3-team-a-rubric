@@ -62,7 +62,7 @@
   <a href="/m/{{ user.user_id }}/appointments" class="next-visit" data-appointment
      aria-label="{{ _('Next appointment') }}, {{ _(appointment.long_day) }}, {{ appointment.at }}, {{ _('Today') if appointment.days == 0 else _('{n} days left', n=appointment.days) }}">
     <span class="next-heading">{{ _("Next appointment") }}
-      <span class="next-count">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
+      <span class="next-count{% if appointment.days <= 1 %} soon{% endif %}">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
     </span>
     <span class="next-details">
       <span>{{ icon.cal() }}{{ _(appointment.long_day) }}, {{ day }}</span>
@@ -118,11 +118,11 @@
         {{ metric | t }}
       </div>
       {% if newest and newest.value %}
-        {% include "_trend.html" %}
         {% set parts = newest.value.split(" ", 1) %}
         <div class="metric-reading"><strong>{{ parts[0] | t_known }}</strong>{% if parts | length > 1 %} <span>{{ parts[1] }}</span>{% endif %}</div>
         {% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
         <p class="t-cap metric-source">{{ newest.source | t }} · {{ newest.at | show_time if newest.at else d.visit_date | dmy }}</p>
+        {% include "_trend.html" %}
       {% else %}
         <div class="metric-reading"><strong>—</strong> <span>{{ _("Not assessed") }}</span></div>
       {% endif %}
@@ -131,14 +131,11 @@
     </a>
   {% endfor %}
 </div>
-<a href="/m/{{ user.user_id }}/diary/new" class="btn o full" data-diary-metrics-link>{{ _("+ Diary and today's metrics") }}</a>
-
-{% if not diary_today %}
-<a href="/m/{{ user.user_id }}/diary/new" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px">
+{#- D-140 (proposed): one way into the diary, where the light metrics are written too (D-136) -#}
+<a href="/m/{{ user.user_id }}/diary/new" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px" data-diary-metrics-link>
   <div class="ic40">{{ icon.pen() }}</div>
-  <div style="flex:1"><p class="t-body b">{{ _("No diary entry today yet") }}</p><p class="t-cap">{{ _("Note a feeling or a photo of your bump") }}</p></div>
-  <span class="lnk b">{{ _("Write") }}</span>
+  <div style="flex:1;min-width:0"><p class="t-body b">{{ _("Diary and today's metrics") if diary_today else _("No diary entry today yet") }}</p><p class="t-cap">{{ _("A feeling, a photo of your bump, your weight or temperature") }}</p></div>
+  {{ icon.chev() }}
 </a>
-{% endif %}
 </div>
 {% endblock %}

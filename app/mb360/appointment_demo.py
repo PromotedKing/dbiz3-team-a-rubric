@@ -50,11 +50,8 @@ def install(conn: sqlite3.Connection, now: datetime, *, fresh_demo: bool = False
             demo_clinical.install_visits(conn, user, lmp, fixture["visits"])
             diary = fixture["diary"]
             demo_diary.install(conn, user, lmp, now.date(), diary["counts"], diary["photo_phase"])
-            first, last = conn.execute(
-                "SELECT MIN(visit_date), MAX(visit_date) FROM VISIT WHERE user_id=?", (user,)
-            ).fetchone()
-            if fixture.get("appointment_at_last_visit") and last:
-                when = f"{last} {fixture['time']}"
+            demo_clinical.install_self_tracked(conn, user, lmp, now.date(), fixture["self_tracked"])
+            first = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id=?", (user,)).fetchone()[0]
             conn.execute("UPDATE PREGNANCY_PROFILE SET edd=?, lmp=?, first_visit_date=? WHERE user_id=?",
                          (edd, lmp.isoformat() if fixture.get("use_lmp") else None, first, user))
             demo_clinical.align_cases(conn, user, lmp, now.date(), fixture["tci_ref"])

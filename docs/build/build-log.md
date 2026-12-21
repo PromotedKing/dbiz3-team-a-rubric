@@ -1,5 +1,14 @@
 # Build Log
 
+## 21/12/2026: three demo mothers, photo picker, type scale (Hải Anh, with Claude Code)
+
+- **Base**: `sang/lecturer-review` at ecfbb8f. Proposed D-145; the full list of changes is in `docs/decisions.md`.
+- **Why only two mothers showed**: the account list was still the two fixed references of D-135; no branch on GitHub had changed that line, so there was no conflict to report.
+- **Data found wrong**: Lan's self-entered values kept their fixed September dates (57.0 kg "week 28" on a day of week 20) and her urgent open cases were 10 days old; Mai's glucose report was hidden because her last visit did not measure it.
+- **Seed**: `generate_seed.py` run; only `appointment-demo.json` and `seed-report.md` changed, no CSV. Lan's visit conclusions and fetal sizes are invented, Pending SME (D-81).
+- **Charts and chatbot case** (same day, after review by Hải Anh): `_trend.html` redrawn; the demo chatbot case moved from An Nhiên to Phạm Ngọc Mai in `generate_seed.py`.
+- **Not done**: S-025 keeps its own larger chart; clinical web type sizes not touched.
+
 ## 19/12/2026: chatbot danger shown on Home, one way into the diary (Hải Anh, with Claude Code)
 
 - **From the demo**: a danger question handed to a nurse in the chatbot left Home quiet, while an alarm symptom fills it in red; and Home had two entries to the same diary form.

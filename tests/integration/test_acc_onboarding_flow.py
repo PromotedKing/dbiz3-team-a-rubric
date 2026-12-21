@@ -12,7 +12,7 @@ def test_tci_home_opens_the_sub_app_for_the_signed_in_account(client):
 
 def test_test_tool_lists_accounts_and_the_simulate_form(client):
     page = client.get("/tci/accounts").text
-    assert "Nguyễn Thị An Nhiên" in page and "Nguyễn Thị Lan" not in page and vi("Simulate another TCI account") in page
+    assert "Nguyễn Thị An Nhiên" in page and "Nguyễn Thị Lan" in page and "Phạm Ngọc Mai" not in page and vi("Simulate another TCI account") in page
 
 
 def test_first_opening_shows_the_consent_sheet(client):

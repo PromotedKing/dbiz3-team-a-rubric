@@ -79,11 +79,11 @@ def test_host_history_matches_visits_and_empty_tabs(host, db, user_id):
         visit = db.execute("SELECT user_id,visit_date FROM VISIT WHERE visit_id=?", (row["visit_id"],)).fetchone()
         assert tuple(visit) == (row["user_id"], row["appointment_at"][:10])
     assert db.execute(f"SELECT COUNT(*) FROM {tci_booking.TABLE} WHERE status='Confirmed'").fetchone()[0] == 3
-    sign_in(host, db, user_id("tci-000123"))
-    assert "Bạn chưa có lịch hẹn nào!" in host.get("/tci/appointments").text
-    assert "Đã khám" in host.get("/tci/appointments?tab=history").text
     sign_in(host, db, user_id("tci-000133"))
-    assert "Bạn chưa có lịch hẹn nào!" in host.get("/tci/appointments?tab=history").text
+    for tab in ("current", "history"):
+        assert "Bạn chưa có lịch hẹn nào!" in host.get(f"/tci/appointments?tab={tab}").text
+    sign_in(host, db, user_id("tci-000123"))
+    assert "Đã khám" in host.get("/tci/appointments?tab=history").text
     clock.set(datetime(2026, 11, 15, 10))
     assert "Đã qua giờ hẹn, chưa ghi nhận lần khám." in host.get("/tci/appointments?tab=history").text
 
@@ -94,7 +94,7 @@ def test_same_day_slot_is_deterministic(hour, minute, expected):
     assert tci_booking.same_day_slot(now).strftime("%H:%M") == expected
 
 def test_mb360_appointments_round_trip(host, db, user_id):
-    for suffix, current_count, history_count in (("123", 0, 6), ("126", 0, 2), ("128", 1, 9), ("133", 1, 0), ("200", 1, 5)):
+    for suffix, current_count, history_count in (("123", 1, 6), ("126", 0, 2), ("128", 1, 9), ("133", 0, 0), ("200", 1, 5)):
         user = user_id("tci-000" + suffix)
         # The runtime persona starts with consent pending; use its demo session.
         from mb360.acc import entry
@@ -182,25 +182,23 @@ def test_home_empty_appointment_card_states(host, db, user_id):
         assert response.status_code == 200
         return response.text
 
-    lan = user_id("tci-000123")
-    page = home("tci-000123")
+    mother = user_id("tci-000126")
+    page = home("tci-000126")
     assert 'data-empty-appointment' in page
     assert 'aria-label="Đặt lịch khám, mở ứng dụng TCI"' in page
     assert 'class="btn o full" href="/tci/booking?source=mb360"' in page
-    visit = db.execute("SELECT MAX(visit_date) FROM VISIT WHERE user_id=?", (lan,)).fetchone()[0]
-    edd = db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id=?", (lan,)).fetchone()[0]
+    visit = db.execute("SELECT MAX(visit_date) FROM VISIT WHERE user_id=?", (mother,)).fetchone()[0]
+    edd = db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id=?", (mother,)).fetchone()[0]
     week = gestational_week(date.fromisoformat(edd), date.fromisoformat(visit))
     assert f"Lần khám gần nhất: {date.fromisoformat(visit):%d/%m/%Y} · tuần {week}" in page
     assert len(re.findall(r'class="tab(?: on)?"', page)) == 5
 
-    for ref in ("tci-000128", "tci-000133"):
+    for ref in ("tci-000128", "tci-000123"):
         page = home(ref)
         assert 'data-appointment' in page and 'data-empty-appointment' not in page
         assert 'aria-label="Đặt lịch khám, mở ứng dụng TCI"' not in page
 
     anh = user_id("tci-000133")
-    db.execute(f"UPDATE {tci_booking.TABLE} SET status='Cancelled' WHERE user_id=?", (anh,))
-    db.commit()
     page = home("tci-000133")
     assert 'data-empty-appointment' in page
     assert "Mẹ chưa có lần khám nào. Lịch và lịch sử khám sẽ hiện ở đây." in page

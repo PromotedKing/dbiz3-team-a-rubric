@@ -46,7 +46,7 @@ def test_first_opening_goes_consent_guide_setup_home(app_client, db):
                                                            "first_visit_date": edited})
     assert db.execute("SELECT first_visit_date FROM PREGNANCY_PROFILE WHERE user_id=?", (persona.USER,)).fetchone()[0] == edited
     page = app_client.get(home.headers["location"]).text
-    assert ">108<" in page and vi("Next appointment") in page and "09/11/2026 · 08:30" in page and vi("{n} days left", n=7) in page
+    assert ">108<" in page and vi("Next appointment") in page and "12/11/2026 · 08:30" in page and vi("{n} days left", n=10) in page
     assert vi("You have {n} new notices", n=1) in page
 
 
@@ -97,7 +97,7 @@ def test_no_appointment_card_without_the_host_feed(client, user_id):
 
 def test_past_appointment_is_not_shown(db):
     persona.install(db, NOW)
-    assert tci_feed.next_appointment(db, persona.USER, NOW)["days"] == 7
+    assert tci_feed.next_appointment(db, persona.USER, NOW)["days"] == 10
     assert tci_feed.next_appointment(db, persona.USER, datetime(2026, 12, 1, 10, 0)) is None
 
 

@@ -36,7 +36,7 @@ def test_fresh_demo_diary_schedule_and_media(db, user_id, monkeypatch):
             assert max(Counter(r["entry_date"] for r in rows).values()) <= 2
             assert len({r["mood"] for r in rows}) == 5
             days = [r["entry_date"][-2:] for r in rows if r["gestational_week"] == first_week + len(counts) - 1]
-            assert days == (["09", "11", "12"] if suffix == "126" else ["09", "10", "11", "12"])
+            assert days == {"126": ["09", "11", "12"], "123": ["07", "08", "09", "10"]}.get(suffix, ["09", "10", "11", "12"])
         if rows:
             entries = db.execute("SELECT entry_date,text,gestational_week FROM DIARY_ENTRY WHERE user_id=?", (user,)).fetchall()
             endings = Counter(entry["text"].split(". ")[-1] for entry in entries)
@@ -63,8 +63,9 @@ def test_fresh_demo_staff_notices_match_events(db, user_id, monkeypatch):
     persona.install(db, NOW)
     # D-115: opening a notice also reads the earlier notices of its case (was {0: 14, 1: 7}); D-122 (QA BUG-16):
     # the notice of the mother's own new report is written as read (was {0: 11, 1: 10})
-    assert dict(db.execute("SELECT read_at IS NOT NULL, COUNT(*) FROM NOTIFICATION GROUP BY 1")) == {0: 10, 1: 11}
-    for suffix in ("123", "126", "128", "133", "200"):
+    assert dict(db.execute("SELECT read_at IS NOT NULL, COUNT(*) FROM NOTIFICATION GROUP BY 1")) == {0: 9, 1: 11}
+    assert not db.execute("SELECT 1 FROM NOTIFICATION WHERE user_id=?", (user_id("tci-000133"),)).fetchone()   # D-145
+    for suffix in ("123", "126", "128", "200"):
         user = user_id("tci-000" + suffix)
         assert db.execute("""SELECT 1 FROM NOTIFICATION n WHERE user_id=? AND (
                              visit_id IS NOT NULL OR watch_flag_id IS NOT NULL OR EXISTS (
@@ -78,8 +79,8 @@ def test_fresh_demo_staff_notices_match_events(db, user_id, monkeypatch):
     assert all(r["created_at"] == r["sent_at"] for r in responses)
     assert not db.execute("""SELECT 1 FROM NOTIFICATION n JOIN VISIT v USING(visit_id)
                              WHERE n.user_id<>v.user_id OR substr(n.created_at,1,10)<v.visit_date""").fetchone()
-    anh = user_id("tci-000133")
-    assert db.execute("SELECT read_at FROM NOTIFICATION WHERE user_id=? AND type='Appointment'", (anh,)).fetchone()[0] is None
+    lan = user_id("tci-000123")
+    assert db.execute("SELECT read_at FROM NOTIFICATION WHERE user_id=? AND type='Appointment'", (lan,)).fetchone()[0] is None
     assert dict(db.execute("SELECT status, COUNT(*) FROM CARE_CASE GROUP BY status")) == {
         "Not viewed": 2, "Viewed": 1, "Escalated to doctor": 3, "Resolved": 4,
     }

@@ -206,7 +206,7 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
         record(f"self/{key}", metric, "Group 1", value, unit, when, "Self-entered", week)
 
     conn.execute(f"INSERT INTO {tci_feed.TABLE} (user_id, hospital_edd, next_appointment, appointment_place) VALUES (?, ?, ?, ?)",
-                 (USER, edd.isoformat(), f"{today + timedelta(days=7)} 08:30", FACILITY))
+                 (USER, edd.isoformat(), f"{today + timedelta(days=10)} 08:30", FACILITY))
     conn.commit()
     appointment_demo.install(conn, now, fresh_demo=True)
     _copy_art()

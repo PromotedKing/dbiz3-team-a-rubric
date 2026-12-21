@@ -171,3 +171,10 @@ Lecturer review of 09/12/2026, mother side; spec-ALR BR-018, spec-TML BR-009.
 - **D-140:** one diary card replaces the "+ Diary and today's metrics" button and the "No diary entry today yet" card; title "No diary entry today yet" or, once written today, "Diary and today's metrics"; subtitle "A feeling, a photo of your bump, your weight or temperature".
 
 Integration decision (20/12/2026): retain the home diary actions from 1146344 instead of the proposed D-140 consolidation. Show the diary and metrics button and, when no entry exists today, the empty diary card.
+
+## Proposed D-145 — demo review (21/12/2026)
+
+- The days-left tag of "Next appointment" is red for today and tomorrow, green from 2 days.
+- One diary card (D-140), restored after the merge of 20/12/2026.
+- A group 2 metric that the latest visit did not measure shows her last report, with its own source and time.
+- Metric cards: a thin line with the threshold value from THRESHOLD_RULE, only the latest point marked (red when above); one reading has no chart; fetal heart rate is placed in its reference range.

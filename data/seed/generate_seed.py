@@ -632,7 +632,7 @@ for u, kind, note, week, author, text, at in [
 # simulated host at startup; the canonical CSV seed remains byte-for-byte stable.
 APPOINTMENT_DEMO = []
 for k, ref, name, phone, offset in [
-    ('U11', 'tci-000133', 'Nguyễn Thị An Nhiên', '0900000111', 1),
+    ('U11', 'tci-000133', 'Nguyễn Thị An Nhiên', '0900000111', None),
 ]:
     U[k] = uid('user-' + k)
     EDD[k] = NOW.date() + timedelta(days=109)
@@ -647,15 +647,14 @@ for k, ref, name, phone, offset in [
         report_response=True, new_visit_result=True, appointment_reminder=True,
         watch_flag_reminder=False, updated_at=NOW)
     APPOINTMENT_DEMO.append(dict(user_id=U[k], days_until_appointment=offset,
-        time='09:00', days_until_edd=109, place='Bệnh viện Thu Cúc'))
+        time=None, days_until_edd=109, place=None))
 
 APPOINTMENT_DEMO[0].update(gestational_days=6 * 7 + 4, use_lmp=True)
 APPOINTMENT_DEMO.extend([
     dict(user_id=U['U04'], days_until_appointment=None, time=None,
          days_until_edd=None, place=None, gestational_days=13 * 7 + 4),
-    dict(user_id=U['U01'], days_until_appointment=None, time='09:00',
-         days_until_edd=None, place='Bệnh viện Thu Cúc', gestational_days=32 * 7 + 4,
-         appointment_at_last_visit=True, fresh_only=True),
+    dict(user_id=U['U01'], days_until_appointment=1, time='09:00',
+         days_until_edd=None, place='Bệnh viện Thu Cúc', gestational_days=32 * 7 + 6),
     dict(user_id=U['U06'], days_until_appointment=0, time='16:00',
          days_until_edd=None, place='Bệnh viện Thu Cúc', gestational_days=39 * 7 + 4, fresh_only=True),
 ])
@@ -674,6 +673,23 @@ SHOW_VISITS = {
             (39, '124/80', '65.0', '142', None)],
 }
 SHOW_GLUCOSE = {'U01': '4.8', 'U06': '4.9'}
+# D-145 (proposed): Lan's visit results by week: conclusion, doctor's note, fetal length (cm), estimated weight (g).
+# Invented like the rest of the demo, Pending SME (D-81).
+SHOW_RESULTS = {'U01': {
+    8: ('Thai trong tử cung, có tim thai', 'Đã thấy tim thai. Bác sĩ dặn mẹ khám lại ở tuần 12.', None, None),
+    12: ('Kết quả sàng lọc nguy cơ thấp', 'Độ mờ da gáy trong giới hạn. Hẹn khám lại sau 4 tuần.', 6.1, 18),
+    16: ('Thai phát triển tốt', 'Mẹ ăn uống tốt hơn. Tiếp tục viên sắt theo đơn.', None, None),
+    21: ('Hình thái thai trong giới hạn bình thường', 'Siêu âm hình thái chưa thấy bất thường.', 26.7, 400),
+    27: ('Đường huyết trong giới hạn', 'Kết quả đường huyết lúc đói trong giới hạn. Hẹn khám lại sau 4 tuần.', None, None),
+    31: ('Thai phát triển phù hợp tuổi thai', 'Mẹ theo dõi huyết áp tại nhà và khám lại sau 2 tuần.', 41.1, 1500),
+}}
+# D-145: self-entered values of a fresh demo (days ago, time, metric, value, unit); they replace the fixed-date seed rows,
+# so the weight always continues from the latest visit.
+SHOW_SELF = {
+    'U01': [(9, '07:30', 'Weight', '59.3', 'kg'), (2, '07:30', 'Weight', '59.6', 'kg'), (1, '07:30', 'Temperature', '36.8', '°C'),
+            (1, '07:30', 'Heart rate', '82', 'bpm'), (1, '06:00', 'Sleep', '22:30-06:00', None)],
+    'U06': [(1, '20:00', 'Heart rate', '88', 'bpm')],
+}
 for fixture in APPOINTMENT_DEMO:
     key = next(key for key, user in U.items() if user == fixture['user_id'])
     visits = []
@@ -684,9 +700,12 @@ for fixture in APPOINTMENT_DEMO:
         if week == 27:
             metrics.append(('Blood glucose', SHOW_GLUCOSE[key], 'mmol/L'))
         visits.append(dict(week=week, image=f'demo/us-{image}.svg' if image else None, metrics=metrics))
+        if week in SHOW_RESULTS.get(key, {}):
+            visits[-1]['result'] = SHOW_RESULTS[key][week]
     fixture['visits'] = visits
+    fixture['self_tracked'] = SHOW_SELF.get(key, [])
     fixture['tci_ref'] = next(row['tci_account_ref'] for row in T['USER_ACCOUNT'] if row['user_id'] == fixture['user_id'])
-    fixture['clinical_case'] = {'U06': 'escalated_bp', 'U11': 'chatbot'}.get(key)
+    fixture['clinical_case'] = {'U06': 'escalated_bp', 'U04': 'chatbot'}.get(key)     # D-145: the new mother U11 starts without a case
 
 # Diary plans are indexed by weeks since the first recorded visit.
 SHOW_DIARIES = {
@@ -1012,7 +1031,7 @@ lines = ['# Seed report', '',
          '**Seed assumption, not a decided rule:** gestational week = whole weeks counted back from the EDD with a 280-day pregnancy (`spec-ACC.md` §10 Q10 is open).', '',
          'S01 and S02 keep the placeholder names drawn in the wireframes ("Trần Thị B", "Nguyễn Văn A"); every other person is invented. Phone numbers follow the fictitious pattern 0900 000 1xx. Guidance templates and chatbot answers are placeholders, not clinical content; the hand-off offer quotes BOT BR-002. Thresholds come only from ALR BR-004 (D-14; D-15 Pending SME).', '',
          'The rows follow the wireframes: Lan (U01) has 2 reports being handled — C9 (symptom) and C10 (chatbot), both "Not viewed" (S-008, S-023, S-029); her 26/09 report C1 is "Resolved" (S-026, S-061); S-064 shows C1 at 20:18, before the nurse handled it.', '',
-         'Appointment demo: U11 (An Nhiên) has a next-day host appointment; U04 (Phạm Ngọc Mai) has no appointment. A fresh hosted demo sets relative pregnancy dates, with an earlier visit for U01 and a same-day appointment for U06. Reopening an existing demo preserves its profile and host dates. The generated `appointment-demo.json` stores relative fixture offsets, not an MB360 entity. The simulated host resolves these at startup and creates an unread Appointment notice only when enabled. One-day timing and retaining received notices when disabled are demo assumptions; S-010 Q3/Q4 remain open. See `docs/build/appointment-part-a.md`.', '',
+         'Appointment demo: U01 (Lan) has a next-day host appointment; U11 (An Nhiên, new mother without visits) and U04 (Phạm Ngọc Mai) have no appointment. A fresh hosted demo sets relative pregnancy dates, with a same-day appointment for U06. Reopening an existing demo preserves its profile and host dates. The generated `appointment-demo.json` stores relative fixture offsets, not an MB360 entity. The simulated host resolves these at startup and creates an unread Appointment notice only when enabled. One-day timing and retaining received notices when disabled are demo assumptions; S-010 Q3/Q4 remain open. See `docs/build/appointment-part-a.md`.', '',
          'The generated host fixture also contains week-indexed visits and diary plans for fresh demos. The row-kind and ENUM registers below describe the fixed CSV baseline.', '', '## Load test (gate G3)', '',
          f'The schema `data/schema/schema-MB360.sql` was created in an empty SQLite 3 in-memory database (the version is not written, so the report is the same on every machine) and the {len(LOAD_ORDER)} files were loaded in filename order with `PRAGMA foreign_keys = ON`: no constraint error, `PRAGMA foreign_key_check` empty, {sum(LOADED.values())} rows.', '',
          '| File | Table | Rows |', '|---|---|---|']

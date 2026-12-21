@@ -112,3 +112,7 @@ Note: the "[Rule] … [Error] … [S-053] …" box on the drawing is an annotati
 spec-TML BR-009.
 - Optional block "Today's metrics" between the text and the photos: weight (kg), temperature (°C), heart rate (bpm), bedtime and wake-up time; a line says blood pressure and blood glucose go through "Report metric".
 - Text is required only when no metric is entered. After a save with metrics: feedback page "Diary entry saved" with today's values, weight change, "Usual range" or an amber level-1 card (ALR BR-018), and stacked next steps: "Back to my diary", "View metric history", "I feel unwell: report a symptom", "Ask the assistant", "Book a visit".
+
+## Proposed D-145 — demo review (21/12/2026)
+
+- Photos: opening the picker again adds to the photos already chosen, up to 5; over 5 shows "At most 5 photos." and keeps the first 5. Each photo has a "Remove photo" button.

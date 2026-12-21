@@ -21,13 +21,15 @@ def install_visits(conn, user, lmp, visits):
         measured = f"{day} 09:00"
         visit_id = old[index][0] if index < len(old) else _id(user, f"visit/{week}")
         conn.execute("""INSERT INTO VISIT (visit_id,user_id,visit_date,facility,visit_type,ultrasound_image,
-                            ultrasound_report_date,gestational_week) VALUES (?,?,?,'Bệnh viện Thu Cúc',?,?,?,?)
+                            ultrasound_report_date,gestational_week,conclusion,doctor_note,fetal_length,estimated_fetal_weight)
+                        VALUES (?,?,?,'Bệnh viện Thu Cúc',?,?,?,?,?,?,?,?)
                         ON CONFLICT(visit_id) DO UPDATE SET visit_date=excluded.visit_date,
                             visit_type=excluded.visit_type, ultrasound_image=excluded.ultrasound_image,
                             ultrasound_report_date=excluded.ultrasound_report_date, gestational_week=excluded.gestational_week,
-                            fetal_length=NULL, estimated_fetal_weight=NULL, conclusion=NULL, doctor_note=NULL""",
+                            fetal_length=excluded.fetal_length, estimated_fetal_weight=excluded.estimated_fetal_weight,
+                            conclusion=excluded.conclusion, doctor_note=excluded.doctor_note""",
                      (visit_id, user, day, "Khám thai · OGTT" if week == 27 else "Khám thai định kỳ",
-                      image, day if image else None, week))
+                      image, day if image else None, week, *(visit.get("result") or (None,) * 4)))
         for metric, value, unit in visit["metrics"]:
             row = conn.execute("SELECT record_id FROM HEALTH_METRIC_RECORD WHERE visit_id=? AND metric=?",
                                (visit_id, metric)).fetchone()
@@ -46,13 +48,27 @@ def install_visits(conn, user, lmp, visits):
                      (f"Visit {day}", f"{day} 11:00", f"{day} 12:00", visit_id))
 
 
+def install_self_tracked(conn, user, lmp, today, rows):
+    """D-145: the seed's self-entered rows have fixed dates; a fresh demo needs values that follow this mother's visits."""
+    conn.execute("DELETE FROM HEALTH_METRIC_RECORD WHERE user_id=? AND source='Self-entered'", (user,))
+    conn.execute("DELETE FROM NOTIFICATION WHERE user_id=? AND type='Appointment'", (user,))     # a seed appointment that does not exist here
+    for days, clock, metric, value, unit in rows:
+        day = today - timedelta(days=days)
+        at = f"{day} {clock}"
+        conn.execute("""INSERT INTO HEALTH_METRIC_RECORD (record_id,user_id,metric,metric_group,value,unit,measured_at,source,
+                        gestational_week,created_at) VALUES (?,?,?,'Group 1',?,?,?,'Self-entered',?,?)""",
+                     (_id(user, f"self/{metric}/{days}"), user, metric, value, unit, at, (day - lmp).days // 7, at))
+
+
 def align_cases(conn, user, lmp, today, ref):
     """Shift related event timestamps together, keeping case IDs and time intervals."""
     if ref not in {"tci-000123", "tci-000126", "tci-000128"}:
         return
     latest = conn.execute("SELECT MAX(visit_date) FROM VISIT WHERE user_id=?", (user,)).fetchone()[0]
     anchor = date(2026, 9, 27)
-    target = min(today - timedelta(days=1), date.fromisoformat(latest) + timedelta(days=3))
+    target = today - timedelta(days=1)
+    if ref != "tci-000123":           # Lan's urgent open cases stay recent (D-145); the others follow their visit
+        target = min(target, date.fromisoformat(latest) + timedelta(days=3))
     delta = (target - anchor).days
     modifier = f"{delta:+d} days"
     for table, columns, predicate in (
@@ -118,19 +134,16 @@ def install_staff_notices(conn, user, ref, now):
 
 
 def _install_staff_notices(conn, user, ref, now):
-    if ref not in {"tci-000126", "tci-000128", "tci-000133"}:
+    if ref not in {"tci-000126", "tci-000128"}:
         return
     nurse = conn.execute("SELECT staff_id FROM STAFF WHERE full_name='Trần Thị B'").fetchone()[0]
     follow_up = conn.execute("SELECT template_id FROM GUIDANCE_TEMPLATE WHERE title='Follow-up visit'").fetchone()[0]
-    if ref == "tci-000133":
+    if ref == "tci-000126":
         case, created = conn.execute("SELECT case_id,created_at FROM CARE_CASE WHERE user_id=? AND case_source='Chatbot'", (user,)).fetchone()
         at = datetime.fromisoformat(created)
         actions.mark_viewed(conn, case, nurse, at)
         contact = conn.execute("SELECT template_id FROM GUIDANCE_TEMPLATE WHERE title='Contact the hospital'").fetchone()[0]
         actions.send_guidance(conn, case, nurse, at, template_id=contact)
-        return
-
-    if ref == "tci-000126":
         response = conn.execute("""SELECT s.* FROM STAFF_RESPONSE s JOIN CARE_CASE c USING(case_id)
                                    JOIN METRIC_REPORT r ON r.report_id=c.metric_report_id
                                    WHERE c.user_id=? AND r.report_code='BC-0926-011' AND s.responder_role='Doctor'""", (user,)).fetchone()

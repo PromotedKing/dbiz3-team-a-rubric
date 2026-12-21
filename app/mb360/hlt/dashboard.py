@@ -67,12 +67,14 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
 
     # QA BUG-04 (D-122 proposed): a value the mother reported after the visit (Doctor-assigned, ALR) is newer than the
     # visit's; Home shows it first, with its own THRESHOLD_RULE label, time and source, and the visit's value under it.
+    # A metric that visit did not measure has no newer value, so her last report counts whatever its date (D-145).
     for row in visit_rows:
         if row["metric"] not in GROUP2:
             continue
+        since = visit["visit_date"] if visit and row["value"] else None
         r = conn.execute("""SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND source = 'Doctor-assigned'
                             AND (? IS NULL OR measured_at > ?) ORDER BY measured_at DESC, created_at DESC LIMIT 1""",
-                         (user_id, row["metric"], visit and visit["visit_date"], visit and visit["visit_date"])).fetchone()
+                         (user_id, row["metric"], since, since)).fetchone()
         if r:
             row["reported"] = {"value": _with_unit(r["value"], r["unit"]), "at": r["measured_at"], "source": r["source"],
                                "label": thresholds.evaluate(conn, r["metric"], r["value"], r["glucose_context"])}

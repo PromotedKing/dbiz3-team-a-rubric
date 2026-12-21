@@ -8,12 +8,12 @@ def _count(db, table, uid):
     return db.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ?", (uid,)).fetchone()[0]
 
 
-# ---------------------------------------------------------------- D-135 demo list
+# ---------------------------------------------------------------- D-145 demo list
 
-def test_demo_lists_only_two_mothers(client):
+def test_demo_lists_one_mother_per_appointment_case(client):
     page = client.get("/tci/accounts").text
-    assert "tci-000133" in page
-    for hidden in ("tci-000123", "tci-000126", "tci-000128"):
+    assert "tci-000133" in page and "tci-000123" in page
+    for hidden in ("tci-000126", "tci-000128"):
         assert hidden not in page, hidden
 
 
@@ -139,6 +139,18 @@ def test_chatbot_danger_handed_to_a_nurse_is_level_3_on_home(client, db, user_id
     assert alert["chat"] and alert["level"] == 3
     home = client.get(f"/m/{u}/home").text
     assert 'data-open-alert="3"' in home and 'href="tel:115"' in home and r.headers["location"] in home
+
+
+def test_a_report_shows_when_the_latest_visit_did_not_measure_the_metric(db, monkeypatch):
+    from datetime import datetime
+    from mb360 import persona
+    from mb360.hlt import dashboard
+    monkeypatch.setattr(persona, "_copy_art", lambda: None)
+    now = datetime(2026, 11, 13, 10)
+    persona.install(db, now)                         # Mai: glucose reported 8 days ago, last visit 4 days ago without glucose
+    rows = {r["metric"]: r for r in dashboard.load(db, persona.USER, now)["visit_rows"]}
+    assert rows["Blood glucose"]["value"] is None and rows["Blood glucose"]["reported"]["value"] == "4.8 mmol/L"
+    assert rows["Urine protein"]["value"] and not rows["Urine protein"].get("reported")      # older than the visit's value
 
 
 def test_home_has_one_way_into_the_diary(client, user_id):
