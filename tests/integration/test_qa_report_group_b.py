@@ -78,7 +78,7 @@ def test_a_case_without_a_response_after_the_target_is_tagged(db, staff_id):
 
 def test_home_shows_a_newer_reported_blood_pressure_above_the_visit_value(client, user_id):
     page = client.get(f"/m/{user_id('tci-000123')}/home").text       # seed: visit 15/09 132/84, reported 26/09 150/95
-    tile = re.search(r'<a href="[^"]+/health" class="tile" data-reported>.*?</a>', page, re.S).group(0)
+    tile = re.search(r'<a href="[^"]+/history\?metric=Blood%20pressure&amp;single=1" class="tile" data-reported>.*?</a>', page, re.S).group(0)
     assert "150/95" in tile and vi("Above threshold") in tile and vi("Doctor-assigned") in tile and "26/09/2026" in tile
     assert "data-visit-value" in tile and "132/84" in tile
 

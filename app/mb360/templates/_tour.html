@@ -2,11 +2,14 @@
 <div class="tour" data-tour hidden>
   <div class="tour-spot" data-tour-spot aria-hidden="true"></div>
   <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
-    <p class="t-cap tour-count" data-tour-count aria-live="polite"></p>
+    <div class="tour-header">
+      <p class="t-cap tour-count" data-tour-count aria-live="polite"></p>
+      <progress aria-hidden="true" max="{{ tour_steps|length }}" value="1"></progress>
+      <button type="button" class="lnk tour-skip" data-tour-skip>{{ _("Skip") }}</button>
+    </div>
     <h2 class="tour-title" id="tour-title" data-tour-title></h2>
     <p class="tour-text" id="tour-text" data-tour-text></p>
     <div class="tour-actions">
-      <button type="button" class="lnk tour-skip" data-tour-skip>{{ _("Skip") }}</button>
       <button type="button" class="btn o tour-back" data-tour-back>{{ _("Back") }}</button>
       <button type="button" class="btn tour-next" data-tour-next data-next="{{ _('Next') }}" data-done="{{ _('Got it') }}">{{ _("Next") }}</button>
     </div>
@@ -17,4 +20,4 @@
     {% endfor %}
   </ol>
 </div>
-<script src="/static/tour.js?v=20261221a" defer></script>
+<script src="/static/tour.js?v=20261221b" defer></script>

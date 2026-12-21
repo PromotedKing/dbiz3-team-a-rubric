@@ -83,7 +83,58 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
             "question_id": question_id, "danger": danger, "alarm": alarm, "severe": severe,
             "alarm_symptoms": bool(ALARM_SYMPTOMS.intersection(raw_symptoms)), "other_cases": [r["case_id"] for r in other_cases],
             "history_metric": metric, "history": history, "threshold": threshold,
+            "chart": trend(conn, metric, history, record),
             "responses": responses, "visits": visits, "latest_visit": latest_visit, "latest_values": latest_values}
+
+
+def trend(conn: sqlite3.Connection, metric: str, history, record) -> dict | None:
+    """D-159 (proposed, look only): the readings of the history table drawn as lines for the Readings tab. Blood pressure has
+    two lines (systolic, diastolic); the dashed lines are the THRESHOLD_RULE "Report check" rows (never a number written
+    here). Metrics on a scale (urine protein) and blood glucose (several timings, several thresholds) get no chart."""
+    if metric in ("Urine protein", "Blood glucose", "Symptom"):
+        return None
+    rows = list(history)[-10:]
+    series: dict[str, list] = {"systolic": [], "diastolic": []} if metric == "Blood pressure" else {"value": []}
+    for h in rows:
+        text = str(h["value"] or "")
+        try:
+            nums = [float(x) for x in text.split("/")] if metric == "Blood pressure" else [float(text.replace(",", "."))]
+        except ValueError:
+            nums = []
+        for key, n in zip(series, nums if len(nums) == len(series) else [None] * len(series)):
+            series[key].append(n)
+    if sum(n is not None for n in next(iter(series.values()))) < 2:
+        return None
+    limits = {}
+    for r in thresholds.rules(conn, metric):
+        try:
+            limits[r["component"] or "value"] = float(r["threshold_values"])
+        except (TypeError, ValueError):
+            pass
+    values = [n for line in series.values() for n in line if n is not None] + list(limits.values())
+    lo, hi = min(values), max(values)
+    pad = max(4.0, (hi - lo) * 0.12)
+    lo, hi = lo - pad, hi + pad
+    w, h, left, right, top, bottom = 320, 168, 36, 8, 8, 24
+    def x(i):
+        return round(left + (w - left - right) * (i / (len(rows) - 1)), 1)
+    def y(v):
+        return round(top + (h - top - bottom) * (1 - (v - lo) / (hi - lo)), 1)
+    lines = []
+    for key, line in series.items():
+        pts = [(x(i), y(v), v) for i, v in enumerate(line) if v is not None]
+        over = limits.get(key)
+        lines.append({"key": key, "path": " ".join(f"{'M' if k == 0 else 'L'}{px},{py}" for k, (px, py, _) in enumerate(pts)),
+                      "dots": [{"x": px, "y": py, "over": over is not None and v >= over,
+                                "now": record is not None and rows[i]["measured_at"] == record["measured_at"]}
+                               for i, (px, py, v) in zip([i for i, v in enumerate(line) if v is not None], pts)]})
+    step = 10 if hi - lo > 40 else 5
+    ticks = [{"v": int(t), "y": y(t)} for t in range(int(lo // step + 1) * step, int(hi) + 1, step)]
+    if len(ticks) > 5:
+        ticks = ticks[::2]
+    return {"w": w, "h": h, "left": left, "right": w - right, "base": h - bottom, "lines": lines, "ticks": ticks,
+            "limits": [{"key": k, "v": int(v) if v == int(v) else v, "y": y(v)} for k, v in limits.items()],
+            "first": rows[0]["measured_at"], "last": rows[-1]["measured_at"], "unit": rows[-1]["unit"]}
 
 
 def timeline(conn: sqlite3.Connection, case_id: str) -> list[dict]:

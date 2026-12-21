@@ -18,6 +18,20 @@
     <span class="caption">{% if s.mine is not none %}{{ _("{n} assigned to me", n=s.mine) }}{% else %}{{ _("Waiting for a doctor's decision") }}{% endif %}</span></a>
 </div>
 
+{#- D-159 (proposed): the numbers in one strip, the progress of the cases right under them (the team's "Ref UI màn Y tá v8") -#}
+<section class="card panel progress-card" data-progress>
+  <h2>{{ _("Where cases stand") }} · {{ s.total }}</h2>
+  <p class="caption">{{ _("Current status · same columns as the case board") }}</p>
+  <div class="stack" role="img" aria-label="{{ _('Where cases stand') }}">{% for b in s.by_status %}{% if b.count %}<i class="st-{{ loop.index }}" style="width:{{ (b.count * 100 / s.total) | round(1) }}%"></i>{% endif %}{% endfor %}</div>
+  <div class="pg-tiles">
+  {% for b in s.by_status %}
+  <a class="bar-row" href="/staff/{{ me.staff_id }}/cases?status={{ b.status | urlencode }}" data-status="{{ b.status }}">
+    <span class="bar-name">{{ b.status | t }}</span><span class="bar"><i class="st-{{ loop.index }}" style="width:{{ b.width }}%"></i></span><span class="bar-num">{{ b.count }}</span>
+  </a>
+  {% endfor %}
+  </div>
+</section>
+
 <div class="panels work-panels">
   <section class="card panel">
     <div class="sec-head"><h2>{{ _("Handle next") }}</h2><a class="link" href="/staff/{{ me.staff_id }}/cases">{{ _("See all cases") }} ›</a></div>
@@ -36,18 +50,7 @@
     {% endfor %}
   </section>
 </div>
-
 <div class="panels">
-  <section class="card panel">
-    <h2>{{ _("Where cases stand") }}</h2>
-    <p class="caption">{{ _("Current status · same columns as the case board") }}</p>
-    <div class="stack" role="img" aria-label="{{ _('Where cases stand') }}">{% for b in s.by_status %}{% if b.count %}<i class="st-{{ loop.index }}" style="width:{{ (b.count * 100 / s.total) | round(1) }}%"></i>{% endif %}{% endfor %}</div>
-    {% for b in s.by_status %}
-    <a class="bar-row" href="/staff/{{ me.staff_id }}/cases?status={{ b.status | urlencode }}" data-status="{{ b.status }}">
-      <span class="bar-name">{{ b.status | t }}</span><span class="bar"><i class="st-{{ loop.index }}" style="width:{{ b.width }}%"></i></span><span class="bar-num">{{ b.count }}</span>
-    </a>
-    {% endfor %}
-  </section>
   <section class="card panel">
     <h2>{{ _("By source") }}</h2>
     {% for b in s.by_source %}<div class="kv-row"><span>{{ b.source | t }}</span><b>{{ b.count }}</b></div>{% endfor %}

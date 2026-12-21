@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set page_title = "Metric history" %}
+{% set back_url = "/m/" ~ user.user_id ~ "/home" %}
+{% block content %}
+<h2 class="t-title">{{ _("Baby's measurements") }}</h2>
+<ol class="baby-visits">
+{% for v in visits %}
+  {% set heart = hearts.get(v.visit_id, []) %}
+  <li class="bl8">
+    <a class="sec" href="/m/{{ user.user_id }}/timeline/day/{{ v.visit_date }}?baby_only=1">
+      <span class="t-body b">{{ v.visit_date | dmy }} ›</span>
+      {% if v.gestational_week is not none %}<span class="tag ok">{{ _("Week {n}", n=v.gestational_week) }}</span>{% endif %}
+    </a>
+    <div class="card bl8">
+      <p class="t-body b">{{ v.visit_type | t_known }}</p>
+      {% include "_visit_scan.html" %}
+      {% set previous_weight = previous.get(v.visit_id) %}
+      {% if heart or v.estimated_fetal_weight is not none or v.fetal_length is not none %}
+        <p class="t-body b">{{ _("Baby's measurements") }}</p>
+        {% include "_baby.html" %}
+      {% else %}<p class="t-cap">{{ _("No data for this period.") }}</p>{% endif %}
+      {% if v.doctor_note %}<div class="bl8"><p class="t-cap">{{ _("Doctor's note") }}</p><p class="t-body">{{ v.doctor_note }}</p></div>{% endif %}
+    </div>
+  </li>
+{% else %}
+  <li class="card">{{ _("No data for this period.") }}</li>
+{% endfor %}
+</ol>
+{% endblock %}

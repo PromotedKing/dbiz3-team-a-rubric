@@ -57,6 +57,10 @@ def test_save_and_errors(client, user_id):
     assert bad.status_code == 422 and 'data-error-for="weight"' in bad.text
 
 
-def test_home_links_to_health(client, user_id):
+def test_mother_health_refresh_excludes_baby(client, user_id):
     lan = user_id("tci-000123")
-    assert f'href="/m/{lan}/health"' in client.get(f"/m/{lan}/home").text
+    for query in ("mother_only=1", "refreshed=1&mother_only=1"):
+        page = client.get(f"/m/{lan}/health?{query}").text
+        assert "refreshed=1&amp;mother_only=1" in page
+        assert "data-watched-metric" in page and "132/84 mmHg" in page
+        assert "data-baby-values" not in page and vi("Fetal heart rate") not in page

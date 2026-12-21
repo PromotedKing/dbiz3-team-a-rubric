@@ -1326,7 +1326,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Mood sharing consent (proposed D-153) | Only you see the mood you choose, unless you share it in Profile. | Chỉ mẹ thấy tâm trạng mẹ chọn, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
 | Mood sharing consent (proposed D-153) | Only the nurse who takes this case, the head nurse and her doctor see her mood. | Chỉ y tá nhận ca này, y tá trưởng và bác sĩ phụ trách của mẹ xem được tâm trạng. |
 | Home tour (proposed D-158) | Your pregnancy week | Tuần thai của mẹ |
-| Home tour (proposed D-158) | Counted from your due date. Tap it to see your pregnancy week by week, with your visits and your diary. | Tính từ ngày dự sinh. Mẹ bấm vào để xem thai kỳ theo từng tuần, cùng lần khám và nhật ký. |
+| Home tour (proposed D-158) | Counted from your due date. Tap it to see your pregnancy week by week, with your visits and your diary. | Tuần thai được tính từ ngày dự sinh. Mẹ chạm vào thẻ tuần thai để xem các lần khám và nhật ký theo từng tuần nhé. |
 | Home tour (proposed D-158) | How you feel today | Tâm trạng hôm nay |
 | Home tour (proposed D-158) | Choose one face a day. Only you see it, unless you share it in Profile. | Mỗi ngày mẹ chọn một khuôn mặt. Chỉ mẹ thấy, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
 | Home tour (proposed D-158) | Something feels wrong? Send it here and a nurse at Thu Cuc sees it. In an emergency, call 115 first. | Thấy bất thường, mẹ gửi ở đây để y tá Thu Cúc xem. Khi cấp cứu, mẹ gọi 115 trước. |
@@ -1336,6 +1336,13 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Home tour (proposed D-158) | Answers to your reports, new visit results and reminders arrive here. | Câu trả lời cho báo cáo của mẹ, kết quả khám mới và lời nhắc đều về đây. |
 | Home tour (proposed D-158) | Step {n} of {total} | Bước {n}/{total} |
 | Home tour (proposed D-158) | Show the app tour again | Xem lại hướng dẫn sử dụng |
+| Clinical web look (proposed D-159) | Work | Làm việc |
+| Clinical web look (proposed D-159) | System | Hệ thống |
+| Clinical web look (proposed D-159) | Hide menu | Ẩn menu |
+| Clinical web look (proposed D-159) | Show menu | Hiện menu |
+| Clinical web look (proposed D-159) | Next step | Bước tiếp theo |
+| Clinical web look (proposed D-159) | Readings | Chỉ số |
+| Clinical web look (proposed D-159) | Pregnancy details | Thai kỳ |
 
 ## Proposed S-106 labels
 

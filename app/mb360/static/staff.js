@@ -5,6 +5,7 @@
       nothing swapped while she is typing or choosing).
    5. After an action the case page says what was done; the note leaves the address, so a reload does not repeat it.
    6. D-27: date fields keep the browser's picker but always show dd/mm/yyyy.
+   7. D-159 (proposed): the menu folds to its icons. 8. D-159: the case page's right column is three tabs.
    4. CLI BR-021 (D-130, proposed): only an interrupting level (RESPONSE_RULE.interrupts, today Urgent) interrupts —
       the page title shows how many; a short sound plays when the number grows, only after she switched it on. */
 (function () {
@@ -92,6 +93,8 @@
       var on = store && store.getItem("mb360-sound") === "on";
       button.textContent = on ? button.dataset.on : button.dataset.off;
       button.setAttribute("aria-pressed", on ? "true" : "false");
+      /* D-159: off is red, so a muted shift is seen at once; on is quiet green */
+      button.classList.toggle("is-off", !on);
     };
     button.hidden = !store;
     paint();
@@ -112,6 +115,56 @@
     } catch (e) { /* no audio: the banner and the title still show it */ }
   }
   urgent();
+
+  /* 7. D-159 (proposed): the menu can be folded to its icons; the choice stays on this browser */
+  var toggle = document.querySelector("[data-side-toggle]");
+  if (toggle) {
+    var paintSide = function () {
+      var closed = document.documentElement.classList.contains("side-closed");
+      toggle.setAttribute("aria-expanded", closed ? "false" : "true");
+      toggle.setAttribute("aria-label", closed ? toggle.dataset.show : toggle.dataset.hide);
+      toggle.title = toggle.getAttribute("aria-label");
+    };
+    paintSide();
+    toggle.addEventListener("click", function () {
+      var closed = document.documentElement.classList.toggle("side-closed");
+      try { localStorage.setItem("mb360-side", closed ? "closed" : "open"); } catch (e) {}
+      paintSide();
+    });
+  }
+
+  /* 8. D-159 (proposed): the mother's context on the case page in three tabs — Pregnancy, Readings, Case history.
+     Without this file every part shows, one under the other. */
+  var side = document.querySelector("[data-side-tabs]");
+  if (side) {
+    var aside = side.parentNode, tabs = side.querySelectorAll("[role=tab]"), KEY = "mb360-side-tab";
+    var show = function (key) {
+      tabs.forEach(function (t) {
+        var on = t.dataset.tab === key;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    };
+    aside.classList.add("tabbed");
+    side.hidden = false;
+    /* in its own tab the metric history needs no second click */
+    aside.querySelectorAll("#panel-readings details").forEach(function (d) { d.open = true; });
+    var first = get(KEY);
+    show(first && side.querySelector('[data-tab="' + first + '"]') ? first : tabs[0].dataset.tab);
+    side.addEventListener("click", function (e) {
+      var t = e.target.closest("[role=tab]");
+      if (t) { show(t.dataset.tab); set(KEY, t.dataset.tab); }
+    });
+    side.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var list = Array.prototype.slice.call(tabs), i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = list[(i + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length];
+      show(next.dataset.tab); set(KEY, next.dataset.tab); next.focus(); e.preventDefault();
+    });
+  }
 
   /* 3. Live list pages */
   var live = document.querySelector('meta[name="mb360-live"]');
@@ -154,7 +207,7 @@
       last = Date.now();
       var doc = new DOMParser().parseFromString(html, "text/html");
       var y = window.scrollY;
-      swap(doc, ".staff-top .who");
+      swap(doc, ".staff-side .who");
       swap(doc, ".staff-nav");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
       if (swap(doc, "main")) dates(document.querySelector("main"));
