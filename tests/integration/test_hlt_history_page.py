@@ -93,3 +93,43 @@ def test_home_trends_use_history_points(client, user_id):
         points = re.findall(r'<circle cx="([^"]+)" cy="([^"]+)"', preview)
         assert points and points == re.findall(r'<circle cx="([^"]+)" cy="([^"]+)"', detail)
         assert "<polyline" in preview and detail.count("data-measure") > 1
+
+
+def test_home_metric_navigation(client, user_id):
+    from urllib.parse import quote
+    root = "/m/" + user_id("tci-000123")
+    home = client.get(root + "/home").text
+    for group, metrics, excluded in (
+        ("baby", ("Fetal heart rate", "Estimated weight", "Fetal length"), "Blood pressure"),
+        ("mother", ("Blood pressure", "Blood glucose", "Weight"), "Fetal heart rate"),
+    ):
+        target = root + ("/metrics/baby" if group == "baby" else "/health?mother_only=1")
+        assert target in home
+        overview = client.get(target).text
+        assert vi(excluded) not in overview
+        if group == "baby":
+            assert "/timeline/day/2026-09-15?baby_only=1" in home
+            latest = client.get(root + "/timeline/day/2026-09-15?baby_only=1").text
+            assert "145 bpm" in latest and "data-mother-values" not in latest
+            assert vi("Your diary") not in latest and vi("Your diary") not in overview
+            assert "/timeline/day/2026-08-18?baby_only=1" in overview
+            day = root + "/timeline/day/2026-08-18"
+            assert vi("Your diary") in client.get(day).text
+            assert vi("Your diary") not in client.get(day + "?baby_only=1").text
+            assert vi("Ultrasound image, {date}", date="18/08/2026") in overview
+            assert overview.index("15/09/2026") < overview.index("18/08/2026")
+            assert "145 bpm" in overview and "480 g" in overview and "27 cm" in overview
+            assert "480 g" not in overview.split("18/08/2026")[0]
+        for metric in metrics:
+            url = root + "/history?metric=" + quote(metric) + "&single=1"
+            assert url.replace("&", "&amp;") in home
+            page = client.get(url).text
+            assert vi(metric) in page and '<select class="inp history-select" name="metric"' not in page
+            assert 'name="single" value="1"' in page
+            selector = client.get(root + "/history", params={"metric": metric}).text
+            assert vi(excluded) not in selector
+            if metric == "Estimated weight":
+                assert "480 g" in page and "18/08/2026" in page and "27 cm" not in page
+                assert "480 g" not in client.get(url + "&from=2026-09-01").text
+            if metric == "Fetal length":
+                assert "27 cm" in page and "480 g" not in page

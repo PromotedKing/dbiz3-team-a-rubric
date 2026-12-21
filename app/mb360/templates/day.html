@@ -17,13 +17,9 @@
 <div class="bl">
   <div class="sec"><p class="t-title">{{ _("From visit") }}</p><span class="t-cap">{{ _("Week {n} + {d} days", n=week, d=week_day) }}</span></div>
   <div class="card bl8" style="padding:12px;gap:12px">
-    {% if v.ultrasound_image %}
-      {% if media_exists(v.ultrasound_image) %}<img class="us" src="/media/{{ v.ultrasound_image }}" data-zoom alt="{{ _('Ultrasound image, {date}', date=v.visit_date | dmy) }}">
-        <p class="t-cap">{{ _("Ultrasound image sent by the hospital · tap to enlarge") }}</p>
-      {% else %}<div style="height:180px;border-radius:12px;background:#1C2427;display:flex;align-items:flex-end;padding:10px" role="img" aria-label="{{ _('Ultrasound image, {date}', date=v.visit_date | dmy) }}"><span class="t-cap" style="color:#B4B4B4">{{ _("Ultrasound image, {date}", date=v.visit_date | dmy) }}</span></div>{% endif %}
-    {% endif %}
+    {% include "_visit_scan.html" %}
     {#- The baby's values apart from the mother's; measurements only with their report date (TML BR-003), never judged -#}
-    {% set heart = visit_rows | selectattr("metric", "eq", "Fetal heart rate") | list %}
+    {% set heart = visit_rows | selectattr("visit_id", "eq", v.visit_id) | selectattr("metric", "eq", "Fetal heart rate") | list %}
     {% set mother_rows = visit_rows | rejectattr("metric", "eq", "Fetal heart rate") | list %}
     {% if heart or v.fetal_length is not none or v.estimated_fetal_weight is not none %}
     <div class="bl8" data-baby-values>
@@ -31,7 +27,7 @@
       {% include "_baby.html" %}
     </div>
     {% endif %}
-    {% if mother_rows %}
+    {% if mother_rows and not baby_only %}
     <div class="bl8" data-mother-values>
       <p class="t-body b">{{ _("Your measurements") }}</p>
       <div class="grid2">{% for r in mother_rows %}<div class="mini"><p class="t-cap">{{ r.metric | t }}</p><p class="t-body b">{{ r.value | t_known }}</p></div>{% endfor %}</div>
@@ -44,7 +40,7 @@
 <p class="t-cap">{{ _("Week {n} + {d} days", n=week, d=week_day) }}</p>
 {% endfor %}
 
-{% if other_rows %}
+{% if other_rows and not baby_only %}
 <div class="bl8">
   <p class="t-title">{{ _("Indicators") }}</p>
   <div class="card" style="padding:4px 16px">
@@ -53,6 +49,7 @@
 </div>
 {% endif %}
 
+{% if not baby_only %}
 <div class="bl">
   <p class="t-title">{{ _("Your diary") }}</p>
   {% for e in diary %}
@@ -65,4 +62,5 @@
   <div class="card bd" style="text-align:center"><p class="t-body" style="color:#6F6F6F">{{ _("No diary entry this day.") }}</p></div>
   {% endfor %}
 </div>
+{% endif %}
 {% endblock %}

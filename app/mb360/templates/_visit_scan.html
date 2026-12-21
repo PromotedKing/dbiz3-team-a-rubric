@@ -1,0 +1,5 @@
+    {% if v.ultrasound_image %}
+      {% if media_exists(v.ultrasound_image) %}<img class="us" src="/media/{{ v.ultrasound_image }}" data-zoom alt="{{ _('Ultrasound image, {date}', date=v.visit_date | dmy) }}">
+        <p class="t-cap">{{ _("Ultrasound image sent by the hospital · tap to enlarge") }}</p>
+      {% else %}<div style="height:180px;border-radius:12px;background:#1C2427;display:flex;align-items:flex-end;padding:10px" role="img" aria-label="{{ _('Ultrasound image, {date}', date=v.visit_date | dmy) }}"><span class="t-cap" style="color:#B4B4B4">{{ _("Ultrasound image, {date}", date=v.visit_date | dmy) }}</span></div>{% endif %}
+    {% endif %}

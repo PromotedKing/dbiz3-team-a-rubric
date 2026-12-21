@@ -1,5 +1,87 @@
 # Build Log
 
+## 21/12/2026 — Mint and peach week panel (Tâm, with Codex)
+
+- S-048. Updated tci.css and the stylesheet version in base.html to apply the same mint and peach gradient across all weeks. No layout or behaviour changes.
+
+## 21/12/2026 — Combined current week and diary (Tâm, with Codex)
+
+- S-048. Moved today’s diary action inside the week panel in timeline.html. Updated tci.css and stylesheet version in base.html. Preserved current-week visibility.
+
+## 21/12/2026 — Remove food comparisons (Tâm, with Codex)
+
+- S-048 retains the stage artwork and week controls. Removed comparisons from the TML proposal, label reference, weeks.py and timeline.html. Adjusted tci.css, base.html and TML tests.
+
+## 21/12/2026 — Week selector and arrows (Tâm, with Codex)
+
+- S-048. Restored native selector without caret alongside both navigation arrows. Updated TML proposal, routes, timeline and base templates, tci.css and boundary tests.
+
+## 21/12/2026 — S-048 week arrows (Tâm, with Codex)
+
+- Restored visible side arrows and swipe, removed dropdown and secondary caption, adjusted mint backdrop. Updated TML proposal, labels, routes, timeline and base templates, tci.css and week boundary tests.
+
+## 21/12/2026 — S-048 visual comparison (Tâm, with Codex)
+
+- tam/tci-home-ui. TML proposal, labels, weeks.py, routes.py, timeline.html, base.html, tci.css and generated prenatal.png. Nine decorative stages, food comparison for weeks 4–40 from [Pregnancy, Birth and Baby](https://www.pregnancybirthbaby.org.au/pregnancy/pregnancy-stages/how-big-is-your-baby-infographic). No clinical values or seed changes. Tests in test_tml_pages.py.
+
+## 21/12/2026 — Tap week label (Tâm, with Codex)
+
+- S-048. Removed visible arrows in timeline.html, retained swipe targets and centered the native selector in tci.css. Updated base.html CSS version.
+
+## 21/12/2026 — Week navigation refinement (Tâm, with Codex)
+
+- S-048, tam/tci-home-ui. Grouped the arrows and selector in timeline.html and tci.css, added a rounded SVG chevron and updated base.html CSS version.
+
+## 21/12/2026 — Timeline week picker (Tâm, with Codex)
+
+- S-048 on tam/tci-home-ui. Added a native week selector using the existing TML week bounds in routes.py and timeline.html. Updated tci.css and base.html. Preserved swipe and arrows. Added test_tml_pages.py coverage for weeks 0, 24 and 42. No data changes.
+
+## 21/12/2026 — Welcome-only chat gradient (Tâm, with Codex)
+
+- Updated tci.css and base.html. Independent gradient positions drift only inside .chat-welcome. The conversation header stays static. No rotation or scaling.
+
+## 21/12/2026 — Chat gradient (Tâm, with Codex)
+
+- tam/tci-home-ui. Animated the inner gradient of both chat orb sizes in tci.css, kept shading fixed, respected reduced motion and updated base.html stylesheet version. No data or chatbot logic changes.
+
+## 21/12/2026 — Direct mother dashboard (Tâm, with Codex)
+
+- S-008 opens S-023 directly with mother_only=1. Updated HLT navigation proposal, screen notes, home and health templates, removed intermediate overview route and template, checked navigation and refresh in integration tests. Other S-023 links retain their existing behaviour. No data changes.
+
+## 21/12/2026 — Home motion and spacing (Tâm, with Codex)
+
+- tam/tci-home-ui, S-008. Updated tci.css and base.html stylesheet version. Soft moving light behind greeting with a static reduced-motion fallback, pregnancy progress marker, touch targets and card feedback. No data or navigation changes.
+
+## 21/12/2026 — Keep diary out of baby measurements (Tâm, with Codex)
+
+- tam/tci-home-ui. Updated day.html and baby_history.html to exclude the diary from both baby entry points, retaining the regular timeline diary. Regression coverage in test_hlt_history_page.py. No stored data changes.
+
+## 21/12/2026 — Visit images and fetal readings (Tâm, with Codex)
+
+- TML BR-003, S-008 and S-025 on tam/tci-home-ui. Shared _visit_scan.html across day and baby_history. Home opens the baby view of the day with diary. History excludes diary. TML routes and weeks pair heart rates by visit ID. Added HLT integration checks. Existing demo fixtures only.
+
+## 21/12/2026 — Baby visit history (Tâm, with Codex)
+
+- tam/tci-home-ui. Updated HLT FR-009 proposal, S-008/S-025, Home, overview, baby history, base stylesheet version, tci.css and HLT/TML routes. Baby title opens latest visit day. History groups only the baby's measurements by visit ID, newest first. No schema or seed changes.
+- 48 integration tests passed across HLT history, TML pages and app shell.
+
+## 21/12/2026 — Separate mother and baby histories (Tâm, with Codex)
+
+- tam/tci-home-ui, proposed HLT FR-009 update for owner review. S-008 and S-025, hlt/history.py, hlt/routes.py, home.html, history.html, overview.html and integration tests. Individual tiles retain only their metric across date changes. Overview and selector separate mother and baby. VISIT supplies ultrasound dates and measurements without changes to schema or seed.
+
+## 21/12/2026 — Timeline rollback (Tâm, with Codex)
+
+- Restored S-048 template and styles, removed the demo SVG and restored the Home tour stylesheet version at user request.
+
+## 21/12/2026 — Pregnancy timeline (Tâm, with Codex)
+
+- On tam/tci-home-ui, restyled TML S-048 in timeline.html and tci.css, added decorative timeline-baby.svg and updated the stylesheet version in base.html. Kept week navigation and visit-based measurements. No new developmental data or schema changes.
+
+## 21/12/2026 — Home tour readability (Tâm, with Codex)
+
+- On tam/tci-home-ui, adjusted ACC FR-030 in _tour.html, base.html, tci.css and tour.js. Increased header spacing, softened the focus ring, separated Skip from navigation and added progress for visible steps. Revised the first Vietnamese explanation in docs/ui-label-reference.md. No data changes.
+- Verified with four Home tour integration tests, node --check and browser review.
+
 ## 21/12/2026: baby's values on a visit day, small defects, hand-in documents (Hải Anh, with Claude Code)
 
 - **Base**: `main` at 1d854a0, branch `haianh/submission-package`. Request: propose how to show the baby's values in the visit report, check the ultrasound pictures, test as a user, check the repository against the hand-in list; then "Làm hết đi".

@@ -5,11 +5,16 @@ from datetime import date, datetime, timedelta
 from ..alr import thresholds
 from .dashboard import GROUP1, GROUP2, sleep_duration
 
+ULTRASOUND = {"Estimated weight": ("estimated_fetal_weight", "g"), "Fetal length": ("fetal_length", "cm")}
+BABY = ("Fetal heart rate", *ULTRASOUND)
 METRICS = ("Blood pressure", "Blood glucose", "Urine protein", "Fetal heart rate", "Weight", "Temperature", "Heart rate", "Sleep")
 CONTEXTS = ("fasting", "post_1h", "post_2h")
 DEFAULT_DAYS = 30                       # HLT §10 Q12 open
 # Chart box: the viewBox of the UI package (320 x 160)
 LEFT, RIGHT, TOP, BOTTOM = 34.0, 312.0, 12.0, 136.0
+
+
+MOTHER = tuple(m for m in METRICS if m not in BABY)
 
 
 def _with_unit(value: str, unit: str | None) -> str:
@@ -93,7 +98,7 @@ def _stats(metric: str, rows: list[sqlite3.Row]) -> dict | None:
 
 def _series(metric: str, rows: list[sqlite3.Row]) -> list[tuple[str, list[tuple[float, float]]]]:
     def when(r):
-        return datetime.strptime(r["measured_at"], "%Y-%m-%d %H:%M").timestamp()
+        return datetime.fromisoformat(r["measured_at"]).timestamp()
 
     if metric == "Blood pressure":
         pairs = [(when(r), *(float(x) for x in r["value"].split("/"))) for r in rows]
@@ -106,9 +111,16 @@ def _series(metric: str, rows: list[sqlite3.Row]) -> list[tuple[str, list[tuple[
 
 
 def load(conn: sqlite3.Connection, user_id: str, metric: str, start: date | None, end: date | None, context: str | None, now: datetime) -> dict:
-    metric = metric if metric in METRICS else METRICS[0]
+    metric = metric if metric in METRICS or metric in ULTRASOUND else METRICS[0]
     context = context if metric == "Blood glucose" and context in CONTEXTS else None
     end = end or now.date()
+    if metric in ULTRASOUND and start is None:
+        field, _ = ULTRASOUND[metric]
+        latest = conn.execute(f"""SELECT MAX(ultrasound_report_date) FROM VISIT
+            WHERE user_id = ? AND {field} IS NOT NULL AND ultrasound_report_date <= ?""",
+            (user_id, end.isoformat())).fetchone()[0]
+        if latest:
+            start = min(end - timedelta(days=DEFAULT_DAYS), date.fromisoformat(latest))
     start = start or end - timedelta(days=DEFAULT_DAYS)
     out = {"metric": metric, "context": context, "start": start, "end": end, "error": None, "rows": [], "stats": None,
            "chart": None, "lines": [], "line_text": None}
@@ -117,6 +129,13 @@ def load(conn: sqlite3.Connection, user_id: str, metric: str, start: date | None
         return out
     sql = """SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND measured_at >= ? AND measured_at < ?"""
     args = [user_id, metric, start.isoformat(), (end + timedelta(days=1)).isoformat()]
+    if metric in ULTRASOUND:
+        # Only column names from the fixed mapping above enter SQL.
+        field, unit = ULTRASOUND[metric]
+        sql = f"""SELECT ultrasound_report_date AS measured_at, visit_date AS created_at,
+                  printf('%g', {field}) AS value, ? AS unit, 'From visit' AS source, NULL AS glucose_context
+                  FROM VISIT WHERE user_id = ? AND {field} IS NOT NULL AND ultrasound_report_date BETWEEN ? AND ?"""
+        args = [unit, user_id, start.isoformat(), end.isoformat()]
     if metric == "Fetal heart rate":                       # BR-005
         sql += " AND source = 'From visit'"
     if context:

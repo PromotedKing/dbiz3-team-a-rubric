@@ -138,3 +138,24 @@ def test_the_babys_values_show_on_home_health_and_the_week(client, db, user_id):
         assert vi("Estimated weight") in baby and vi("Fetal length") in baby
     assert vi("Estimated weight") not in client.get(f"/m/{new}/home").text
     assert "data-baby-values" not in client.get(f"/m/{new}/health").text
+
+
+def test_week_arrows(client, user_id):
+    path = f"/m/{user_id('tci-000123')}/timeline"
+    for week in (0, 24, 42):
+        page = client.get(path, params={"week": week}).text
+        assert 'name="week"' in page
+        assert f'<option value="{week}" selected>' in page
+        assert page.count('<option value=') == 43
+        assert ('data-week-prev' in page) == (week > 0)
+        assert ('data-week-next' in page) == (week < 42)
+
+
+def test_week_illustration(client, user_id):
+    from mb360.tml.weeks import illustration
+    for n in range(43):
+        assert bool(illustration(n)) == (4 <= n <= 40)
+    path = "/m/" + user_id("tci-000123") + "/timeline"
+    page = client.get(path + "?week=24").text
+    assert "growth-halo" in page and "Bé lớn khoảng bằng" not in page and "<figcaption>" not in page
+    assert "growth-halo" not in client.get(path + "?week=41").text

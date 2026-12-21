@@ -9,6 +9,8 @@
   if (!steps.length) return;
   var spot = tour.querySelector("[data-tour-spot]"), card = tour.querySelector(".tour-card");
   var next = tour.querySelector("[data-tour-next]"), back = tour.querySelector("[data-tour-back]");
+  var progress = card.querySelector("progress");
+  progress.max = steps.length;
   var at = 0, target = null, opener = document.activeElement;
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -33,6 +35,7 @@
   }
   function show(i) {
     at = i;
+    progress.value = i + 1;
     var s = steps[i];
     target = document.querySelector(s.dataset.target);
     tour.querySelector("[data-tour-count]").textContent = s.dataset.count;

@@ -4,8 +4,9 @@
 {% import "_bits.html" as bits %}
 {% set page_title = "Health metrics" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/home" %}{% set back_auto = true %}
+{% set mother_only = request.query_params.get("mother_only") == "1" %}
 {% block header_actions %}
-<a class="ib" href="/m/{{ user.user_id }}/health?refreshed=1" aria-label="{{ _('Refresh') }}">{{ icon.refresh() }}</a>
+<a class="ib" href="/m/{{ user.user_id }}/health?refreshed=1{% if mother_only %}&amp;mother_only=1{% endif %}" aria-label="{{ _('Refresh') }}">{{ icon.refresh() }}</a>
 {% endblock %}
 {% block content %}
 {% if refreshed %}<div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Data updated.") }}</p></div>{% endif %}
@@ -36,7 +37,7 @@
 {% set heart = d.visit_rows | selectattr("metric", "eq", "Fetal heart rate") | selectattr("value") | list %}
 {% set fetal_reference = heart[0].reference if heart else none %}
 {% set heart_at = d.visit_date if not v or v.visit_date != d.visit_date else none %}
-{% if heart or v %}
+{% if not mother_only and (heart or v) %}
 <div class="bl8" data-baby-values>
   <div class="sec"><p class="t-title">{{ _("Baby's measurements") }}</p><span class="tag src">{{ _("From visit") }}</span></div>
   <div class="card bl8">
@@ -51,7 +52,7 @@
   <div class="card visit-results">
     {% if d.visit_date %}
       <p class="t-cap visit-date">{{ icon.cal() }}{{ _("Visit date {date} · not editable", date=d.visit_date | dmy) }}</p>
-      {% for r in d.visit_rows if not (heart and r.metric == "Fetal heart rate") %}
+      {% for r in d.visit_rows if not ((mother_only or heart) and r.metric == "Fetal heart rate") %}
       {#- Lecturer review 09/12 (D-127): the colour says it at a glance — green within, red outside the threshold (THRESHOLD_RULE) -#}
       <div class="kv{% if r.label in ('Above threshold', 'Below threshold') %} lv-al{% elif r.label == 'Normal' %} lv-ok{% endif %}">
         <span class="metric-icon" data-icon="{{ r.metric }}" aria-hidden="true">{{ icon.metric(r.metric) }}</span>

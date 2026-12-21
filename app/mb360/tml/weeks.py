@@ -13,6 +13,13 @@ SHORT_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 LONG_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
+def illustration(week: int):
+    if not 4 <= week <= 40:
+        return None
+    stage = sum(week >= first for first in (6, 8, 10, 13, 16, 21, 28, 36))
+    return {"x": (stage % 3) * 50, "y": (stage // 3) * 50}
+
+
 def current_week(edd: date, today: date) -> int:
     return (PREGNANCY_DAYS - (edd - today).days) // 7
 
@@ -70,14 +77,14 @@ def _build(conn: sqlite3.Connection, user_id: str, edd: date, n: int, current: i
     start, end = week_range(edd, n)
     lo, hi = start.isoformat(), (end + timedelta(days=1)).isoformat()
     days: dict[str, list] = {}
-    for r in conn.execute("""SELECT metric, value, unit, source, measured_at FROM HEALTH_METRIC_RECORD
+    for r in conn.execute("""SELECT visit_id, metric, value, unit, source, measured_at FROM HEALTH_METRIC_RECORD
                              WHERE user_id = ? AND measured_at >= ? AND measured_at < ? ORDER BY measured_at DESC, metric""",
                           (user_id, lo, hi)):
         value = sleep_duration(r["value"]) if r["metric"] == "Sleep" else _with_unit(r["value"], r["unit"])
         days.setdefault(r["measured_at"][:10], []).append(
-            {"metric": r["metric"], "value": value, "source": r["source"], "at": r["measured_at"]})
+            {"visit_id": r["visit_id"], "metric": r["metric"], "value": value, "source": r["source"], "at": r["measured_at"]})
     visits = [dict(v) for v in conn.execute(
-        """SELECT visit_date, visit_type, ultrasound_image, fetal_length, estimated_fetal_weight, ultrasound_report_date, doctor_note
+        """SELECT visit_id, visit_date, visit_type, ultrasound_image, fetal_length, estimated_fetal_weight, ultrasound_report_date, doctor_note
            FROM VISIT WHERE user_id = ? AND visit_date >= ? AND visit_date < ? ORDER BY visit_date""", (user_id, lo, hi))]
     diary = []
     for e in conn.execute("SELECT * FROM DIARY_ENTRY WHERE user_id = ? AND gestational_week = ? ORDER BY entry_date DESC, rowid DESC", (user_id, n)):

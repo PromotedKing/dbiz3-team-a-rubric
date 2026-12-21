@@ -179,3 +179,7 @@ Integration decision (20/12/2026): retain the home diary actions from 1146344 in
 - A group 2 metric that the latest visit did not measure shows her last report, with its own source and time.
 - Metric cards: a thin line with the threshold value from THRESHOLD_RULE, only the latest point marked (red when above); one reading has no chart; fetal heart rate is placed in its reference range.
 - 21/12/2026 (D-148, proposed): the fetal heart rate, estimated weight and length of the baby form a "Baby's measurements" block above "My metrics", with the date of the visit or ultrasound report.
+
+### Home metric navigation update (21/12/2026, proposed for review)
+
+This supersedes the shared selector and Home tile destinations above (S-008, S-025, HLT FR-009). Each Home tile opens only that metric's history with date filters. The baby title opens the latest visit day directly, or the empty baby history without visits. Baby history shows visits newest first with their own measurements and links to the day. The mother title opens S-023 directly in mother-only mode, including after refresh. Baby includes visit-only fetal heart rate, estimated fetal weight (g) and fetal length (cm) by ultrasound report date from VISIT. Mother includes the remaining S-025 metrics. Each history selector stays within its group. Include the latest dated scan in the initial ultrasound range. No new stored fields or thresholds.

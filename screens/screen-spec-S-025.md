@@ -130,3 +130,7 @@ The empty / loading / error states use the shared components defined on the `00-
 ## UI review — 11/11/2026
 
 User requested fixing the dropdown arrow alignment. Metric and glucose-context selects use one explicit 16px chevron centered vertically, inset 10px from the right, with space reserved before it. Existing control height and filtering behavior unchanged. Implementation: `templates/history.html`, `static/tci.css`; no data or clinical-rule changes.
+
+### Home metric navigation update (21/12/2026, proposed for review)
+
+This supersedes the shared selector and Home tile destinations above (S-008, S-025, HLT FR-009). Each Home tile opens only that metric's history with date filters. The baby title opens the latest visit day directly, or the empty baby history without visits. Baby history shows visits newest first with their own measurements and links to the day. The mother title opens S-023 directly in mother-only mode, including after refresh. Baby includes visit-only fetal heart rate, estimated fetal weight (g) and fetal length (cm) by ultrasound report date from VISIT. Mother includes the remaining S-025 metrics. Each history selector stays within its group. Include the latest dated scan in the initial ultrasound range. No new stored fields or thresholds.

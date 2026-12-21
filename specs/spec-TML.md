@@ -433,3 +433,7 @@ sequenceDiagram
 - [x] Success criteria contain no technology words.
 - [x] Open questions are recorded in §10.
 - [x] The traceability table points to real rows/sheets/figures.
+
+### S-048 stage illustration proposal (21/12/2026)
+
+A tappable week selector without a dropdown icon and previous and next arrows retain the existing bounds and swipe. Weeks 4–40 show a decorative stage illustration. No personalised estimate, clinical assessment, measurement, or stored data. BR-003 continues to apply to all clinical values. D-02 remains pending.

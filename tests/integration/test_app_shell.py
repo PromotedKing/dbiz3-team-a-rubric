@@ -90,7 +90,7 @@ def test_word_alert_only_on_s028(client, db, user_id):
 
 def test_s023_and_s026_stay_reachable(client, db, user_id):
     lan = user_id("tci-000123")
-    assert f'href="/m/{lan}/health"' in client.get(f"/m/{lan}/home").text
+    assert f'href="/m/{lan}/health?mother_only=1"' in client.get(f"/m/{lan}/home").text
     my_reports = client.get(f"/m/{lan}/my-reports").text
     assert f'href="/m/{lan}/reports/{report_id(db, RPT002)}"' in my_reports
     assert vi("Handling progress") in client.get(f"/m/{lan}/reports/{report_id(db, RPT002)}").text

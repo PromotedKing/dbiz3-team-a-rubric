@@ -338,3 +338,7 @@ The "Metric history" screen uses the original DBIZ2 ID `S-025` "Health History" 
 - [x] Every screen this module touches (that has a mockup) is listed with an existing Screen Spec file (§7.1); S-025 (Health History, D-38) has a mockup and a screen spec.
 - [x] Success criteria contain no technology words.
 - [x] Open questions carry forward every `[NEEDS CLARIFICATION]` (D-16, statistics calculation).
+
+### Home metric navigation update (21/12/2026, proposed for review)
+
+This supersedes the shared selector and Home tile destinations above (S-008, S-025, HLT FR-009). Each Home tile opens only that metric's history with date filters. The baby title opens the latest visit day directly, or the empty baby history without visits. Baby history shows visits newest first with their own measurements and links to the day. The mother title opens S-023 directly in mother-only mode, including after refresh. Baby includes visit-only fetal heart rate, estimated fetal weight (g) and fetal length (cm) by ultrasound report date from VISIT. Mother includes the remaining S-025 metrics. Each history selector stays within its group. Include the latest dated scan in the initial ultrasound range. No new stored fields or thresholds.
