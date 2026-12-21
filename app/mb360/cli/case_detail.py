@@ -4,6 +4,7 @@ import sqlite3
 from ..bot.chat import danger_of
 from datetime import date
 
+from .. import moods
 from ..alr import thresholds
 from ..alr.reports import gestational_week
 from ..clock import now
@@ -66,7 +67,8 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
     other_cases = conn.execute(
         """SELECT case_id FROM CARE_CASE WHERE user_id = ? AND case_id != ? AND status != 'Resolved'
            ORDER BY created_at""", (uid, case_id)).fetchall()
-    return {"case": case, "mother": mother, "profile": profile, "clinical": clinical, "week": week, "flags": flags,
+    mood = moods.history(conn, uid, now().date())        # D-151 (proposed): her own mood tags of the last 14 days
+    return {"case": case, "mother": mother, "profile": profile, "clinical": clinical, "week": week, "flags": flags, "mood": mood,
             "report": report, "record": record, "symptoms": symptoms, "label": label, "transcript": transcript,
             "question_id": question_id, "danger": danger, "alarm": alarm, "severe": severe,
             "alarm_symptoms": bool(ALARM_SYMPTOMS.intersection(raw_symptoms)), "other_cases": [r["case_id"] for r in other_cases],

@@ -107,6 +107,14 @@
       {% endif %}
     {% endfor %}
   {% endif %}
+  {% if week_note %}
+    {#- FR-017 (D-152 proposed): one sourced entry for her gestational week, on tab entry only; no LLM, nothing from her record -#}
+    <div class="bot" data-week-note>
+      <p class="b">{{ _("This week · week {week}: {topic}", week=week, topic=week_note.topic) }}</p>
+      <p>{{ week_note.text }}</p>
+      <p class="t-cap" style="margin-top:4px" data-source>{{ _("Based on: {org} – {title}", org=week_note.source.org, title=week_note.source.title) }} <a class="lnk" href="{{ week_note.source.url }}" target="_blank" rel="noopener noreferrer">↗</a></p>
+    </div>
+  {% endif %}
   {% if check_in %}
     <div class="bot" data-check-in data-mother-id="{{ user.user_id }}" data-day="{{ today_iso }}">
       <p class="b" id="daily-question">{{ _(check_in_question) }}</p>

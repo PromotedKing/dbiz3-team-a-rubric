@@ -20,16 +20,20 @@ SUGGESTED = ("What can the chatbot do?",                                        
 LOG = logging.getLogger("mb360.bot")
 HOTLINE = chat.HOTLINE   # placeholder (BOT §10 Q8)
 NURSE_CHIP = "I want to talk to a nurse"     # D-117: a talk bubble's way to the nurse offer (a nurse request, D-93)
-def actions(user_id: str, text: str, kind: str, danger: bool, reason: str | None) -> list[tuple[str, str]]:
+def actions(user_id: str, text: str, kind: str, danger: bool, reason: str | None, mood: str | None = None) -> list[tuple[str, str]]:
     """FR-014 (D-116 proposed): next steps under a bubble — report a reading when the message names one (or a sign
     measured at home), book a check-up after a symptom or when the message speaks of a visit. Never under a danger
-    notice (the hotline and the nurse come first) nor under distress (the nurse listens first)."""
+    notice (the hotline and the nurse come first) nor under distress (the nurse listens first).
+    D-152 (proposed): after a talk too — a reading she names, and her diary after everyday life or a happy moment
+    (not after a low mood: the nurse chip comes first there)."""
     if danger or reason in ("distress", "low_mood") or kind not in ("handoff", "answer", "talk"):
         return []
     cues = (classify._lists().get("companion") or {}).get("actions", {})
     out = []
-    if kind in ("handoff", "answer") and classify.has_any(text, cues.get("report", [])):
+    if classify.has_any(text, cues.get("report", [])):
         out.append(("Report a reading", f"/m/{user_id}/report"))
+    if kind == "talk" and mood in ("life", "positive"):
+        out.append(("Write in my diary", f"/m/{user_id}/diary/new"))   # TML FR-009: her own words, mood and photos
     if kind == "handoff" or classify.has_any(text, cues.get("booking", [])):
         out.append(("Book a check-up", f"/m/{user_id}/appointments"))   # S-106 hands off to TCI booking (D-88)
     return out
@@ -76,7 +80,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 out.append({"kind": kind, "m": m, "q": last_q["row"] if last_q else None, "danger": last_q["danger"] if last_q else False,
                             "reason": parsed.get("reason"), "cluster": parsed.get("cluster"), "share": parsed.get("share"),
                             "mood": parsed.get("mood"),
-                            "actions": actions(user_id, last_q["row"]["text"], kind, last_q["danger"], parsed.get("reason")) if last_q else [],
+                            "actions": actions(user_id, last_q["row"]["text"], kind, last_q["danger"], parsed.get("reason"), parsed.get("mood")) if last_q else [],
                             # D-117 (BOT BR-007): a gentle word late at night, and after a long talk — never a reason to stay
                             "late": kind == "talk" and (hour >= late_from or hour < late_to),
                             "long": kind == "talk" and talks == companion.get("long_talk_turns", 6),
@@ -88,14 +92,15 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                                       if kind == "answer" and last_q and m["text"] != guard.FALLBACK_TEXT else None})
         return out
 
-    def page(request: Request, user, conversation_id: str | None, status: int = 200, error: str | None = None, text: str = "", *, check_in: bool = False):
+    def page(request: Request, user, conversation_id: str | None, status: int = 200, error: str | None = None, text: str = "", *,
+             check_in: bool = False, week_note: dict | None = None, week: int | None = None):
         found = bubbles(conversation_id, user["user_id"]) if conversation_id else []
         for i, b in enumerate(found):          # the late-night word only once, on the last talk bubble
             b["late"] = b.get("late") and not any(x["kind"] == "talk" for x in found[i + 1:])
         return TEMPLATES.TemplateResponse(request, "chat.html", {
             "user": user, "conversation_id": conversation_id, "bubbles": found,
             "suggested": SUGGESTED, "hotline": HOTLINE, "help_guide": chat.HELP_GUIDE, "error": error, "text": text,
-            "nurse_chip": NURSE_CHIP, "check_in": check_in,
+            "nurse_chip": NURSE_CHIP, "check_in": check_in, "week_note": week_note, "week": week,
             "check_in_question": chat.CHECK_IN_QUESTION, "check_in_choices": moods.CHOICES,
             "today_iso": clock.now().date().isoformat()}, status_code=status)
 
@@ -125,8 +130,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         """Offer the optional check-in only on tab entry, never in a conversation."""
         latest = conn.execute("""SELECT m.conversation_id FROM CHAT_MESSAGE m JOIN CONVERSATION c ON c.conversation_id = m.conversation_id
                                  WHERE c.user_id = ? ORDER BY m.sent_at DESC, m.rowid DESC LIMIT 1""", (user_id,)).fetchone()
+        week = chat._week(conn, user_id, clock.now())
         return page(request, mother(user_id), latest[0] if latest else None,
-                    check_in=chat.check_in_due(conn, user_id, clock.now()))
+                    check_in=chat.check_in_due(conn, user_id, clock.now()),
+                    week=week, week_note=knowledge.for_week(week))                  # FR-017 (D-152 proposed): on tab entry only
 
     @app.post("/m/{user_id}/chat", response_class=HTMLResponse)
     async def first_question(request: Request, user_id: str):

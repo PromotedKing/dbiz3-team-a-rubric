@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
-  <link rel="stylesheet" href="/static/staff.css?v=20261220i">
+  <link rel="stylesheet" href="/static/staff.css?v=20261221c">
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
   {% if me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign'] %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}

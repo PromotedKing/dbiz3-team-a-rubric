@@ -26,6 +26,8 @@ def check(answer: str, talk: bool = False) -> list[str]:
     k, text, reasons = _checks(), answer or "", []
     if talk and classify.has_any(text, k.get("talk_phrases", [])):
         reasons.append("companion")
+    if talk and classify.has_any(text, k.get("talk_illness", [])):          # D-152: BR-007, never names a mental illness
+        reasons.append("illness")
     if any(re.search(p, text, re.IGNORECASE) for p in k.get("dose_patterns", [])):
         reasons.append("dose")
     if classify.has_any(text, k.get("diagnosis_phrases", [])):

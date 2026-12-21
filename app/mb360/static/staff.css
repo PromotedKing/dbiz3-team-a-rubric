@@ -1167,3 +1167,20 @@ body.cases-page table.role-nurse tr[class] td:nth-child(5) { display: flex; flex
   body.staff .staff-nav a { padding-left: 1px; padding-right: 1px; }
 }
 .kcard .tag { white-space: normal; }
+
+/* D-151 (proposed): her own mood tags of the last 14 days on the case page — one square per day, oldest first */
+.case-mood .mood-days { list-style: none; display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; margin: 4px 0 6px; padding: 0; }
+.case-mood .mood-days li { height: 18px; border-radius: 4px; background: var(--color-bg); border: 1px dashed var(--color-border); }
+.case-mood .mood-days li.md-worried { background: #d9534f; border: 0; }
+.case-mood .mood-days li.md-tired { background: #e8a33d; border: 0; }
+.case-mood .mood-days li.md-nervous { background: #f2d06b; border: 0; }
+.case-mood .mood-days li.md-calm { background: #7fc6b8; border: 0; }
+.case-mood .mood-days li.md-happy { background: #4caf7d; border: 0; }
+.case-mood .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.case-mood .mood-key { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.case-mood .mood-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; background: currentColor; }
+.case-mood .mood-key .md-worried::before { background: #d9534f; }
+.case-mood .mood-key .md-tired::before { background: #e8a33d; }
+.case-mood .mood-key .md-nervous::before { background: #f2d06b; }
+.case-mood .mood-key .md-calm::before { background: #7fc6b8; }
+.case-mood .mood-key .md-happy::before { background: #4caf7d; }

@@ -20,3 +20,13 @@ def saved(conn, user_id, day):
         if mood:
             return mood
     return None
+
+
+LOW = "Worried"
+
+
+def history(conn, user_id, today, days=14):
+    """D-151 (proposed, BOT §10 Q21): the mood the mother chose on each of the last `days` days, oldest first —
+    on Home, in Diary or in the chatbot check-in (the same `saved` rule). Only the mood tag, never the diary text."""
+    out = [(today - timedelta(days=i), saved(conn, user_id, today - timedelta(days=i))) for i in range(days - 1, -1, -1)]
+    return {"days": out, "low": sum(1 for _, m in out if m == LOW), "chosen": sum(1 for _, m in out if m), "window": days}

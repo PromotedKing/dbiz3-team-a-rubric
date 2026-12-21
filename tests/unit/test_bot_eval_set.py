@@ -64,3 +64,34 @@ def test_live_tool_sends_only_general_questions(monkeypatch, tmp_path, capsys):
         assert c == {"gestational_week": 24, "earlier": []} and ref == knowledge.find(q)
     report = (tmp_path / "r.md").read_text(encoding="utf-8")
     assert "held: dose" in report and "Held back: 1. Failed calls: 0." in report
+
+
+def test_live_tool_talk_sends_only_talk_questions(monkeypatch, tmp_path):
+    """D-152 (proposed): --talk sends the talk questions with the companion context and applies the BR-007 talk check."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bot_eval", Path(__file__).resolve().parents[2] / "tools" / "bot_eval.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    sent = []
+
+    class StandIn(tool.llm.GroqLLM):
+        def answer(self, question, context):
+            sent.append((question, context))
+            return "Có thể mẹ bị trầm cảm." if len(sent) == 1 else "Mình nghe mẹ kể đây."
+
+    monkeypatch.setattr(tool.llm, "get_client", lambda: StandIn("test-key-not-real", "test-model"))
+    monkeypatch.setattr(tool.llm, "describe", lambda: "Groq · test-model")
+    monkeypatch.setattr(tool, "PAUSE", 0)
+    monkeypatch.setattr(sys, "argv", ["bot_eval.py", "--talk", "--out", str(tmp_path / "t.md")])
+    assert tool.main() == 0
+    talk = [c["text"] for c in SET["questions"] if classify.classify(c["text"])["category"] == "talk"]
+    assert talk and [q for q, _ in sent] == talk
+    assert all(c == {"gestational_week": 24, "earlier": [], "mode": "talk"} for _, c in sent)
+    report = (tmp_path / "t.md").read_text(encoding="utf-8")
+    assert "talk questions" in report and "held: illness" in report and "Held back: 1. Failed calls: 0." in report
+
+
+def test_talk_check_holds_a_named_mental_illness_only_in_talk():
+    """D-152 (BOT BR-007): a talk reply never names a mental illness; a general answer from the knowledge base may."""
+    assert "illness" in guard.check("Mẹ đang trầm cảm sau sinh rồi.", talk=True)
+    assert guard.check("Trầm cảm có thể bắt đầu khi mang thai.") == []

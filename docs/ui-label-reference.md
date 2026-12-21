@@ -1312,6 +1312,13 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Visit results, mother and baby apart (proposed D-146) | Your measurements | Chỉ số của mẹ |
 | Visit results, mother and baby apart (proposed D-146) | {delta} g since {date} | {delta} g so với phiếu ngày {date} |
 | Visit results, mother and baby apart (proposed D-146) | See the baby's measurements and the ultrasound image | Xem chỉ số của con và ảnh siêu âm |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | This week · week {week}: {topic} | Tuần này · tuần {week}: {topic} |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Write in my diary | Ghi nhật ký |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Her mood, last {n} days | Tâm trạng của mẹ {n} ngày qua |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | {low} of {n} days Worried · {chosen} days chosen | {low}/{n} ngày Lo lắng · {chosen} ngày có chọn |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | not chosen | chưa chọn |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | She has not chosen a mood in these days. | Mẹ chưa chọn tâm trạng ngày nào trong khoảng này. |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result. | Mẹ tự chọn ở Trang chủ, trong nhật ký hoặc trong chatbot. Đây không phải kết quả sàng lọc. |
 
 ## Proposed S-106 labels
 

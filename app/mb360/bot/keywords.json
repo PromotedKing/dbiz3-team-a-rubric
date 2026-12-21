@@ -112,6 +112,8 @@
     "avoid_words": [
       "tránh", "hạn chế", "không nên", "kiêng", "không ăn", "không uống", "không dùng", "không được", "hỏi bác sĩ", "hỏi ý kiến bác sĩ", "avoid", "limit", "do not", "don't", "should not", "shouldn't", "ask your doctor", "ask the doctor"
     ],
+    "talk_illness_note": "D-152 (proposed, BOT BR-007): a talk reply never names a mental illness; the general answer of the knowledge base may (mental-health entry). Pending SME (§10 Q20).",
+    "talk_illness": ["trầm cảm", "rối loạn lo âu", "rối loạn tâm thần", "bệnh tâm thần", "tâm thần phân liệt", "lưỡng cực", "depression", "depressed", "anxiety disorder", "bipolar", "psychosis"],
     "talk_phrases": [
       "anh yêu em", "em yêu anh", "mình yêu mẹ", "yêu mẹ lắm", "người yêu", "đừng đi", "ở lại với mình", "đừng bỏ mình", "i love you", "be my", "don't leave", "stay with me"
     ]
