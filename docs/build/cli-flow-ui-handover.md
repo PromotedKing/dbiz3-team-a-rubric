@@ -215,13 +215,13 @@ Nguồn là tài liệu công khai (blog nhà cung cấp, hướng dẫn sử d�
 
 ### Nhận xét giao diện hiện tại (xem trên máy local, 19/12/2026)
 
-1. **"Giao ca" dễ hiểu nhầm**: trong bệnh viện "giao ca" thường là bàn giao ca trực. Trang này là phân ca bệnh cho y tá → đề xuất "Phân công ca" / nút "Giao cho y tá".
+1. **"Giao ca" dễ hiểu nhầm**: trong bệnh viện "giao ca" thường là bàn giao ca trực. Trang này là phân ca bệnh cho y tá. *Đã sửa (D-141): "Phân công ca" / nút "Phân công".*
 2. **"Y tá" và "Điều dưỡng" lẫn nhau**: nhân viên là "Y tá", trưởng là "Điều dưỡng trưởng". Bệnh viện Việt Nam thường dùng "Điều dưỡng" → cần một từ thống nhất (hỏi Thu Cúc).
-3. **Bảng danh sách ca phải cuộn ngang** ở bề rộng ~1200 px; cột "Chờ bao lâu" và nút nằm ngoài màn.
-4. **Pill cạnh tranh nhau**: mức (Khẩn), trạng thái (Chưa xem), hạn ("chưa xử lý đúng hạn"), nguồn ("Có triệu chứng báo động") cùng tông đỏ / cam (xem R5).
-5. **Ca được giao nhưng chưa nhận** hiện chip "Ca của bạn" đồng thời nút "Nhận ca" và trạng thái "Chưa xem", trong khi "Diễn biến ca" đã ghi "Y tá đã nhận": nên có trạng thái hiển thị riêng "Được giao cho bạn · chờ nhận" và diễn biến ghi "Được giao".
-6. **Trang ca rất dài** (phản hồi, form hướng dẫn, diễn biến, lần khám, chỉ dẫn, tiền sử, lịch sử chỉ số, lịch sử khám): nút chính cuộn mất (xem R6).
-7. **Header chật**: "Đang trực đến 19:00 · đổi" xuống dòng, chữ "đổi" rơi một mình.
+3. **Bảng danh sách ca phải cuộn ngang** ở bề rộng ~1200 px; cột "Chờ bao lâu" và nút nằm ngoài màn. *Đã sửa (D-141): 8 cột (bác sĩ 7), điện thoại xem dạng thẻ.*
+4. **Pill cạnh tranh nhau**: mức (Khẩn), trạng thái (Chưa xem), hạn ("chưa xử lý đúng hạn"), nguồn ("Có triệu chứng báo động") cùng tông đỏ / cam (xem R5). *Đã sửa (D-141): 4 họ tag khác hình.*
+5. **Ca y tá đang giữ mà vẫn "Chưa xem"** hiện chip "Ca của bạn" cùng nút "Nhận ca" và "Diễn biến ca" ghi "Y tá đã nhận". Có hai trường hợp: điều dưỡng trưởng giao mà y tá chưa nhận, hoặc y tá gửi hướng dẫn trước khi bấm nhận (gửi hướng dẫn không đổi trạng thái, BR-008). *Đã sửa phần hiển thị (D-141): "Được giao cho bạn · chưa nhận" + diễn biến "Đã giao cho y tá"; ca đã phản hồi thì nút là "Đánh dấu Đã xem".* Còn mở cho spec-CLI (Trung): gửi hướng dẫn trên ca "Chưa xem" có nên tự ghi "Đã xem" như khi chuyển hoặc đóng (D-43) không.
+6. **Trang ca rất dài** (phản hồi, form hướng dẫn, diễn biến, lần khám, chỉ dẫn, tiền sử, lịch sử chỉ số, lịch sử khám): nút chính cuộn mất (xem R6). *Đã sửa một phần (D-141): thanh đầu dính (tên, mức, trạng thái, người giữ, "Đến phần xử lý").*
+7. **Header chật**: "Đang trực đến 19:00 · đổi" xuống dòng, chữ "đổi" rơi một mình. *Đã sửa trên máy tính (D-141); trên điện thoại header vẫn tràn ngang.*
 8. **Thanh điều hướng khác nhau theo vai trò** (4–5 mục) mà không có dấu vai trò rõ ngoài dòng nhỏ ở header.
 9. Mẫu hướng dẫn trong dữ liệu mẫu lẫn tiếng Anh / tiếng Việt (nội dung, không phải lỗi UI: chờ bản mẫu của bệnh viện).
 

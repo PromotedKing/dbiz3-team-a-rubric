@@ -28,7 +28,7 @@ def test_case_page_hides_the_boundary_template_on_the_demo_build(client, monkeyp
     monkeypatch.setattr(ui, "SHOWCASE", True)
     demo = client.get(url).text
     assert "sample text" not in demo
-    assert "Follow-up visit" in demo                                      # the ordinary templates stay
+    assert vi("Follow-up visit") in demo                                  # the ordinary templates stay (their names in Vietnamese)
 
 
 def test_nurse_queue_header_and_default_filter(client, db, staff_id):

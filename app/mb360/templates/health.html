@@ -20,9 +20,9 @@
   <div class="card watched{% if bad %} watched-al{% elif newest and newest.label == 'Normal' %} watched-ok{% endif %}" data-watched-metric="{{ metric }}">
     <div class="sec"><p class="t-body b">{{ metric | t }}</p>{% if newest and newest.label %}{{ bits.label_tag(newest.label) }}{% endif %}</div>
     {% if newest %}
-    {% include "_trend.html" %}
     <p class="val">{{ newest.value | t_known }}</p>
     <p class="t-cap">{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>
+    {% include "_trend.html" %}
     {% else %}<p class="t-cap">{{ _("Not sent yet") }}</p>{% endif %}
     {% if bad %}<p class="t-body" data-bad-note>{{ _("Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to.") }}</p>{% endif %}
     <a class="btn {{ '' if bad or not newest else 'o ' }}full" href="/m/{{ user.user_id }}/report?metric={{ metric | urlencode }}">{{ _("Send a new value") }}</a>

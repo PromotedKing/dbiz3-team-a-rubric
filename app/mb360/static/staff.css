@@ -720,3 +720,450 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 .case-timeline li.ev-escalated-to-doctor::before { border-color: #3B7DD8; }
 .case-timeline li.ev-case-closed::before { background: var(--color-primary); }
 .case-timeline .what { font-weight: 700; }
+
+/* ---------- D-141 (proposed, 19/12/2026 UI): after the reference review (docs/build/cli-flow-ui-handover.md §3) ----------
+   Three tag families that no longer look alike (NHS tag guidance, R5): the LEVEL is the only solid fill and says its
+   name, the STATUS is an outline with a coloured dot, a FINDING (threshold label, alarm, danger, severe) is a square
+   tint, a DEADLINE is red text with a clock, never a pill. The list fits without scrolling sideways (R1); rows are
+   tinted by level (R9); the case head stays on top while the page scrolls (R6). Look only: no rule or data changes. */
+.staff .tag { height: auto; min-height: 22px; line-height: 16px; padding: 3px 10px; white-space: nowrap; }
+.staff .tag.level { border-radius: 6px; font-weight: 700; letter-spacing: .01em; }
+.staff .tag.level-urgent { background: #B3261E; color: #fff; }
+.staff .tag.level-high { background: #F4A23A; color: #2E1A00; }
+.staff .tag.level-routine { background: #E3E7EB; color: #2F3B45; }
+.staff .tag.status, .cases-page td .tag.status { background: #fff; color: var(--color-text-primary); border: 1px solid var(--color-border); border-radius: 999px; font-weight: 600; gap: 6px; }
+.staff .tag.status.s-new, .staff .tag.status.s-seen, .staff .tag.status.s-esc, .staff .tag.status.s-done, .staff .tag.status.done { background: #fff; color: var(--color-text-primary); }
+.staff .tag.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9AA5B1; flex: none; }
+.staff .tag.status.s-new::before { background: #C4520A; }
+.staff .tag.status.s-seen::before { background: #3B7DD8; }
+.staff .tag.status.s-esc::before { background: #7B3FBF; }
+.staff .tag.status.s-done::before { background: #00873F; }
+.staff .tag.above, .cases-page td.source-cell .tag.flag { border-radius: 4px; background: #FDECEA; color: #8E1C14; border: 0; font-weight: 600; white-space: normal; }
+.staff .tag.normal { border-radius: 4px; }
+.staff .due, .staff [data-overdue] { display: block; margin: 4px 0 0; padding: 0; background: none; color: #B3261E; font-size: 13px; font-weight: 700; }
+.staff .due::before, .staff [data-overdue]::before { content: "◷ "; }
+.urgent-banner .due, .assign-who .due { display: inline; margin-left: 6px; background: none; color: inherit; }
+.urgent-banner .due.late, .assign-who .due.late { background: none; color: #B3261E; }
+
+/* the list: 7 – 8 columns, no sideways scroll on a desktop, one card per case on a phone */
+.cases-page .table-wrap { overflow-x: visible; }
+.cases-page table, .cases-page table.role-nurse, .cases-page table.role-doctor { width: 100%; min-width: 0; table-layout: fixed; }
+.cases-page table.role-nurse th:nth-child(1) { width: 14%; } .cases-page table.role-nurse th:nth-child(2) { width: 11%; }
+.cases-page table.role-nurse th:nth-child(3) { width: 21%; } .cases-page table.role-nurse th:nth-child(4) { width: 12%; }
+.cases-page table.role-nurse th:nth-child(5) { width: 12%; } .cases-page table.role-nurse th:nth-child(6) { width: 10%; }
+.cases-page table.role-nurse th:nth-child(7) { width: 12%; } .cases-page table.role-nurse th:nth-child(8) { width: 8%; }
+.cases-page table.role-doctor th:nth-child(1) { width: 16%; } .cases-page table.role-doctor th:nth-child(2) { width: 12%; }
+.cases-page table.role-doctor th:nth-child(3) { width: 24%; } .cases-page table.role-doctor th:nth-child(4) { width: 13%; }
+.cases-page table.role-doctor th:nth-child(5) { width: 15%; } .cases-page table.role-doctor th:nth-child(6) { width: 12%; }
+.cases-page table.role-doctor th:nth-child(7) { width: 8%; }
+.cases-page td:nth-child(2) { white-space: normal; }
+.cases-page td .tag { overflow-wrap: normal; word-break: normal; border-radius: 4px; }
+.cases-page td .tag.status, .cases-page td .tag.status.s-new, .cases-page td .tag.status.s-seen, .cases-page td .tag.status.s-esc, .cases-page td .tag.status.s-done, .cases-page td .tag.status.done { white-space: normal; background: #fff; color: var(--color-text-primary); border: 1px solid var(--color-border); border-radius: 8px; text-align: left; }
+.cases-page td .tag.level { margin-top: 0; }
+.cases-page tr.s-done, .cases-page tr.s-done.lv-urgent, .cases-page tr.s-done.lv-high { background: #fff; }
+.cases-page tr.s-done[class] td:first-child { box-shadow: inset 5px 0 0 #CFD6DD; }
+.cases-page td:last-child .link { white-space: normal; }
+.cases-page th, .cases-page td { padding: 10px 10px; vertical-align: top; }
+.cases-page td .sub { display: block; margin-top: 4px; }
+.cases-page td.mother-cell .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 13px; }
+.cases-page tr.lv-urgent { background: #FFF6F5; }
+.cases-page tr.lv-high { background: #FFFBF3; }
+.cases-page tr.lv-routine { background: #fff; }
+.cases-page tr.lv-urgent td:first-child { box-shadow: inset 5px 0 0 #B3261E; }
+.cases-page tr.lv-high td:first-child { box-shadow: inset 5px 0 0 #F4A23A; }
+.cases-page tr.lv-routine td:first-child { box-shadow: inset 5px 0 0 #CFD6DD; }
+.cases-page tr.s-done td { color: var(--color-text-secondary); }
+@media (max-width: 760px) {
+  .cases-page table, .cases-page tbody, .cases-page tr, .cases-page td { display: block; }
+  .cases-page tr:first-child:not([class]) { display: none; }
+  .cases-page tr[class] { margin: 0 0 10px; padding: 8px 6px 8px 12px; border: 1px solid var(--color-border); border-radius: 12px; }
+  .cases-page tr[class] td { border: 0; padding: 3px 0; }
+  .cases-page tr[class] td:first-child { box-shadow: none; }
+  .cases-page tr.lv-urgent { border-left: 5px solid #B3261E; }
+  .cases-page tr.lv-high { border-left: 5px solid #F4A23A; }
+  .cases-page td:empty { display: none; }
+  .cases-page td.content-cell { max-width: none; }
+}
+
+/* the case head stays on top while the page scrolls */
+.case-head { position: sticky; top: 0; z-index: 15; margin: 0 -24px 16px; padding: 10px 24px; background: rgba(245,245,245,.96); border-bottom: 1px solid var(--color-border); backdrop-filter: blur(4px); }
+.case-head .case-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.case-head h1 { margin: 0 4px 0 0; }
+.case-head .jump { margin-left: auto; font-size: 14px; }
+.owner-chip.assigned { background: #FFF8E1; color: #6B4E00; border-color: #F0D58A; }
+#case-actions { scroll-margin-top: 120px; }
+@media (max-width: 600px) { .case-head { margin: 0 -16px 12px; padding: 8px 16px; } .case-head .jump { margin-left: 0; } }
+
+/* the header: who on the first line, shift and "change" on the second */
+.staff-top .who > span:last-child { line-height: 18px; }
+.staff-top .who .shift { white-space: nowrap; }
+
+/* D-142 (proposed): pages change without a blank flash. The header and the menu stay where they are, the content
+   fades across in a sixth of a second; the next page is fetched while the pointer rests on its link (_speculation.html). */
+@view-transition { navigation: auto; }
+.staff-top { view-transition-name: staff-top; }
+.staff-nav { view-transition-name: staff-nav; }
+@keyframes staff-vt-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes staff-vt-out { to { opacity: 0; } }
+::view-transition-old(root) { animation: staff-vt-out .1s ease-out both; }
+::view-transition-new(root) { animation: staff-vt-in .18s ease-out both; }
+::view-transition-group(staff-top), ::view-transition-group(staff-nav),
+::view-transition-old(staff-top), ::view-transition-old(staff-nav),
+::view-transition-new(staff-top), ::view-transition-new(staff-nav) { animation: none; }
+::view-transition-old(staff-top), ::view-transition-old(staff-nav) { display: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ---------- D-144 (proposed, 19/12/2026): UI/UX redesign — docs/build/ux-redesign-proposal.md ---------- */
+/* Who is signed in, as a role chip (the role marker was an open observation in cli-flow-ui-handover.md §3) */
+.staff-top .role-name { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #E9F7EF; color: #06402A; font-weight: 700; }
+/* One queue, two views */
+.queue-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.queue-head h1 { margin-right: auto; }
+.dash-head .view-toggle { margin-left: auto; align-self: center; }
+.view-toggle { display: inline-flex; background: #E8ECEA; border-radius: 10px; padding: 3px; }
+.view-toggle a { min-width: 92px; height: 32px; padding: 0 14px; display: inline-grid; place-items: center; border-radius: 8px; font-size: 13px; font-weight: 600; color: #55625B; }
+.view-toggle a.on { background: #fff; color: #17201B; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.queue-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; max-width: 640px; }
+.queue-summary > div { background: #fff; border: 1px solid #E2E7E4; border-radius: 10px; padding: 8px 12px; }
+.queue-summary b { display: block; font-size: 22px; line-height: 28px; }
+.queue-summary .qs-u b, .queue-summary .qs-late b { color: #B3261E; }
+.queue-summary .qs-h b { color: #B45F06; }
+/* The queue beside the open case (R2): wide screens only */
+.side-queue { display: none; }
+@media (min-width: 1280px) {
+  .case-split.has-side { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .case-split.has-side .side-queue { display: block; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto;
+    background: #fff; border: 1px solid #E2E7E4; border-radius: 12px; }
+  .side-queue h2 { font-size: 15px; padding: 12px 14px; border-bottom: 1px solid #E2E7E4; position: sticky; top: 0; background: #fff; z-index: 1; }
+  .sq-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px 10px 16px; border-bottom: 1px solid #EEF1EF; color: inherit; position: relative; }
+  .sq-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #DDE3E0; }
+  .sq-row.lv-urgent::before { background: #B3261E; } .sq-row.lv-high::before { background: #E8891C; }
+  .sq-row:hover { background: #F6F8F7; }
+  .sq-row.on { background: #F1F8F4; box-shadow: inset 0 0 0 2px #2FB36B; }
+  .sq-top, .sq-bot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sq-top strong { font-size: 14px; }
+  .sq-wait { margin-left: auto; }
+}
+/* Assign: the suggested nurse in one tap (BR-022, FR-036); the list stays for another choice (BR-015) */
+.assign-suggest { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 6px; padding: 8px 10px; border-radius: 10px; background: #E9F7EF; }
+.assign-suggest .caption { color: #06402A; font-weight: 600; }
+
+/* ---------- D-144 (proposed): the look of the Figma file, frames W1 – W3 ---------- */
+:root { --color-primary: #00803F; --color-primary-pressed: #006B34; --color-primary-soft: #E9F7EF; --color-bg: #F3F5F4;
+  --color-text-primary: #17201B; --color-text-secondary: #55625B; --color-border: #E2E7E4; }
+body.staff { background: #F3F5F4; color: #17201B; }
+body.staff .card { border-color: #E2E7E4; border-radius: 12px; box-shadow: none; }
+body.staff .btn, body.staff button.btn { border-radius: 10px; }
+body.staff .btn.sm { height: 36px; border-radius: 8px; font-weight: 600; }
+/* header: one height on every page */
+body.staff .staff-top { height: 60px; }
+body.staff .staff-top .tci-name { font-weight: 700; color: #006B34; }
+body.staff .staff-top .avatar { background: #00803F; }
+/* menu: a rail on the left from 1100 px (W1), tabs on top below that */
+.staff-nav .ni { display: none; }
+@media (min-width: 1100px) {
+  body.staff { padding-left: 88px; }
+  body.staff .staff-top { margin-left: -88px; }
+  body.staff .staff-nav { position: fixed; left: 0; top: 60px; bottom: 0; width: 88px; z-index: 9; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; padding: 12px 0 !important; overflow-y: auto; border-bottom: 0; border-right: 1px solid #E2E7E4; background: #fff; }
+  body.staff .staff-nav a { width: 76px; padding: 10px 4px !important; border: 0; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; font-size: 13px !important; line-height: 16px; font-weight: 600; white-space: normal; text-align: center; color: #55625B; }
+  body.staff .staff-nav a:hover { background: #F3F5F4; }
+  body.staff .staff-nav a.on { background: #E9F7EF; color: #006B34; border: 0; }
+  body.staff .staff-nav .ni { display: block; line-height: 0; }
+  body.staff main { padding-top: 24px; }
+}
+body.staff:not(.overview-page) main { max-width: 1360px; }
+/* banner for urgent cases nobody took (W1): a red bar, one pill per mother, a white button */
+body.staff .urgent-banner.level-urgent { background: #B3261E; border-color: #B3261E; color: #fff; border-radius: 12px; }
+body.staff .urgent-banner.level-urgent .ub-text, body.staff .urgent-banner.level-urgent .ub-text * { color: #fff; }
+body.staff .urgent-banner.level-urgent ul { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+body.staff .urgent-banner.level-urgent li { background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 12px; }
+body.staff .urgent-banner.level-urgent .link { color: #fff; text-decoration: none; font-weight: 600; }
+body.staff .urgent-banner.level-urgent .due, body.staff .urgent-banner.level-urgent .due.late { color: #FFE1DD; background: none; }
+body.staff .urgent-banner.level-urgent .btn { background: #fff; color: #B3261E; border-color: #fff; }
+body.staff .urgent-banner.level-high { border-width: 1px; border-radius: 12px; }
+
+/* the queue (W1): each case is a card — who and how urgent, what she sent, where it stands; waiting time and the
+   next step on the right; a strip by level. The table stays underneath for screen readers and the tests. */
+body.cases-page .table-wrap { background: none; border: 0; box-shadow: none; padding: 0 !important; }
+body.cases-page .table-wrap table, body.cases-page .table-wrap tbody { display: block; }
+body.cases-page .table-wrap tr:first-child:not([class]) { display: none; }
+body.cases-page .table-wrap tr[class] { display: grid; position: relative; margin: 0 0 10px; padding: 12px 16px 12px 20px; gap: 6px 16px;
+  background: #fff; border: 1px solid #E2E7E4; border-radius: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) 150px; }
+body.cases-page .table-wrap tr[class]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 12px 0 0 12px; background: #DDE3E0; }
+body.cases-page .table-wrap tr.lv-urgent { background: #FFFAF9; }
+body.cases-page .table-wrap tr.lv-urgent::before { background: #B3261E; }
+body.cases-page .table-wrap tr.lv-high::before { background: #E8891C; }
+body.cases-page .table-wrap tr.s-done { background: #fff; opacity: .8; }
+body.cases-page .table-wrap tr.s-done::before { background: #CFD6DD; }
+body.cases-page .table-wrap tr[class] td { display: block; padding: 0; border: 0; box-shadow: none !important; min-width: 0; }
+body.cases-page .table-wrap tr[class] td .tag { margin-top: 0; }
+body.cases-page table.role-nurse tr[class] { grid-template-areas: "mother mother mother wait" "source content content wait" "value status owner link"; }
+body.cases-page table.role-doctor tr[class] { grid-template-areas: "mother mother mother resp" "source content content resp" "value status . link"; }
+body.cases-page tr[class] td:nth-child(1) { grid-area: mother; }
+body.cases-page tr[class] td:nth-child(2) { grid-area: source; color: #55625B; }
+body.cases-page tr[class] td:nth-child(3) { grid-area: content; }
+body.cases-page tr[class] td:nth-child(4) { grid-area: value; }
+body.cases-page table.role-nurse tr[class] td:nth-child(5) { grid-area: wait; text-align: right; font-weight: 700; font-size: 14px; }
+body.cases-page table.role-nurse tr[class] td:nth-child(6) { grid-area: owner; }
+body.cases-page table.role-nurse tr[class] td:nth-child(7) { grid-area: status; }
+body.cases-page table.role-nurse tr[class] td:nth-child(8) { grid-area: link; text-align: right; }
+body.cases-page table.role-doctor tr[class] td:nth-child(5) { grid-area: resp; text-align: right; font-size: 13px; }
+body.cases-page table.role-doctor tr[class] td:nth-child(6) { grid-area: status; }
+body.cases-page table.role-doctor tr[class] td:nth-child(7) { grid-area: link; text-align: right; }
+body.cases-page tr[class] td.mother-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+body.cases-page tr[class] td.mother-cell strong { font-size: 15px; }
+body.cases-page tr[class] td.mother-cell .sub { display: inline-flex; margin: 0; }
+body.cases-page tr[class] td.mother-cell form { position: absolute; right: 16px; top: 52px; }
+body.cases-page tr[class] td.content-cell .sub { display: inline; margin-left: 8px; }
+body.cases-page tr[class] td [data-overdue], body.cases-page tr[class] td .due { font-size: 13px; }
+body.cases-page tr[class] td:last-child .link { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid #CFD7D2;
+  border-radius: 8px; background: #fff; color: #17201B; font-weight: 600; text-decoration: none; }
+body.cases-page tr[class]:hover { border-color: #A9D3B9; }
+@media (max-width: 760px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mother wait" "source source" "content content" "value value" "status owner" "link link"; }
+  body.cases-page table.role-doctor tr[class] { grid-template-areas: "mother mother" "source source" "content content" "value value" "resp resp" "status link"; }
+  body.cases-page tr[class] td.mother-cell form { position: static; }
+  body.cases-page table.role-doctor tr[class] td:nth-child(5) { text-align: left; }
+}
+
+/* the case page (W1, W2): avatar and head, the actions right under it, the value large against its threshold */
+.case-head .case-av { width: 44px; height: 44px; font-size: 15px; background: #E3EEE8; color: #006B34; flex: none; }
+.case-head { background: rgba(255,255,255,.97); border-radius: 0 0 12px 12px; }
+.case-actbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; margin: 0 0 16px !important; }
+.case-actbar #case-actions { order: -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin: 0; }
+.case-actbar #case-actions .btn.sm { height: 40px; padding: 0 16px; font-size: 14px; }
+.case-actbar .caption { margin: 0; }
+.case-actbar form.assign { order: 0; }
+.case-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 4px; }
+.case-value .big { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -.02em; }
+.case-value.out .big { color: #B3261E; }
+.case-value .unit { font-size: 14px; color: #55625B; font-weight: 600; }
+.case-value .thr { flex-basis: 100%; }
+.spark { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin: 10px 0 4px; }
+.spark i { flex: 1; min-height: 4px; background: #D7E4DC; border-radius: 4px 4px 0 0; }
+.spark i.now { background: #00803F; }
+.case-value.out ~ .spark i.now { background: #B3261E; }
+.tpl-chips { border: 0; padding: 0; margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tpl-chips legend { padding: 0; margin-bottom: 6px; }
+.tpl-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border: 1px solid #CFD7D2; border-radius: 999px;
+  background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tpl-chip input { margin: 0; accent-color: #00803F; }
+.tpl-chip:has(input:checked) { background: #E9F7EF; border-color: #A9D3B9; color: #006B34; }
+.tpl-chip:focus-within { outline: 2px solid #2FB36B; outline-offset: 2px; }
+
+/* assign (W3): each case a card, the suggestion first, the nurses on shift with their load */
+.assign-page .assign-row { padding: 14px 16px; margin: 0 0 10px; border: 1px solid #E2E7E4; border-radius: 12px; background: #fff; }
+.assign-page .assign-row form.assign { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.assign-page .load-bar { height: 8px; border-radius: 999px; overflow: hidden; background: #EEF1EF; display: flex; }
+body.cases-page table.role-nurse tr[class] td:nth-child(6):not(:empty) { justify-self: start; align-self: center; padding: 3px 10px; border-radius: 999px;
+  background: #E9F7EF; color: #006B34; font-size: 13px; font-weight: 600; }
+body.cases-page table.role-nurse tr[class] td:nth-child(6):has(.caption) { background: #F1F2F2; }
+/* phone: the header wraps onto two lines instead of cutting off the sound and language buttons */
+@media (max-width: 760px) {
+  body.staff .staff-top { height: auto; min-height: 56px; flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
+  body.staff .staff-top .who { flex: 1 1 auto; min-width: 0; }
+  body.staff .staff-top .sound-toggle { order: 5; flex: 1 1 auto; }
+  body.staff .staff-top .language-switch { order: 6; }
+}
+
+/* 19/12/2026 refinements (UI only): easier to read at a glance ------------------------------------------------- */
+/* the count on "Case list" is a badge, so the rail label does not wrap onto three lines; zero is not shown on the rail */
+.staff-nav .nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
+  margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #C62828; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; }
+.staff-nav .nav-count.zero { background: #E2E7E4; color: #55625B; }
+@media (min-width: 1100px) {
+  body.staff .staff-nav a { position: relative; }
+  body.staff .staff-nav .nav-count { position: absolute; top: 4px; right: 10px; margin: 0; }
+  body.staff .staff-nav .nav-count.zero { display: none; }
+}
+/* the banner sits inside the page with the content, its button beside the lines, not alone on a row */
+body.staff .urgent-banner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 20px;
+  margin: 16px 24px 0; padding: 14px 18px; border-radius: 14px; }
+body.staff .urgent-banner .ub-text, body.staff .urgent-banner ul { grid-column: 1; }
+body.staff .urgent-banner > .btn { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; }
+@media (min-width: 1100px) { body.staff:not(.overview-page) .urgent-banner { max-width: 1312px; margin-left: auto; margin-right: auto; } }
+@media (max-width: 760px) {
+  body.staff .urgent-banner { grid-template-columns: minmax(0, 1fr); margin: 8px 12px 0; padding: 12px 14px; }
+  body.staff .urgent-banner > .btn { grid-column: 1; grid-row: auto; justify-self: start; }
+  /* one row of mothers that scrolls sideways, so the banner does not fill half the phone */
+  body.staff .urgent-banner ul { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  body.staff .urgent-banner ul::-webkit-scrollbar { display: none; }
+  body.staff .urgent-banner li { flex: none; white-space: nowrap; }
+}
+/* the head of a case sticks under the app header instead of covering it; on a phone it scrolls away */
+body.staff .case-head { top: 60px; z-index: 9; }
+@media (max-width: 760px) { body.staff .case-head { position: static; } }
+/* red is kept for what is urgent: a card says its level with its strip and tag, the name stays in ink */
+.kcard.urgent { background: #fff; }
+.kcard.urgent .kname { color: var(--color-text-primary); }
+/* what the case page tells her (off shift, only a doctor may close, who it goes to) reads as notes, not fine print */
+.case-actbar > .caption { margin: 0 0 8px; padding: 9px 12px; border-radius: 10px; background: #F3F5F4; color: #17201B; font-size: 14px; line-height: 20px; }
+.case-actbar > .caption:last-child { margin-bottom: 0; }
+.case-actbar > .caption.warn { background: #FFF4E5; color: #7A3E00; }
+.case-actbar > [data-must-escalate] { background: #FDECEA; color: #8E1B12; }
+.case-actbar > .case-actions + .caption, .case-actbar > .case-actions { margin-bottom: 10px; }
+/* the doctor's instruction form folds away until it is needed */
+.instr-details > summary { cursor: pointer; padding: 10px 12px; border: 1px dashed #C9D3CD; border-radius: 10px; font-weight: 700; color: #006B34; list-style: none; }
+.instr-details > summary::-webkit-details-marker { display: none; }
+.instr-details > summary::before { content: "+ "; }
+.instr-details[open] > summary { border-style: solid; margin-bottom: 12px; }
+.instr-details[open] > summary::before { content: "− "; }
+/* an empty list says where the open cases are */
+.empty [data-other-status] { margin-top: 6px; }
+@media (max-width: 760px) {
+  body.staff .urgent-banner.level-urgent ul, body.staff .urgent-banner.level-high ul { flex-wrap: nowrap; }
+}
+/* a phone keeps the logo and drops the app name, so the signed-in person and her role are not squeezed */
+@media (max-width: 480px) { body.staff .staff-top .tci-name { display: none; } }
+
+/* 19/12/2026: the urgent banner reads at a glance — a light card with a coloured edge, a title line, and one small card
+   per mother (name, level tag, wait, limit); the solid red block with white-on-red pills was hard to read */
+body.staff .urgent-banner, body.staff .urgent-banner.level-urgent, body.staff .urgent-banner.level-high {
+  background: #fff; color: #17201B; border: 1px solid #F1C7C2; border-left: 6px solid #C62828; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(179, 38, 30, .08); gap: 12px 20px; }
+body.staff .urgent-banner.level-high { border-color: #F5D3A8; border-left-color: #E07A00; box-shadow: 0 2px 10px rgba(224, 122, 0, .08); }
+body.staff .urgent-banner .ub-text, body.staff .urgent-banner.level-urgent .ub-text, body.staff .urgent-banner.level-urgent .ub-text * { color: #4A5650; }
+body.staff .urgent-banner .ub-text { align-items: center; gap: 4px 0; font-size: 15px; }
+body.staff .urgent-banner .ub-text > * + *::before { content: "·"; margin: 0 10px; color: #A3ADA8; }
+body.staff .urgent-banner .ub-text strong, body.staff .urgent-banner.level-urgent .ub-text strong { color: #A11D14; font-size: 17px; }
+body.staff .urgent-banner.level-high .ub-text strong { color: #8A4500; }
+body.staff .urgent-banner .ub-text strong:first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 10px 1px 0;
+  border-radius: 50%; background: #C62828; box-shadow: 0 0 0 4px rgba(198, 40, 40, .15); vertical-align: middle; }
+body.staff .urgent-banner.level-high .ub-text > :first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 10px 1px 0;
+  border-radius: 50%; background: #E07A00; box-shadow: 0 0 0 4px rgba(224, 122, 0, .15); vertical-align: middle; }
+body.staff .urgent-banner ul, body.staff .urgent-banner.level-urgent ul { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+body.staff .urgent-banner li.ub-case, body.staff .urgent-banner.level-urgent li.ub-case {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; background: #FFF6F5;
+  border: 1px solid #F6D5D1; }
+body.staff .urgent-banner li.ub-case.lv-high { background: #FFF8EE; border-color: #F7DDB8; }
+body.staff .urgent-banner li.ub-case > .link, body.staff .urgent-banner.level-urgent li.ub-case > .link {
+  display: inline-flex; align-items: center; gap: 8px; color: #17201B; text-decoration: none; font-weight: 400; }
+body.staff .urgent-banner li.ub-case > .link:hover .ub-name { text-decoration: underline; }
+body.staff .urgent-banner .ub-name { font-weight: 700; font-size: 15px; }
+body.staff .urgent-banner .ub-level { padding: 1px 8px; border-radius: 6px; font-size: 13px; font-weight: 700; background: #C62828; color: #fff; }
+body.staff .urgent-banner .lv-high .ub-level { background: #FFE0B2; color: #7A3A00; }
+body.staff .urgent-banner .lv-routine .ub-level { background: #E2E7E4; color: #33403A; }
+body.staff .urgent-banner .ub-n { font-size: 13px; color: #4A5650; }
+body.staff .urgent-banner .ub-wait { font-size: 13px; color: #55625B; }
+body.staff .urgent-banner .due, body.staff .urgent-banner.level-urgent .due {
+  display: inline-block; margin: 0; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #EEF2F0; color: #33403A; }
+body.staff .urgent-banner .due.late, body.staff .urgent-banner.level-urgent .due.late { background: #B3261E; color: #fff; }
+body.staff .urgent-banner li.caption { align-self: center; color: #55625B; }
+body.staff .urgent-banner > .btn, body.staff .urgent-banner.level-urgent > .btn { background: #B3261E; border-color: #B3261E; color: #fff; padding: 10px 18px; font-weight: 700; }
+body.staff .urgent-banner.level-high > .btn { background: #fff; border: 1px solid #E07A00; color: #8A4500; }
+@media (max-width: 760px) {
+  body.staff .urgent-banner .ub-text { font-size: 14px; }
+  body.staff .urgent-banner .ub-text strong { font-size: 16px; }
+  body.staff .urgent-banner ul, body.staff .urgent-banner.level-urgent ul { flex-wrap: nowrap; }
+  body.staff .urgent-banner li.ub-case { flex: none; }
+}
+@media (max-width: 760px) {
+  body.staff .urgent-banner .ub-text { flex-direction: column; align-items: flex-start; }
+  body.staff .urgent-banner .ub-text > * + *::before { content: none; }
+  body.staff .urgent-banner .ub-text > * + * { padding-left: 20px; }
+}
+/* an answer keeps the lines it was written in: the to-dos ("- …") and the follow-up line read as the mother sees them */
+.resp-text { white-space: pre-line; }
+
+/* 20/12 sizes and spacing (proposed D-144): no bubble overlaps its neighbour at 1440, 1024, 768 or 375 px */
+/* a tag grows with its text instead of spilling out of a fixed 22 px box when it wraps */
+.tag { height: auto; min-height: 22px; padding-top: 2px; padding-bottom: 2px; }
+.cases-page td.source-cell .tag.flag { font-size: 13px; line-height: 18px; padding: 2px 8px; }
+/* the doctor's instructions: one row each, the date under the text, Edit on the right */
+.instr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main edit" "cap edit"; gap: 2px 12px;
+  align-items: start; margin: 0; padding: 10px 0; border-top: 1px solid #EEF1EF; }
+.instr-row:first-of-type { border-top: 0; padding-top: 2px; }
+.instr-row .instr-main { grid-area: main; min-width: 0; }
+.instr-row .caption { grid-area: cap; display: block; }
+.instr-row .link { grid-area: edit; align-self: center; padding: 4px 10px; border: 1px solid #CFD7D2; border-radius: 8px; font-size: 13px; }
+/* the head of a case is opaque, so the page scrolling under it does not show through */
+.case-head { background: #fff; }
+/* tablet: the product name wraps to two lines instead of being cut */
+@media (min-width: 601px) and (max-width: 1099px) {
+  body.staff .staff-top .tci-name { white-space: normal; line-height: 18px; font-size: 15px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+/* the case list takes the one-column card from 900 px, so the source flag and the content keep their width */
+@media (max-width: 900px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mother wait" "source source" "content content" "value value" "status owner" "link link"; }
+  body.cases-page table.role-doctor tr[class] { grid-template-areas: "mother mother" "source source" "content content" "value value" "resp resp" "status link"; }
+  body.cases-page tr[class] td.mother-cell form { position: static; }
+  body.cases-page table.role-doctor tr[class] td:nth-child(5) { text-align: left; }
+  body.cases-page tr[class] td.source-cell br { display: none; }
+  body.cases-page tr[class] td.source-cell .tag.flag { margin: 0 0 0 8px; }
+}
+/* phone: every menu item shows, in equal columns, without scrolling sideways */
+@media (max-width: 600px) {
+  body.staff .staff-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 0 4px; overflow: visible; }
+  body.staff .staff-nav a { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px 4px; font-size: 13px;
+    line-height: 16px; white-space: normal; text-align: center; }
+  body.staff .staff-nav .nl { min-width: 0; }
+  body.staff .staff-nav .nav-count { display: inline-flex; vertical-align: 1px; margin-left: 2px; }
+  /* the urgent banner lists its cases one under the other, each card wrapping inside the screen */
+  body.staff .urgent-banner ul, body.staff .urgent-banner.level-urgent ul, body.staff .urgent-banner.level-high ul {
+    flex-direction: column; flex-wrap: nowrap; overflow: visible; gap: 6px; }
+  body.staff .urgent-banner li, body.staff .urgent-banner li.ub-case { flex: none; white-space: normal; }
+  body.staff .urgent-banner li.ub-case > .link { flex-wrap: wrap; gap: 4px 8px; }
+  body.staff .urgent-banner li.ub-case { flex-wrap: wrap; gap: 6px 8px; }
+}
+/* phone: the waiting time gets its own line under the mother's name, so the name is not squeezed onto two lines */
+@media (max-width: 600px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "mother mother" "wait wait" "source source" "content content" "value value" "status owner" "link link"; }
+  body.cases-page table.role-nurse tr[class] td:nth-child(5) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; text-align: left; }
+}
+/* assign page: the name, its level and its time mark wrap as separate pieces with a gap, never on top of each other */
+.assign-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.assign-who > .caption { flex-basis: 100%; }
+.assign-who .due { margin-left: 0; }
+
+/* 20/12 redesign of the crowded spots (proposed D-144), found with an on-shift nurse, both languages, 320 – 1920 px */
+/* case list: the actions get a column of their own — waiting time on top, "Take it" and "View report" side by side
+   under it — instead of a button laid over the waiting time */
+body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(200px, auto); }
+body.cases-page tr[class] td.act-cell { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+body.cases-page tr[class] td.act-cell form { margin: 0; }
+body.cases-page tr[class] td.act-cell .btn.sm { height: 32px; padding: 0 14px; }
+body.cases-page table.role-nurse tr[class] td:nth-child(5) { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+@media (max-width: 900px) {
+  body.cases-page .table-wrap tr[class], body.cases-page table.role-nurse tr[class], body.cases-page table.role-doctor tr[class] {
+    grid-template-columns: minmax(0, 1fr) auto; }
+  body.cases-page tr[class] td.act-cell { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  body.cases-page table.role-nurse tr[class] td:nth-child(5) { flex-direction: row; align-items: center; }
+}
+/* case page: three columns (queue, case, profile) only where they fit; below 1600 px the case and its profile
+   take the whole width and the queue stays one tap away in the menu */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .case-split.has-side { display: block; }
+  .case-split.has-side .side-queue { display: none; }
+}
+/* tables inside a card stay inside it: columns share the width and long cells wrap */
+.case-grid table { width: 100%; table-layout: fixed; }
+.case-grid th, .case-grid td { overflow-wrap: anywhere; }
+/* a tag may wrap rather than push past its card */
+.tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.kline, .kcard .kline { min-width: 0; overflow-wrap: anywhere; }
+.kcard .kbtn { max-width: 100%; white-space: normal; text-align: center; }
+/* overview filters: date fields never wider than their column; one column on a small phone */
+.clinical-overview .filters .inline-label, .clinical-overview .filters .dt-wrap { min-width: 0; max-width: 100%; width: 100%; }
+@media (max-width: 420px) { .clinical-overview .filters { grid-template-columns: minmax(0, 1fr); } }
+/* big numbers scale down on a small phone */
+@media (max-width: 480px) { .kpi-num, .clinical-overview .kpi-num { font-size: 26px; line-height: 32px; } }
+/* history tables on a phone: headings and source tags wrap inside their cell */
+.case-grid th, .case-grid td .tag { white-space: normal; }
+.clinical-overview .filters .dt-wrap input { box-sizing: border-box; max-width: 100%; }
+/* a five-item phone menu on a 320 px screen: a little less side padding so one-word labels keep whole */
+@media (max-width: 400px) {
+  body.staff .staff-nav { padding: 0 2px; }
+  body.staff .staff-nav a { padding-left: 1px; padding-right: 1px; }
+}
+.kcard .tag { white-space: normal; }

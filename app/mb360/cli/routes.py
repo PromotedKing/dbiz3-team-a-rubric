@@ -1,4 +1,5 @@
 """Clinical web routes — specs/002-cli-core/contracts/http-routes.md (S-061, S-064)."""
+import re
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -82,8 +83,41 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/staff/sign-in")
     def staff_sign_in(staff_id: str = Form(...)):
         """D-107: one sign-in screen for both roles; the staff member picked leads to her own view (Nurse / Doctor)."""
-        staff(staff_id)
-        return RedirectResponse(f"/staff/{staff_id}/dashboard", status_code=303)
+        return RedirectResponse(landing(staff(staff_id)), status_code=303)
+
+    def landing(me: dict) -> str:
+        """D-144 (proposed): a doctor lands on the cases escalated to him (S-061D); a nurse on her overview, as before."""
+        return f"/staff/{me['staff_id']}/{'cases' if me['role'] == 'Doctor' else 'dashboard'}"
+
+    def side_queue(me: dict, current: str) -> list[dict]:
+        """D-144 (proposed): on a wide screen the case page keeps the queue beside it (R2 of cli-flow-ui-handover.md):
+        the staff member's open cases in the list's default tab, by priority; the open case is marked, never left out."""
+        scope = queue.EVERYONE if me["role"] == "Doctor" or me["is_head_nurse"] else queue.MINE
+        rows = [r for r in queue.list_cases(conn, None, viewer=me["staff_id"], order=queue.PRIORITY, scope=scope) if r["status"] != "Resolved"]
+        if me["role"] == "Doctor":
+            rows = [r for r in rows if r["status"] == "Escalated to doctor"]
+        top = rows[:20]
+        if current not in {r["case_id"] for r in top}:          # another nurse's or a closed case: still shown, on top
+            mine = next((r for r in rows if r["case_id"] == current), None) or queue.find(conn, current)
+            top = ([mine] if mine else []) + top
+        return top
+
+    def spark(history, record) -> list[dict]:
+        """D-144 (proposed): the last 7 readings of the case's metric as bars, the reported one marked (R3). Look only:
+        the first number of each value (systolic for blood pressure); no threshold is computed here."""
+        rows = list(history)[-7:]
+        nums = []
+        for h in rows:
+            m = re.match(r"\s*(\d+(?:[.,]\d+)?)", str(h["value"] or ""))
+            nums.append(float(m.group(1).replace(",", ".")) if m else None)
+        known = [n for n in nums if n is not None]
+        if len(known) < 2:
+            return []
+        lo, hi = min(known), max(known)
+        return [{"value": h["value"], "unit": h["unit"], "at": h["measured_at"],
+                 "height": 0 if n is None else round(20 + 80 * (n - lo) / ((hi - lo) or 1)),
+                 "current": record is not None and h["measured_at"] == record["measured_at"] and h["value"] == record["value"]}
+                for h, n in zip(rows, nums)]
 
     def filters(source: str, start: str, end: str) -> dict:
         def day(text):
@@ -95,8 +129,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/staff/{staff_id}")
     def staff_home(staff_id: str):
-        staff(staff_id)
-        return RedirectResponse(f"/staff/{staff_id}/dashboard", status_code=303)
+        return RedirectResponse(landing(staff(staff_id)), status_code=303)
 
     @app.get("/staff/{staff_id}/dashboard", response_class=HTMLResponse)
     def staff_dashboard(request: Request, staff_id: str, source: str = "", start: str = Query("", alias="from"), end: str = Query("", alias="to")):
@@ -179,7 +212,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     (TAKEOVER, "Urgent, no nurse took it", sum(queue.takeover_due(conn, r, clock.now()) for r in open_rows))]
         else:
             tabs = []
-        return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted, tabs=tabs,
+        # D-144 (proposed): a strip of the open cases in this tab by level, and how many are past their limit (R1)
+        in_tab = [r for r in (queue.list_cases(conn, None, viewer=staff_id, scope=scope) if scope != TAKEOVER else rows) if r["status"] != "Resolved"]
+        rules, at = duty.rules(conn), clock.now()
+        summary = {"Urgent": sum(r["level"] == queue.URGENT for r in in_tab), "High": sum(r["level"] == queue.HIGH for r in in_tab),
+                   "Routine": sum(r["level"] == queue.ROUTINE for r in in_tab),
+                   "late": sum(queue.late(conn, r, at, rules) is not None for r in in_tab)}
+        return page(request, "cases.html", me=me, rows=rows, active=active, filters=FILTERS, counted=counted, tabs=tabs, summary=summary,
+                    open_in_tab=len(in_tab),
                     count=len(queue.list_cases(conn, counted, viewer=staff_id, scope=scope)), badge=badge, order=order, scope=scope,
                     sorts=(queue.PRIORITY, queue.NEWEST), flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
 
@@ -206,8 +246,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     left_by=actions.last_holder_left(conn, actions._case(conn, case_id)),                       # BR-019
                     her_nurse=queue.her_nurse(conn, queue.find(conn, case_id)),                                  # BR-022 (D-132)
                     timeline=case_detail.timeline(conn, case_id),                                                # D-134
+                    level=(queue.find(conn, case_id) or {}).get("level"),                                        # D-141: level in the case head
                     covering=me["role"] == "Doctor" and case_row["assigned_doctor_id"] == staff_id   # S-064D 4B
                     and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
+                    side=side_queue(me, case_id), spark=spark(data["history"], data["record"]),                     # D-144
                     badge=notices.count(conn, staff_id, me["role"]), **data)
 
     def in_care(staff_id: str, case_id: str):

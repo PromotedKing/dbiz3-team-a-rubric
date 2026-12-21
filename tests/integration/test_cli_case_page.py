@@ -26,7 +26,9 @@ def test_chatbot_case_shows_the_whole_conversation(client, db, staff_id):
     case = db.execute("SELECT case_id, chat_message_id FROM CARE_CASE WHERE case_source = 'Chatbot' AND status = 'Not viewed'").fetchone()
     conv = db.execute("SELECT conversation_id FROM CHAT_MESSAGE WHERE message_id = ?", (case["chat_message_id"],)).fetchone()[0]
     rows = db.execute("SELECT sender, text FROM CHAT_MESSAGE WHERE conversation_id = ? ORDER BY sent_at", (conv,)).fetchall()
-    texts = [r["text"] if r["sender"] == "Mother" else str(escape(ui.t_known(r["text"]))) for r in rows]   # D-115: fixed replies translated
+    # D-115: fixed replies translated; 19/12/2026: the seed mother's message too (one language per page) — a mother's own
+    # words that are not in the label table are shown as written
+    texts = [str(escape(ui.t_known(r["text"]))) for r in rows]
     assert len(texts) >= 2
     page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case['case_id']}").text
     positions = [page.find(t) for t in texts]

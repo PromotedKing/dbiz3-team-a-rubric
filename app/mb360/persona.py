@@ -35,6 +35,8 @@ VISITS = (
 BP_HOME = ((26, "20:10", "116/76"), (23, "07:05", "118/78"), (19, "20:15", "121/77"), (15, "07:10", "117/75"), (12, "20:05", "119/78"),
            (9, "07:05", "121/77"), (6, "20:15", "120/78"), (4, "07:15", "118/76"))
 GUIDANCE = "Nằm nghỉ nghiêng trái 15 phút rồi đo lại.\nĐau đầu không giảm, mờ mắt hoặc đau vùng trên rốn: đến viện ngay."
+# 19/12/2026 (UI): named by what it says, so it is not read as a second "Hướng dẫn về huyết áp" (seed "Blood pressure guidance")
+GUIDANCE_TITLE = "Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lại"
 BP_RESPONSE = ("Chỉ số vượt ngưỡng theo dõi. Mẹ chưa có dấu hiệu nguy hiểm, nhưng cần theo dõi sát 3 ngày tới và khám lại sớm hơn lịch.\n"
                "- Nằm nghỉ nghiêng trái 15 phút rồi đo lại, báo kết quả ở Trang chủ.\n"
                "- Đo sáng và tối mỗi ngày đến buổi khám.\n"
@@ -111,7 +113,7 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
 
     latest_visit = _id("visit/24")
     template = _id("guidance/bp")
-    conn.execute("INSERT INTO GUIDANCE_TEMPLATE (template_id, title, content, is_default, metric, created_by) VALUES (?, 'Hướng dẫn huyết áp', ?, 0, 'Blood pressure', ?)", (template, GUIDANCE, DOCTOR))
+    conn.execute("INSERT INTO GUIDANCE_TEMPLATE (template_id, title, content, is_default, metric, created_by) VALUES (?, ?, ?, 0, 'Blood pressure', ?)", (template, GUIDANCE_TITLE, GUIDANCE, DOCTOR))
     flags = {"Blood pressure": ("Đo sáng (07:00) và tối (20:00), ngồi nghỉ 5 phút trước khi đo.", template, 2),
              "Blood glucose": ("Đo lúc đói và sau ăn 2 giờ, 3 ngày mỗi tuần.", None, 30),
              "Urine protein": ("Thử que nước tiểu buổi sáng, 2 lần mỗi tuần.", None, 2)}
@@ -204,7 +206,7 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
         record(f"self/{key}", metric, "Group 1", value, unit, when, "Self-entered", week)
 
     conn.execute(f"INSERT INTO {tci_feed.TABLE} (user_id, hospital_edd, next_appointment, appointment_place) VALUES (?, ?, ?, ?)",
-                 (USER, edd.isoformat(), f"{today + timedelta(days=7)} 08:30", FACILITY))
+                 (USER, edd.isoformat(), f"{today + timedelta(days=10)} 08:30", FACILITY))
     conn.commit()
     appointment_demo.install(conn, now, fresh_demo=True)
     _copy_art()

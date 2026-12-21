@@ -8,12 +8,12 @@ def _count(db, table, uid):
     return db.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ?", (uid,)).fetchone()[0]
 
 
-# ---------------------------------------------------------------- D-135 demo list
+# ---------------------------------------------------------------- D-145 demo list
 
-def test_demo_lists_only_two_mothers(client):
+def test_demo_lists_one_mother_per_appointment_case(client):
     page = client.get("/tci/accounts").text
-    assert "tci-000133" in page
-    for hidden in ("tci-000123", "tci-000126", "tci-000128"):
+    assert "tci-000133" in page and "tci-000123" in page
+    for hidden in ("tci-000126", "tci-000128"):
         assert hidden not in page, hidden
 
 
@@ -69,6 +69,9 @@ def test_level_1_fever_is_an_amber_hint_not_a_report(client, db, user_id):
 
 def test_level_2_bell_and_notice_pin_until_resolved(client, db, user_id):
     u = user_id("tci-000123")
+    resolve = """UPDATE CARE_CASE SET status = 'Resolved', closed_at = '2026-09-27 10:30',
+                  closed_by = (SELECT staff_id FROM STAFF LIMIT 1) WHERE user_id = ?"""
+    db.execute(resolve, (u,))                       # her seeded chatbot danger case (level 3) would win over level 2
     client.post(f"/m/{u}/report", data=bp_form(150, 95, ["No symptoms"]))
     rep = latest_report(db, u)
     alert = my_reports.open_alert(db, u)
@@ -119,3 +122,38 @@ def test_onboarding_has_four_pages_one_per_feature(client, user_id):
         page = client.get(f"/m/{u}/guide", params={"page": n}).text
         assert vi(title) in page and f"{n} / 4" in page
     assert vi("Get started") in page
+
+
+# ---------------------------------------------------------------- D-139, D-140
+
+def test_chatbot_danger_handed_to_a_nurse_is_level_3_on_home(client, db, user_id, monkeypatch):
+    monkeypatch.setenv("MB360_LLM", "fake")      # never call the network from tests
+    import re
+    u = user_id("tci-000133")
+    r = client.post(f"/m/{u}/chat", data={"text": "I have had a little bleeding since this morning, is that okay?"})
+    chat_page = client.get(r.headers["location"]).text
+    assert 'data-chat-115' in chat_page
+    assert "data-open-alert" not in client.get(f"/m/{u}/home").text          # not handed over yet: nothing pinned
+    client.post(re.search(r'action="(/m/[^"]+/handoff/[0-9a-f-]{36})"', chat_page).group(1), data={"choice": "connect"})
+    alert = my_reports.open_alert(db, u)
+    assert alert["chat"] and alert["level"] == 3
+    home = client.get(f"/m/{u}/home").text
+    assert 'data-open-alert="3"' in home and 'href="tel:115"' in home and r.headers["location"] in home
+
+
+def test_a_report_shows_when_the_latest_visit_did_not_measure_the_metric(db, monkeypatch):
+    from datetime import datetime
+    from mb360 import persona
+    from mb360.hlt import dashboard
+    monkeypatch.setattr(persona, "_copy_art", lambda: None)
+    now = datetime(2026, 11, 13, 10)
+    persona.install(db, now)                         # Mai: glucose reported 8 days ago, last visit 4 days ago without glucose
+    rows = {r["metric"]: r for r in dashboard.load(db, persona.USER, now)["visit_rows"]}
+    assert rows["Blood glucose"]["value"] is None and rows["Blood glucose"]["reported"]["value"] == "4.8 mmol/L"
+    assert rows["Urine protein"]["value"] and not rows["Urine protein"].get("reported")      # older than the visit's value
+
+
+def test_home_has_one_way_into_the_diary(client, user_id):
+    u = user_id("tci-000126")
+    home = client.get(f"/m/{u}/home").text
+    assert home.count("data-diary-metrics-link") == 1

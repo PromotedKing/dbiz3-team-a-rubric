@@ -14,6 +14,7 @@ REF = Path(__file__).resolve().parents[2] / "docs" / "ui-label-reference.md"
 MISSING: set[str] = set()
 _TRAIL = re.compile(r"\s*\([^()]*\)\s*$")
 _FIELD = re.compile(r"\{(\w+)\}")
+_VIETNAMESE = re.compile(r"[À-ỹĐđ]")
 
 # 5-tab bar (ui-label-reference §11, D-80): key, label, path under /m/{user_id}/
 TABS = (("home", "Home", "home"), ("timeline", "Timeline", "timeline"), ("chatbot", "Chatbot", "chat"),
@@ -101,6 +102,26 @@ def load(path: Path = REF) -> tuple[dict[str, str], list[tuple[re.Pattern, str]]
 LABELS, PATTERNS, CONFLICTS = load()
 
 
+def _reverse(labels: dict[str, str]) -> tuple[dict[str, str], list[tuple[re.Pattern, str]]]:
+    """Vietnamese -> English, for stored text written in Vietnamese (the demo mother's visits, answers, chat): the English
+    page shows it in English, as the Vietnamese page shows English seed text in Vietnamese (19/12/2026, one language per page)."""
+    exact: dict[str, str] = {}
+    patterns = []
+    for en, vi in labels.items():
+        if not _VIETNAMESE.search(_FIELD.sub("", vi)):              # "{a}/{b}" or "mmHg": not Vietnamese text, leave it
+            continue
+        if _FIELD.search(vi) and sorted(_FIELD.findall(vi)) == sorted(_FIELD.findall(en)):
+            rx = "".join(f"(?P<{p}>.+?)" if i % 2 else re.escape(p) for i, p in enumerate(_FIELD.split(vi)))
+            patterns.append((re.compile(rx + r"\Z"), en, len(_FIELD.sub("", vi))))
+        elif not _FIELD.search(vi) and vi != en:
+            exact.setdefault(vi, en)
+    patterns.sort(key=lambda p: -p[2])
+    return exact, [p[:2] for p in patterns]
+
+
+REVERSE, REVERSE_PATTERNS = _reverse(LABELS)
+
+
 def t(text, **fields) -> str:
     """Render an English source label in the selected language."""
     if text is None or text == "":
@@ -140,7 +161,18 @@ def t_known(text: str | None) -> str:
     Values inside a {field} row are translated too; anything else is shown as stored and is not a missing label."""
     if not text:
         return ""
+    if "\n" in text:                                         # a multi-line answer: each line on its own
+        return "\n".join(t_known(line) for line in text.split("\n"))
+    bullet = re.match(r"([-*•+–]\s+)(.+)\Z", text)            # "- a task" keeps its bullet
+    if bullet:
+        return bullet.group(1) + t_known(bullet.group(2))
     if current_language() == "en":
+        if text in REVERSE:
+            return REVERSE[text]
+        for rx, en in REVERSE_PATTERNS:
+            m = rx.match(text)
+            if m:
+                return en.format(**m.groupdict())
         return text
     if text in LABELS:
         return LABELS[text]
@@ -162,7 +194,7 @@ def t_parts(text: str | None) -> str:
 def _chatbot_engine() -> str:
     from .bot import llm
     name = llm.describe()
-    return {"local": "câu trả lời có sẵn (chưa đặt GROQ_API_KEY hay GEMINI_API_KEY)", "fake": "câu trả lời mẫu"}.get(name, name)
+    return {"local": t("built-in answers (GROQ_API_KEY or GEMINI_API_KEY not set)"), "fake": t("sample answers")}.get(name, name)
 
 
 def display_name(name: str | None) -> str:

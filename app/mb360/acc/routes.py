@@ -71,8 +71,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/tci/accounts", response_class=HTMLResponse)
     def tci_accounts(request: Request):
         """Test tool: open the sub-app as another TCI account (spec-ACC §10 Q9 is still open)."""
-        # D-135 (proposed): the demo lists only the full-journey persona and the appointment-reminder mother; the other seed mothers stay for tests
-        accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?) ORDER BY full_name", (persona.TCI_REF, "tci-000133")).fetchall()
+        # D-145 (proposed): one mother per appointment case: none yet (An Nhiên), tomorrow (Lan), later but asked to come earlier (Mai)
+        accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?, ?) ORDER BY full_name", (persona.TCI_REF, "tci-000133", "tci-000123")).fetchall()
         return page(request, "tci_accounts.html", accounts=accounts, fields=IDENTITY)
 
     @app.post("/tci/open", response_class=HTMLResponse)

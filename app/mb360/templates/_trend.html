@@ -1,23 +1,39 @@
+{#- D-145 (proposed): only what helps her read the value. One reading: no chart. Several: a thin line, the threshold with its
+    number, the latest point. Fetal heart rate: its place in the reference range. Urine protein: the earlier results. -#}
 {% set trend = trends.get(r.metric) if r else none %}
-{% if trend %}
-<svg class="trend" viewBox="20 0 306 150" role="img" aria-label="{{ r.metric | t }} · {{ trend.rows[-1].at[:10] | dmy }} – {{ trend.rows[0].at[:10] | dmy }}">
+{% if r and r.metric == "Fetal heart rate" and r.value and r.reference %}
+{% set lo, hi = r.reference.split(" ")[0].split("–") | map("float") %}
+{% set at = [[(r.value.split(" ")[0] | float - lo + 20) / (hi - lo + 40) * 100, 2] | max, 98] | min %}
+{% set edge = 20 / (hi - lo + 40) * 100 %}
+<div class="range-bar" role="img" aria-label="{{ _('Reference range {value}', value=r.reference) }}">
+  <i style="left:{{ edge | round(1) }}%;right:{{ edge | round(1) }}%"></i><b style="left:{{ at | round(1) }}%"></b>
+  <span style="left:{{ edge | round(1) }}%">{{ lo | int }}</span><span style="left:{{ (100 - edge) | round(1) }}%">{{ hi | int }}</span>
+</div>
+{% elif trend and r.metric == "Urine protein" %}
+{% for row in trend.rows[1:4] %}<p class="t-cap past-result"><span>{{ row.at[:10] | dmy }} · {{ row.source | t }}</span><span>{{ row.value | t_known }}</span></p>{% endfor %}
+{% elif trend and trend.rows | length > 1 %}
+{% set first, last = trend.rows[-1], trend.rows[0] %}
+<div class="trend-box">
+<svg class="trend" viewBox="30 0 286 145" preserveAspectRatio="none" role="img" aria-label="{{ r.metric | t }} · {{ first.at[:10] | dmy }} – {{ last.at[:10] | dmy }}">
   {% for line in trend.chart.lines %}
-  {% set caption = _("Reference range {value}", value=trend.line_text[1]) if line.kind == "reference" else _("Threshold {value}", value=line.label ~ (" " ~ line.unit if line.unit else "")) %}
-  <path data-trend-tip="{% if line.component %}{{ line.component | t }} · {% endif %}{{ caption }}" stroke="transparent" stroke-width="12" d="M34 {{ line.y }}H312"/>
-  <path pointer-events="none" d="M34 {{ line.y }}H312" stroke="#C4520A" stroke-width="2" stroke-dasharray="7 7"/>
+  <path data-trend-tip="{% if line.component %}{{ line.component | t }} · {% endif %}{{ _("Threshold {value}", value=line.label ~ (" " ~ line.unit if line.unit else "")) }}" stroke="transparent" stroke-width="12" d="M34 {{ line.y }}H312"/>
+  <path class="limit" d="M34 {{ line.y }}H312"/>
   {% endfor %}
   {% for series in trend.chart.series %}
+  {% set end = series.points[-1] %}
+  {% set over = trend.chart.lines | selectattr("y", "ge", end.y) | selectattr("component", "in", ("", series.name)) | list %}
   <g color="{{ '#00803F' if loop.first else '#009788' }}">
-    {% if series.points | length > 1 %}
-    <polygon pointer-events="none" points="{{ series.polyline }} 312,145 34,145" fill="currentColor" opacity=".09"/>
     <polyline data-trend-tip="{{ series.name | t }}" points="{{ series.polyline }}" stroke="transparent" stroke-width="14" fill="none"/>
-    <polyline pointer-events="none" points="{{ series.polyline }}" stroke="currentColor" stroke-width="5" stroke-linejoin="round" fill="none"/>
-    {% endif %}
+    <polyline class="line" points="{{ series.polyline }}"/>
+    <path class="now{% if over %} over{% endif %}" d="M{{ end.x }} {{ end.y }}h0"/>
     {% for p in series.points %}
     {% set row = trend.rows[loop.revindex0] %}
-    <circle cx="{{ p.x }}" cy="{{ p.y }}" data-trend-tip="{{ series.name | t }} · {{ p.reading | default(row.value) }} · {{ row.at | show_time }}" r="8" stroke="white" stroke-width="3" fill="currentColor"/>
+    <circle cx="{{ p.x }}" cy="{{ p.y }}" data-trend-tip="{{ series.name | t }} · {{ p.reading | default(row.value) }} · {{ row.at | show_time }}" r="10" fill="transparent"/>
     {% endfor %}
   </g>
   {% endfor %}
 </svg>
+{% if trend.chart.lines %}<div class="trend-limits" aria-hidden="true">{% for line in trend.chart.lines %}<span style="top:{{ (line.y / 1.45) | round(1) }}%">{{ line.label }}</span>{% endfor %}</div>{% endif %}
+<p class="t-cap trend-dates"><span>{{ first.value.split(" ")[0] }} · {{ (first.at[:10] | dmy)[:5] }}</span><span>{{ (last.at[:10] | dmy)[:5] }}</span></p>
+</div>
 {% endif %}

@@ -6,6 +6,8 @@ Hải Anh, branch `haianh/appointment-book-cta`, based on `origin/main` (`1c087c
 
 GitHub deployment 7650429879 succeeded on 09/11/2026 for `sang/mother-app-v1` at `346dd93`. `main` contains that commit and is five commits ahead; application code, tests and `render.yaml` have no differences between those refs. Therefore this work starts from `main`. The Blueprint still follows `sang/mother-app-v1`: merging into main alone will not deploy this change until the team updates the Render source. This PR does not change deployment configuration.
 
+> **Update 21/12/2026 (D-145, proposed):** the roles changed. U01 (`tci-000123`, Nguyễn Thị Lan) now has the appointment tomorrow; U11 (`tci-000133`, Nguyễn Thị An Nhiên) is a new mother with no appointment. The text below records the state of 10/11/2026.
+
 ## Changes and cause of the empty filter
 
 The Mai persona creates Report / Visit result notices but no Appointment notice. The tab badge counts all unread types, while the filter correctly selects exactly `type='Appointment'` for the selected mother. The base CSV seed already has an Appointment notice for U01; it does not belong to Mai. Thus the observed badge and empty Appointment filter are consistent; there is no filter type mismatch to fix.
@@ -37,7 +39,7 @@ Read-only `.specify/` review: no Appointment / Appointments / appointment_remind
 ## Manual test
 
 1. Start the demo with `python -m uvicorn mb360.server:app --app-dir app`. Open `/tci/accounts` through the existing demo access gate.
-2. Choose `tci-000133` (Nguyễn Thị An Nhiên). Home opens directly; check tomorrow at 09:00 and “Còn 1 ngày”.
+2. Choose `tci-000123` (Nguyễn Thị Lan). Home opens directly; check tomorrow at 09:00 and “Còn 1 ngày”.
 3. Open “Từ bác sĩ”, filter “Lịch hẹn”. Check the unread reminder for tomorrow; tap it, confirm `/tci/booking`, return to S-009 and confirm it is read.
 4. On S-010 switch “Nhắc lịch khám” off and back on; reload to confirm it persists. Existing reminders remain visible. The automated test simulates a new external appointment to verify that off blocks a new reminder and on permits it.
 5. Choose `tci-000126` (Phạm Ngọc Mai). Check Home opens with no appointment card and the Appointment filter has no notices.

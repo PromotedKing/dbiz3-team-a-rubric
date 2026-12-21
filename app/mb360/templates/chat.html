@@ -71,7 +71,7 @@
             <p class="t-body b">{{ _("This needs a proper consultation.") }}</p>
             <p class="t-body" style="color:#6F6F6F">{{ _("Your question relates to your own health, so the chatbot does not answer it directly. If you agree, your question will be sent to a nurse.") }}</p>
           {% endif %}
-          {% if b.danger %}{{ bits.hotline(_("Call the emergency hotline")) }}{% endif %}
+          {% if b.danger %}<a class="btn em-call full" href="tel:115" data-chat-115>{{ icon.phone() }}{{ _("Call emergency 115") }}</a>{{ bits.hotline(_("Call the emergency hotline")) }}{% endif %}{#- D-139: same 115 call as the alarm card -#}
           {% if b.q and b.q.handoff_choice is none %}
             <form method="post" action="/m/{{ user.user_id }}/chat/{{ conversation_id }}/handoff/{{ b.q.message_id }}" class="bl8">
               {#- D-117 (proposed): she chooses what the nurse reads; by default the whole chat (D-78) -#}

@@ -1,5 +1,20 @@
 # Build Log
 
+## 21/12/2026: three demo mothers, photo picker, type scale (Hải Anh, with Claude Code)
+
+- **Base**: `sang/lecturer-review` at ecfbb8f. Proposed D-145; the full list of changes is in `docs/decisions.md`.
+- **Why only two mothers showed**: the account list was still the two fixed references of D-135; no branch on GitHub had changed that line, so there was no conflict to report.
+- **Data found wrong**: Lan's self-entered values kept their fixed September dates (57.0 kg "week 28" on a day of week 20) and her urgent open cases were 10 days old; Mai's glucose report was hidden because her last visit did not measure it.
+- **Seed**: `generate_seed.py` run; only `appointment-demo.json` and `seed-report.md` changed, no CSV. Lan's visit conclusions and fetal sizes are invented, Pending SME (D-81).
+- **Charts and chatbot case** (same day, after review by Hải Anh): `_trend.html` redrawn; the demo chatbot case moved from An Nhiên to Phạm Ngọc Mai in `generate_seed.py`.
+- **Not done**: S-025 keeps its own larger chart; clinical web type sizes not touched.
+
+## 19/12/2026: chatbot danger shown on Home, one way into the diary (Hải Anh, with Claude Code)
+
+- **From the demo**: a danger question handed to a nurse in the chatbot left Home quiet, while an alarm symptom fills it in red; and Home had two entries to the same diary form.
+- **Change**: `alr/my_reports.open_alert` also reads open Chatbot cases with the danger flag (`bot.chat.danger_of`, as the nurse queue does) and returns the most urgent, then the newest, with a link (`href`); `home.html` uses it and has one diary card; `chat.html` adds "Call emergency 115" to the danger card. Proposed D-139, D-140; spec-ALR v1.9.1 BR-018; screen specs S-008, S-031; 3 labels.
+- **Tests**: 2 new in `test_mother_feedback_1209.py`; the level 2 test closes Lan's seeded chatbot danger case first. Full run: 1193 passed, 1 failed (`test_profile_page`, failing before), 1 xfailed.
+
 ## 19/12/2026: "←" no longer leads from Mẹ & Bé back into the TCI booking pages (Hải Anh, with Claude Code)
 
 - **Bug** (found on the demo): Mẹ & Bé "Lịch khám" → "Quản lý lịch ở TCI" (or booking) → "Về Mẹ & Bé 360" → "←" went back to the TCI appointment list instead of the sub-app, so the mother bounced between the two apps.
@@ -1616,6 +1631,74 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Not changed**: code, data, labels, rules; no decision taken (every rule quoted stays Proposed, every RESPONSE_RULE value Pending SME).
 - **Tests**: none needed (documentation only).
 
+## 19/12/2026: Clinical-web UI after the reference review (D-141 proposed, Sang)
+
+- **User request**: after the reference review, improve the clinical web.
+- **Code**: `cases.html` — 8 columns for the nurse, 7 for the doctor (week and level under the mother, submission time under the content), row class `lv-<level>`, the overdue note as a deadline line; `case.html` — sticky case head with level, status, owner chip and "Go to actions", "Assigned to you / … · not taken yet" for a held case still "Not viewed" with no reply, "Mark as viewed" for her own case she already replied to, `id="case-actions"`; `staff_base.html` — shift and "change" on the second header line, stylesheet `?v=20261219g`; `cli/routes.py` — `level` on the case page; `cli/case_detail.py` — history says "Assigned to a nurse" for that case; `staff.css` — tag families (level solid, status white with dot, finding square tint, deadline red text), list widths without sideways scroll, level tint and strip (resolved grey), phone cards, sticky head.
+- **Labels**: 4 new in group "Reference review UI 19/12 (proposed D-141)"; Vietnamese "Giao ca" → "Phân công ca" / "Phân công" in 6 existing rows. **Decision**: D-141 proposed; `cli-flow-ui-handover.md` §3 observations 1, 3 – 7 marked as fixed, observation 5 corrected (two causes, one open spec question).
+- **Tests**: new `tests/unit/test_cli_ui_reference_review.py` (5 tests); full suite 1185 passed. Checked in the browser on a local server: list at 1200 px and on a phone, case page head while scrolling, assign page.
+
+## 19/12/2026: Screens change like a phone app (D-142 proposed, Sang)
+
+- **User request**: make the app change screens smoothly, without a pause, like swiping on a phone.
+- **Found**: transitions already existed (0.2 s, 28 px fade), but every tap waited for the server first (10 – 280 ms locally, more on Render), and private pages are `no-store`, so the browser keeps no copy to show at once. A crawl of every GET link showed one page that writes when opened: a notification (marked read).
+- **Code**: new `templates/_speculation.html` (prefetch rules, `/m/*` and `/staff/*` only, notifications and `[data-no-prefetch]` excluded), included in `base.html` and `staff_base.html`; `notices.html` cards get `data-no-prefetch`; `static/app.js` — prefetch on pointer down and of the way back, a thin wait bar after 150 ms, direction from the history for the browser's own back and forward, edge swipe back that follows the finger, a skipped transition handled quietly; `static/tci.css` — full-width slide with the old screen a third behind and dimmed, swipe and tab variants, tab bar leaves with its screen, clipped to the phone frame; `static/staff.css` — header and menu stay, content fades. Asset versions `tci.css?v=20261219d` (also `album.html`), `app.js?v=20261219b`, `staff.css?v=20261219h`.
+- **Tests**: new `tests/unit/test_smooth_navigation.py` (4 tests, including the crawl); full suite 1202 passed after merging the mother-feedback commits (D-135 – D-140); my two decisions renumbered D-141, D-142. Checked in the browser on a local server: the push slide paused mid-way (mobile and the desktop phone frame), the edge swipe with simulated touches (follows the finger, goes back past a third, slides home on a short swipe, ignores a vertical move), clinical-web navigation. Not checkable here: the built-in browser does not prefetch, so the early fetch itself is untested in a real Chrome.
+
+## 19/12/2026: Handover to Antigravity — clinical-web UI P1 – P2 and screen-spec sync (Sang)
+
+- **User request**: hand over more work to Antigravity: the clinical-web UI (P1 – P2 of `cli-flow-ui-handover.md` §4) and draft screen specs for the owners to review; the unfinished D-141 / D-142 work stays uncommitted for Antigravity to check and finish.
+- **Written**: `docs/build/antigravity-handover.md` (Vietnamese) — what to read first, the state of the branch at handover (D-141 and the unfinished D-142 uncommitted; 1189 tests passed), task 1 finish and commit only with Sang's approval, task 2 UI by screen (what D-133 – D-141 already did and what is left), task 3 draft updates of S-061 / S-061D / S-064 / S-064D and a draft spec for "Phân công ca" without a screen ID, how to run and check, the rules the tests enforce, the open questions not to decide, how to report.
+- **Not changed**: code, data, labels, rules.
+
+## 19/12/2026: UI/UX redesign proposal in Figma (D-144 proposed, Sang)
+
+- **User request**: redesign the UI/UX of the clinical web and the mother app in Figma, including the flows; flow changes are proposals for the spec owners.
+- **Written**: `docs/design/ux-redesign-d144.html` (one self-contained page, 13 frames: cover, design system, proposed flows, nurse queue with side panel, doctor inbox, assign with suggestions, shift handover, six mother screens), imported into a new Figma file with `html_to_figma`; `docs/build/ux-redesign-proposal.md` (Vietnamese): principles, the ten changes with the screens, specs and reviewers each affects, open questions, next steps. Sample data only; medical text is illustrative and not hospital-approved.
+- **Not changed**: code, data, labels, rules, specs, screen specs. **Decision**: D-144 proposed.
+- **Tests**: none needed (design and documentation only). Checked in the browser that no frame overflows, and the Figma import against a screenshot of the nurse-queue frame. Mobbin references were not used (paid plan required).
+
+## 19/12/2026: Clinical-web part of the UI/UX redesign built (D-144 proposed, Sang)
+
+- **User request**: drop Antigravity's unfinished clinical-web work and put the new design on the demo branch.
+- **Removed**: Antigravity's uncommitted changes in the worktree (CSS, templates, four screen specs, labels, a draft "Assign cases" screen spec), unreviewed and without a decision row, build-log entry or test run; a patch copy was kept outside the repository.
+- **Code**: `cli/routes.py` — a doctor lands on his case list (sign-in and `/staff/{id}`), a strip of the tab's open cases by level and past their limit, the queue for the case page (the staff member's open cases in the list's default tab, by priority, the open case always listed); `cases.html` — List / Columns switch and the strip; `staff_board.html` — the same switch; `case.html` — the queue beside the case from 1280 px, the open case marked; `staff_assign.html` — the suggested nurse (her nurse, BR-022, else the least loaded; for a case not moving, someone other than its holder) assigned in one tap, the list kept (BR-015); `staff_base.html` — the role as a chip; `staff.css` (`?v=20261219i`).
+- **Labels**: 8 new in group "UI/UX redesign 19/12 (proposed D-144)". **Not built**: the guidance-marks-viewed rule, the shift handover screen, the mother Home "Now" card and the one-screen report — they wait for their spec owners (Trung, Tâm, Hải Anh).
+- **Tests**: new `tests/unit/test_ux_redesign.py` (5 tests); full suite 1207 passed. Checked in the browser on a local server at 1440 px and 375 px: the list strip and switch, the case page with the queue beside it (another nurse's case still marked), the assign suggestion, the doctor's landing.
+
+## 19/12/2026: Clinical web made to look like the Figma frames W1 – W3 (D-144 proposed, Sang)
+
+- **User request**: "make it like Figma" after the first built part only added pieces to the existing pages.
+- **Code**: `staff.css` (`?v=20261219j`) — the Figma colours, one header height, a menu rail on the left from 1100 px (tabs below that), the red banner with one pill per mother and a white button, each case-list row a card (who and level, source and content, value / status / holder, waiting time and the next step on the right, a strip by level; the table stays in the markup), the case head with an avatar, the case actions in a bar right under it, the value large with the last readings as bars, guidance templates as chips, assign cards, a phone header that wraps instead of cutting off; `staff_base.html` — menu icons; `case.html` — the action bar moved under the head, the value block and the bars, template chips (radio inputs, "No template" by default; the doctor's instruction form keeps its list); `cli/routes.py` — the last 7 readings of the case's metric as bar heights (first number of each value; no threshold computed).
+- **Labels**: 3 more in group "UI/UX redesign 19/12 (proposed D-144)". **Tests**: 2 more in `tests/unit/test_ux_redesign.py`; full suite 1209 passed (one existing check, no clinical-web text under 13 px, caught the first draft). Checked in the browser at 1440 px (queue, case, assign, doctor) and 375 px (queue, header).
+
+## 19/12/2026: Clinical web refinements — easier to read at a glance (D-144 proposed, Sang)
+
+- **User request**: refine the clinical web so it is complete, easy to understand and easy to read (clinical web only; the mother app stays Hải Anh's).
+- **Walked first** at 1440 px and 375 px: staff picker, Overview, Case board, Case list, case page (nurse, doctor), Assign, Measures. Found: the menu count "(1)" wrapped the rail label onto three lines; the urgent banner ran edge to edge with its button alone on a row, and filled half a phone; the sticky case head covered the app header when scrolling; every queue card was pink with a red name, so red no longer meant urgent; the notes on the case page (off shift, only a doctor may close, other open cases) were grey fine print; the nurse's default "Not viewed" list showed "No cases to handle" while the banner listed late cases; "Past the limit" counted the 30-minute ALR target while the banner used the RESPONSE_RULE limits; template names showed in English ("Contact the hospital"); the doctor's instruction form pushed "Send guidance" and "Close case" down; an empty "Latest visit" card; "CASE STATUS" over every board column.
+- **Code**: `staff_base.html` (count badge), `staff_board.html`, `cases.html` (an empty filter names the open cases of the tab with "Show all statuses"), `case.html` (template names through the label table, instruction form folded until editing, "No visit yet."), `cli/routes.py` ("Past the limit" = `queue.late`, the banner's rule), `staff.css` (`?v=20261219k`: banner inside the page and one sideways row on a phone, case head under the header and not sticky on a phone, white cards with the level strip, case notes as coloured notes, phone header without the app name). No rule, threshold, limit or seed row changed; template content is unchanged, only the 7 seed template names have Vietnamese labels.
+- **Labels**: 9 more in group "UI/UX redesign 19/12 (proposed D-144)". **Tests**: 4 more in `tests/unit/test_ux_redesign.py`; 4 existing asserts updated for the badge and the Vietnamese template names; full suite 1213 passed. Checked again in the browser at 1440 px and 375 px (no sideways scroll).
+- **Follow-up (same day, user request: fix the near-duplicate template, the English seed text, and make the urgent banner easier to read)**:
+  - The demo's own blood-pressure template (`persona.py`, "Hướng dẫn huyết áp") sat next to the seed "Blood pressure guidance" (shown "Hướng dẫn về huyết áp"); it is now named by what it says: "Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lại".
+  - **One language per page** (user: "English is English, Vietnamese is Vietnamese"): a crawl of every staff page of the demo build in both languages found English seed text on the Vietnamese page (allergies "None known", two watch-flag notes, one chatbot message) and Vietnamese demo text on the English page (visit types and conclusions, answers, chat, watch-flag notes, the demo template, the chatbot engine line). The stored text is no longer rewritten: `ui.t_known` now translates stored text both ways through `docs/ui-label-reference.md` (Vietnamese -> English only for text with Vietnamese letters, so "146/94" stays a number), line by line and keeping "- " bullets; 40 rows in group "One language per page: stored demo and seed text (proposed D-144)"; visit type, conclusion, chat, answers, notes and allergies on the case page, the board card and the list go through it. Text not in the table (what a real mother or nurse writes) is still shown as written. The English page tells staff to write "Follow-up visit: dd/mm/yyyy · HH:mm", and `acc/notices.parse_response` reads it like "Hẹn khám:". Found on the way: the level counts on the case list were written `"Urgent" | t`, which Jinja folds once, so the first page's language stuck for every later page; now `_("Urgent")`. Answers keep their line breaks on the case page.
+  - Urgent banner: a white card with a red (or amber) edge, a title line with a dot, and one small card per mother (name, level tag, wait, "late" pill) instead of white-on-red pills; one sideways row on a phone, title lines stacked. `staff.css?v=20261220a`.
+  - Tests: 6 more in `tests/unit/test_ux_redesign.py`, 1 updated in `test_cli_case_page.py` (the seed mother's message now follows the page language); full suite 1219 passed; the two-language crawl finds nothing left. Checked in the browser at 1440 px and 375 px.
+
+## 20/12/2026: Clinical web sizes and spacing — no overlapping bubbles (D-144 proposed, Sang)
+
+- **User request**: fix the sizes and spacing of the UI and its bubbles (tags, pills, badges, buttons) so nothing overlaps.
+- **Measured first**: a script in the browser opened every folded section and checked visible text, tags, buttons and chips for boxes that overlap, run past the screen edge, are cut, or grow taller than 44 px, on 13 staff pages (nurse, head nurse, two doctors) at 1440, 1024, 768 and 375 px. Found: each doctor's instruction ran as one inline line, so its date and "Edit" overlapped the line above when it wrapped; on the assign page the level tag and the "late" pill overlapped the name on a narrow screen; a tag kept a fixed 22 px height when its text wrapped; on a phone the menu scrolled sideways (the last item hidden) and the banner cut its case cards at the edge; at 768 px the product name was cut and the case-list card squeezed the source flag.
+- **Code**: `case.html` (each instruction a row: text, the date under it, Edit on the right), `staff_base.html` (each menu label and its count in one span), `staff.css` (`?v=20261220e`): a tag grows with its text, the instruction rows, an opaque case head, the product name on two lines on a tablet, the one-column case card from 900 px, the waiting time on its own line on a phone, the phone menu in equal columns, the banner cases one under the other on a phone, the assign-page pieces wrapping with a gap.
+- **Not changed**: data, labels, rules, specs. **Tests**: 1 more in `tests/unit/test_ux_redesign.py`; full suite 1220 passed. The browser check finds nothing left except the date field, whose "dd/mm/yyyy" text sits over the empty input on purpose.
+
+## 20/12/2026: Clinical web crowded spots redesigned (D-144 proposed, Sang)
+
+- **User request**: "still overlapping, redesign it" after 4f7280a.
+- **Why the first check missed it**: it signed in as a nurse off shift (the local clock was night), so the case list had no "Take it" button, and it skipped sticky areas, English and widths other than 1440/1024/768/375. The second check ran a copy of the app at a daytime clock (scratch only, not in the repository), on 41 staff pages (on-shift nurse, head nurse, the seed nurse with a very long name, night nurse, two doctors), Vietnamese and English, 16 widths from 320 to 1920 px, and also looked for boxes overlapping their neighbours, text spilling out of its box and content leaving its card.
+- **Found**: on every desktop width the on-shift nurse's "Take it" button, laid over the card's corner, covered the waiting time, the "No response after 30 min" mark and "View report"; at 1280 – 1599 px the case page squeezed three columns, so the history table left its card; at 320 – 375 px table headings, source tags, the overview filters, big numbers and a board button ran out of their boxes; a five-item phone menu cut one-word English labels.
+- **Code**: `cases.html` ("Take it" / "Take over" moved into the row's action cell with "View report"), `staff.css` (`?v=20261220i`): an action column (waiting time on top, the two buttons side by side under it), the queue beside a case only from 1600 px, tables in a card share its width and wrap, tags may wrap, filters one column under 420 px, smaller big numbers under 480 px, tighter phone menu under 400 px, board tags wrap. The second check then finds nothing left except the date field, whose "dd/mm/yyyy" text sits over the input and whose hidden calendar icon is 4 px wider, both on purpose.
+- **Not changed**: data, labels, rules, specs. **Tests**: 1 more in `tests/unit/test_ux_redesign.py`; full suite 1221 passed.
+
 ### 20/12/2026 — Tâm · Codex · Mother app styling and metric previews
 
 - Updated the mother shell, home pregnancy progress, health and history templates, tci.css, ACC/HLT routes and HLT history helper. Inline SVG previews reuse the history window, points and rule lines. No data, schema, spec or dependency changes.
@@ -1861,6 +1944,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - The release suite caught undersized TCI labels. Raised the host tagline and shortcut labels to a minimum of 14px and enabled wrapping.
 
+### 20/12/2026 — Tâm · Codex · Integrate mother UI into lecturer review
+
+- Combined 1146344 with 1df60e8. Kept D-139 chatbot case links and the collapsible emergency card, the two diary actions from 1146344 per user direction, navigation prefetch, both build logs and the updated S-008 notes. Checked app.js syntax and whitespace.
 ### 20/12/2026 — Tâm · Codex · S-008 report status card
 
 - Updated level 2 card styling and status link, preserving level 3 emergency actions and all routing. Checked computed colors in the Mai demo and ran 30 integration tests successfully.
@@ -1926,3 +2012,7 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 ### 20/12/2026 — Tâm · Codex · Home report hint
 
 - Removed the introductory report hint, its dismissal script and styles. Retained the report link.
+
+### 20/12/2026 — Tâm · Codex · Lecturer review merge
+
+- Integrated b620284 with D-139 emergency chat routing and D-142 transitions. Kept the current S-008 bell and S-009 pinned report for level 2.

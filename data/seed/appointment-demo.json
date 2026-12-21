@@ -1,15 +1,16 @@
 [
   {
     "user_id": "1caea305-fe98-5397-8772-2e5f7f15cb09",
-    "days_until_appointment": 1,
-    "time": "09:00",
+    "days_until_appointment": null,
+    "time": null,
     "days_until_edd": 109,
-    "place": "Bệnh viện Thu Cúc",
+    "place": null,
     "gestational_days": 46,
     "use_lmp": true,
     "visits": [],
+    "self_tracked": [],
     "tci_ref": "tci-000133",
-    "clinical_case": "chatbot",
+    "clinical_case": null,
     "diary": {
       "photo_phase": 0,
       "counts": []
@@ -66,8 +67,9 @@
         ]
       }
     ],
+    "self_tracked": [],
     "tci_ref": "tci-000126",
-    "clinical_case": null,
+    "clinical_case": "chatbot",
     "diary": {
       "photo_phase": 1,
       "counts": [
@@ -83,13 +85,11 @@
   },
   {
     "user_id": "5922a028-7ad1-5bb1-8034-1077cbdf6a1d",
-    "days_until_appointment": null,
+    "days_until_appointment": 1,
     "time": "09:00",
     "days_until_edd": null,
     "place": "Bệnh viện Thu Cúc",
-    "gestational_days": 228,
-    "appointment_at_last_visit": true,
-    "fresh_only": true,
+    "gestational_days": 230,
     "visits": [
       {
         "week": 8,
@@ -110,6 +110,12 @@
             "146",
             "bpm"
           ]
+        ],
+        "result": [
+          "Thai trong tử cung, có tim thai",
+          "Đã thấy tim thai. Bác sĩ dặn mẹ khám lại ở tuần 12.",
+          null,
+          null
         ]
       },
       {
@@ -131,6 +137,12 @@
             "153",
             "bpm"
           ]
+        ],
+        "result": [
+          "Kết quả sàng lọc nguy cơ thấp",
+          "Độ mờ da gáy trong giới hạn. Hẹn khám lại sau 4 tuần.",
+          6.1,
+          18
         ]
       },
       {
@@ -157,6 +169,12 @@
             "Negative",
             null
           ]
+        ],
+        "result": [
+          "Thai phát triển tốt",
+          "Mẹ ăn uống tốt hơn. Tiếp tục viên sắt theo đơn.",
+          null,
+          null
         ]
       },
       {
@@ -183,6 +201,12 @@
             "Negative",
             null
           ]
+        ],
+        "result": [
+          "Hình thái thai trong giới hạn bình thường",
+          "Siêu âm hình thái chưa thấy bất thường.",
+          26.7,
+          400
         ]
       },
       {
@@ -214,6 +238,12 @@
             "4.8",
             "mmol/L"
           ]
+        ],
+        "result": [
+          "Đường huyết trong giới hạn",
+          "Kết quả đường huyết lúc đói trong giới hạn. Hẹn khám lại sau 4 tuần.",
+          null,
+          null
         ]
       },
       {
@@ -240,8 +270,51 @@
             "Negative",
             null
           ]
+        ],
+        "result": [
+          "Thai phát triển phù hợp tuổi thai",
+          "Mẹ theo dõi huyết áp tại nhà và khám lại sau 2 tuần.",
+          41.1,
+          1500
         ]
       }
+    ],
+    "self_tracked": [
+      [
+        9,
+        "07:30",
+        "Weight",
+        "59.3",
+        "kg"
+      ],
+      [
+        2,
+        "07:30",
+        "Weight",
+        "59.6",
+        "kg"
+      ],
+      [
+        1,
+        "07:30",
+        "Temperature",
+        "36.8",
+        "°C"
+      ],
+      [
+        1,
+        "07:30",
+        "Heart rate",
+        "82",
+        "bpm"
+      ],
+      [
+        1,
+        "06:00",
+        "Sleep",
+        "22:30-06:00",
+        null
+      ]
     ],
     "tci_ref": "tci-000123",
     "clinical_case": null,
@@ -514,6 +587,15 @@
           ]
         ]
       }
+    ],
+    "self_tracked": [
+      [
+        1,
+        "20:00",
+        "Heart rate",
+        "88",
+        "bpm"
+      ]
     ],
     "tci_ref": "tci-000128",
     "clinical_case": "escalated_bp",

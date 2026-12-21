@@ -82,12 +82,12 @@ def mark_all_read(conn: sqlite3.Connection, user_id: str, now: datetime) -> None
 
 def parse_response(text: str | None) -> dict:
     """The doctor's free text as Màn 10 shows it: lines starting with "-", "*", "•" or "+" are to-dos, a "Hẹn khám:" line
-    (any case, spaces around ":" allowed) is the follow-up, the rest is the comment (U9; Tâm's review)."""
+    (or "Follow-up visit:", as the English page says; any case, spaces around ":" allowed) is the follow-up, the rest is the comment (U9; Tâm's review)."""
     comment, todo, follow_up = [], [], None
     for line in (text or "").splitlines():
         line = line.strip()
         bullet = re.match(r"^[-*•+–]\s*(.+)$", line)
-        visit = re.match(r"^hẹn\s+khám\s*:\s*(.*)$", line, re.IGNORECASE)
+        visit = re.match(r"^(?:hẹn\s+khám|follow-up\s+visit)\s*:\s*(.*)$", line, re.IGNORECASE)   # the English page names it in English
         if visit:
             follow_up = visit.group(1).strip() or None
         elif bullet:

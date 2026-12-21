@@ -1359,7 +1359,7 @@ Access control (who may read which rows) is not in the schema: the mother reads 
 
 `data/seed/` holds 26 CSV files, one per table, named `NN_{TABLE}.csv` in foreign-key order, so they load in filename order. 156 rows in total. Details, the edge-case register and the scenario coverage are in `data/seed/seed-report.md`; how to run is in `data/seed/README.md`.
 
-The four CSV mothers include U11 (An Nhiên) and U04 (Phạm Ngọc Mai). U11 supplies the next-day appointment and U04 is the no-appointment control, with her existing due date. The generator also writes `appointment-demo.json`, a simulated TCI host fixture with relative dates, not a stored MB360 entity or an appointment CSV. The demo host resolves it at startup and creates an ordinary `NOTIFICATION` of type `Appointment` only when its switch is on. D-77 / DM-04 and the 26-table schema stay unchanged. Timing and S-010 Q4 assumptions are demo-only; see `docs/build/appointment-part-a.md`.
+The four CSV mothers include U01 (Lan), U11 (An Nhiên) and U04 (Phạm Ngọc Mai). U01 supplies the next-day appointment; U11 (new mother) and U04 (with her existing due date) have none (D-145, proposed). The generator also writes `appointment-demo.json`, a simulated TCI host fixture with relative dates, not a stored MB360 entity or an appointment CSV. The demo host resolves it at startup and creates an ordinary `NOTIFICATION` of type `Appointment` only when its switch is on. D-77 / DM-04 and the 26-table schema stay unchanged. Timing and S-010 Q4 assumptions are demo-only; see `docs/build/appointment-part-a.md`.
 
 | Item | Value |
 |---|---|

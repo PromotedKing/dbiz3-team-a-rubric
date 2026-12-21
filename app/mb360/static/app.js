@@ -14,7 +14,7 @@
   function pathOf(u) { return u.split("?")[0]; }
 
   /* The same screen again (a form sent back to it, a refresh, a choice that reloads it): no slide, no jump to the top */
-  var LAST = "mb360-last", LASTY = "mb360-last-y";
+  var LAST = "mb360-last", LASTY = "mb360-last-y", SWIPEX = "mb360-swipe-x";
   var same = store(LAST) === location.pathname;
   (function record() {
     /* A TCI host screen (booking, its appointment list) ends the sub-app's walk: "←" in Mẹ & Bé never leads back into TCI */
@@ -26,15 +26,63 @@
     stack(s);
   })();
 
+  function backHref() {
+    var s = stack();
+    while (s.length && pathOf(s[s.length - 1]) === location.pathname) s.pop();
+    return s.length ? s[s.length - 1] : null;
+  }
+
+  /* D-142 (proposed): the next screen is fetched while the finger is still down (pointer down comes about a tenth of a
+     second before the tap), so the tap does not wait for the server. Same pages as the rules in _speculation.html:
+     the sub-app and the clinical web, never a notification (opening it marks it read) and never a hand-off to TCI. */
+  var asked = {};
+  function prefetch(href) {
+    if (!href || !window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports("speculationrules")) return;
+    var u = new URL(href, location.href);
+    if (u.origin !== location.origin || !/^\/(m|staff)\//.test(u.pathname) || /^\/m\/[^/]+\/notices\/[^/]+/.test(u.pathname)) return;
+    if (u.href === location.href || asked[u.href]) return;
+    asked[u.href] = 1;
+    var rules = document.createElement("script");
+    rules.type = "speculationrules";
+    rules.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: [u.href] }] });
+    document.head.appendChild(rules);
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.closest("[data-no-prefetch], [data-hotline-pending], [target], [download]")) return;
+    prefetch(a.hasAttribute("data-back") ? backHref() || a.href : a.href);
+  }, { capture: true, passive: true });
+
+  /* A slow server shows as a thin bar at the top, never as a screen that does not answer the tap */
+  var waitTimer;
+  function waiting() {
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(function () {
+      var scr = document.querySelector(".scr");
+      if (!scr || scr.querySelector(".nav-wait")) return;
+      var bar = document.createElement("div");
+      bar.className = "nav-wait";
+      scr.appendChild(bar);
+    }, 150);
+  }
+  window.addEventListener("pageshow", function () {
+    clearTimeout(waitTimer);
+    document.querySelectorAll(".nav-wait").forEach(function (b) { b.remove(); });
+    var scr = document.querySelector(".scr");
+    if (scr) { scr.classList.remove("dragging", "settle"); scr.style.transform = ""; }
+  });
+
   /* Screen transitions: back = pop, tab = fade, everything else = push */
   document.addEventListener("click", function (e) {
     var a = e.target.closest("a");
     if (!a) return;
     store(NAV, a.hasAttribute("data-back") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
+    var href = a.getAttribute("href") || "";
+    if (href && href.charAt(0) !== "#" && !/^(tel|mailto):/.test(href) && !a.target && !a.hasAttribute("download")
+        && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting();
     if (a.hasAttribute("data-back")) {
-      var s = stack();
-      while (s.length && pathOf(s[s.length - 1]) === location.pathname) s.pop();
-      if (s.length) { e.preventDefault(); location.href = s[s.length - 1]; }
+      var back = backHref();
+      if (back) { e.preventDefault(); location.href = back; }
     }
   });
 
@@ -56,10 +104,18 @@
     }, function () { location.reload(); });
   });
   window.addEventListener("pagereveal", function (e) {
+    var x = store(SWIPEX);
+    if (x) { document.documentElement.style.setProperty("--swipe-x", x + "px"); store(SWIPEX, ""); }
     if (e.viewTransition) {
-      document.documentElement.dataset.nav = same ? "same" : store(NAV) || "tab";
+      var nav = store(NAV) || "tab";
+      /* The browser's own back and forward (or the phone's back gesture): the direction comes from the history */
+      var act = window.navigation && navigation.activation;
+      if (act && act.navigationType === "traverse" && act.from && act.entry) nav = act.from.index > act.entry.index ? "pop" : "push";
+      document.documentElement.dataset.nav = same ? "same" : nav;
       var done = function () { delete document.documentElement.dataset.nav; };
-      e.viewTransition.finished.then(done, done);    }
+      e.viewTransition.ready.catch(done);            /* skipped by the browser: the screen simply shows */
+      e.viewTransition.finished.then(done, done);
+    }
   });
 
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
@@ -85,15 +141,71 @@
     var err = body && body.querySelector(".err");
     if (body && same && err) err.scrollIntoView({ block: "center" });
     else if (body && same && store(LASTY) && !body.querySelector(".okbox")) body.scrollTop = +store(LASTY);
-    else if (body && store(NAV) === "pop" && store(key)) body.scrollTop = +store(key);
+    else if (body && (store(NAV) === "pop" || store(NAV) === "swipe") && store(key)) body.scrollTop = +store(key);
     window.addEventListener("pagehide", function () {
       store(LAST, location.pathname);
       if (body) { store(key, body.scrollTop); store(LASTY, body.scrollTop); }
     });
 
+    /* D-142 (proposed): swipe from the left edge of the screen to go back, as in a phone app. The screen follows the
+       finger; let go past a third of the width (or with a quick flick) and it goes back, otherwise it slides home. */
+    var scr = document.querySelector(".scr"), backLink = document.querySelector("a[data-back]");
+    if (scr && backLink && "ontouchstart" in window) {
+      var g = null, gone = false;
+      scr.addEventListener("touchstart", function (e) {
+        if (e.touches.length !== 1) return;
+        var t = e.touches[0], r = scr.getBoundingClientRect();
+        if (t.clientX - r.left > 24 || e.target.closest(".scroll-x, [data-swipe], input, textarea, select, dialog")) return;
+        g = { x: t.clientX, y: t.clientY, t: Date.now(), w: r.width, on: false, dx: 0 };
+        prefetch(backHref() || backLink.href);
+      }, { passive: true });
+      scr.addEventListener("touchmove", function (e) {
+        if (!g) return;
+        var t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+        if (!g.on) {
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
+          if (dx < 8) return;
+          g.on = true;
+          scr.classList.remove("settle");
+          scr.classList.add("dragging");
+        }
+        e.preventDefault();
+        g.dx = Math.max(0, dx);
+        scr.style.transform = "translateX(" + g.dx + "px)";
+      }, { passive: false });
+      var letGo = function (cancel) {
+        if (!g) return;
+        var on = g.on, dx = g.dx, fast = dx / Math.max(1, Date.now() - g.t) > 0.45 && dx > 40, far = dx > g.w / 3;
+        g = null;
+        if (!on) return;
+        scr.classList.remove("dragging");
+        scr.classList.add("settle");
+        if (!cancel && (far || fast)) {
+          scr.style.transform = "translateX(100%)";
+          gone = true;
+          backLink.click();
+          store(NAV, "swipe");
+        } else scr.style.transform = "";
+      };
+      scr.addEventListener("touchend", function () { letGo(false); });
+      scr.addEventListener("touchcancel", function () { letGo(true); });
+      /* The old screen leaves from where it was when the new one is ready, so nothing jumps */
+      var keep = function () {
+        if (!gone) return;
+        gone = false;
+        store(SWIPEX, String(new DOMMatrixReadOnly(getComputedStyle(scr).transform).m41));
+      };
+      window.addEventListener("pageswap", keep);
+      window.addEventListener("pagehide", keep);
+    }
+
+    /* The way back is the most likely next screen: it is fetched as soon as this one is shown */
+    if (backLink) setTimeout(function () { prefetch(backHref() || backLink.href); }, 300);
+
     /* Forms: one tap, one submit. The button keeps its name/value in the request. */
     document.querySelectorAll("form").forEach(function (form) {
       form.addEventListener("submit", function (e) {
+        if (!e.defaultPrevented) waiting();
         store(NAV, form.method.toLowerCase() === "get" ? "tab" : "push");
         if (form.method.toLowerCase() === "post") store(SENT, "1");
         var btn = e.submitter;
@@ -207,16 +319,34 @@
     /* Diary photos: previews and the limit of the form */
     var photos = document.querySelector("[data-photos]");
     if (photos) {
-      var list = document.querySelector("[data-photo-list]");
-      photos.addEventListener("change", function () {
-        list.querySelectorAll("img").forEach(function (i) { i.remove(); });
-        Array.prototype.slice.call(photos.files, 0, 5).forEach(function (file) {
-          var img = document.createElement("img");
+      var list = document.querySelector("[data-photo-list]"), add = list.querySelector(".add");
+      var picked = [], MAX = Number(photos.dataset.max);
+      /* The browser replaces the selection each time the picker opens: keep the earlier photos and add the new ones */
+      var show = function () {
+        var files = new DataTransfer();
+        list.querySelectorAll(".ph-item").forEach(function (i) { URL.revokeObjectURL(i.firstChild.src); i.remove(); });
+        picked.forEach(function (file, n) {
+          files.items.add(file);
+          var item = document.createElement("span"), img = document.createElement("img"), del = document.createElement("button");
+          item.className = "ph-item";
           img.src = URL.createObjectURL(file);
           img.className = "ph-prev";
           img.alt = "";
-          list.prepend(img);
+          del.type = "button";
+          del.textContent = "×";
+          del.setAttribute("aria-label", photos.dataset.remove + " " + (n + 1));
+          del.addEventListener("click", function () { picked.splice(n, 1); show(); photos.focus({ preventScroll: true }); });
+          item.append(img, del);
+          list.insertBefore(item, add);
         });
+        photos.files = files.files;
+        add.hidden = picked.length >= MAX;
+      };
+      photos.addEventListener("change", function () {
+        var all = picked.concat(Array.prototype.slice.call(photos.files));
+        if (all.length > MAX) toast(photos.dataset.limit);
+        picked = all.slice(0, MAX);
+        show();
       });
     }
 

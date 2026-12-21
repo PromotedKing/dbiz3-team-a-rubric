@@ -105,14 +105,14 @@ def test_reset_restores_all_five_mothers_and_foreign_keys(start, monkeypatch):
     monkeypatch.setattr(clock, "now", lambda: now)
     server, client = start()
     before = _demo_counts(server.conn)
-    assert tuple(map(sum, zip(*before.values()))) == (22, 286, 109, 25, 21)
+    assert tuple(map(sum, zip(*before.values()))) == (22, 286, 109, 25, 20)
     for _ in range(2):
         assert client.post("/showcase/reset").status_code == 303
         assert _demo_counts(server.conn) == before
         assert server.conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert not server.conn.execute("PRAGMA foreign_key_check").fetchall()
         anh = server.conn.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref='tci-000133'").fetchone()[0]
-        assert server.conn.execute("SELECT COUNT(*) FROM NOTIFICATION WHERE user_id=? AND read_at IS NULL", (anh,)).fetchone()[0] == 3   # D-122: her own report's notice is read
+        assert server.conn.execute("SELECT COUNT(*) FROM NOTIFICATION WHERE user_id=? AND read_at IS NULL", (anh,)).fetchone()[0] == 0   # D-145: a new mother, no case and no visit
         assert not entry.has_consent(server.conn, persona.USER)
         assert server.conn.execute("SELECT 1 FROM PREGNANCY_PROFILE WHERE user_id=?", (persona.USER,)).fetchone() is None
     assert open_from_tci(client, server).status_code == 200

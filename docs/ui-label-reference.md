@@ -636,7 +636,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI screens (D-79) | Or write / edit the text… | Hoặc viết / sửa nội dung… |
 | CLI screens (08/12/2026) | The mother will see this guidance when she opens the report in “My reports” in her app. After sending, the case keeps its current status. | Mẹ sẽ xem hướng dẫn này khi mở báo cáo trong mục “Báo cáo của tôi” trên app. Gửi xong, ca vẫn giữ trạng thái hiện tại. |
 | CLI screens (08/12/2026) | The mother reads and follows exactly what you write, so check it carefully before sending. | Mẹ sẽ đọc và làm theo đúng những gì bạn viết, nên hãy kiểm tra kỹ trước khi gửi. |
-| CLI screens (08/12/2026) | Each line starting with “- ” shows as a task for the mother. A line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as her follow-up visit. | Mỗi dòng bắt đầu bằng “- ” sẽ hiện thành một việc mẹ cần làm. Dòng “Hẹn khám: dd/mm/yyyy · HH:mm” sẽ hiện thành lịch tái khám của mẹ. |
+| CLI screens (08/12/2026) | Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit. | Mỗi dòng bắt đầu bằng “- ” sẽ hiện thành một việc mẹ cần làm. Dòng “Hẹn khám: dd/mm/yyyy · HH:mm” sẽ hiện thành lịch tái khám của mẹ. |
 | CLI screens (D-79) | Metric history — {metric} | Lịch sử chỉ số — {metric} |
 | CLI screens (D-79) | Latest visit | Lần khám gần nhất |
 | CLI screens (D-79) | Visit history | Lịch sử khám |
@@ -1077,7 +1077,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view this case. | Bạn không trong ca trực: chỉ được xem ca này. |
 | Lecturer review 09/12 (proposed D-125) | Another nurse answers for this case: you can only view it. | Ca này đã có y tá khác nhận và chịu trách nhiệm: bạn chỉ được xem. |
 | Lecturer review 09/12 (proposed D-125) | Assign to | Giao cho |
-| Lecturer review 09/12 (proposed D-125) | Assign | Giao ca |
+| Lecturer review 09/12 (proposed D-125) | Assign | Phân công |
 | Lecturer review 09/12 (proposed D-125) | My cases and free cases | Ca của tôi và ca chưa ai nhận |
 | Lecturer review 09/12 (proposed D-125) | Whole ward | Toàn khoa |
 | Lecturer review 09/12 (proposed D-125) | Level | Mức độ |
@@ -1093,11 +1093,11 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-125) | {n} urgent cases are waiting for you | {n} ca khẩn đang chờ bác sĩ xử lý |
 | Lecturer review 09/12 (proposed D-125) | {n} urgent cases nobody has taken | {n} ca khẩn chưa ai nhận |
 | Lecturer review 09/12 (proposed D-125) | {n} high-level cases nobody has taken | {n} ca mức cao chưa ai nhận |
-| Lecturer review 09/12 (proposed D-125) | {n} cases not taken within {m} min: assign them | {n} ca quá {m} phút chưa ai nhận: hãy giao ca |
+| Lecturer review 09/12 (proposed D-125) | {n} cases not taken within {m} min: assign them | {n} ca quá {m} phút chưa ai nhận: hãy phân công |
 | Lecturer review 09/12 (proposed D-125) | Open now | Xem ngay |
 | Lecturer review 09/12 (proposed D-125) | You are not on shift: you can only view cases | Bạn không trong ca trực: chỉ được xem ca |
 | Lecturer review 09/12 (proposed D-125) | Another nurse has taken this case | Ca này đã có y tá khác nhận |
-| Lecturer review 09/12 (proposed D-125) | Only the head nurse can assign a case | Chỉ điều dưỡng trưởng được giao ca |
+| Lecturer review 09/12 (proposed D-125) | Only the head nurse can assign a case | Chỉ điều dưỡng trưởng được phân công ca |
 | Lecturer review 09/12 (proposed D-125) | Choose a nurse who is on shift | Hãy chọn một y tá đang trực |
 | Lecturer review 09/12 (proposed D-127) | Your own entries let you and your doctor follow how you are between visits. The app does not judge them against a threshold and does not send them to a nurse. | Chỉ số mẹ tự nhập giúp mẹ và bác sĩ theo dõi sức khỏe giữa các lần khám. App không xét ngưỡng cho các chỉ số này và không gửi cho y tá. |
 | Lecturer review 09/12 (proposed D-127) | What next? | Mẹ có thể làm tiếp: |
@@ -1159,7 +1159,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI work flow 19/12 (proposed D-130 – D-132) | Take over this case | Bác sĩ trực nhận ca này |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Hand back | Trả ca |
 | CLI work flow 19/12 (proposed D-130 – D-132) | {n} urgent cases no nurse has taken: you can take them over | {n} ca khẩn chưa y tá nào nhận: bác sĩ có thể nhận |
-| CLI work flow 19/12 (proposed D-130 – D-132) | {n} cases not taken in time: assign them | {n} ca quá hạn chưa ai nhận: hãy giao ca |
+| CLI work flow 19/12 (proposed D-130 – D-132) | {n} cases not taken in time: assign them | {n} ca quá hạn chưa ai nhận: hãy phân công |
 | CLI work flow 19/12 (proposed D-130 – D-132) | {n} taken cases with no action in time | {n} ca đã nhận nhưng quá hạn chưa xử lý |
 | CLI work flow 19/12 (proposed D-130 – D-132) | Turn on sound for urgent cases | Bật âm báo cho ca khẩn |
 | CLI work flow 19/12 (proposed D-130 – D-132) | All cases: taken by a nurse | Mọi ca: thời gian đến khi y tá nhận |
@@ -1179,7 +1179,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI 19/12 (proposed D-133) | You took over this case. | Bạn đã nhận ca này. |
 | Case flow UI 19/12 (proposed D-133) | Case escalated to the doctor. | Đã chuyển ca cho bác sĩ. |
 | Case flow UI 19/12 (proposed D-133) | Case closed. | Đã đóng ca. |
-| Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã giao ca. |
+| Case flow UI 19/12 (proposed D-133) | Case assigned. | Đã phân công ca. |
 | Case flow UI 19/12 (proposed D-133) | Guidance sent to the mother. | Đã gửi hướng dẫn cho mẹ. |
 | Case flow UI part 2 19/12 (proposed D-134) | Mine and free | Của tôi và chưa ai nhận |
 | Case flow UI part 2 19/12 (proposed D-134) | Only mine | Chỉ ca của tôi |
@@ -1194,7 +1194,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI part 2 19/12 (proposed D-134) | On shift until {time} | Đang trực đến {time} |
 | Case flow UI part 2 19/12 (proposed D-134) | Your shift ends at {time} and you still hold {n} cases: hand them back or ask the head nurse to reassign them. | Ca trực của bạn kết thúc lúc {time} và bạn còn giữ {n} ca: hãy trả ca hoặc nhờ điều dưỡng trưởng giao lại. |
 | Case flow UI part 2 19/12 (proposed D-134) | See my cases | Xem ca của tôi |
-| Case flow UI part 2 19/12 (proposed D-134) | Assign cases | Giao ca |
+| Case flow UI part 2 19/12 (proposed D-134) | Assign cases | Phân công ca |
 | Case flow UI part 2 19/12 (proposed D-134) | Cases that need a nurse, late ones first. Each nurse on shift is shown with the cases she holds now. | Các ca cần y tá, ca trễ hạn lên trước. Mỗi y tá đang trực kèm các ca chị đang giữ. |
 | Case flow UI part 2 19/12 (proposed D-134) | Needs a nurse | Cần y tá nhận |
 | Case flow UI part 2 19/12 (proposed D-134) | No nurse is on shift. | Không có y tá nào đang trực. |
@@ -1217,7 +1217,10 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Usual range | Trong khoảng thường gặp |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Keep an eye on this | Mẹ cần để ý |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Back to my diary | Về nhật ký |
-| Lecturer review 09/12, mother (proposed D-135 – D-138) | + Diary and today's metrics | + Nhật ký và chỉ số hôm nay |
+| Lecturer review 09/12, mother (proposed D-139 – D-140) | Diary and today's metrics | Nhật ký và chỉ số hôm nay |
+| Demo review 21/12 (proposed D-145) | Remove photo | Xóa ảnh |
+| Lecturer review 09/12, mother (proposed D-139 – D-140) | A feeling, a photo of your bump, your weight or temperature | Cảm xúc, ảnh bụng bầu, cân nặng hay nhiệt độ |
+| Lecturer review 09/12, mother (proposed D-139 – D-140) | You told the chatbot about signs that need a medical check. A nurse has your message. | Mẹ đã kể với chatbot về dấu hiệu cần được khám. Y tá đã nhận tin nhắn của mẹ. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Not sent yet | Mẹ chưa gửi lần nào |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold: your report goes to a nurse. Measure again if your doctor told you to. | Ngoài ngưỡng: báo cáo của mẹ được chuyển đến y tá. Mẹ đo lại nếu bác sĩ đã dặn. |
@@ -1237,6 +1240,70 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | When something feels wrong | Khi mẹ thấy bất thường |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
+| Reference review UI 19/12 (proposed D-141) | Assigned to you · not taken yet | Được giao cho bạn · chưa nhận |
+| Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |
+| Reference review UI 19/12 (proposed D-141) | Assigned to a nurse | Đã giao cho y tá |
+| Reference review UI 19/12 (proposed D-141) | Go to actions | Đến phần xử lý |
+| UI/UX redesign 19/12 (proposed D-144) | Show as | Xem dạng |
+| UI/UX redesign 19/12 (proposed D-144) | List | Danh sách |
+| UI/UX redesign 19/12 (proposed D-144) | Columns | Cột |
+| UI/UX redesign 19/12 (proposed D-144) | Open cases in this tab | Ca đang mở trong tab này |
+| UI/UX redesign 19/12 (proposed D-144) | Past the limit | Quá hạn |
+| UI/UX redesign 19/12 (proposed D-144) | Your queue | Hàng đợi của bạn |
+| UI/UX redesign 19/12 (proposed D-144) | Suggested: {name} | Gợi ý: {name} |
+| UI/UX redesign 19/12 (proposed D-144) | Assign to {name} | Phân công cho {name} |
+| UI/UX redesign 19/12 (proposed D-144) | Last readings | Các lần đo gần nhất |
+| UI/UX redesign 19/12 (proposed D-144) | No template | Không dùng mẫu |
+| UI/UX redesign 19/12 (proposed D-144) | Pick a template | Chọn mẫu hướng dẫn |
+| UI/UX redesign 19/12 (proposed D-144) | {n} open cases in this tab have another status. | Mục này còn {n} ca đang mở ở trạng thái khác. |
+| UI/UX redesign 19/12 (proposed D-144) | Show all statuses | Xem mọi trạng thái |
+| UI/UX redesign 19/12 (proposed D-144) | Default above-threshold guidance | Hướng dẫn mặc định khi vượt ngưỡng |
+| UI/UX redesign 19/12 (proposed D-144) | Blood pressure guidance | Hướng dẫn về huyết áp |
+| UI/UX redesign 19/12 (proposed D-144) | Blood glucose guidance | Hướng dẫn về đường huyết |
+| UI/UX redesign 19/12 (proposed D-144) | Urine protein guidance | Hướng dẫn về đạm niệu |
+| UI/UX redesign 19/12 (proposed D-144) | Rest and measure again | Nghỉ ngơi và đo lại |
+| UI/UX redesign 19/12 (proposed D-144) | Follow-up visit | Hẹn tái khám |
+| UI/UX redesign 19/12 (proposed D-144) | Contact the hospital | Liên hệ bệnh viện |
+| One language per page: stored demo and seed text (proposed D-144) | None known | Chưa ghi nhận |
+| One language per page: stored demo and seed text (proposed D-144) | Measure twice a day, morning and evening | Đo 2 lần mỗi ngày, sáng và tối |
+| One language per page: stored demo and seed text (proposed D-144) | Measure fasting every morning | Đo lúc đói mỗi sáng |
+| One language per page: stored demo and seed text (proposed D-144) | I have had a little bleeding since this morning, is that normal? | Em bị ra một ít máu từ sáng nay, như vậy có bình thường không ạ? |
+| One language per page: stored demo and seed text (proposed D-144) | Routine antenatal visit | Khám thai định kỳ |
+| One language per page: stored demo and seed text (proposed D-144) | Antenatal visit · OGTT | Khám thai · OGTT |
+| One language per page: stored demo and seed text (proposed D-144) | Routine antenatal visit, week 24 | Khám thai định kỳ tuần 24 |
+| One language per page: stored demo and seed text (proposed D-144) | Routine antenatal visit, week 16 | Khám thai định kỳ tuần 16 |
+| One language per page: stored demo and seed text (proposed D-144) | Anomaly scan, week 20 | Siêu âm hình thái tuần 20 |
+| One language per page: stored demo and seed text (proposed D-144) | First-trimester screening, week 12 | Sàng lọc quý 1 tuần 12 |
+| One language per page: stored demo and seed text (proposed D-144) | First antenatal visit, week 8 | Khám thai lần đầu tuần 8 |
+| One language per page: stored demo and seed text (proposed D-144) | The baby's growth matches the gestational age | Thai phát triển phù hợp tuổi thai |
+| One language per page: stored demo and seed text (proposed D-144) | Fetal anatomy within normal limits | Hình thái thai trong giới hạn bình thường |
+| One language per page: stored demo and seed text (proposed D-144) | The baby is growing well | Thai phát triển tốt |
+| One language per page: stored demo and seed text (proposed D-144) | Low-risk screening result | Kết quả sàng lọc nguy cơ thấp |
+| One language per page: stored demo and seed text (proposed D-144) | Pregnancy in the uterus, fetal heartbeat seen | Thai trong tử cung, có tim thai |
+| One language per page: stored demo and seed text (proposed D-144) | The baby's growth matches the gestational age. Keep measuring your blood pressure morning and evening at home. | Thai phát triển phù hợp tuổi thai. Mẹ tiếp tục đo huyết áp sáng – tối tại nhà. |
+| One language per page: stored demo and seed text (proposed D-144) | The anomaly scan shows nothing abnormal. Next visit in 4 weeks. | Siêu âm hình thái chưa thấy bất thường. Hẹn khám lại sau 4 tuần. |
+| One language per page: stored demo and seed text (proposed D-144) | Eating better, less morning sickness. Keep taking the prescribed iron tablets. | Mẹ ăn uống tốt hơn, bớt nghén. Tiếp tục viên sắt theo đơn. |
+| One language per page: stored demo and seed text (proposed D-144) | Nuchal translucency within limits. Low-risk screening result. | Độ mờ da gáy trong giới hạn. Kết quả sàng lọc nguy cơ thấp. |
+| One language per page: stored demo and seed text (proposed D-144) | Fetal heartbeat seen. The doctor asked her to take folic acid as prescribed. | Đã thấy tim thai. Bác sĩ dặn mẹ bổ sung axit folic theo đơn. |
+| One language per page: stored demo and seed text (proposed D-144) | Measure in the morning (07:00) and evening (20:00), after sitting at rest for 5 minutes. | Đo sáng (07:00) và tối (20:00), ngồi nghỉ 5 phút trước khi đo. |
+| One language per page: stored demo and seed text (proposed D-144) | Measure fasting and 2 hours after a meal, 3 days a week. | Đo lúc đói và sau ăn 2 giờ, 3 ngày mỗi tuần. |
+| One language per page: stored demo and seed text (proposed D-144) | Dipstick test of the morning urine, twice a week. | Thử que nước tiểu buổi sáng, 2 lần mỗi tuần. |
+| One language per page: stored demo and seed text (proposed D-144) | High blood pressure: lie on your left side for 15 minutes, then measure again | Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lại |
+| One language per page: stored demo and seed text (proposed D-144) | Lie on your left side for 15 minutes, then measure again. | Nằm nghỉ nghiêng trái 15 phút rồi đo lại. |
+| One language per page: stored demo and seed text (proposed D-144) | Headache that does not ease, blurred vision or pain above the navel: come to the hospital now. | Đau đầu không giảm, mờ mắt hoặc đau vùng trên rốn: đến viện ngay. |
+| One language per page: stored demo and seed text (proposed D-144) | The reading is above the monitoring threshold. You have no danger signs yet, but watch closely over the next 3 days and come for a visit earlier than planned. | Chỉ số vượt ngưỡng theo dõi. Mẹ chưa có dấu hiệu nguy hiểm, nhưng cần theo dõi sát 3 ngày tới và khám lại sớm hơn lịch. |
+| One language per page: stored demo and seed text (proposed D-144) | Lie on your left side for 15 minutes, then measure again and report the result on Home. | Nằm nghỉ nghiêng trái 15 phút rồi đo lại, báo kết quả ở Trang chủ. |
+| One language per page: stored demo and seed text (proposed D-144) | Measure morning and evening every day until the visit. | Đo sáng và tối mỗi ngày đến buổi khám. |
+| One language per page: stored demo and seed text (proposed D-144) | Come to the hospital now if you have a severe headache, blurred vision or upper abdominal pain. | Đến viện ngay nếu đau đầu dữ dội, mờ mắt hoặc đau vùng thượng vị. |
+| One language per page: stored demo and seed text (proposed D-144) | Follow-up visit: {when} | Hẹn khám: {when} |
+| One language per page: stored demo and seed text (proposed D-144) | Called her: the baby is moving normally again. Keep counting the movements every evening. | Đã gọi tư vấn, bé cử động bình thường trở lại. Mẹ tiếp tục đếm cử động mỗi tối. |
+| One language per page: stored demo and seed text (proposed D-144) | Nurse Lan called her. Rest, keep watching and report again if the pain gets worse. | Y tá Lan đã gọi tư vấn. Mẹ nghỉ ngơi, theo dõi thêm và báo lại nếu đau tăng. |
+| One language per page: stored demo and seed text (proposed D-144) | I have lower belly pain when I walk. Is that a problem? | Em thấy đau bụng dưới khi đi lại có sao không? |
+| One language per page: stored demo and seed text (proposed D-144) | What should I eat more of at week 24? | Tuần 24 mẹ nên ăn thêm gì? |
+| One language per page: stored demo and seed text (proposed D-144) | Add iron, calcium and protein: lean red meat, eggs, milk, low-mercury fish and dark green vegetables. Take the iron and calcium tablets your doctor prescribed. | Mẹ nên bổ sung sắt, canxi và đạm: thịt đỏ nạc, trứng, sữa, cá ít thuỷ ngân và rau xanh đậm. Viên sắt, canxi mẹ uống theo đơn bác sĩ đã kê nhé. |
+| One language per page: stored demo and seed text (proposed D-144) | I am bleeding and want to ask a nurse. | Em thấy ra máu và muốn hỏi y tá. |
+| One language per page: stored demo and seed text (proposed D-144) | built-in answers (GROQ_API_KEY or GEMINI_API_KEY not set) | câu trả lời có sẵn (chưa đặt GROQ_API_KEY hay GEMINI_API_KEY) |
+| One language per page: stored demo and seed text (proposed D-144) | sample answers | câu trả lời mẫu |
 
 ## Proposed S-106 labels
 

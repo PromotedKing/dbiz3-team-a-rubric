@@ -50,7 +50,7 @@
       <div class="ph-row" data-photo-list>
         <label class="add" for="photos">{{ icon.camera() }}{{ _("Take / choose photo") }}</label>
       </div>
-      <input id="photos" class="sr" type="file" name="photos" accept="image/jpeg,image/png" multiple data-photos>{{ err("photos") }}
+      <input id="photos" class="sr" type="file" name="photos" accept="image/jpeg,image/png" multiple data-photos data-max="{{ max_photos }}" data-limit="{{ _('At most {n} photos.', n=max_photos) }}" data-remove="{{ _('Remove photo') }}">{{ err("photos") }}
       <p class="t-cap">{{ _("JPG or PNG, up to 5 photos, 10 MB each.") }} {{ _("Ultrasound images are attached to the visit day by the hospital.") }}</p>
     </div>
   </div>

@@ -16,18 +16,18 @@ def demo(db, user_id):
     clock.set(NOW)
     persona.install(db, NOW)
     app = create_app(db)
-    return TestClient(app, follow_redirects=False), user_id('tci-000133'), user_id('tci-000126')
+    return TestClient(app, follow_redirects=False), user_id('tci-000123'), user_id('tci-000126')
 
 
 def test_accounts_open_home_with_tomorrow_card_and_no_appointment_case(demo, db):
     client, mother, empty = demo
     accounts = client.get('/tci/accounts')
     assert accounts.status_code == 200
-    expected = {'tci-000123', 'tci-000126', 'tci-000128', 'tci-000133', 'tci-000200'}
+    expected = {'tci-000133', 'tci-000126', 'tci-000128', 'tci-000123', 'tci-000200'}
     assert {r[0] for r in db.execute('SELECT tci_account_ref FROM USER_ACCOUNT')} == expected
-    shown = {'tci-000133', 'tci-000200'}           # D-135 (proposed): the other seed mothers are hidden from the demo list
+    shown = {'tci-000123', 'tci-000133', 'tci-000200'}   # D-145 (proposed): one mother per appointment case
     assert all((ref in accounts.text) == (ref in shown) for ref in expected)
-    for user, ref in ((mother, 'tci-000133'), (empty, 'tci-000126')):
+    for user, ref in ((mother, 'tci-000123'), (empty, 'tci-000126')):
         identity = dict(db.execute('SELECT * FROM USER_ACCOUNT WHERE user_id=?', (user,)).fetchone())
         opened = client.post('/tci/open', data={k: v for k, v in identity.items() if v is not None})
         assert opened.status_code == 303 and opened.headers['location'] == f'/m/{user}/home'
@@ -80,9 +80,9 @@ def test_switch_off_stops_new_reminders_but_keeps_received_notices(demo, db):
 def test_fresh_deploy_uses_relative_dates_and_never_creates_appointment_table(db, user_id, when):
     db.execute(tci_feed.DDL)
     appointment_demo.install(db, when)
-    mother = user_id('tci-000133')
+    mother = user_id('tci-000123')
     assert tci_feed.next_appointment(db, mother, when)['days'] == 1
-    notice, = notices.list_for(db, mother, 'Appointment')
+    notice, = [n for n in notices.list_for(db, mother, 'Appointment') if n['appointment_ref'] != 'TCI-APT-8841']      # the seed's own
     assert (when.date() + timedelta(days=1)).strftime('%d/%m/%Y') in notice['subtitle']
     names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert len(names) == 30 and not any(name.startswith('APPOINTMENT') for name in names)
@@ -90,6 +90,7 @@ def test_fresh_deploy_uses_relative_dates_and_never_creates_appointment_table(db
 
 def test_existing_demo_database_upgrade_and_reopen_are_idempotent(db, user_id, tmp_path):
     ids = (user_id('tci-000133'), user_id('tci-000126'))
+    lan = user_id('tci-000123')                    # tomorrow's visit; her seed notice TCI-APT-8841 stays in a plain database
     db.execute("UPDATE PREGNANCY_PROFILE SET edd='2026-12-01' WHERE user_id=?", (ids[1],))
     control_profile = tuple(db.execute('SELECT * FROM PREGNANCY_PROFILE WHERE user_id=?', (ids[1],)).fetchone())
     for table in ('CONSENT_RECORD', 'PREGNANCY_PROFILE', 'NOTIFICATION_PREFERENCE', 'USER_ACCOUNT'):
@@ -97,7 +98,7 @@ def test_existing_demo_database_upgrade_and_reopen_are_idempotent(db, user_id, t
     db.execute(tci_feed.DDL)
     appointment_demo.install(db, NOW)
     original = [tuple(r) for r in db.execute(f'SELECT * FROM {tci_feed.TABLE} ORDER BY user_id')]
-    assert len(original) == 2
+    assert len(original) == 3
     assert tci_feed.hospital_edd(db, ids[1]) == '2026-12-01'
     assert tuple(db.execute('SELECT * FROM PREGNANCY_PROFILE WHERE user_id=?', (ids[1],)).fetchone()) == control_profile
     file = tmp_path / 'demo.sqlite'
@@ -108,7 +109,7 @@ def test_existing_demo_database_upgrade_and_reopen_are_idempotent(db, user_id, t
     try:
         appointment_demo.install(reopened, NOW + timedelta(hours=1))
         assert [tuple(r) for r in reopened.execute(f'SELECT * FROM {tci_feed.TABLE} ORDER BY user_id')] == original
-        assert len(notices.list_for(reopened, ids[0], 'Appointment')) == 1
+        assert len(notices.list_for(reopened, lan, 'Appointment')) == 2
         assert tuple(reopened.execute('SELECT * FROM PREGNANCY_PROFILE WHERE user_id=?', (ids[1],)).fetchone()) == control_profile
         assert not reopened.execute('PRAGMA foreign_key_check').fetchall()
     finally:
@@ -123,11 +124,11 @@ def test_fresh_demo_profiles_and_appointments(db, user_id, monkeypatch):
     monkeypatch.setattr(persona, "_copy_art", lambda: None)
     persona.install(db, when)
     expected = {
-        "tci-000123": ("2027-01-04", None, "2026-11-02 09:00"),
+        "tci-000123": ("2027-01-02", None, "2026-11-14 09:00"),
         "tci-000126": ("2027-05-17", None, None),
         "tci-000128": ("2026-11-16", None, "2026-11-13 16:00"),
-        "tci-000133": ("2027-07-05", "2026-09-28", "2026-11-14 09:00"),
-        "tci-000200": ("2027-03-01", None, "2026-11-20 08:30"),
+        "tci-000133": ("2027-07-05", "2026-09-28", None),
+        "tci-000200": ("2027-03-01", None, "2026-11-23 08:30"),
     }
     for ref, (edd, lmp, appointment) in expected.items():
         uid = user_id(ref)
@@ -143,8 +144,44 @@ def test_fresh_demo_profiles_and_appointments(db, user_id, monkeypatch):
     assert [r[0] for r in db.execute("SELECT gestational_week FROM VISIT WHERE user_id=? ORDER BY visit_date", (huong,))] == [8, 12, 16, 21, 27, 31, 36, 38, 39]
     assert db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE user_id=? AND status='Escalated to doctor'", (huong,)).fetchone()[0] == 1
     anh = user_id("tci-000133")
-    assert db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE user_id=? AND case_source='Chatbot' AND status='Viewed'", (anh,)).fetchone()[0] == 1
+    assert db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE user_id=? AND case_source='Chatbot' AND status='Viewed'", (user_id("tci-000126"),)).fetchone()[0] == 1
+    assert not db.execute("SELECT 1 FROM CARE_CASE WHERE user_id=?", (anh,)).fetchone()      # D-145: the new mother starts clean
     assert db.execute("SELECT COUNT(*) FROM VISIT WHERE user_id=?", (anh,)).fetchone()[0] == 0
     assert not db.execute("PRAGMA foreign_key_check").fetchall()
     assert tci_feed.next_appointment(db, huong, when)["days"] == 0
-    assert tci_feed.next_appointment(db, user_id("tci-000123"), when) is None
+    assert tci_feed.next_appointment(db, anh, when) is None
+
+
+def test_three_listed_mothers_cover_the_cases_and_agree_with_their_visits(db, user_id, monkeypatch):
+    """D-145 (proposed): none / tomorrow / later but asked to come earlier; visits, weights and diary follow the due date."""
+    from datetime import date
+    from mb360.tml.weeks import current_week
+    monkeypatch.setattr(persona, "_copy_art", lambda: None)
+    clock.set(NOW)
+    persona.install(db, NOW)
+    persona.onboard(db, NOW)
+    new, lan, mai = (user_id(ref) for ref in ("tci-000133", "tci-000123", persona.TCI_REF))
+    assert tci_feed.next_appointment(db, new, NOW) is None
+    assert tci_feed.next_appointment(db, lan, NOW)["days"] == 1
+    booked = tci_feed.next_appointment(db, mai, NOW)["days"]
+    earlier, = notices.requested_visits(db, mai, NOW)
+    assert booked > 7 and 0 < (earlier["at"].date() - NOW.date()).days < booked
+    for table in ("VISIT", "DIARY_ENTRY"):
+        assert db.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id=?", (new,)).fetchone()[0] == 0
+    for user in (lan, mai):
+        edd = date.fromisoformat(db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id=?", (user,)).fetchone()[0])
+        for sql in ("SELECT visit_date, gestational_week FROM VISIT WHERE user_id=?",
+                    "SELECT entry_date, gestational_week FROM DIARY_ENTRY WHERE user_id=?",
+                    "SELECT substr(measured_at,1,10), gestational_week FROM HEALTH_METRIC_RECORD WHERE user_id=?"):
+            rows = db.execute(sql, (user,)).fetchall()
+            assert rows and all(current_week(edd, date.fromisoformat(day)) == week for day, week in rows), sql
+        weights = [float(r[0]) for r in db.execute(
+            "SELECT value FROM HEALTH_METRIC_RECORD WHERE user_id=? AND metric='Weight' ORDER BY measured_at", (user,))]
+        assert weights == sorted(weights)
+        assert not db.execute("SELECT 1 FROM VISIT WHERE user_id=? AND (conclusion IS NULL OR doctor_note IS NULL)", (user,)).fetchone()
+    app = TestClient(create_app(db), follow_redirects=False)
+    from mb360.acc import entry
+    for user, soon in ((lan, True), (mai, False)):
+        app.cookies.set(entry.COOKIE, entry._new_session(db, user, NOW))
+        page = app.get(f"/m/{user}/home").text
+        assert "next-count" in page and ("next-count soon" in page) == soon

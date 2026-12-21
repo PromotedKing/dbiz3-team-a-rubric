@@ -164,3 +164,17 @@ Lecturer review of 09/12/2026; spec-APT BR-005.
 Lecturer review of 09/12/2026, mother side; spec-ALR BR-018, spec-TML BR-009.
 - Under the week card: a level 2 report adds a red ! and status to the single notification tile linking to S-009, even with zero or one unread notice; a severe value or an alarm symptom shows the red emergency block with "Call emergency 115" first (level 3). Home opens the block expanded. Collapsing leaves the red warning label and Expand control visible. Expanding restores the urgent title, description and both call actions. The block disappears when the case is Resolved.
 - "+ Enter self-tracked metrics" becomes "+ Diary and today's metrics" (S-051); the weight tile opens the weight history, or the diary when no weight exists.
+
+## Proposed D-139 – D-140 — demo review (19/12/2026)
+
+- **D-139:** the level 3 block also shows for an open Chatbot case whose question has the danger flag; text "You told the chatbot about signs that need a medical check. A nurse has your message.", "View status" opens her chat.
+- **D-140:** one diary card replaces the "+ Diary and today's metrics" button and the "No diary entry today yet" card; title "No diary entry today yet" or, once written today, "Diary and today's metrics"; subtitle "A feeling, a photo of your bump, your weight or temperature".
+
+Integration decision (20/12/2026): retain the home diary actions from 1146344 instead of the proposed D-140 consolidation. Show the diary and metrics button and, when no entry exists today, the empty diary card.
+
+## Proposed D-145 — demo review (21/12/2026)
+
+- The days-left tag of "Next appointment" is red for today and tomorrow, green from 2 days.
+- One diary card (D-140), restored after the merge of 20/12/2026.
+- A group 2 metric that the latest visit did not measure shows her last report, with its own source and time.
+- Metric cards: a thin line with the threshold value from THRESHOLD_RULE, only the latest point marked (red when above); one reading has no chart; fetal heart rate is placed in its reference range.

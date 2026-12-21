@@ -69,7 +69,7 @@ def test_nurse_has_the_not_viewed_count_on_her_chip_and_next_to_the_case_list(cl
     n = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
     page = client.get(f"/staff/{nurse}/cases").text
     assert f"{ui.t('Not viewed')} ({n})" in page
-    assert f"<span data-home-count>({n})</span>" in page
+    assert f"data-home-count>{n}</span>" in page
     assert 'class="bell' not in page                               # D-105
 
 

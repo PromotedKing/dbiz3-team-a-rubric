@@ -5,6 +5,20 @@
     Layout: the case and what to do with it on the left, the mother's context on the right. Look only: no new data or rule. -#}
 {% set nurse = me.role == "Nurse" %}
 {% set urgent = label in ('Above threshold', 'Below threshold') or alarm %}
+<div class="case-split{% if side %} has-side{% endif %}">
+{#- D-144 (proposed): on a wide screen the queue stays beside the open case (R2); below 1280 px it is hidden -#}
+{% if side %}
+<aside class="side-queue" aria-label="{{ _('Your queue') }}" data-side-queue>
+  <h2>{{ _("Your queue") }} <span class="caption">{{ side | length }}</span></h2>
+  {% for r in side %}
+  <a class="sq-row lv-{{ r.level | lower }}{% if r.case_id == case.case_id %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"{% if r.case_id == case.case_id %} aria-current="page"{% endif %} data-side-case="{{ r.case_id }}">
+    <span class="sq-top"><strong>{{ r.mother }}</strong><span class="tag level level-{{ r.level | lower }}">{{ r.level | t }}</span></span>
+    <span class="sq-mid caption">{{ r.case_source | t }}{% if r.value %} · {{ r.value | t_known }}{% endif %}</span>
+    <span class="sq-bot"><span class="tag status {{ r.status | status_class }}">{{ r.status | t }}</span>{% if r.overdue %}<span class="due late">{{ _("late") }}</span>{% endif %}<span class="caption sq-wait">{{ r.waiting | waited }}</span></span>
+  </a>
+  {% endfor %}
+</aside>
+{% endif %}
 <div class="case-page">
 <p><a class="link" href="/staff/{{ me.staff_id }}/cases">← {{ _("Cases to handle") }}</a></p>
 {#- 19/12/2026 (UI): every action says what it did; "Take case" and "Hand back" can be undone at once -#}
@@ -16,42 +30,29 @@
 <p class="card" role="note" data-covering style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("This case was routed to you as the doctor on duty — the responsible doctor, Dr. {name}, is Away.", name=routing.responsible_name) }}</p>
 {% endif %}
 
-<header class="case-head">
-  <div class="case-title"><h1>{{ mother.full_name }}</h1>
+{#- D-141 (proposed, UI): the head stays at the top while the page scrolls — who she is, how urgent, where the case
+    stands and who holds it (R6 of docs/build/cli-flow-ui-handover.md); a case held while still "Not viewed" with no reply
+    is assigned and waits to be taken (as queue.late reads it, BR-015) -#}
+{% set assigned = owner and case.status == "Not viewed" and not responses %}
+<header class="case-head" data-sticky-head>
+  <div class="case-title"><span class="avatar case-av" aria-hidden="true">{{ initials(mother.full_name) }}</span><h1>{{ mother.full_name }}</h1>
+  {% if level %}<span class="tag level level-{{ level | lower }}" data-level="{{ level }}">{{ level | t }}</span>{% endif %}
+  <span class="tag status {{ case.status | status_class }}{% if case.status == 'Resolved' %} done{% endif %}">{{ case.status | t }}</span>
   {#- BR-014, BR-019 (D-125, D-131 proposed): who holds the case, at a glance (19/12/2026, UI) -#}
   {% if case.status in ("Not viewed", "Viewed") %}
-  <span class="owner-chip {{ 'mine' if case.claimed_by == me.staff_id and owner else 'held' if owner else 'free' }}" data-owner="{{ case.claimed_by or '' }}">
-    {%- if owner and case.claimed_by == me.staff_id %}{{ _("Your case") }}{% elif owner %}{{ _("Taken by: {name}", name=owner | display_name) }}{% elif left_by %}{{ _("Free: {name} has ended her shift", name=left_by | display_name) }}{% else %}{{ _("Nobody has taken this case yet") }}{% endif %}
+  <span class="owner-chip {{ 'assigned' if assigned else 'mine' if case.claimed_by == me.staff_id and owner else 'held' if owner else 'free' }}" data-owner="{{ case.claimed_by or '' }}"{% if assigned %} data-assigned{% endif %}>
+    {%- if assigned and case.claimed_by == me.staff_id %}{{ _("Assigned to you · not taken yet") }}{% elif assigned %}{{ _("Assigned to {name} · not taken yet", name=owner | display_name) }}
+    {%- elif owner and case.claimed_by == me.staff_id %}{{ _("Your case") }}{% elif owner %}{{ _("Taken by: {name}", name=owner | display_name) }}{% elif left_by %}{{ _("Free: {name} has ended her shift", name=left_by | display_name) }}{% else %}{{ _("Nobody has taken this case yet") }}{% endif %}
     {%- if owner and case.claimed_at %} · {{ case.claimed_at | show_time }}{% endif %}</span>
-  {% endif %}</div>
+  {% endif %}
+  {% if can %}<a class="link jump" href="#case-actions">{{ _("Go to actions") }} ↓</a>{% endif %}</div>
   <p class="caption">{{ mother.record_code or "—" }}{% if week is not none %} · {{ _("Week {n}", n=week) }} · {{ _("Due date") }} {{ profile.edd | show_date }}{% endif %}
     {#- S-064 / S-064D 4A (FR-027): the mother's responsible doctor and whether he is here -#}
     · <span data-responsible>{{ _("Responsible doctor") }}: {% if routing.responsible_name %}{{ _("Dr. {name}", name=routing.responsible_name) }}{% if routing.availability %} · {{ routing.availability | t }}{% endif %}{% else %}{{ _("No responsible doctor") }}{% endif %}</span></p>
 </header>
 
-<div class="case-grid">
-<div class="case-main">
-
-<section class="card case-report{% if urgent %} urgent{% endif %}">
-  {% if report %}
-  <div class="row"><h2 class="grow" style="margin:0">{{ _("Report {code}", code=report.report_code) }}</h2><span class="tag status {{ case.status | status_class }}">{{ case.status | t }}</span></div>
-  {% if record %}
-  <p class="case-key"><strong>{{ record.metric | t }}</strong> — {{ record.value | t_known }}{% if record.unit %} {{ record.unit }}{% endif %} {{ label_tag(label) }}{% if severe %} <span class="tag above" data-severe>{{ _("Severe range") }}</span>{% endif %}</p>
-  <p class="caption">{{ _("Measured at") }} {{ record.measured_at | show_time }} · {{ _("Source") }} — {{ record.source | t }}</p>
-  {% else %}
-  <p class="case-key">{{ _("Symptom report") }} {{ label_tag(label) }}</p>
-  {% endif %}
-  <p>{% if alarm_symptoms %}<span class="tag above">{{ _("Alarm symptoms") }}</span> {% endif %}{{ _("Symptoms:") }} {{ symptoms | t_list }}{% if report.other_symptom_text %} ({{ report.other_symptom_text }}){% endif %}{% if report.note %} · {{ _("Mother's note:") }} {{ report.note }}{% endif %}</p>
-  {% else %}
-  <div class="row"><h2 class="grow" style="margin:0">{{ _("Chatbot question") }}</h2><span class="tag status {{ case.status | status_class }}">{{ case.status | t }}</span></div>
-  <p class="caption">{{ _("Source: Chatbot · whole conversation") }}</p>
-  {% if danger %}<p><span class="tag above" data-danger>{{ _("Signs that need medical attention") }}</span></p>{% endif %}
-  {% for m in transcript %}
-  <div class="msg {% if m.message_id == question_id %}marked{% endif %}" {% if m.message_id == question_id %}data-escalated-question{% endif %}>
-    <strong>{{ m.sender | t }}</strong> <span class="caption">{{ m.sent_at | show_time }}</span><br>{{ m.text if m.sender == "Mother" and "check_in" not in (m.parsed_intent or "") else m.text | t_known }}</div>
-  {% endfor %}
-  {% endif %}
-
+{#- D-144 (proposed, W1 of the Figma file): what she can do with the case sits right under its head, the main action first -#}
+<section class="card case-actbar" aria-label="{{ _('Go to actions') }}">
   {#- FR-026 / FR-027 (D-96, D-97 proposed): the nurse sees who the case would go to before she confirms;
       every reader sees the mother's responsible doctor and whether he is present. The nurse never chooses. -#}
   {% if "escalate" in can %}
@@ -85,8 +86,9 @@
   {% set first = "take" if "take" in can else "view" if "view" in can else "take_over" if "take_over" in can
       else "escalate" if "escalate" in can and must_escalate else "close" if "close" in can and responses else "escalate" if "escalate" in can else "" %}
   {% macro act_button(key, path, label, attr="") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/{{ path }}"><button class="btn sm{% if key != first %} outline{% endif %}" {{ attr }}>{{ label }}</button></form>{% endmacro %}
-  <div class="actions case-actions">
-    {% if "view" in can %}{{ act_button("view", "view", _("Take case"), "data-take") }}{% endif %}
+  <div class="actions case-actions" id="case-actions">
+    {#- D-141: her own case still "Not viewed" after she has replied is only marked as viewed — "Take case" would read as if nobody had it -#}
+    {% if "view" in can %}{{ act_button("view", "view", _("Mark as viewed") if owner and case.claimed_by == me.staff_id and responses else _("Take case"), "data-take") }}{% endif %}
     {% if "take" in can %}{{ act_button("take", "take", _("Take case"), "data-take") }}{% endif %}
     {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
@@ -108,18 +110,55 @@
   {% endif %}
 </section>
 
+<div class="case-grid">
+<div class="case-main">
+
+<section class="card case-report{% if urgent %} urgent{% endif %}">
+  {% if report %}
+  <div class="row"><h2 class="grow" style="margin:0">{{ _("Report {code}", code=report.report_code) }}</h2><span class="tag status {{ case.status | status_class }}">{{ case.status | t }}</span></div>
+  {% if record %}
+  <p class="case-key"><strong>{{ record.metric | t }}</strong> — {{ record.value | t_known }}{% if record.unit %} {{ record.unit }}{% endif %} {{ label_tag(label) }}{% if severe %} <span class="tag above" data-severe>{{ _("Severe range") }}</span>{% endif %}</p>
+  {#- D-144 (proposed, R3): the value large, against the THRESHOLD_RULE text, and the last readings with this one marked -#}
+  <div class="case-value{% if label in ('Above threshold', 'Below threshold') %} out{% endif %}" data-case-value>
+    <span class="big">{{ record.value | t_known }}</span>{% if record.unit %}<span class="unit">{{ record.unit }}</span>{% endif %}
+    {% if threshold %}<span class="caption thr">{{ threshold | t }}</span>{% endif %}
+  </div>
+  {% if spark %}
+  <div class="spark" data-spark aria-label="{{ _('Last readings') }}">{% for b in spark %}<i class="{% if b.current %}now{% endif %}" style="height:{{ b.height }}%" title="{{ b.at | show_time }} · {{ b.value | t_known }}{% if b.unit %} {{ b.unit }}{% endif %}"></i>{% endfor %}</div>
+  <p class="caption">{{ _("Last readings") }} · {{ spark[0].at | show_date }} – {{ spark[-1].at | show_date }}</p>
+  {% endif %}
+  <p class="caption">{{ _("Measured at") }} {{ record.measured_at | show_time }} · {{ _("Source") }} — {{ record.source | t }}</p>
+  {% else %}
+  <p class="case-key">{{ _("Symptom report") }} {{ label_tag(label) }}</p>
+  {% endif %}
+  <p>{% if alarm_symptoms %}<span class="tag above">{{ _("Alarm symptoms") }}</span> {% endif %}{{ _("Symptoms:") }} {{ symptoms | t_list }}{% if report.other_symptom_text %} ({{ report.other_symptom_text }}){% endif %}{% if report.note %} · {{ _("Mother's note:") }} {{ report.note }}{% endif %}</p>
+  {% else %}
+  <div class="row"><h2 class="grow" style="margin:0">{{ _("Chatbot question") }}</h2><span class="tag status {{ case.status | status_class }}">{{ case.status | t }}</span></div>
+  <p class="caption">{{ _("Source: Chatbot · whole conversation") }}</p>
+  {% if danger %}<p><span class="tag above" data-danger>{{ _("Signs that need medical attention") }}</span></p>{% endif %}
+  {% for m in transcript %}
+  <div class="msg {% if m.message_id == question_id %}marked{% endif %}" {% if m.message_id == question_id %}data-escalated-question{% endif %}>
+    <strong>{{ m.sender | t }}</strong> <span class="caption">{{ m.sent_at | show_time }}</span><br>{{ m.text | t_known }}</div>
+  {% endfor %}
+  {% endif %}
+
+</section>
+
 {% if me.role == "Doctor" %}
 <section class="card">
   <h2>{{ _("Doctor's instructions") }}</h2>
+  {#- 19/12/2026 (UI): the instruction form stays folded until the doctor opens it or edits one, so "Send guidance"
+      and "Close case" are not pushed down the page -#}
+  <details class="instr-details"{% if editing %} open{% endif %}>
+  <summary>{{ _("Add / edit instruction") }} <span class="tag source">{{ _("Doctor only") }}</span></summary>
   <form id="instruction-form" data-instruction-form method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/instructions">
-    <h3>{{ _("Add / edit instruction") }} <span class="tag source">{{ _("Doctor only") }}</span></h3>
     <label>{{ _("Metric to monitor") }}</label>
     <select name="metric">{% for m in group2 %}<option value="{{ m }}" {% if editing and editing.metric == m %}selected{% endif %}>{{ m | t }}</option>{% endfor %}</select>
     <label>{{ _("Note for the mother (how to measure, frequency)") }}</label>
     <textarea name="note" rows="2" placeholder="{{ _('Enter a note…') }}">{{ editing.note or "" if editing else "" }}</textarea>
     <label>{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
     <select name="template_id"><option value="">{{ _("Choose a guidance template ▾") }}</option>
-      {% for tpl in templates %}<option value="{{ tpl.template_id }}" {% if editing and editing.template_id == tpl.template_id %}selected{% endif %}>{{ tpl.title }}</option>{% endfor %}</select>
+      {% for tpl in templates %}<option value="{{ tpl.template_id }}" {% if editing and editing.template_id == tpl.template_id %}selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
     <textarea name="custom_text" maxlength="1000" rows="2" style="margin-top:8px" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ editing.custom_text or "" if editing else "" }}</textarea>
     <div class="actions" style="justify-content:flex-start">
       <a class="btn sm outline" style="flex:none" href="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}">{{ _("Cancel") }}</a>
@@ -127,6 +166,7 @@
     </div>
     <p class="caption">{{ _("You can choose only a template, only custom text, or both. If there is nothing, S-028 uses the hospital's default template.") }}</p>
   </form>
+  </details>
 </section>
 {% endif %}
 
@@ -134,18 +174,21 @@
 <section class="card">
   {% if responses %}
   <h2>{{ _("Responses sent") }}</h2>
-  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br>{{ r.template_text or "" }} {{ r.custom_text or "" }}</p>{% endfor %}
+  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br><span class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</span></p>{% endfor %}
   {% endif %}
 
   {% if "guidance" in can %}
   <form method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/guidance"{% if responses %} class="case-sep"{% endif %}>
     <h2>{{ _("Send guidance to the mother") }}</h2>
-    <select name="template_id"><option value="">{{ _("Choose a guidance template ▾") }}</option>
-      {% for tpl in templates %}<option value="{{ tpl.template_id }}">{{ tpl.title }}</option>{% endfor %}</select>
+    {#- D-144 (proposed, W1): the templates as chips, one tap picks one; "No template" sends only the text below -#}
+    <fieldset class="tpl-chips" data-template-chips><legend class="caption">{{ _("Pick a template") }}</legend>
+      <label class="tpl-chip"><input type="radio" name="template_id" value="" checked> {{ _("No template") }}</label>
+      {% for tpl in templates %}<label class="tpl-chip"><input type="radio" name="template_id" value="{{ tpl.template_id }}"> {{ tpl.title | t_known }}</label>{% endfor %}
+    </fieldset>
     <textarea name="custom_text" maxlength="1000" rows="3" style="margin-top:8px" placeholder="{{ _('Or write / edit the text…') }}"></textarea>
     {% if nurse %}<p class="caption" data-medicine-hint>{{ _("Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor.") }}</p>{% endif %}{#- S-064 #18A, BR-013 -#}
     {#- 08/12 (team): read before sending; the text reaches the mother as written (to-dos and follow-up visit, Màn 10) -#}
-    <p class="caption" data-guidance-weight><strong>{{ _("The mother reads and follows exactly what you write, so check it carefully before sending.") }}</strong> {{ _("Each line starting with “- ” shows as a task for the mother. A line “Hẹn khám: dd/mm/yyyy · HH:mm” shows as her follow-up visit.") }}</p>
+    <p class="caption" data-guidance-weight><strong>{{ _("The mother reads and follows exactly what you write, so check it carefully before sending.") }}</strong> {{ _("Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit.") }}</p>
     <div class="actions" style="justify-content:flex-start"><button class="btn sm" style="flex:none">{{ _("Send guidance") }}</button></div>
     <p class="caption" data-guidance-where>{{ _("The mother will see this guidance when she opens the report in “My reports” in her app. After sending, the case keeps its current status.") }}</p>
   </form>
@@ -166,12 +209,13 @@
 <section class="card">
   <div class="row"><h2 class="grow" style="margin:0">{{ _("Latest visit") }}{% if latest_visit %} {{ latest_visit.visit_date | show_date }}{% endif %}</h2>
     {% if latest_visit %}<span class="tag source">{{ _("From visit") }}</span>{% endif %}</div>
-  <ul class="list">{% for v in latest_values %}<li><span class="k">{{ v.metric | t }}</span><span class="v">{{ v.value | t_known }}{% if v.unit %} {{ v.unit }}{% endif %}</span></li>{% endfor %}</ul>
+  {% if latest_values %}<ul class="list">{% for v in latest_values %}<li><span class="k">{{ v.metric | t }}</span><span class="v">{{ v.value | t_known }}{% if v.unit %} {{ v.unit }}{% endif %}</span></li>{% endfor %}</ul>
+  {% else %}<p class="caption" data-no-visit>{{ _("No visit yet.") }}</p>{% endif %}
 </section>
 
 <section class="card">
   <h2>{{ _("Doctor's instructions") }}</h2>
-  {% for f in flags %}<p><strong>{{ f.metric | t }}</strong>{% if f.note %} — {{ f.note }}{% endif %}
+  {% for f in flags %}<p class="instr-row"><span class="instr-main"><strong>{{ f.metric | t }}</strong>{% if f.note %} — {{ f.note | t_known }}{% endif %}</span>
     <span class="caption">{{ _("Assigned {date} · Dr. {name}", date=f.flagged_at | show_date, name=f.doctor_name) }}</span>
     {% if me.role == "Doctor" %} <a class="link" href="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}?edit={{ f.flag_id }}#instruction-form">{{ _("Edit") }}</a>{% endif %}</p>
   {% else %}<p class="caption">{{ _("No instructions.") }}</p>{% endfor %}
@@ -182,7 +226,7 @@
   <ul class="list">
     <li><span class="k">{{ _("Obstetric history (PARA)") }}</span><span class="v">{{ clinical.obstetric_history or "—" if clinical else "—" }}</span></li>
     <li><span class="k">{{ _("Blood type") }}</span><span class="v">{{ clinical.blood_type or "—" if clinical else "—" }}</span></li>
-    <li><span class="k">{{ _("Allergies") }}</span><span class="v">{{ clinical.allergies or _("None") if clinical else "—" }}</span></li>
+    <li><span class="k">{{ _("Allergies") }}</span><span class="v">{{ clinical.allergies | t_known or _("None") if clinical else "—" }}</span></li>
   </ul>
 </section>
 
@@ -198,11 +242,12 @@
 
 <section class="card">
   <h2>{{ _("Visit history") }}</h2>
-  {% for v in visits %}<p>{{ v.visit_date | show_date }} · {{ v.visit_type | t }}{% if v.conclusion %} — {{ _("Conclusion:") }} {{ v.conclusion }}{% endif %}</p>
+  {% for v in visits %}<p>{{ v.visit_date | show_date }} · {{ v.visit_type | t_known }}{% if v.conclusion %} — {{ _("Conclusion:") }} {{ v.conclusion | t_known }}{% endif %}</p>
   {% else %}<p class="caption">{{ _("No visit yet.") }}</p>{% endfor %}
 </section>
 
 </aside>
+</div>
 </div>
 </div>
 {% endblock %}

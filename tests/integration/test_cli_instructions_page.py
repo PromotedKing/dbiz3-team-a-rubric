@@ -12,7 +12,7 @@ def test_doctor_sees_edit_and_the_form(client, db, staff_id, boundary_case):
     assert ">" + vi("Edit") + "<" in page and "data-instruction-form" in page and vi("Add / edit instruction") in page
     for metric in ("Blood pressure", "Blood glucose", "Urine protein"):
         assert f'value="{metric}"' in page
-    assert "Blood glucose guidance" in page and vi("Save instruction") in page
+    assert vi("Blood glucose guidance") in page and vi("Save instruction") in page
 
 
 def test_doctor_adds_an_instruction_and_the_mother_sees_it(client, db, user_id, staff_id, boundary_case):

@@ -135,3 +135,7 @@ Lecturer review of 09/12/2026; spec-HLT BR-008.
 spec-HLT BR-009.
 - New first section "Metrics your doctor asked you to watch": one card per active Watch-Flag metric, newest value, red (outside) or green (normal) left bar and label, "Send a new value" (S-025A). "Not sent yet" when there is no value.
 - The self-tracked section and the `?saved=1` next-steps card (D-127) are removed; a card "Weight, temperature, heart rate and sleep" points to S-051 and the metric history.
+
+## Proposed D-145 — demo review (21/12/2026)
+
+- Watched metrics: value first, then a thin line with the threshold value and only the latest point marked; one reading has no chart; urine protein lists up to three earlier results.
