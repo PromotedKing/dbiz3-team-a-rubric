@@ -17,7 +17,7 @@
   {% if d.about.record or d.about.symptoms or d.about.question %}
   <section class="card notice-section">
     <h3 class="lab">{{ _("WHAT YOU REPORTED") }}</h3>
-    {% if d.about.question %}<p class="t-body">{{ d.about.question.text }}</p>{% endif %}
+    {% if d.about.question %}<p class="t-body">{{ d.about.question.text | t_known }}</p>{% endif %}
     {% if d.about.record %}
     <div class="notice-field"><span class="k">{{ d.about.record.metric | t }}</span><span class="b">{{ d.about.record.value | t_known }}{% if d.about.record.unit %} {{ d.about.record.unit }}{% endif %}</span></div>
     <div class="notice-field"><span class="k">{{ _("Measured at") }}</span><span>{{ d.about.record.measured_at | show_time }}</span></div>
@@ -27,12 +27,12 @@
   </section>
   {% endif %}
   {% if d.comment %}
-  <section class="card notice-section"><h3 class="lab">{{ _("DOCTOR'S COMMENT") if d.resp.responder_role == "Doctor" else _("NURSE'S COMMENT") }}</h3><p class="t-body">{{ d.comment }}</p></section>
+  <section class="card notice-section"><h3 class="lab">{{ _("DOCTOR'S COMMENT") if d.resp.responder_role == "Doctor" else _("NURSE'S COMMENT") }}</h3><p class="t-body">{{ d.comment | t_known }}</p></section>
   {% endif %}
   {% if d.todo %}
   <section class="card notice-section">
     <h3 class="lab">{{ _("WHAT YOU NEED TO DO") }}</h3>
-    <div class="bl8" style="gap:10px">{% for line in d.todo %}<div style="display:flex;gap:10px"><span class="num">{{ loop.index }}</span><p class="t-body">{{ line }}</p></div>{% endfor %}</div>
+    <div class="bl8" style="gap:10px">{% for line in d.todo %}<div style="display:flex;gap:10px"><span class="num">{{ loop.index }}</span><p class="t-body">{{ line | t_known }}</p></div>{% endfor %}</div>
   </section>
   {% endif %}
   {% if d.follow_up %}

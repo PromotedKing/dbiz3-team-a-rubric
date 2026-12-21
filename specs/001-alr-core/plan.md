@@ -96,3 +96,13 @@ tests/
 | Login (Session 11) | The mother's identity normally comes from the TCI session (ACC FR-015) | A demo "mother selector" over the seed USER_ACCOUNT rows; no password, no SESSION row written |
 | "Now" for the demo | Seed timestamps are around 2026-09-27; the gestational week (FR-015) depends on the date | `clock.py` returns the seed NOW by default; tests inject a fixed time |
 | Out of scope of US-1 | Keep the slice thin | US-2 (My reports list, full S-026), FR-018 notifications, FR-022 reminders, CLI actions (FR-004, FR-009, FR-016) are later slices; S-026 shows only report details + status "Not viewed" |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| BR-004a, D-123 | Low, severe and advice values and valid ranges from THRESHOLD_RULE (Pending SME); "Below threshold"; 7 alarm symptoms | `alr/thresholds.py`, `alr/validation.py` | `test_qa_report_group_c.py`, `test_thresholds.py` |
+| §7.3, D-121 – D-122 | Fixes of the QA report of 17/12/2026: a repeated send makes no second report; alarm card on S-026 | `alr/reports.py`, `alr/notifications.py` | `test_qa_report_1217.py`, `test_qa_report_group_b.py` |
+| BR-018, D-137, D-139 | Three levels of urgency for the mother; a chatbot danger question counts as level 3 | `alr/my_reports.py` | `test_mother_feedback_1209.py` |

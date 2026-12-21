@@ -1304,6 +1304,38 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | One language per page: stored demo and seed text (proposed D-144) | I am bleeding and want to ask a nurse. | Em thấy ra máu và muốn hỏi y tá. |
 | One language per page: stored demo and seed text (proposed D-144) | built-in answers (GROQ_API_KEY or GEMINI_API_KEY not set) | câu trả lời có sẵn (chưa đặt GROQ_API_KEY hay GEMINI_API_KEY) |
 | One language per page: stored demo and seed text (proposed D-144) | sample answers | câu trả lời mẫu |
+| One language per page: stored demo and seed text (proposed D-144) | Measured a second time, still high | Đo lại lần hai vẫn cao |
+| One language per page: stored demo and seed text (proposed D-144) | Back ache worse in the afternoon | Đau lưng nhiều hơn vào buổi chiều |
+| One language per page: stored demo and seed text (proposed D-144) | Mom loves you so much. | Mẹ yêu con nhiều lắm. |
+| One language per page: stored demo and seed text (proposed D-144) | Dad is counting the days until you arrive. | Bố đang đếm từng ngày chờ con chào đời. |
+| Visit results, mother and baby apart (proposed D-146) | Baby's measurements | Chỉ số của con |
+| Visit results, mother and baby apart (proposed D-146) | Your measurements | Chỉ số của mẹ |
+| Visit results, mother and baby apart (proposed D-146) | {delta} g since {date} | {delta} g so với phiếu ngày {date} |
+| Visit results, mother and baby apart (proposed D-146) | See the baby's measurements and the ultrasound image | Xem chỉ số của con và ảnh siêu âm |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | This week · week {week}: {topic} | Tuần này · tuần {week}: {topic} |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Write in my diary | Ghi nhật ký |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Her mood, last {n} days | Tâm trạng của mẹ {n} ngày qua |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | {low} of {n} days Worried · {chosen} days chosen | {low}/{n} ngày Lo lắng · {chosen} ngày có chọn |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | not chosen | chưa chọn |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | She has not chosen a mood in these days. | Mẹ chưa chọn tâm trạng ngày nào trong khoảng này. |
+| Chatbot companion phases 2 – 3 (proposed D-151, D-152) | Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result. | Mẹ tự chọn ở Trang chủ, trong nhật ký hoặc trong chatbot. Đây không phải kết quả sàng lọc. |
+| Mood sharing consent (proposed D-153) | She has not chosen to share her mood with the care team. | Mẹ chưa chọn chia sẻ tâm trạng với nhân viên y tế. |
+| Mood sharing consent (proposed D-153) | Share my mood with my nurse and doctor | Chia sẻ tâm trạng với y tá và bác sĩ |
+| Mood sharing consent (proposed D-153) | They see only the mood you choose each day, for the last 14 days, never your diary. You can turn it off at any time. | Y tá và bác sĩ chỉ thấy tâm trạng mẹ chọn mỗi ngày trong 14 ngày gần nhất, không thấy nhật ký. Mẹ có thể tắt bất cứ lúc nào. |
+| Mood sharing consent (proposed D-153) | Your nurse and doctor can see the mood you choose. Change this in Profile. | Y tá và bác sĩ của mẹ xem được tâm trạng mẹ chọn. Mẹ đổi trong Hồ sơ. |
+| Mood sharing consent (proposed D-153) | Only you see the mood you choose, unless you share it in Profile. | Chỉ mẹ thấy tâm trạng mẹ chọn, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
+| Mood sharing consent (proposed D-153) | Only the nurse who takes this case, the head nurse and her doctor see her mood. | Chỉ y tá nhận ca này, y tá trưởng và bác sĩ phụ trách của mẹ xem được tâm trạng. |
+| Home tour (proposed D-158) | Your pregnancy week | Tuần thai của mẹ |
+| Home tour (proposed D-158) | Counted from your due date. Tap it to see your pregnancy week by week, with your visits and your diary. | Tính từ ngày dự sinh. Mẹ bấm vào để xem thai kỳ theo từng tuần, cùng lần khám và nhật ký. |
+| Home tour (proposed D-158) | How you feel today | Tâm trạng hôm nay |
+| Home tour (proposed D-158) | Choose one face a day. Only you see it, unless you share it in Profile. | Mỗi ngày mẹ chọn một khuôn mặt. Chỉ mẹ thấy, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
+| Home tour (proposed D-158) | Something feels wrong? Send it here and a nurse at Thu Cuc sees it. In an emergency, call 115 first. | Thấy bất thường, mẹ gửi ở đây để y tá Thu Cúc xem. Khi cấp cứu, mẹ gọi 115 trước. |
+| Home tour (proposed D-158) | Results from your visits | Kết quả khám của mẹ |
+| Home tour (proposed D-158) | Blood pressure, fetal heart rate and ultrasound results from Thu Cuc appear here on their own. You do not type them again. | Huyết áp, tim thai và kết quả siêu âm tại Thu Cúc tự hiện ở đây, mẹ không cần nhập lại. |
+| Home tour (proposed D-158) | Ask general questions about pregnancy at any time. The chatbot does not replace your doctor's advice. | Mẹ hỏi những câu chung về thai kỳ bất cứ lúc nào. Chatbot không thay lời khuyên của bác sĩ. |
+| Home tour (proposed D-158) | Answers to your reports, new visit results and reminders arrive here. | Câu trả lời cho báo cáo của mẹ, kết quả khám mới và lời nhắc đều về đây. |
+| Home tour (proposed D-158) | Step {n} of {total} | Bước {n}/{total} |
+| Home tour (proposed D-158) | Show the app tour again | Xem lại hướng dẫn sử dụng |
 
 ## Proposed S-106 labels
 

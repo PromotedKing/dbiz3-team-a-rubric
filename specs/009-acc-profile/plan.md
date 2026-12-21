@@ -48,3 +48,13 @@ tests/integration/test_acc_profile_pages.py
 | S-011 — LMP when the due date is edited | LMP and due date would disagree | The stored LMP is cleared when the due date changes |
 | U9, U10 of `screens/ui-final/README.md` | The package narrows S-009 and draws a structured notice | All 4 types are listed, the chips of S-009 stay; a notification opens its target (S-026, S-023, S-027, TCI app); the structured detail has no data (D-80) |
 | S-103 #12, #13 — Support row, version | Package drops them | Support row kept; version line left out (no version is defined for the sub-app) |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| D-100, D-121 | Opened again from the signed-in TCI account; the simulated host signs the identity | `acc/entry.py`, `webguard.py` | `test_server_restart.py`, `test_two_devices.py`, `test_qa_report_1217.py` |
+| D-122 – D-123 | Past-due pregnancies accepted; weight checked against the valid range | `acc/setup.py`, `acc/notices.py` | `test_acc_setup.py`, `test_qa_report_group_b.py` |
+| BR-008, D-138 | Onboarding guide in four pages, one per service | `acc/routes.py`, `guide.html` | `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` |

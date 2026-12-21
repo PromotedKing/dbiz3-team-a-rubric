@@ -59,8 +59,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T019 Run quickstart.md scenarios 1 – 8 in the browser; fix quickstart.md if a step differs
-- [ ] T020 [P] Build log entry and spec issues to `specs/spec-CLI.md` §10
+- [X] T019 Run quickstart.md scenarios 1 – 8 in the browser; fix quickstart.md if a step differs — walked on 21/12/2026 over HTTP on the running app, with the mothers and staff of the current seed; the steps are updated in quickstart.md (`docs/build/test-report.md` §4)
+- [X] T020 [P] Build log entry and spec issues to `specs/spec-CLI.md` §10 — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ## Dependencies
 

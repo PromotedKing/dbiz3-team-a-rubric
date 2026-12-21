@@ -67,3 +67,13 @@ tests/integration/test_alr_my_reports_page.py, test_alr_status_page.py, test_alr
 | Wording of status-change notifications (new §10 Q23) | S-009 draws only "responded" (#8) and "sent to clinical staff" (#11) | Use #8 and #11 as drawn; for Viewed / Escalated to doctor / Resolved without a response: title "Your {metric} report is {status}", subtitle "Report {code}". Copied to `specs/spec-ALR.md` §10 Q23 |
 | Entry points S-008 / S-023 "My reports" card | Not built (HLT / ACC) | A "My reports" link on S-027, S-028 and S-026 |
 | S-009 notification list | ACC FR-025 – FR-027 (not a core module) | Out of scope; tests read the NOTIFICATION rows |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| BR-004a, D-123 | Low, severe and advice values and valid ranges from THRESHOLD_RULE (Pending SME); "Below threshold"; 7 alarm symptoms | `alr/thresholds.py`, `alr/validation.py` | `test_qa_report_group_c.py`, `test_thresholds.py` |
+| §7.3, D-121 – D-122 | Fixes of the QA report of 17/12/2026: a repeated send makes no second report; alarm card on S-026 | `alr/reports.py`, `alr/notifications.py` | `test_qa_report_1217.py`, `test_qa_report_group_b.py` |
+| BR-018, D-137, D-139 | Three levels of urgency for the mother; a chatbot danger question counts as level 3 | `alr/my_reports.py` | `test_mother_feedback_1209.py` |

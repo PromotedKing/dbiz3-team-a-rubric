@@ -11,6 +11,8 @@
 | Status | Draft (revised 14/10/2026 — integrated journey layout, D-75; image to redraw) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Week strip, Today card, This week list (Màn 6) with "{n} indicators" on each day; below them the week's visit card and the block "Indicators this week" grouped by day with the source label (D-75); a day opens the day screen (Màn 7) — TML §7.3.
+>
+> **21/12/2026 (D-146, proposed):** the visit card shows the ultrasound report date under the measurements; on the day screen the baby's values and the mother's values are two groups (TML BR-003).
 
 ## 1. Purpose
 
@@ -138,3 +140,4 @@ View each gestational week, top to bottom (D-75): the week's health indicators l
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+- 21/12/2026 (D-148, proposed): the visit card lists the baby's heart rate, estimated weight and length (#9) on separate lines under "Baby's measurements".

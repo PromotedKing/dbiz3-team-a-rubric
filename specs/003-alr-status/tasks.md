@@ -40,8 +40,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T015 Walk quickstart.md scenarios 1 – 5 in the browser
-- [ ] T016 [P] Build log entry; update `docs/build/mvp-alpha-checklist.md` G2 / G3 and limitations 1 – 2
+- [X] T015 Walk quickstart.md scenarios 1 – 5 in the browser — walked on 21/12/2026 over HTTP on the running app, with the mothers and staff of the current seed; the steps are updated in quickstart.md (`docs/build/test-report.md` §4)
+- [X] T016 [P] Build log entry; update `docs/build/mvp-alpha-checklist.md` G2 / G3 and limitations 1 – 2 — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ## Dependencies
 

@@ -53,3 +53,15 @@ tests/integration/test_bot_pages.py
 | BOT Q11 — the same risk question asked again | One case or several | One case per question the mother sends to a nurse ("Connect to nurse" can be tapped once per question) |
 | A new conversation or the last one | No rule in the spec | Each visit to S-031 starts a new conversation when the first question is sent; follow-up questions stay in it (FR-003, D-67) |
 | Gemini model name | `generateContent` needs a model | Read from `GEMINI_MODEL` in `.env`; without both settings the fake client is used |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| FR-012, BR-006, D-89, D-93 – D-94 | Answers from her own data in the app, never sent to the LLM | `bot/lookup.py` | `test_bot_lookup.py`, `test_bot_group1.py`, `test_bot_group2.py` |
+| D-90 – D-92, D-101, D-121 | One case per question, denied danger signs, the danger flag stored on the question | `bot/chat.py`, `bot/classify.py` | `test_bot_chat.py`, `test_bot_chat_fixes.py`, `test_bot_tester_feedback.py` |
+| D-95, D-111 – D-112 | Small talk, the "/help" guide, requests for the nurse | `bot/chat.py`, `bot/classify.py` | `test_bot_group3.py`, `test_bot_help.py` |
+| FR-013 – FR-015, BR-007, D-116 – D-118 | Companion talk, next steps, weekly check-in | `bot/chat.py`, `bot/guard.py` | `test_bot_companion.py`, `test_bot_companion_pages.py` |
+| FR-016, BR-008, D-119 | General answers from a knowledge base with sources | `bot/knowledge.py` | `test_bot_knowledge.py`, `test_bot_knowledge_pages.py` |

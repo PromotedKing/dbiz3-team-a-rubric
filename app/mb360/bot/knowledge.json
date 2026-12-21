@@ -1,5 +1,6 @@
 {
   "status": "PROVISIONAL — team draft 17/12/2026, D-119 proposed, Pending SME (spec-BOT FR-016, §10 Q22). Each entry is paraphrased in Vietnamese from the public page named in 'source', read on the 'checked' date; no entry is a hospital guideline yet. Thu Cuc's own or Vietnamese Ministry of Health guidance should replace or complete an entry when the SME provides it. Matching: bot/knowledge.py. An entry is used only for a general question (FR-006): a symptom, a danger sign or a question about her own health never reaches it (BR-002).",
+  "weekly": {"status": "Team table — decided by the BOT owner 21/12/2026 (D-156, spec-BOT FR-017, §10 Q23), built from the NHS antenatal schedule (appointments and scans by week, read 21/12/2026): each range of gestational weeks lists the knowledge-base entries that fit what usually happens then (first-trimester basics, the 11 – 14 and 18 – 21 week scans, the 24 – 28 week glucose test, swelling and sleep later, the baby's position from week 36, labour and the first days). The week picks one entry of its range in turn; the text and source are the entry's own. Thu Cuc's own week-by-week material replaces it when the hospital provides it. Matching: bot/knowledge.py for_week.", "ranges": [{"from": 1, "to": 10, "ids": ["folic-acid", "morning-sickness", "foods-to-avoid", "caffeine", "alcohol", "antenatal-care"]}, {"from": 11, "to": 14, "ids": ["screening-scans", "antenatal-care", "healthy-diet"]}, {"from": 15, "to": 17, "ids": ["fish", "exercise", "back-pain"]}, {"from": 18, "to": 21, "ids": ["screening-scans", "baby-movements", "weight-gain"]}, {"from": 22, "to": 23, "ids": ["travel", "stretch-marks", "baby-movements"]}, {"from": 24, "to": 28, "ids": ["glucose-test", "vaccinations", "heartburn", "mental-health"]}, {"from": 29, "to": 32, "ids": ["sleep", "baby-movements", "swollen-feet", "back-pain"]}, {"from": 33, "to": 35, "ids": ["hospital-bag", "swollen-feet", "signs-of-labour"]}, {"from": 36, "to": 37, "ids": ["baby-position", "signs-of-labour", "breastfeeding-first-days"]}, {"from": 38, "to": 42, "ids": ["signs-of-labour", "breastfeeding-first-days", "post-pregnancy-body"]}]},
   "entries": [
     {
       "id": "healthy-diet",
@@ -147,6 +148,41 @@
       "words": ["sau sinh", "sàn chậu", "cơ sàn chậu", "cơ bụng", "bụng sau sinh", "tập sau sinh", "phục hồi sau sinh", "after birth", "postpartum", "pelvic floor"],
       "text": "Sau sinh, cơ bụng có thể tách ra một chút và thường trở lại bình thường trong khoảng 8 tuần. Mẹ nên tập cơ sàn chậu: siết rồi thả khoảng 10 lần, ít nhất 3 lần mỗi ngày. Lúc đầu mẹ tránh gập bụng và plank. Nếu bụng vẫn tách rõ sau 8 tuần, mẹ hỏi bác sĩ ở lần khám sau sinh.",
       "source": {"org": "NHS", "title": "Your post-pregnancy body", "url": "https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/", "checked": "2026-12-17"}
+    },
+    {
+      "id": "screening-scans",
+      "topic": "Siêu âm sàng lọc",
+      "words": ["siêu âm hình thái", "siêu âm 20 tuần", "siêu âm 12 tuần", "siêu âm sàng lọc", "độ mờ da gáy", "đo độ mờ da gáy", "anomaly scan", "20-week scan", "dating scan"],
+      "text": "Trong thai kỳ thường có hai lần siêu âm chính. Lần đầu khoảng tuần 11 – 14 để tính tuổi thai, xem có mấy bé và có thể sàng lọc một số bất thường nhiễm sắc thể. Lần hai khoảng tuần 18 – 21 (siêu âm hình thái) để xem bé lớn thế nào, vị trí bánh nhau và tìm một số dị tật lớn. Siêu âm không phát hiện được mọi vấn đề; lịch cụ thể mẹ theo hẹn của bác sĩ.",
+      "source": {"org": "NHS", "title": "20-week screening scan", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/20-week-scan/", "checked": "2026-12-21"}
+    },
+    {
+      "id": "glucose-test",
+      "topic": "Xét nghiệm tiểu đường thai kỳ",
+      "words": ["xét nghiệm tiểu đường thai kỳ", "làm xét nghiệm tiểu đường", "tiểu đường thai kỳ", "đái tháo đường thai kỳ", "nghiệm pháp dung nạp glucose", "dung nạp glucose", "test dung nạp đường", "uống nước đường", "ogtt", "gestational diabetes", "glucose tolerance test"],
+      "text": "Tiểu đường thai kỳ thường không có dấu hiệu rõ, nên mẹ có yếu tố nguy cơ thường được làm nghiệm pháp dung nạp glucose ở khoảng tuần 24 – 28: nhịn ăn 8 – 10 tiếng, lấy máu, uống nước đường rồi lấy máu lại sau 2 giờ. Ăn uống cân đối và vận động nhẹ như đi bộ, bơi hay yoga bầu giúp giữ đường huyết ổn định. Bác sĩ sẽ cho mẹ biết mẹ có cần làm xét nghiệm này không.",
+      "source": {"org": "NHS", "title": "Gestational diabetes", "url": "https://www.nhs.uk/conditions/gestational-diabetes/", "checked": "2026-12-21"}
+    },
+    {
+      "id": "back-pain",
+      "topic": "Đau lưng khi mang thai",
+      "words": ["đau lưng khi mang thai", "đau lưng bầu", "back pain in pregnancy"],
+      "text": "Đau lưng rất hay gặp khi mang thai vì các dây chằng mềm và giãn ra. Mẹ nên co gối, giữ lưng thẳng khi nhấc đồ, tránh mang vật nặng, đi giày đế bằng và nghỉ ngơi đủ; tập bò bốn chân rồi nâng hạ lưng thật chậm hoặc yoga bầu cũng giúp. Mẹ báo bệnh viện ngay nếu đau lưng kèm sốt, ra máu, tiểu buốt, đau dưới sườn, đau từng cơn ở 3 tháng giữa hoặc cuối, hoặc tê mất cảm giác ở chân.",
+      "source": {"org": "NHS", "title": "Back pain in pregnancy", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/back-pain/", "checked": "2026-12-21"}
+    },
+    {
+      "id": "swollen-feet",
+      "topic": "Phù chân khi mang thai",
+      "words": ["phù chân khi mang thai", "sưng chân khi mang thai", "sưng mắt cá", "swollen ankles", "swollen feet"],
+      "text": "Chân, mắt cá và ngón tay hơi sưng là thường gặp, nhất là cuối ngày và những tháng cuối. Mẹ tránh đứng lâu, đi giày dép thoải mái, gác chân lên khi nghỉ và đi bộ đều; xoay và gập duỗi bàn chân cũng giúp. Mẹ liên hệ bệnh viện ngay nếu mặt, tay hoặc chân sưng đột ngột, đau đầu nhiều, nhìn mờ hay thấy chớp sáng, đau ngay dưới xương sườn, hoặc thấy rất mệt và buồn nôn.",
+      "source": {"org": "NHS", "title": "Swollen ankles, feet and fingers in pregnancy", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/swollen-ankles-feet-and-fingers/", "checked": "2026-12-21"}
+    },
+    {
+      "id": "baby-position",
+      "topic": "Ngôi thai",
+      "words": ["ngôi thai", "ngôi mông", "ngôi ngang", "thai ngôi mông", "xoay thai", "quay đầu", "breech"],
+      "text": "Gần cuối thai kỳ, phần lớn các bé quay đầu xuống. Từ khoảng tuần 36, bác sĩ khám bụng để xem ngôi thai. Nếu bé vẫn nằm ngôi mông, bác sĩ sẽ bàn với mẹ các lựa chọn, ví dụ xoay thai ngoài do bác sĩ làm hoặc cách sinh phù hợp. Bé nằm ngang thường tự xoay trước khi sinh.",
+      "source": {"org": "NHS", "title": "What happens if your baby is breech?", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/what-happens/if-your-baby-is-breech/", "checked": "2026-12-21"}
     }
   ]
 }

@@ -402,6 +402,7 @@ dialog.dlg-n[open]{animation:rise .2s both}
 .us{display:block;width:100%;height:180px;object-fit:cover;border-radius:12px;cursor:zoom-in}
 .ph{width:80px;height:80px;object-fit:cover;border-radius:12px;cursor:zoom-in}
 .mini{background:var(--bg);border-radius:12px;padding:10px 12px}
+.mini.baby{background:#E6F4EC}
 .ph-row{display:flex;gap:8px;flex-wrap:wrap}
 .ph-prev{display:block;width:96px;height:96px;border-radius:12px;object-fit:cover}
 .ph-item{position:relative}
@@ -771,6 +772,7 @@ body.app[data-mother]{
 .metric-icon{order:2;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ok-bg);color:var(--p)}
 .metric-icon[data-icon="Blood glucose"]{background:#e8f2fd;color:#285fa6}
 .metric-icon[data-icon="Fetal heart rate"]{background:#fcebea;color:#ba3737}
+.metric-icon[data-icon="Fetal length"]{background:#e8f2fd;color:#285fa6}
 .metric-icon[data-icon="Weight"]{background:var(--al-bg);color:var(--al)}
 .metric-reading{align-items:baseline;flex-wrap:wrap;color:var(--t2);font-weight:400;gap:2px 6px}
 .metric-grid .tag{align-self:flex-start}
@@ -874,7 +876,8 @@ body.app[data-mother]{
 .metric-watch{font-size:14px;line-height:19px;color:#395e73}
 .metric-grid [data-visit-value]{border-top:1px solid #e1eee7;padding-top:9px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 .metric-grid [data-visit-value] strong{color:var(--t1);font-weight:700}
-.metric-grid:has(>.tile:first-child[data-reported])>.tile:is(:first-child,:last-child){
+.metric-grid:has(>.tile:first-child[data-reported])>.tile:first-child,
+.metric-grid:not(:has(>.tile:first-child[data-reported]))>.tile:last-child:nth-child(odd){
   grid-column:1/-1
 }
 .metric-grid .tile[data-reported] .metric-heading{flex-direction:row-reverse;justify-content:flex-end}
@@ -1318,3 +1321,17 @@ body.app[data-mother]{
   .next-details{column-gap:10px;font-size:14px;padding:10px 8px}
   .next-details span{gap:5px}
 }
+
+/* FR-030, D-158 (proposed): the Home tour */
+.tour{position:fixed;inset:0;z-index:60}
+.tour[hidden]{display:none}
+.tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(15,30,22,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
+.tour-card{position:fixed;display:grid;gap:8px;padding:16px;border-radius:16px;background:#fff;color:#212121;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:top .3s ease,left .3s ease}
+.tour-count{color:var(--p);font-weight:600}
+.tour-title{margin:0;font-size:19px;line-height:26px;font-weight:600}
+.tour-text{margin:0;font-size:17px;line-height:25px;color:#424242}
+.tour-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tour-actions .tour-skip{margin-right:auto;min-height:44px;padding:0 4px;background:none;border:0;font-size:17px;cursor:pointer}
+.tour-actions .btn{min-height:44px;padding:0 18px;font-size:17px}
+.tour-actions .tour-back[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}

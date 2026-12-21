@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
-from mb360 import clock, persona, ui
+from mb360 import clock, persona, tci_feed, ui
 from mb360.acc import entry
 from mb360.bot import llm
 
@@ -85,6 +85,26 @@ def test_the_reset_button_still_shows_the_first_opening(start):
     assert client.post("/showcase/reset").status_code == 303
     r = open_from_tci(client, server)
     assert r.status_code == 200 and "/tci/consent" in r.text                # S-001 state 2: consent again, on purpose
+
+
+@pytest.mark.parametrize("ref", ["tci-000133", "tci-000123"])
+def test_the_reset_button_shows_the_first_opening_of_every_listed_mother(start, ref):
+    """D-147: An Nhiên and Lan too, from consent to Home, with the hospital's due date and their own data kept."""
+    server, client = start()
+    client.post("/showcase/reset")
+    me = dict(server.conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref=?", (ref,)).fetchone())
+    uid, visits = me["user_id"], server.conn.execute("SELECT COUNT(*) FROM VISIT WHERE user_id=?", (me["user_id"],)).fetchone()[0]
+    ident = {k: v for k, v in me.items() if v is not None}
+    assert "/tci/consent" in client.post("/tci/open", data=ident).text
+    assert client.post("/tci/consent", data=ident | {"action": "agree", "agree": "on"}).headers["location"] == f"/m/{uid}/guide"
+    assert client.get(f"/m/{uid}/guide/done").headers["location"] == f"/m/{uid}/setup"
+    edd = tci_feed.hospital_edd(server.conn, uid)
+    assert f'value="{edd}"' in client.get(f"/m/{uid}/setup").text
+    done = client.post(f"/m/{uid}/setup", data={"date_type": "EDD", "date": edd})
+    assert done.status_code == 303 and done.headers["location"].startswith(f"/m/{uid}/home")
+    assert client.get(f"/m/{uid}/home").status_code == 200
+    assert client.post("/tci/open", data=ident).headers["location"] == f"/m/{uid}/home"      # only the first opening
+    assert server.conn.execute("SELECT COUNT(*) FROM VISIT WHERE user_id=?", (uid,)).fetchone()[0] == visits
 
 
 def _demo_counts(conn):

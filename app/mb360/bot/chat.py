@@ -55,7 +55,7 @@ HELP_GUIDE = (
 )
 HOSPITAL_TEXT = ("For prices, packages, insurance, addresses and opening hours of Thu Cuc Hospital, please see the TCI app "
                  "or call {hotline}.")   # D-95: no hospital data in the app yet, so never guessed by the LLM
-# D-118 (proposed): the weekly check-in (FR-015) — mood: (the mother's message, the chatbot's reply); team draft, Pending SME
+# D-118, D-150 (proposed): the daily check-in (FR-015), shared with the Home and Diary mood (moods.py) — mood: (the mother's message, the chatbot's reply); team draft, Pending SME
 CHECK_IN_QUESTION = "How are you feeling today?"
 CHECK_IN = {
     "good": ("Today I feel happy", "I'm glad to hear that, Mom! What made you smile today?"),

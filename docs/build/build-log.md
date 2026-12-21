@@ -1,5 +1,15 @@
 # Build Log
 
+## 21/12/2026: baby's values on a visit day, small defects, hand-in documents (Hải Anh, with Claude Code)
+
+- **Base**: `main` at 1d854a0, branch `haianh/submission-package`. Request: propose how to show the baby's values in the visit report, check the ultrasound pictures, test as a user, check the repository against the hand-in list; then "Làm hết đi".
+- **Chain**: D-146 (proposed) → spec-TML BR-003 (v1.7.1), S-048, S-023 → `docs/ui-label-reference.md` → `tml/weeks.py`, `day.html`, `timeline.html`, `health.html`. No schema or CSV change.
+- **Defects fixed**: chatbot said "Negative"; ultrasound pictures with the wrong week (`art.py`, demo fixture in `generate_seed.py`, `persona.py`); English sample text on Vietnamese screens (labels existed, five templates did not use them).
+- **Spec Kit**: all 12 snapshots refreshed (every one had drifted; `--check` only looks at the active slice). "Changes after this plan" added to 11 plans. 012 got its plan, tasks and quickstart, written after the code and marked so. Quickstarts named mothers who are no longer in the seed: rewritten and walked.
+- **New**: `docs/build/test-report.md`, `docs/team-sheet.md` (draft); README has the run commands and the live link; user guide and AI use log brought up to date; the counts in AGENTS.md §5 corrected.
+- **Tests**: 3 new. 1234 passed, 1 expected failure, 0 failed.
+- **Not done**: real user feedback, demo video, shares of the work, member checks in the AI use log; task 001 T027 (two laptops).
+
 ## 21/12/2026: three demo mothers, photo picker, type scale (Hải Anh, with Claude Code)
 
 - **Base**: `sang/lecturer-review` at ecfbb8f. Proposed D-145; the full list of changes is in `docs/decisions.md`.
@@ -2016,3 +2026,70 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 ### 20/12/2026 — Tâm · Codex · Lecturer review merge
 
 - Integrated b620284 with D-139 emergency chat routing and D-142 transitions. Kept the current S-008 bell and S-009 pinned report for level 2.
+
+### 21/12/2026 — Hải Anh · Claude Code · First opening for all three demo mothers (D-147 proposed)
+
+- After "Chạy lại từ lần mở đầu tiên", An Nhiên and Lan also go through terms, guide and setup; before, only Mai did. New test: `test_the_reset_button_shows_the_first_opening_of_every_listed_mother`.
+- Compared the merges since 17/12 line by line in `app/` and `tests/`: the lines a merge replaced are still there in their combined form (Home level 3 alert, diary card, `my_reports.py`).
+- Check: 1236 passed, 1 xfailed.
+
+### 21/12/2026 — Hải Anh · Claude Code · Baby's measurements on Home, S-023 and S-048 (D-148 proposed)
+
+- New block with the baby's heart rate, estimated weight and length on Home and S-023; the S-048 visit card lists them. One shared template `_baby.html` with the visit day.
+- New test: `test_the_babys_values_show_on_home_health_and_the_week`; two assertions of older tests follow the new place of the heart rate and of the link.
+
+## 21/12/2026: the companion hears wishes to die, violence at home and spotting in everyday words (D-149 proposed, Sang)
+
+- **User request**: continue the chatbot companion (D-116 – D-118).
+- **Probe**: 72 everyday messages run through `classify()` — with and without accents, "k" / "ko" for "không", "e" for "em". Missed: wishes to die or to disappear (companion reply, general answer or decline), violence and coercion at home, "em không yêu con được" and "không thấy lối thoát" (declined), pink or brown spotting (declined), her own sleeplessness (general answer).
+- **Change**: `bot/keywords.json` only — danger list (self-harm wishes, spotting), distress markers (violence, coercion, hopelessness, not loving the baby), companion talk (her own sleep). Two first tries flagged ordinary sentences ("đã kết thúc tất cả các buổi học", "mẹ bầu mất ngủ nên làm gì") and were narrowed. Docs: decisions D-149, spec-BOT v1.20.1 §10 Q2 and Q20. Every list stays Pending SME.
+- **Tests**: `tests/unit/bot_eval_set.json` gains 19 cases (12 that were missed, 7 that must not be flagged); full suite 1255 passed, 1 xfailed; `test_profile_page` deselected (already failing on main).
+- **Daily check-in (D-150 proposed)**: Tâm made the check-in daily and shared with the Home and Diary mood on 20/12/2026 and rewrote the FR-015 row; the rest still said weekly. Aligned: spec-BOT §1 and §10 Q21, decisions D-150 (D-118 marked as amended), function list row 91, the comment in `bot/chat.py`. No behaviour change.
+
+## 21/12/2026: companion phases 2 and 3 (D-151, D-152 proposed, Sang)
+
+- **User request**: complete phases 0 – 2 of the companion and the three phase-3 items proposed in the chat, then commit, push and merge.
+- **Phases 0 – 1**: checked against D-116 / D-117, nothing missing beyond D-149 (the hotline number stays a placeholder, BOT §10 Q8).
+- **Phase 2 (D-151)**: `moods.history()` (14 days, the same rule as `moods.saved`); `cli/case_detail.py` passes it; `case.html` card "Her mood, last 14 days" with squares, a colour key and the count of Worried days; `staff.css` (`?v=20261221c`). The Home mood card is the daily reminder; no notification. EPDS not built: the validated Vietnamese wording and the clinical pathway are for the SME.
+- **Phase 3 (D-152)**: `knowledge.json` → `weekly` and `knowledge.for_week()`; the "This week" card in `chat.html` on tab entry; `routes.actions()` gives "Report a reading" and "Write in my diary" after a talk; `guard.check(talk=True)` holds a named mental illness (`answer_checks.talk_illness`); `tools/bot_eval.py --talk`.
+- **Docs**: spec-BOT v1.21.0 (FR-014, FR-015, new FR-017, BR-007, §10 Q21, new Q23); function list row 93 BOT-FR-017, rows after it renumbered, 140 FRs; decisions D-151, D-152; 7 labels in group "Chatbot companion phases 2 – 3".
+- **Tests**: 7 new (week card, diary chip after a happy talk, no diary chip after a low mood, reading after a talk, the case page mood card, `--talk` tool, the illness check); full suite 1262 passed, 1 xfailed; `test_profile_page` deselected. Checked in the browser on a local server: the week card (week 6), the diary chip after "Hôm nay em vui lắm", the mood card on a case page — a CSS specificity bug left every square grey and was fixed.
+
+## 21/12/2026: the mother agrees before the care team sees her mood (D-153, Sang)
+
+- **User request**: the BOT owner decided that sharing the mood needs the mother's consent (BOT §10 Q21).
+- **Chain**: spec-BOT v1.22.0 (new FR-018, FR-015, Q21 partly decided) and spec-ACC v1.12.0 §6 Consent Record → data model (`mood_sharing`, 194 columns, CRUD) → schema → `generate_seed.py` (U01 Nguyễn Thị Lan shares, the others do not) → seed command (`04_CONSENT_RECORD.csv` only); `check_data_model.py` OK.
+- **Code**: `moods.shared()` / `moods.set_shared()` (a new consent row per change, the same minute updates it); `POST /m/{id}/profile/mood-sharing`; the Profile switch; the case page shows the 14 days only when shared; the check-in card says who sees the mood. `server._open` now also rebuilds a local demo database that lacks a new column (`db.schema_columns`).
+- **Found in the browser**: the new route took the database lock that `mb360.server` already holds around the request, so the local server hung on the first switch (the test app has no such middleware, so the tests passed). Fixed, with a regression test that no route outside `serial.locks_itself()` takes the lock.
+- **Labels**: 5 in group "Mood sharing consent (proposed D-153)". Function list row 94 BOT-FR-018, 141 FRs.
+- **Tests**: 2 new and 1 changed; full suite passed (see below). Checked on a local server: the switch off → on, the chat note, the case page with and without sharing.
+
+## 21/12/2026: BOT owner decisions on Q2, Q20, Q21, Q23 (D-154 – D-156, Sang)
+
+- **User request**: Q21 — the nurse in charge, the head nurse and the doctor in charge follow the mood; Q2, Q20 — research and extend the keyword lists; Q23 — explain the week table and build it from research.
+- **D-154**: `cli/case_detail.sees_mood()`; the case page shows the 14 days only to the nurse who took the case, the head nurse and her doctor (with her consent, D-153); others see who can.
+- **D-155**: `keywords.json` checked against the CDC "Urgent Maternal Warning Signs" and NHS pages (read 21/12/2026); new danger, distress, talk and symptom words and a second danger cluster. Probed near misses: "bị tai nạn" and "cục máu đông" were too broad (a benefit question and a definition became danger) and were narrowed to "em bị tai nạn" and "ra cục máu"; "tim đập nhanh" was narrowed to first-person forms so the baby's heart stays general. 15 eval cases added.
+- **D-156**: `knowledge.json` — 5 new NHS-sourced entries and the week table in 10 ranges following the NHS antenatal schedule. A new entry first lost its own topic to "antenatal-care" (same word length); fixed with longer words. 4 new tests.
+- **Docs**: spec-BOT v1.23.0 (Q2, Q20, Q21, Q23 decided by the BOT owner; FR-015 note), decisions D-154 – D-156, 1 label.
+- **Not decided here**: the crisis path out of hours and a screening scale (EPDS) stay with the hospital.
+
+## 21/12/2026: quieter interface, mother's app and clinical web (D-157 proposed, Sang)
+
+- **User request**: `/unslop` on the whole mother's app and the clinical web. Sang chose: code first, Figma after; keep the labels; both apps (the mother's app in full, the clinical web as a polish).
+- **Audit** (screenshots of 6 mother screens at 390 px and 3 clinical screens at 1440 px, plus the CSS): 72 gradients in `tci.css` (peach and mint washes, gradient cards, a glass week card, a glossy chat orb, gradient mood faces), 123 bold-700 rules, negative tracking on small text, pills everywhere, a "⚠" glyph before errors; on the clinical web, red fill on every reason tag, so urgent rows did not stand out.
+- **Changes**: see D-157. Only CSS, the app logo SVG, the chat orb markup and the error icon in 8 templates; no label, route or data change.
+- **Checks**: full test suite passed; local server, mother screens re-rendered at 390 px (Home, Chatbot, Journey, Timeline, Profile) and the clinical list, board and case page at 1440 px; an input error renders the new icon.
+- **Not changed**: the TCI host stand-in screens (the hospital's own app), the upper-case section labels on S-103 (label text), the greetings with "!" (kept by the BOT owner).
+
+## 21/12/2026: mother's app interface restored (D-157 mother's app part withdrawn, Sang)
+
+- **User request**: go back to the earlier interface for the mother's app; keep the clinical web change.
+- **Changes**: `tci.css`, `icon.svg`, `chat.html` and the 8 form templates restored to their state before `d5520e8`; stylesheet version bumped to `20261221v` so browsers reload it. `staff.css` (clinical web polish) unchanged.
+- **Checks**: full test suite passed.
+
+## 21/12/2026: Home tour after pregnancy setup and a walkthrough video (D-158 proposed, Sang)
+
+- **User request**: an onboarding session that helps the mother understand the app, and a demo video. Sang chose a tour inside the app (not a new S-104 or a handout) and an MP4 recorded with tools installed outside the repository.
+- **Changes**: ACC FR-030 (spec v1.13.0, function list row 29); the setup step sets a short-lived cookie, Home shows `_tour.html` + `static/tour.js` once and clears it; `GET /m/{id}/tour` and "Show the app tour again" on S-103; 11 labels in group "Home tour (proposed D-158)"; tour styles in `tci.css` (mother's app look unchanged otherwise).
+- **Video**: recorded from the local demo (scratch database, sample mother after "Chạy lại từ lần mở đầu tiên") with Playwright driving Microsoft Edge, 1920×1080, 1 min 40 s, Vietnamese captions beside a phone frame; Playwright and ffmpeg were installed in a scratch folder, not added to the project.
+- **Checks**: new `tests/integration/test_home_tour.py` (4 tests); full suite passed; tour stepped through in the browser at 390×844 (all 6 steps, Back, Got it); video frames checked against the captions.

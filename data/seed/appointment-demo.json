@@ -26,7 +26,7 @@
     "visits": [
       {
         "week": 7,
-        "image": "demo/us-8.svg",
+        "image": "demo/us-7.svg",
         "metrics": [
           [
             "Blood pressure",
@@ -179,7 +179,7 @@
       },
       {
         "week": 21,
-        "image": "demo/us-20.svg",
+        "image": "demo/us-21.svg",
         "metrics": [
           [
             "Blood pressure",
@@ -428,7 +428,7 @@
       },
       {
         "week": 21,
-        "image": "demo/us-20.svg",
+        "image": "demo/us-21.svg",
         "metrics": [
           [
             "Blood pressure",

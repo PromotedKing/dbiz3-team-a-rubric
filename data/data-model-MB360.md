@@ -215,6 +215,8 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | BOT FR-008 | CARE_CASE | C | BOT §5 FR-008 ("create a Case … through ALR FR-021") |
 | BOT FR-009 | CHAT_MESSAGE | U | BOT §5 FR-009 (`handoff_choice` = No thanks) |
 | BOT FR-001 | CHAT_MESSAGE | R | BOT §5.1 FR-001 (the same question within 5 minutes is not stored again); D-90 (proposed) |
+| BOT FR-018 | CONSENT_RECORD | C, R | BOT §5.1 FR-018 (a new consent row when she turns mood sharing on or off); D-153 (proposed) |
+| BOT FR-015 | CONSENT_RECORD | R | BOT §5.1 FR-015 (the case page shows her mood only when her latest row shares it); D-153 (proposed) |
 | BOT FR-008 | CARE_CASE | R | BOT §5.1 FR-008 (reuse the open case of the same question); D-90 (proposed) |
 | BOT FR-012 | CHAT_MESSAGE | C | BOT §5 FR-012 (the lookup answer, a Chatbot message); D-89 (proposed) |
 | BOT FR-012 | PREGNANCY_PROFILE | R | BOT §5 FR-012 (week and due date); D-89 (proposed) |
@@ -293,7 +295,7 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | USER_ACCOUNT | ACC FR-011 | ACC FR-001, FR-015, FR-017, FR-023, FR-024; CLI FR-002, FR-007; BOT FR-012 | — | — |
 | SESSION | ACC FR-015 | — | ACC FR-019 | — |
 | PREGNANCY_PROFILE | ACC FR-005 | ACC FR-016, FR-017, FR-018, FR-023, FR-024; ALR FR-015; TML FR-003, FR-006, FR-008; CLI FR-002, FR-007; BOT FR-012 | ACC FR-005, FR-022 | — |
-| CONSENT_RECORD | ACC FR-011 | — | — | — |
+| CONSENT_RECORD | ACC FR-011; BOT FR-018 | BOT FR-015, FR-018 | — | — |
 | EMR_LINKAGE_REQUEST | ACC FR-002 | ACC FR-001, FR-023; BOT FR-012 | — | — |
 | NOTIFICATION | ALR FR-018, FR-019, FR-022; APT FR-009; CLI FR-005 | ACC FR-025; BOT FR-012 | ACC FR-026 | — |
 | NOTIFICATION_PREFERENCE | ACC FR-011 | ALR FR-018, FR-019, FR-022; APT FR-009 | ACC FR-027 | — |
@@ -455,7 +457,7 @@ Checked by `tools/check_data_model.py` (run from the repository root). The numbe
 | Check | Catalogue (§2 / §6) | ERD (§4) | Schema (`schema-MB360.sql`) | Agree? |
 |---|---|---|---|---|
 | Stored entities / tables | 28 | 28 | 28 | Yes |
-| Attributes / columns | 193 | — (conceptual) | 193 | Yes |
+| Attributes / columns | 194 | — (conceptual) | 194 | Yes |
 | Relationships / foreign keys | 42 (foreign-key columns) | 42 | 42 | Yes |
 | Relationships read both ways (§4.1) | — | 42 of 42 | — | Yes |
 | Marker agrees with its forward and reverse sentence | — | 42 of 42 | — | Yes |
@@ -513,7 +515,7 @@ Natural key: `user_id` (one pregnancy profile per mother).
 
 ### CONSENT_RECORD
 
-Owner: ACC. Created by ACC FR-011 together with the USER_ACCOUNT (DM-08); "Later" saves nothing (ACC BR-004), so every stored row has `accepted` = true.
+Owner: ACC. Created by ACC FR-011 together with the USER_ACCOUNT (DM-08); "Later" saves nothing (ACC BR-004), so every stored row has `accepted` = true. *(21/12/2026, D-153 proposed:)* BOT FR-018 adds a row each time the mother turns sharing her mood with the care team on or off (`mood_sharing`, copying the other columns of her latest row); the latest row is her current choice.
 
 | Column | Physical | Type (as declared) | Physical type | Required | Key | Citation |
 |---|---|---|---|---|---|---|
@@ -522,6 +524,7 @@ Owner: ACC. Created by ACC FR-011 together with the USER_ACCOUNT (DM-08); "Later
 | `accepted` | `accepted` | BOOLEAN | INTEGER | Yes |  | ACC §6 Consent Record |
 | `terms_version` | `terms_version` | VARCHAR(20) — provisional (ACC §10 Q17) | VARCHAR(20) | No |  | ACC §6 Consent Record |
 | `tci_data_permission` | `tci_data_permission` | BOOLEAN | INTEGER | Yes |  | ACC §6 Consent Record; ACC §5.1 FR-011 |
+| `mood_sharing` | `mood_sharing` | BOOLEAN — default false | INTEGER | Yes |  | ACC §6 Consent Record; BOT §5.1 FR-018 (D-153 proposed) |
 
 Natural key: (`user_id`, `accepted_at`) — §6 declares no identifier, so the natural key is the primary key (DM-34).
 
@@ -1028,6 +1031,7 @@ erDiagram
         boolean accepted
         string terms_version
         boolean tci_data_permission
+        boolean mood_sharing
     }
     EMR_LINKAGE_REQUEST {
         uuid user_id PK, FK

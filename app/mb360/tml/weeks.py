@@ -92,6 +92,21 @@ def _build(conn: sqlite3.Connection, user_id: str, edd: date, n: int, current: i
             "visits": visits, "diary": diary, "messages": messages}
 
 
+def previous_fetal_weight(conn: sqlite3.Connection, user_id: str, day: str) -> sqlite3.Row | None:
+    """The last estimated weight before a visit, to show the difference (TML BR-003). Length has no difference: early scans
+    measure it another way than later ones."""
+    return conn.execute("""SELECT estimated_fetal_weight AS g, ultrasound_report_date AS at FROM VISIT WHERE user_id = ? AND visit_date < ?
+                           AND estimated_fetal_weight IS NOT NULL AND ultrasound_report_date IS NOT NULL
+                           ORDER BY visit_date DESC LIMIT 1""", (user_id, day)).fetchone()
+
+
+def latest_baby(conn: sqlite3.Connection, user_id: str) -> dict:
+    """D-148 (proposed): her newest visit with ultrasound measurements, and the weight before it, for Home and S-023."""
+    v = conn.execute("""SELECT * FROM VISIT WHERE user_id = ? AND ultrasound_report_date IS NOT NULL
+                        AND (fetal_length IS NOT NULL OR estimated_fetal_weight IS NOT NULL) ORDER BY visit_date DESC LIMIT 1""", (user_id,)).fetchone()
+    return {"visit": v, "previous": previous_fetal_weight(conn, user_id, v["visit_date"]) if v else None}
+
+
 def week_content(conn: sqlite3.Connection, user_id: str, edd: date, n: int, current: int) -> dict:
     """One week, freshly read and not cached (S-105)."""
     return _build(conn, user_id, edd, n, current)

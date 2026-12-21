@@ -1,4 +1,4 @@
-<!-- DBIZ3-SNAPSHOT source=specs/spec-APT.md sha256=ceacda058c19f5aaa6944486e17a86be22f668494dcd484daf0de1af5a1ab866 taken=2026-11-19T00:21Z -->
+<!-- DBIZ3-SNAPSHOT source=specs/spec-APT.md sha256=6a7cd0521d65d2b9dad45f8be3cd160e1b30fa233b921ec083a988b4a70d914f taken=2026-12-21T04:40Z -->
 <!-- Read-only copy for Spec Kit. Do not edit here. Edit specs/spec-APT.md, then run:
      uv run tools/start_feature.py --refresh -->
 
@@ -8,7 +8,7 @@
 |---|---|
 | Module ID | `APT` |
 | Module name | Appointment Booking & Visit Management (TCI booking portal in a WebView — Could, D-77) |
-| Spec version | v1.7.0 (11/11/2026: owner confirms D-80 navigation; no Home booking CTA, FR-001 host-only) — v1.6.1 (07/11/2026: v1.0.0 app differences §7.3) — v1.6.0 (14/10/2026: PRD C1 — priority Could, WebView, Q1 and Q11 answered, D-77) — v1.5.1 (review 29/09/2026: APT-01 – APT-04, X-05, X-07 / DM-25 data types) |
+| Spec version | v1.8.0 (18/12/2026: BR-004 obstetric booking from the sub-app, BR-005 routine visits by week and the weekly check — D-126, D-129 proposed, lecturer review 09/12/2026) — v1.7.1 (17/12/2026: requested visit and booking slots — D-122 proposed) — v1.7.0 (11/11/2026: owner confirms D-80 navigation; no Home booking CTA, FR-001 host-only) — v1.6.1 (07/11/2026: v1.0.0 app differences §7.3) — v1.6.0 (14/10/2026: PRD C1 — priority Could, WebView, Q1 and Q11 answered, D-77) — v1.5.1 (review 29/09/2026: APT-01 – APT-04, X-05, X-07 / DM-25 data types) |
 | Author (team member) | Hải Anh (drafted 15/09/2026) — diagrams checked node by node by Chi, 16/09/2026 (verifier ≠ converter) |
 | Date | 11/11/2026 |
 | Status | Draft |
@@ -182,6 +182,8 @@ sequenceDiagram
 | BR-001 | This module MUST NOT create or manage a native appointment system. Booking and its entry point belong to the TCI host app; Under proposed D-108, S-008 offers the existing host handoff only when no upcoming appointment exists. Opening an Appointment notice on S-009 marks it read and opens S-106 (D-88 proposed). | D-77 (host-owned records), D-80 / D-86 (current navigation); DM-04. |
 | BR-002 | Any appointment record created through the host app's flow is the authoritative record; this module must not maintain a conflicting, duplicate schedule of its own. The "Upcoming appointments" card on S-008 only reads from this record. | Direct consequence of BR-001, stated explicitly here since neither DBIZ2 nor MVP v8 draws what happens if the two disagree — see the open question in §10. |
 | BR-003 | The sub-app's five root tabs MUST be Home · Timeline · Chatbot · From doctor · Profile. It MUST NOT show an Appointments root tab. Under proposed D-108 a Home booking handoff is shown only in the empty appointment state. Child screens retain their back navigation without a root tab bar. | D-80, confirmed by the APT owner on 11/11/2026 (D-86); `app/mb360/ui.py`, `templates/base.html`. |
+| BR-004 | **Booking from Mẹ & Bé is obstetric (D-126, proposed — lecturer review 09/12/2026).** When the TCI booking screen is opened from the sub-app, the place and the specialty are fixed and shown, not chosen (Obstetrics); the mother picks an obstetrician or "any obstetrician" (the first free one in the demo). The "by doctor / by specialty" step is removed. The confirmation screen has one large reminder switch and two stacked actions ("Confirm booking", "Edit details"). | D-126 (proposed) |
+| BR-005 | **Routine visits come from the pregnancy (D-129, proposed).** Home names the next routine antenatal visit of her gestational week — eight contacts (first by week 12, then 20, 26, 30, 34, 36, 38, 40; WHO 2016 antenatal care model), shown with its source — and offers the booking hand-off, unless an appointment already reaches that week. Home offers a daily mood choice (TML FR-009) and a link to report a symptom. The editable choice only prefills the diary for that day in the current tab. Selecting it creates neither an entry nor a case. | D-129 (proposed); Pending SME §10 Q12 |
 
 ## 6. Key entities
 
@@ -223,6 +225,8 @@ DBIZ2 has native-booking screens S-012 – S-022 (5 with a mockup). MVP v8 does 
 | Next appointment | S-008 shows "Lịch khám kế tiếp" (day, date, time, days left), read from the TCI host app; in the demo a simulated host table (`app/mb360/tci_feed.py`), no MB360 schema change, nothing stored by the sub-app | D-81 (U2) |
 | Booking | S-106 links to TCI booking under proposed D-88. The booking form and writes remain host-only under FR-001. | D-80 / D-86 |
 | Reminders | "Appointment reminders" switch on S-010 (ACC FR-027) | D-81 |
+| Visit asked for in an answer *(D-122, proposed)* | A "Hẹn khám: dd/mm/yyyy · HH:MM" line in a staff answer, still ahead and not booked that day in the TCI app, shows on S-008 and the appointment list with "Book this visit", which opens the TCI booking form filled in. The sub-app creates no appointment (FR-004 stays the TCI app's) (QA report BUG-11) | D-122 |
+| Simulated TCI booking slots *(D-122, proposed)* | The simulated TCI booking form takes times on a 30-minute grid; two bookings of the mother or of the doctor cannot share a slot. The real slot length is the hospital's (QA report BUG-18) | D-122 |
 
 ## 8. Success criteria (mandatory)
 
@@ -250,6 +254,7 @@ DBIZ2 has native-booking screens S-012 – S-022 (5 with a mockup). MVP v8 does 
 | 9 | [NEEDS CLARIFICATION: How does the mother return to the sub-app after booking, and when is the read-only "Upcoming appointments" card updated from the TCI app?] (APT-04: open question with TCI) | No | Team / Client | Open |
 | 10 | [NEEDS CLARIFICATION: What happens when an appointment is cancelled inside the TCI app rather than from this module — how and when does the "Upcoming appointments" card on S-008 reflect it? (BR-002: the TCI app record is authoritative)] | No | Team / Client | Open |
 | 11 | [NEEDS CLARIFICATION: The read-only "Upcoming appointments" card (FR-005) needs the sub-app to read the mother's appointments from the TCI app. MVP v8 §2 lists only the reuse of the TCI identity, and backlog item 6 says the sub-app does not rebuild "an appointments list". Does the Client allow this read (same decision as D-01), or is the card dropped so that the sub-app only redirects?] **Answered by the PRD C1 (14/10/2026):** the card is kept and reads from the TCI app (D-77). | No | Client | Resolved (D-77) |
+| 12 | [NEEDS CLARIFICATION: Which routine antenatal schedule does Thu Cuc follow (weeks and what is done at each), and which screening questions should the app ask between visits? BR-005 uses the WHO 2016 eight-contact model as a placeholder (`app/mb360/visit_plan.py`).] | No | Client / SME | Open |
 | DM-04 | Are appointments, slots and reminders stored in the sub-app database? | No | APT (data model) | Resolved (APT-01) — not stored (EXTERNAL); an Appointment notification keeps only `appointment_ref`; Slot is not used |
 | DM-25 | Columns without a declared type. | No | ACC / HLT / ALR / TML / BOT / APT / CLI (data model) | Resolved (X-07) — §6 declares `(TYPE; Required/Optional)` for every attribute; since 30/09/2026 this includes FAMILY_MESSAGE.`patient_id` (DM-33) |
 

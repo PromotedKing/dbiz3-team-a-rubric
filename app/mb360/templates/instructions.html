@@ -9,7 +9,7 @@
 {% for f in flags %}
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
   <div class="sec"><p class="t-title">{{ f.metric | t }}</p><span class="tag src">{{ _("Doctor-assigned") }}</span></div>
-  {% if f.note %}<p class="t-body">{{ f.note }}</p>{% endif %}
+  {% if f.note %}<p class="t-body">{{ f.note | t_known }}</p>{% endif %}
   {% include "_instruction_latest.html" %}
   <div class="sec">
     <a class="btn so" href="/m/{{ user.user_id }}/history?metric={{ f.metric | urlencode }}">{{ _("View metric history") }}</a>

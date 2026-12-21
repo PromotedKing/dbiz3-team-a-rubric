@@ -52,3 +52,12 @@ tests/integration/test_tml_pages.py
 | Where photo files are stored | `DIARY_IMAGE.file` is a path | `media/diary/<diary_id>-<n>.<ext>`; `media/` is git-ignored (no personal file in the repository) |
 | Messages to Baby (US-3, P2, `[PENDING CLIENT: D-03]`) | S-048 #14 – #19 | The week's seed messages are shown read-only as drawn; the "+ Message from Mom / Dad" buttons are not built |
 | US-4 (journey review, PDF album — D-75) | P2 | Out of scope; "My journey ›" is not shown yet |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| BR-009, D-136 | The diary takes today's light metrics and ends on a feedback page | `tml/routes.py`, `diary_form.html` | `test_mother_feedback_1209.py` |
+| BR-003, D-146 | Baby's and mother's values in two groups on a visit day, with the report date | `tml/weeks.py`, `day.html` | `test_tml_pages.py` |

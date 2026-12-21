@@ -56,12 +56,12 @@ The Spec Documents are split per module (Session 4 layout), not in one `docs/spe
 | ACC | `specs/spec-ACC.md` | USER_ACCOUNT, SESSION, PREGNANCY_PROFILE, CONSENT_RECORD, EMR_LINKAGE_REQUEST, NOTIFICATION, NOTIFICATION_PREFERENCE |
 | HLT | `specs/spec-HLT.md` | HEALTH_METRIC_RECORD, VISIT, PATIENT_CLINICAL_PROFILE, WATCH_FLAG |
 | ALR | `specs/spec-ALR.md` | METRIC_REPORT, REPORT_SYMPTOM, CARE_CASE, STAFF_RESPONSE, GUIDANCE_TEMPLATE, THRESHOLD_RULE |
-| CLI | `specs/spec-CLI.md` | CASE_STATUS_HISTORY, STAFF, PATIENT_ASSIGNMENT |
+| CLI | `specs/spec-CLI.md` | CASE_STATUS_HISTORY, STAFF, PATIENT_ASSIGNMENT, RESPONSE_RULE, STAFF_SHIFT |
 | TML | `specs/spec-TML.md` | DIARY_ENTRY, DIARY_IMAGE, FAMILY_MESSAGE |
 | BOT | `specs/spec-BOT.md` | CONVERSATION, CHAT_MESSAGE, AI_RESPONSE_LOG |
 | APT | `specs/spec-APT.md` | none stored (appointments stay in the TCI app) |
 
-In every spec, §5.1 is the Input/Output contract of each FR (field, type, required flag), §5.2 the business rules and §6 the key entities. The one data model for all modules is `data/data-model-MB360.md` (MODULE-ID MB360): 26 stored entities (§2), Mermaid ERD with 40 relationships (§4), logical model (§6), business rules and where they are enforced (§8). Schema: `data/schema/schema-MB360.sql`. Seed: 26 files `data/seed/NN_TABLE.csv`, 156 rows, loaded in filename order.
+In every spec, §5.1 is the Input/Output contract of each FR (field, type, required flag), §5.2 the business rules and §6 the key entities. The one data model for all modules is `data/data-model-MB360.md` (MODULE-ID MB360): 28 stored entities (§2), Mermaid ERD with 42 relationships (§4), logical model (§6), business rules and where they are enforced (§8). Schema: `data/schema/schema-MB360.sql`. Seed: 28 files `data/seed/NN_TABLE.csv`, 163 rows, loaded in filename order.
 
 ## 6. Business rules
 
@@ -96,4 +96,4 @@ Shared files have one owner. Others propose changes through a pull request that 
 uv run data/seed/generate_seed.py
 ```
 
-Equivalent without uv: `python3 data/seed/generate_seed.py` (Windows: `python data/seed/generate_seed.py`). It checks the keys, foreign keys and business rules, loads the schema and every seed file into an in-memory SQLite database, and rewrites the 26 CSV files, `appointment-demo.json` and `seed-report.md` byte for byte. Pass condition (T2): it prints `OK` and `git status` shows no changed file.
+Equivalent without uv: `python3 data/seed/generate_seed.py` (Windows: `python data/seed/generate_seed.py`). It checks the keys, foreign keys and business rules, loads the schema and every seed file into an in-memory SQLite database, and rewrites the 28 CSV files, `appointment-demo.json` and `seed-report.md` byte for byte. Pass condition (T2): it prints `OK` and `git status` shows no changed file.

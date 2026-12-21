@@ -47,3 +47,13 @@ tests/integration/test_hlt_pages.py
 | S-023 — empty "Self-tracked metrics" wording; Refresh confirmation wording | Text not drawn | "No self-tracked metrics yet." with "+ Enter self-tracked metrics"; "Data updated." |
 | S-023 #11 — the drawing shows no label for urine protein | FR-001 says group 2 values carry the threshold label | Every group 2 visit value shows its label (FR-001), urine protein included |
 | US-3 (S-027 cards), US-4 (S-025 metric history) | P2 | Out of scope; "View metric history" is not shown yet |
+
+## Changes after this plan
+
+Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
+
+| Spec / decision | Change | Code (`app/mb360/`) | Tests |
+|---|---|---|---|
+| D-122 – D-123 | Home shows a newer reported value first; valid ranges and a fever hint from THRESHOLD_RULE | `hlt/dashboard.py`, `hlt/self_tracked.py` | `test_qa_report_group_b.py`, `test_qa_report_group_c.py`, `test_hlt_self_tracked.py` |
+| BR-008, D-127 | Next steps after saving, weight change, colour of visit labels | `hlt/dashboard.py` | `test_lecturer_review_1209.py` |
+| BR-009, D-136 | S-023 opens with the doctor-watched metrics; light metrics move to the diary | `hlt/routes.py`, `tml/routes.py` | `test_mother_feedback_1209.py`, `test_hlt_pages.py` |

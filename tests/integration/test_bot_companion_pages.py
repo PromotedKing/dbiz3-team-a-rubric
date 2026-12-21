@@ -143,3 +143,84 @@ def test_nervous_mood_reaches_both_daily_pickers(client, user_id):
     assert vi(chat.CHECK_IN["nervous"][1]) in client.get(response.headers["location"]).text
     for path in ("home", "diary/new"):
         assert 'data-saved-mood="Nervous"' in client.get(f"/m/{uid}/{path}").text
+
+
+# D-151 / D-152 (proposed): companion phases 2 and 3
+
+def test_week_note_on_tab_entry_only(client, db, user_id):
+    """FR-017: one sourced entry for her gestational week on tab entry; not inside a conversation."""
+    from mb360.bot import knowledge
+    uid = user_id("tci-000133")
+    week = chat._week(db, uid, clock.now())
+    note = knowledge.for_week(week)
+    assert note is not None
+    entry = client.get(f"/m/{uid}/chat").text
+    assert "data-week-note" in entry and note["text"] in entry and note["source"]["url"] in entry
+    url, conversation = ask(client, uid, "/help")
+    assert "data-week-note" not in conversation
+
+
+def test_happy_talk_suggests_the_diary(client, user_id):
+    uid = user_id("tci-000133")
+    _, page = ask(client, uid, "Hôm nay em vui lắm")
+    assert "data-talk" in page and vi("Write in my diary") in page and f'href="/m/{uid}/diary/new"' in page
+
+
+def test_low_talk_offers_the_nurse_not_the_diary(client, user_id):
+    _, page = ask(client, user_id("tci-000133"), "Em buồn quá")
+    assert f'data-suggest="{vi(routes.NURSE_CHIP)}"' in page and vi("Write in my diary") not in page
+
+
+def test_talk_about_a_reading_suggests_reporting_it(client, user_id):
+    uid = user_id("tci-000133")
+    _, page = ask(client, uid, "Em lo lắng quá, sợ huyết áp lại cao")
+    assert "data-talk" in page and vi("Report a reading") in page
+
+
+def test_the_case_page_shows_her_mood_of_14_days(client, db, user_id, staff_id):
+    """D-151: the mood tags she chose (here the chatbot check-in), never the diary text; not a screening result."""
+    uid = user_id("tci-000133")
+    client.post(f"/m/{uid}/chat/check-in", data={"mood": "low"})
+    url, _ = ask(client, uid, "Em nhức đầu mấy hôm nay")
+    conv = url.rsplit("/", 1)[1]
+    q = db.execute("SELECT message_id FROM CHAT_MESSAGE WHERE conversation_id = ? AND is_risk = 1", (conv,)).fetchone()[0]
+    client.post(f"/m/{uid}/chat/{conv}/handoff/{q}", data={"choice": "connect"})
+    case = db.execute("SELECT case_id FROM CARE_CASE WHERE chat_message_id = ?", (q,)).fetchone()[0]
+    staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
+    assert "data-mood-private" in staff and 'class="md-worried"' not in staff        # D-153: not shared yet
+    assert client.post(f"/m/{uid}/profile/mood-sharing", data={"value": "1"}).status_code == 303
+    staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
+    assert "data-mood-others" in staff and 'class="md-worried"' not in staff        # D-154: she has not taken the case
+    head = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases/{case}").text      # the head nurse
+    assert "data-mood" in head and head.count('<li class="md-') == 14 and 'class="md-worried"' in head
+    assert vi("Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result.") in head
+    client.post(f"/staff/{staff_id('Trần Thị B')}/cases/{case}/take")                  # she takes the case
+    assert 'class="md-worried"' in client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text   # now her nurse
+    assert 'class="md-worried"' not in client.get(f"/staff/{staff_id('Lê Thị Hạnh')}/cases/{case}").text
+    doctor = db.execute("SELECT doctor_id FROM PATIENT_ASSIGNMENT WHERE user_id = ? AND valid_to IS NULL", (uid,)).fetchone()
+    if doctor:                                                                           # her responsible doctor
+        assert 'class="md-worried"' in client.get(f"/staff/{doctor[0]}/cases/{case}").text
+    other = db.execute("SELECT staff_id FROM STAFF WHERE role = 'Doctor' AND staff_id NOT IN (SELECT doctor_id FROM PATIENT_ASSIGNMENT WHERE user_id = ?) LIMIT 1", (uid,)).fetchone()[0]
+    assert 'class="md-worried"' not in client.get(f"/staff/{other}/cases/{case}").text
+
+
+def test_mood_sharing_is_a_consent_she_can_turn_off(client, db, user_id):
+    """D-153 (BOT FR-018): off by default; each change adds a consent row; the check-in says who sees the mood."""
+    from mb360 import moods
+    uid = user_id("tci-000133")
+    assert not moods.shared(db, uid)
+    page = client.get(f"/m/{uid}/profile").text
+    assert "data-mood-sharing" in page and 'aria-checked="false"' in page
+    assert vi("Only you see the mood you choose, unless you share it in Profile.") in client.get(f"/m/{uid}/chat").text
+    rows = db.execute("SELECT COUNT(*) FROM CONSENT_RECORD WHERE user_id = ?", (uid,)).fetchone()[0]
+    clock.set(datetime(2026, 9, 27, 11, 0))
+    try:
+        client.post(f"/m/{uid}/profile/mood-sharing", data={"value": "1"})
+        assert moods.shared(db, uid)
+        assert vi("Your nurse and doctor can see the mood you choose. Change this in Profile.") in client.get(f"/m/{uid}/chat").text
+        client.post(f"/m/{uid}/profile/mood-sharing", data={"value": "0"})       # same minute: the row is updated
+    finally:
+        clock.reset()
+    assert not moods.shared(db, uid)
+    assert db.execute("SELECT COUNT(*) FROM CONSENT_RECORD WHERE user_id = ?", (uid,)).fetchone()[0] == rows + 1
+    assert client.post(f"/m/{uid}/profile/mood-sharing", data={"value": "yes"}).status_code == 422

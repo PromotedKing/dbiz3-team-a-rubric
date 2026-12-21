@@ -1,0 +1,7 @@
+{#- The baby's values of one visit (day.html, health.html): heart = her fetal heart rate rows, v = the visit with the ultrasound measurements -#}
+<div class="grid2">
+  {% for r in heart %}<div class="mini baby"><p class="t-cap">{{ r.metric | t }}</p><p class="t-body b">{{ r.value | t_known }}</p>{% if fetal_reference %}<p class="t-cap">{{ _("Reference range {value}", value=fetal_reference) }}</p>{% endif %}{% if heart_at %}<p class="t-cap">{{ _("Visit {date}", date=heart_at | dmy) }}</p>{% endif %}</div>{% endfor %}
+  {% if v and v.estimated_fetal_weight is not none %}<div class="mini baby"><p class="t-cap">{{ _("Estimated weight") }}</p><p class="t-body b">{{ "%g" | format(v.estimated_fetal_weight) }} g</p>{% if previous_weight %}<p class="t-cap">{{ _("{delta} g since {date}", delta="%+g" | format(v.estimated_fetal_weight - previous_weight.g), date=previous_weight.at | dmy) }}</p>{% endif %}</div>{% endif %}
+  {% if v and v.fetal_length is not none %}<div class="mini baby"><p class="t-cap">{{ _("Fetal length") }}</p><p class="t-body b">{{ "%g" | format(v.fetal_length) }} cm</p></div>{% endif %}
+</div>
+{% if v and v.ultrasound_report_date and (v.fetal_length is not none or v.estimated_fetal_weight is not none) %}<p class="t-cap">{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>{% endif %}

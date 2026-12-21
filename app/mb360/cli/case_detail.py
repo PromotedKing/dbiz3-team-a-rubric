@@ -4,11 +4,21 @@ import sqlite3
 from ..bot.chat import danger_of
 from datetime import date
 
+from .. import moods
 from ..alr import thresholds
 from ..alr.reports import gestational_week
 from ..clock import now
 from .dashboard import ALARM_SYMPTOMS
 from .queue import symptom_text
+
+
+def sees_mood(conn: sqlite3.Connection, case, me, today: date) -> bool:
+    """BOT FR-015 (D-154, BOT owner 21/12/2026, §10 Q21): who follows her mood — the nurse who took this case, the head
+    nurse, and her doctor (the active responsible doctor, or the doctor the case was escalated to). Only while she shares it (D-153)."""
+    from .actions import responsible_doctor
+    if me["role"] == "Nurse":
+        return bool(me["is_head_nurse"]) or case["claimed_by"] == me["staff_id"]
+    return me["staff_id"] in (responsible_doctor(conn, case["user_id"], today), case["assigned_doctor_id"])
 
 
 def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
@@ -66,7 +76,9 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
     other_cases = conn.execute(
         """SELECT case_id FROM CARE_CASE WHERE user_id = ? AND case_id != ? AND status != 'Resolved'
            ORDER BY created_at""", (uid, case_id)).fetchall()
-    return {"case": case, "mother": mother, "profile": profile, "clinical": clinical, "week": week, "flags": flags,
+    # D-151 (proposed): her own mood tags of the last 14 days — only when she shares them (BOT FR-018, D-153)
+    mood = moods.history(conn, uid, now().date()) if moods.shared(conn, uid) else None
+    return {"case": case, "mother": mother, "profile": profile, "clinical": clinical, "week": week, "flags": flags, "mood": mood,
             "report": report, "record": record, "symptoms": symptoms, "label": label, "transcript": transcript,
             "question_id": question_id, "danger": danger, "alarm": alarm, "severe": severe,
             "alarm_symptoms": bool(ALARM_SYMPTOMS.intersection(raw_symptoms)), "other_cases": [r["case_id"] for r in other_cases],

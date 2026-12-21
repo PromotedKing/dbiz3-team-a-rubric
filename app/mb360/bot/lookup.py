@@ -17,7 +17,7 @@ VISIT_METRICS = ("Blood pressure", "Fetal heart rate", "Weight", "Blood glucose"
 
 
 def _value(r: sqlite3.Row) -> str:
-    text = f"{r['value']} {r['unit']}".strip() if r["unit"] else str(r["value"])
+    text = f"{r['value']} {r['unit']}".strip() if r["unit"] else ui.t_known(str(r["value"]))   # urine protein: "Negative" is a label
     return f"{text} ({ui.t(CONTEXT_LABELS[r['glucose_context']])})" if r["glucose_context"] in CONTEXT_LABELS else text
 
 

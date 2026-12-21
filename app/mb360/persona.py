@@ -11,6 +11,7 @@ from . import appointment_demo, art, demo_diary, tci_feed
 from .tml.diary import MEDIA_DIR
 
 TCI_REF = "tci-000200"
+DEMO_MOTHERS = (TCI_REF, "tci-000133", "tci-000123")   # the /tci/accounts list (D-145): one mother per appointment case
 GESTATIONAL_DAYS = 24 * 7 + 4
 DAYS_LEFT = 280 - GESTATIONAL_DAYS
 FACILITY = "Bệnh viện Thu Cúc"
@@ -29,7 +30,7 @@ VISITS = (
     (32, 20, "Siêu âm hình thái tuần 20", "Hình thái thai trong giới hạn bình thường", "Siêu âm hình thái chưa thấy bất thường. Hẹn khám lại sau 4 tuần.", "us-20", 25.0, 320, "114/72", "148", "56.5", None),
     (60, 16, "Khám thai định kỳ tuần 16", "Thai phát triển tốt", "Mẹ ăn uống tốt hơn, bớt nghén. Tiếp tục viên sắt theo đơn.", None, None, None, "112/72", "150", "55.0", None),
     (88, 12, "Sàng lọc quý 1 tuần 12", "Kết quả sàng lọc nguy cơ thấp", "Độ mờ da gáy trong giới hạn. Kết quả sàng lọc nguy cơ thấp.", "us-12", 6.1, 18, "112/70", "154", "54.0", None),
-    (116, 8, "Khám thai lần đầu tuần 8", "Thai trong tử cung, có tim thai", "Đã thấy tim thai. Bác sĩ dặn mẹ bổ sung axit folic theo đơn.", None, None, None, "110/70", "148", "53.0", None),
+    (116, 8, "Khám thai lần đầu tuần 8", "Thai trong tử cung, có tim thai", "Đã thấy tim thai. Bác sĩ dặn mẹ bổ sung axit folic theo đơn.", "us-8", None, None, "110/70", "148", "53.0", None),
 )
 # (days before today, HH:MM, value): home blood pressure reports with no case (normal, no symptoms)
 BP_HOME = ((26, "20:10", "116/76"), (23, "07:05", "118/78"), (19, "20:15", "121/77"), (15, "07:10", "117/75"), (12, "20:05", "119/78"),
@@ -55,6 +56,15 @@ def onboard(conn: sqlite3.Connection, now: datetime) -> None:
     first = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id = ?", (USER,)).fetchone()[0]
     setup.save(conn, USER, {"date_type": "EDD", "date": tci_feed.hospital_edd(conn, USER), "height_cm": "", "weight_kg": "",
                             "first_visit_date": first or ""}, now)
+
+
+def forget_onboarding(conn: sqlite3.Connection) -> None:
+    """D-147 (proposed): after "Chạy lại từ lần mở đầu tiên" the seed mothers of the demo list start at consent, like the
+    sample mother; their visits, reports and diary stay. The other seed mothers keep their profile for the clinical web."""
+    marks = ", ".join("?" * len(DEMO_MOTHERS))
+    for table in ("CONSENT_RECORD", "PREGNANCY_PROFILE"):
+        conn.execute(f"DELETE FROM {table} WHERE user_id IN (SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks}))", DEMO_MOTHERS)
+    conn.commit()
 
 
 def _copy_art() -> None:

@@ -75,7 +75,7 @@
 ## Phase 4: Polish
 
 - [ ] T027 Run quickstart.md from a fresh clone on one Windows and one macOS laptop (gate G1 of `docs/build/mvp-alpha-checklist.md`); fix the commands in quickstart.md if a step differs
-- [ ] T028 [P] Add the run to `docs/build/build-log.md` (tests line, commit) and any spec gap found to `specs/spec-ALR.md` §10 (never fixed silently in code)
+- [X] T028 [P] Add the run to `docs/build/build-log.md` (tests line, commit) and any spec gap found to `specs/spec-ALR.md` §10 (never fixed silently in code) — done: `docs/build/build-log.md` entries 1 – 32 and `docs/build/mvp-alpha-checklist.md` §2 – §3
 
 ---
 

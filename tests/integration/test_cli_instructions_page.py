@@ -25,7 +25,7 @@ def test_doctor_adds_an_instruction_and_the_mother_sees_it(client, db, user_id, 
     page = client.get(r.headers["location"]).text
     assert vi("Blood glucose") in page and vi("Assigned {date} · Dr. {name}", date="27/09/2026", name="Phạm Quốc Dũng") in page
 
-    assert "Measure fasting every morning" in client.get(f"/m/{u09}/instructions").text
+    assert vi("Measure fasting every morning") in client.get(f"/m/{u09}/instructions").text
     assert 'value="Blood glucose"' in client.get(f"/m/{u09}/report", params={"metric": "Blood glucose"}).text
     sent = client.post(f"/m/{u09}/report", data={"metric": "Blood glucose", "value": "6.0", "glucose_context": "fasting",
                                                   "measured_at": "2026-09-27T08:00", "symptoms": ["No symptoms"]})

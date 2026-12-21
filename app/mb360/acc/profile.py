@@ -5,7 +5,7 @@ from datetime import date, datetime
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
 from ..tml.weeks import day_of_week
-from .. import numbers
+from .. import moods, numbers
 from . import setup
 
 DEFAULTS = {"report_response": 1, "new_visit_result": 1, "appointment_reminder": 1, "watch_flag_reminder": 0}  # ACC Q22 (a)
@@ -49,7 +49,8 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
             "first_visit_date": p["first_visit_date"] if p else None,
             "week": gestational_week(edd, now.date()) if p else None, "week_day": day_of_week(edd, now.date()) if p else None,
             "link": latest_link(conn, user_id), "linked": is_linked(conn, user_id), "consent": bool(consent and consent["accepted"]),
-            "instructions": [m for m in GROUP2 if m in {f["metric"] for f in flags}], "reminders_on": any(prefs[k] for k in SWITCHES)}
+            "instructions": [m for m in GROUP2 if m in {f["metric"] for f in flags}], "reminders_on": any(prefs[k] for k in SWITCHES),
+            "mood_sharing": moods.shared(conn, user_id)}                       # BOT FR-018 (D-153 proposed)
 
 
 def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> None:

@@ -180,7 +180,9 @@ for k, kind, note, when, acc, perm, ver in [
     ('U09', 'ordinary', '', dt('2026-08-01 20:00'), True, True, 'v1.0'),
     ('U10', 'empty', 'terms_version empty (ACC §10 Q17)', dt('2026-03-01 06:30'), True, True, None),
 ]:
-    add('CONSENT_RECORD', kind, note, user_id=U[k], accepted_at=when, accepted=acc, terms_version=ver, tci_data_permission=perm)
+    # D-153 (proposed): U01 (Nguyễn Thị Lan, the nurse's demo case) shares her mood with the care team; every other mother has not turned it on
+    add('CONSENT_RECORD', kind, note, user_id=U[k], accepted_at=when, accepted=acc, terms_version=ver, tci_data_permission=perm,
+        mood_sharing=(k == 'U01'))
     if acc:
         CONSENT.setdefault(k, when)
 
@@ -640,7 +642,7 @@ for k, ref, name, phone, offset in [
         user_id=U[k], tci_account_ref=ref, full_name=name, phone=phone,
         date_of_birth=date(1997, 5, 16), sex='Female', record_code=None, role='Mother')
     add('CONSENT_RECORD', 'ordinary', 'invented demo consent', user_id=U[k], accepted_at=NOW,
-        accepted=True, terms_version='v1.0', tci_data_permission=True)
+        accepted=True, terms_version='v1.0', tci_data_permission=True, mood_sharing=False)
     add('PREGNANCY_PROFILE', 'ordinary', 'demo EDD rebased by host on first install', user_id=U[k],
         edd=EDD[k], lmp=None, edd_source='Self-entered', height_cm=None, first_visit_date=None)
     add('NOTIFICATION_PREFERENCE', 'ordinary', 'appointment demo defaults', user_id=U[k],
@@ -662,12 +664,12 @@ APPOINTMENT_DEMO.extend([
 # Week-indexed clinical fixtures for fresh demos. The fixed CSV seed remains the
 # reproducible baseline for module tests.
 SHOW_VISITS = {
-    'U04': [(7, '108/68', '52.0', '145', 8), (12, '112/70', '53.0', '155', 12)],
+    'U04': [(7, '108/68', '52.0', '145', 7), (12, '112/70', '53.0', '155', 12)],
     'U01': [(8, '108/68', '51.0', '146', 8), (12, '110/70', '52.0', '153', 12),
-            (16, '112/70', '53.5', '150', None), (21, '114/72', '55.0', '148', 20),
+            (16, '112/70', '53.5', '150', None), (21, '114/72', '55.0', '148', 21),
             (27, '116/74', '57.5', '146', None), (31, '118/76', '59.0', '144', 31)],
     'U06': [(8, '110/70', '54.0', '146', None), (12, '112/72', '55.0', '154', 12),
-            (16, '114/72', '56.0', '150', None), (21, '116/74', '58.0', '148', 20),
+            (16, '114/72', '56.0', '150', None), (21, '116/74', '58.0', '148', 21),
             (27, '118/76', '60.0', '146', None), (31, '120/78', '62.0', '144', 31),
             (36, '122/78', '64.0', '142', 36), (38, '140/90', '64.8', '140', None),
             (39, '124/80', '65.0', '142', None)],
