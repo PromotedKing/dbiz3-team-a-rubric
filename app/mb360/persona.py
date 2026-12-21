@@ -11,6 +11,7 @@ from . import appointment_demo, art, demo_diary, tci_feed
 from .tml.diary import MEDIA_DIR
 
 TCI_REF = "tci-000200"
+DEMO_MOTHERS = (TCI_REF, "tci-000133", "tci-000123")   # the /tci/accounts list (D-145): one mother per appointment case
 GESTATIONAL_DAYS = 24 * 7 + 4
 DAYS_LEFT = 280 - GESTATIONAL_DAYS
 FACILITY = "Bệnh viện Thu Cúc"
@@ -55,6 +56,15 @@ def onboard(conn: sqlite3.Connection, now: datetime) -> None:
     first = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id = ?", (USER,)).fetchone()[0]
     setup.save(conn, USER, {"date_type": "EDD", "date": tci_feed.hospital_edd(conn, USER), "height_cm": "", "weight_kg": "",
                             "first_visit_date": first or ""}, now)
+
+
+def forget_onboarding(conn: sqlite3.Connection) -> None:
+    """D-147 (proposed): after "Chạy lại từ lần mở đầu tiên" the seed mothers of the demo list start at consent, like the
+    sample mother; their visits, reports and diary stay. The other seed mothers keep their profile for the clinical web."""
+    marks = ", ".join("?" * len(DEMO_MOTHERS))
+    for table in ("CONSENT_RECORD", "PREGNANCY_PROFILE"):
+        conn.execute(f"DELETE FROM {table} WHERE user_id IN (SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks}))", DEMO_MOTHERS)
+    conn.commit()
 
 
 def _copy_art() -> None:

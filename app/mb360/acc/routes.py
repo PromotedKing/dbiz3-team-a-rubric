@@ -72,7 +72,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def tci_accounts(request: Request):
         """Test tool: open the sub-app as another TCI account (spec-ACC §10 Q9 is still open)."""
         # D-145 (proposed): one mother per appointment case: none yet (An Nhiên), tomorrow (Lan), later but asked to come earlier (Mai)
-        accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?, ?) ORDER BY full_name", (persona.TCI_REF, "tci-000133", "tci-000123")).fetchall()
+        accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?, ?) ORDER BY full_name", persona.DEMO_MOTHERS).fetchall()
         return page(request, "tci_accounts.html", accounts=accounts, fields=IDENTITY)
 
     @app.post("/tci/open", response_class=HTMLResponse)
@@ -127,9 +127,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             return go(user_id, "home")
         prefill = tci_feed.hospital_edd(conn, user_id) if date_type == "EDD" and "date" not in request.query_params else ""
         form = {"date_type": date_type, "date": date or prefill or ""}
-        if user_id == persona.USER:
-            first_visit = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id=?", (user_id,)).fetchone()[0]
-            form["first_visit_date"] = first_visit or ""
+        first_visit = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id=?", (user_id,)).fetchone()[0]
+        form["first_visit_date"] = first_visit or ""
         return setup_page(request, user, form, {})
 
     @app.post("/m/{user_id}/setup", response_class=HTMLResponse)
@@ -164,7 +163,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 pass
         appointment = tci_feed.next_appointment(conn, user_id, clock.now())
         routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week))   # D-129
-        return page(request, "home.html", user=user, given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
+        return page(request, "home.html", user=user, baby=weeks.latest_baby(conn, user_id), given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
                     routine_visit=routine, moods=diary.MOODS, saved_mood=moods.saved(conn, user_id, today),
                     week=week, week_day=weeks.day_of_week(edd, today), edd=profile["edd"], days_left=(edd - today).days,
                     progress=weeks.progress(edd, today), trimester=weeks.trimester(week),

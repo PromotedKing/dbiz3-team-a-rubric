@@ -64,7 +64,15 @@
     {% else %}<div class="ic40" style="width:56px;height:56px;background:#FEEDE1;color:#C4520A">{{ icon.cal() }}</div>{% endif %}
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
       <div class="sec"><p class="t-body b">{{ _("Visit {date}", date=v.visit_date | dmy) }}</p><span class="tag src">{{ _("From visit") }}</span></div>
-      <p class="t-cap">{{ v.visit_type | t_known }}{% if v.fetal_length is not none %} · {{ _("Fetal length") }} {{ v.fetal_length }} cm{% endif %}{% if v.estimated_fetal_weight is not none %} · {{ _("Estimated weight") }} {{ v.estimated_fetal_weight }} g{% endif %}</p>
+      <p class="t-cap">{{ v.visit_type | t_known }}</p>
+      {% set day_rows = w.days | selectattr("day", "eq", v.visit_date) | map(attribute="rows") | first or [] %}
+      {% set heart = day_rows | selectattr("metric", "eq", "Fetal heart rate") | selectattr("source", "eq", "From visit") | list %}
+      {% if heart or v.fetal_length is not none or v.estimated_fetal_weight is not none %}
+      <div data-baby-values><p class="t-body b">{{ _("Baby's measurements") }}</p>
+        {% for r in heart %}<p class="t-body">{{ r.metric | t }}: <b>{{ r.value | t_known }}</b></p>{% endfor %}
+        {% if v.estimated_fetal_weight is not none %}<p class="t-body">{{ _("Estimated weight") }}: <b>{{ "%g" | format(v.estimated_fetal_weight) }} g</b></p>{% endif %}
+        {% if v.fetal_length is not none %}<p class="t-body">{{ _("Fetal length") }}: <b>{{ "%g" | format(v.fetal_length) }} cm</b></p>{% endif %}
+      </div>{% endif %}
       {% if v.ultrasound_report_date and (v.fetal_length is not none or v.estimated_fetal_weight is not none) %}<p class="t-cap">{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>{% endif %}
     </div>
     {{ icon.chev() }}

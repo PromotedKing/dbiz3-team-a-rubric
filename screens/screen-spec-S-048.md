@@ -140,3 +140,4 @@ View each gestational week, top to bottom (D-75): the week's health indicators l
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+- 21/12/2026 (D-148, proposed): the visit card lists the baby's heart rate, estimated weight and length (#9) on separate lines under "Baby's measurements".

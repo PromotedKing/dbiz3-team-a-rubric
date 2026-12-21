@@ -31,12 +31,27 @@
 </div>
 {% endif %}
 
+{#- D-148 (proposed): the baby's values have their own card, above the mother's -#}
+{% set v, previous_weight = baby.visit, baby.previous %}
+{% set heart = d.visit_rows | selectattr("metric", "eq", "Fetal heart rate") | selectattr("value") | list %}
+{% set fetal_reference = heart[0].reference if heart else none %}
+{% set heart_at = d.visit_date if not v or v.visit_date != d.visit_date else none %}
+{% if heart or v %}
+<div class="bl8" data-baby-values>
+  <div class="sec"><p class="t-title">{{ _("Baby's measurements") }}</p><span class="tag src">{{ _("From visit") }}</span></div>
+  <div class="card bl8">
+    {% include "_baby.html" %}
+    <a class="lnk" href="/m/{{ user.user_id }}/timeline/day/{{ v.visit_date if v else d.visit_date }}">{{ _("See the baby's measurements and the ultrasound image") }} ›</a>
+  </div>
+</div>
+{% endif %}
+
 <div class="bl8">
   <div class="sec"><p class="t-title">{{ _("Latest visit results") }}</p><span class="tag src">{{ _("From visit") }}</span></div>
   <div class="card visit-results">
     {% if d.visit_date %}
       <p class="t-cap visit-date">{{ icon.cal() }}{{ _("Visit date {date} · not editable", date=d.visit_date | dmy) }}</p>
-      {% for r in d.visit_rows %}
+      {% for r in d.visit_rows if not (heart and r.metric == "Fetal heart rate") %}
       {#- Lecturer review 09/12 (D-127): the colour says it at a glance — green within, red outside the threshold (THRESHOLD_RULE) -#}
       <div class="kv{% if r.label in ('Above threshold', 'Below threshold') %} lv-al{% elif r.label == 'Normal' %} lv-ok{% endif %}">
         <span class="metric-icon" data-icon="{{ r.metric }}" aria-hidden="true">{{ icon.metric(r.metric) }}</span>
@@ -55,7 +70,6 @@
         <p><span class="dot al"></span>{{ _("Red: outside the threshold, your doctor needs to know") }}</p>
         <p><span class="dot un"></span>{{ _("Grey: not assessed") }}</p>
       </div>
-      <a class="lnk" href="/m/{{ user.user_id }}/timeline/day/{{ d.visit_date }}">{{ _("See the baby's measurements and the ultrasound image") }} ›</a>
     {% else %}
       <p class="t-body" style="color:#6F6F6F">{{ _("No visit results yet.") }}</p>
     {% endif %}

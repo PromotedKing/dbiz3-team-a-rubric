@@ -122,4 +122,19 @@ def test_visit_day_keeps_the_babys_values_apart_with_the_report_date(client, db,
 
 def test_health_links_to_the_babys_values(client, user_id):
     lan = user_id("tci-000123")
-    assert f'href="/m/{lan}/timeline/day/2026-09-15"' in client.get(f"/m/{lan}/health").text
+    assert f'href="/m/{lan}/timeline/day/2026-08-18"' in client.get(f"/m/{lan}/health").text   # the day of the newest scan (D-148)
+
+
+def test_the_babys_values_show_on_home_health_and_the_week(client, db, user_id):
+    """D-148: no need to open the visit day. The newest scan is used even when the newest visit had none."""
+    lan, new = user_id("tci-000123"), user_id("tci-000133")
+    scan = db.execute("SELECT * FROM VISIT WHERE user_id = ? AND estimated_fetal_weight IS NOT NULL ORDER BY visit_date DESC", (lan,)).fetchone()
+    assert scan["visit_date"] < db.execute("SELECT MAX(visit_date) FROM VISIT WHERE user_id = ?", (lan,)).fetchone()[0]
+    report = vi("Measurements per ultrasound report dated {date}", date="18/08/2026")
+    for path in ("home", "health", f"timeline?week={scan['gestational_week']}"):
+        page = client.get(f"/m/{lan}/{path}").text
+        baby = page.split("data-baby-values", 1)[1]
+        assert vi("Baby's measurements") in page and "480" in baby and "27" in baby and report in page, path
+        assert vi("Estimated weight") in baby and vi("Fetal length") in baby
+    assert vi("Estimated weight") not in client.get(f"/m/{new}/home").text
+    assert "data-baby-values" not in client.get(f"/m/{new}/health").text

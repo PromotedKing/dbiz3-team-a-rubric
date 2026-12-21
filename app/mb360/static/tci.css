@@ -772,6 +772,7 @@ body.app[data-mother]{
 .metric-icon{order:2;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ok-bg);color:var(--p)}
 .metric-icon[data-icon="Blood glucose"]{background:#e8f2fd;color:#285fa6}
 .metric-icon[data-icon="Fetal heart rate"]{background:#fcebea;color:#ba3737}
+.metric-icon[data-icon="Fetal length"]{background:#e8f2fd;color:#285fa6}
 .metric-icon[data-icon="Weight"]{background:var(--al-bg);color:var(--al)}
 .metric-reading{align-items:baseline;flex-wrap:wrap;color:var(--t2);font-weight:400;gap:2px 6px}
 .metric-grid .tag{align-self:flex-start}
@@ -875,7 +876,8 @@ body.app[data-mother]{
 .metric-watch{font-size:14px;line-height:19px;color:#395e73}
 .metric-grid [data-visit-value]{border-top:1px solid #e1eee7;padding-top:9px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 .metric-grid [data-visit-value] strong{color:var(--t1);font-weight:700}
-.metric-grid:has(>.tile:first-child[data-reported])>.tile:is(:first-child,:last-child){
+.metric-grid:has(>.tile:first-child[data-reported])>.tile:first-child,
+.metric-grid:not(:has(>.tile:first-child[data-reported]))>.tile:last-child:nth-child(odd){
   grid-column:1/-1
 }
 .metric-grid .tile[data-reported] .metric-heading{flex-direction:row-reverse;justify-content:flex-end}

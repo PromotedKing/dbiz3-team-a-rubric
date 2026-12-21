@@ -2026,3 +2026,14 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 ### 20/12/2026 — Tâm · Codex · Lecturer review merge
 
 - Integrated b620284 with D-139 emergency chat routing and D-142 transitions. Kept the current S-008 bell and S-009 pinned report for level 2.
+
+### 21/12/2026 — Hải Anh · Claude Code · First opening for all three demo mothers (D-147 proposed)
+
+- After "Chạy lại từ lần mở đầu tiên", An Nhiên and Lan also go through terms, guide and setup; before, only Mai did. New test: `test_the_reset_button_shows_the_first_opening_of_every_listed_mother`.
+- Compared the merges since 17/12 line by line in `app/` and `tests/`: the lines a merge replaced are still there in their combined form (Home level 3 alert, diary card, `my_reports.py`).
+- Check: 1236 passed, 1 xfailed.
+
+### 21/12/2026 — Hải Anh · Claude Code · Baby's measurements on Home, S-023 and S-048 (D-148 proposed)
+
+- New block with the baby's heart rate, estimated weight and length on Home and S-023; the S-048 visit card lists them. One shared template `_baby.html` with the visit day.
+- New test: `test_the_babys_values_show_on_home_health_and_the_week`; two assertions of older tests follow the new place of the heart rate and of the link.

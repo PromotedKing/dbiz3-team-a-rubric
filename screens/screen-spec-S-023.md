@@ -141,3 +141,4 @@ spec-HLT BR-009.
 ## Proposed D-145 — demo review (21/12/2026)
 
 - Watched metrics: value first, then a thin line with the threshold value and only the latest point marked; one reading has no chart; urine protein lists up to three earlier results.
+- 21/12/2026 (D-148, proposed): the fetal heart rate (#8) is shown with the estimated weight and length in a "Baby's measurements" card above "Latest visit results"; the link to the visit day of the newest ultrasound is in that card.

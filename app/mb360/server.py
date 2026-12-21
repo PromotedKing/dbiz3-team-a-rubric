@@ -118,6 +118,7 @@ def reset_sample_data():
         conn.execute("PRAGMA foreign_keys = ON")
     dbmod.load_seed(conn)
     persona.install(conn, clock.now())
+    persona.forget_onboarding(conn)
     response = RedirectResponse("/tci", status_code=303)
     response.delete_cookie(entry.COOKIE)
     return response

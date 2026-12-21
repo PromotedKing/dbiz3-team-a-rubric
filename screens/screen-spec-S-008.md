@@ -178,3 +178,4 @@ Integration decision (20/12/2026): retain the home diary actions from 1146344 in
 - One diary card (D-140), restored after the merge of 20/12/2026.
 - A group 2 metric that the latest visit did not measure shows her last report, with its own source and time.
 - Metric cards: a thin line with the threshold value from THRESHOLD_RULE, only the latest point marked (red when above); one reading has no chart; fetal heart rate is placed in its reference range.
+- 21/12/2026 (D-148, proposed): the fetal heart rate, estimated weight and length of the baby form a "Baby's measurements" block above "My metrics", with the date of the visit or ultrasound report.

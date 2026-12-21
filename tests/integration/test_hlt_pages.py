@@ -14,7 +14,7 @@ def test_health_metrics_page(client, user_id):
     lan = user_id("tci-000123")
     page = client.get(f"/m/{lan}/health").text
     for t in (vi("Health metrics"), vi("Latest visit results"), vi("From visit"), vi("Visit date {date} · not editable", date="15/09/2026"),
-              "132/84 mmHg", vi("Normal"), "145 bpm", vi("(reference range {range})", range="110–160 bpm"), "56.5 kg", vi("Negative"),
+              "132/84 mmHg", vi("Normal"), "145 bpm", vi("Reference range {value}", value="110–160 bpm"), "56.5 kg", vi("Negative"),
               vi("{n} metrics: {names}", n=2, names=vi("Blood glucose") + ", " + vi("Blood pressure")),
               vi("{n} reports being handled", n=2), vi("Metrics your doctor asked you to watch"), vi("Send a new value"),
               vi("Weight, temperature, heart rate and sleep"), vi("Write today's diary")):

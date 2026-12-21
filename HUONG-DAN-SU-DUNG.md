@@ -41,13 +41,13 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 | Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, 3 ca (1 đã xử lý, 2 chưa xem), nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
 | Phạm Ngọc Mai | `tci-000126` | 14/02/1990 | 0900000104 | TC-00126 | 2 lần khám, theo dõi huyết áp, 2 ca (1 đã chuyển bác sĩ, 1 từ chatbot). Bác sĩ phụ trách: BS. Nguyễn Văn A. |
 | Đỗ Thị Hương | `tci-000128` | 09/01/1986 | +84 (0)900 000 1060 | TC-00128 | 9 lần khám, theo dõi huyết áp, 2 ca. Phân công BS. Phạm Quốc Dũng đã hết hạn ngày 27/09/2026. Số điện thoại có định dạng quốc tế. |
-| Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. Mở lần đầu sẽ đi qua các bước Điều khoản → Hướng dẫn → Thiết lập. |
+| Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. |
 
 **Tạo một mẹ mới (luồng lần đầu mở app)**: trên `/tci/accounts`, điền mục **Mô phỏng tài khoản TCI khác** (họ tên, ngày sinh, giới tính, số điện thoại; mã hồ sơ khám không bắt buộc) rồi mở app. Mẹ mới sẽ đi qua các bước: Điều khoản → Hướng dẫn → Thiết lập thai kỳ → Trang chủ.
 - Chọn giới tính **Nam** để xem màn báo app chỉ dành cho nữ.
 - Chỉ nhập dữ liệu giả.
 
-**Chạy lại từ đầu với Nguyễn Thị Mai**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mẹ đi lại các bước Điều khoản → Hướng dẫn → Thiết lập. Trên bản host, nút này cũng hỏi mật khẩu nhóm, và nó xóa dữ liệu của mọi người đang dùng thử.
+**Chạy lại từ đầu (cả An Nhiên, Lan và Mai)**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mở mẹ nào trong 3 mẹ cũng đi lại các bước Điều khoản → Hướng dẫn → Thiết lập (ngày dự sinh điền sẵn từ bệnh viện). Khi web chỉ khởi động lại hoặc deploy, 3 mẹ vào thẳng Trang chủ. Trên bản host, nút này cũng hỏi mật khẩu nhóm, và nó xóa dữ liệu của mọi người đang dùng thử.
 
 ### 2.2 Nhân viên y tế (web nhân viên y tế)
 
