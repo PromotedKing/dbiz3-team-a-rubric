@@ -2086,3 +2086,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **User request**: go back to the earlier interface for the mother's app; keep the clinical web change.
 - **Changes**: `tci.css`, `icon.svg`, `chat.html` and the 8 form templates restored to their state before `d5520e8`; stylesheet version bumped to `20261221v` so browsers reload it. `staff.css` (clinical web polish) unchanged.
 - **Checks**: full test suite passed.
+
+## 21/12/2026: Home tour after pregnancy setup and a walkthrough video (D-158 proposed, Sang)
+
+- **User request**: an onboarding session that helps the mother understand the app, and a demo video. Sang chose a tour inside the app (not a new S-104 or a handout) and an MP4 recorded with tools installed outside the repository.
+- **Changes**: ACC FR-030 (spec v1.13.0, function list row 29); the setup step sets a short-lived cookie, Home shows `_tour.html` + `static/tour.js` once and clears it; `GET /m/{id}/tour` and "Show the app tour again" on S-103; 11 labels in group "Home tour (proposed D-158)"; tour styles in `tci.css` (mother's app look unchanged otherwise).
+- **Video**: recorded from the local demo (scratch database, sample mother after "Chạy lại từ lần mở đầu tiên") with Playwright driving Microsoft Edge, 1920×1080, 1 min 40 s, Vietnamese captions beside a phone frame; Playwright and ffmpeg were installed in a scratch folder, not added to the project.
+- **Checks**: new `tests/integration/test_home_tour.py` (4 tests); full suite passed; tour stepped through in the browser at 390×844 (all 6 steps, Back, Got it); video frames checked against the captions.

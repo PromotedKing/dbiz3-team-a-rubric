@@ -1321,3 +1321,17 @@ body.app[data-mother]{
   .next-details{column-gap:10px;font-size:14px;padding:10px 8px}
   .next-details span{gap:5px}
 }
+
+/* FR-030, D-158 (proposed): the Home tour */
+.tour{position:fixed;inset:0;z-index:60}
+.tour[hidden]{display:none}
+.tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(15,30,22,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
+.tour-card{position:fixed;display:grid;gap:8px;padding:16px;border-radius:16px;background:#fff;color:#212121;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:top .3s ease,left .3s ease}
+.tour-count{color:var(--p);font-weight:600}
+.tour-title{margin:0;font-size:19px;line-height:26px;font-weight:600}
+.tour-text{margin:0;font-size:17px;line-height:25px;color:#424242}
+.tour-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tour-actions .tour-skip{margin-right:auto;min-height:44px;padding:0 4px;background:none;border:0;font-size:17px;cursor:pointer}
+.tour-actions .btn{min-height:44px;padding:0 18px;font-size:17px}
+.tour-actions .tour-back[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}

@@ -1325,6 +1325,17 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Mood sharing consent (proposed D-153) | Your nurse and doctor can see the mood you choose. Change this in Profile. | Y tá và bác sĩ của mẹ xem được tâm trạng mẹ chọn. Mẹ đổi trong Hồ sơ. |
 | Mood sharing consent (proposed D-153) | Only you see the mood you choose, unless you share it in Profile. | Chỉ mẹ thấy tâm trạng mẹ chọn, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
 | Mood sharing consent (proposed D-153) | Only the nurse who takes this case, the head nurse and her doctor see her mood. | Chỉ y tá nhận ca này, y tá trưởng và bác sĩ phụ trách của mẹ xem được tâm trạng. |
+| Home tour (proposed D-158) | Your pregnancy week | Tuần thai của mẹ |
+| Home tour (proposed D-158) | Counted from your due date. Tap it to see your pregnancy week by week, with your visits and your diary. | Tính từ ngày dự sinh. Mẹ bấm vào để xem thai kỳ theo từng tuần, cùng lần khám và nhật ký. |
+| Home tour (proposed D-158) | How you feel today | Tâm trạng hôm nay |
+| Home tour (proposed D-158) | Choose one face a day. Only you see it, unless you share it in Profile. | Mỗi ngày mẹ chọn một khuôn mặt. Chỉ mẹ thấy, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
+| Home tour (proposed D-158) | Something feels wrong? Send it here and a nurse at Thu Cuc sees it. In an emergency, call 115 first. | Thấy bất thường, mẹ gửi ở đây để y tá Thu Cúc xem. Khi cấp cứu, mẹ gọi 115 trước. |
+| Home tour (proposed D-158) | Results from your visits | Kết quả khám của mẹ |
+| Home tour (proposed D-158) | Blood pressure, fetal heart rate and ultrasound results from Thu Cuc appear here on their own. You do not type them again. | Huyết áp, tim thai và kết quả siêu âm tại Thu Cúc tự hiện ở đây, mẹ không cần nhập lại. |
+| Home tour (proposed D-158) | Ask general questions about pregnancy at any time. The chatbot does not replace your doctor's advice. | Mẹ hỏi những câu chung về thai kỳ bất cứ lúc nào. Chatbot không thay lời khuyên của bác sĩ. |
+| Home tour (proposed D-158) | Answers to your reports, new visit results and reminders arrive here. | Câu trả lời cho báo cáo của mẹ, kết quả khám mới và lời nhắc đều về đây. |
+| Home tour (proposed D-158) | Step {n} of {total} | Bước {n}/{total} |
+| Home tour (proposed D-158) | Show the app tour again | Xem lại hướng dẫn sử dụng |
 
 ## Proposed S-106 labels
 

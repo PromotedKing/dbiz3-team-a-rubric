@@ -22,6 +22,16 @@ IDENTITY = ("tci_account_ref", "full_name", "date_of_birth", "sex", "phone", "re
 # BUG-32 (D-121 proposed): the forms of the simulated TCI app carry a signature of the identity they post
 TEMPLATES.env.globals["identity_sig"] = lambda values, **over: webguard.sign_identity(
     IDENTITY, {**{k: (values[k] if k in values.keys() else "") for k in IDENTITY}, **over})
+TOUR_COOKIE = "mb360_tour"   # D-158 (proposed): the Home tour is shown once after setup, or again from Profile
+TOUR_STEPS = (   # (what it points at on Home, title, text) — FR-030
+    ("[data-week-card]", "Your pregnancy week", "Counted from your due date. Tap it to see your pregnancy week by week, with your visits and your diary."),
+    ("[data-daily-mood]", "How you feel today", "Choose one face a day. Only you see it, unless you share it in Profile."),
+    ("[data-report-cta]", "Report metric / symptom", "Something feels wrong? Send it here and a nurse at Thu Cuc sees it. In an emergency, call 115 first."),
+    ("[data-baby-values]", "Results from your visits", "Blood pressure, fetal heart rate and ultrasound results from Thu Cuc appear here on their own. You do not type them again."),
+    ('[data-tab="chatbot"]', "Chatbot", "Ask general questions about pregnancy at any time. The chatbot does not replace your doctor's advice."),
+    ('[data-tab="doctor"]', "From doctor", "Answers to your reports, new visit results and reminders arrive here."),
+)
+
 GUIDE_PAGES = [   # D-138 (proposed, lecturer review 09/12): one page per thing the sub-app does for her (spec-ACC §10 Q20)
     ("Mother & Baby 360 is part of your TCI app", "Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again."),
     ("Never miss a check-up", "The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap."),
@@ -141,7 +151,18 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             setup.save(conn, user_id, form, clock.now())
         except setup.SetupError as e:
             return setup_page(request, user, form, e.errors, 422)
-        return go(user_id, "home")
+        return with_tour(go(user_id, "home"))
+
+    def with_tour(response: RedirectResponse) -> RedirectResponse:
+        """FR-030: the next Home shows the tour once; a cookie, so "←" back to Home never starts it again."""
+        response.set_cookie(TOUR_COOKIE, "1", max_age=600, httponly=True, samesite="lax", secure=entry.SECURE_COOKIE)
+        return response
+
+    @app.get("/m/{user_id}/tour")
+    def tour_again(user_id: str):
+        """FR-030: "Show the app tour again" on S-103."""
+        mother(user_id)
+        return with_tour(go(user_id, "home"))
 
     @app.get("/m/{user_id}/home", response_class=HTMLResponse)
     def home(request: Request, user_id: str, saved: int = 0):
@@ -163,7 +184,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 pass
         appointment = tci_feed.next_appointment(conn, user_id, clock.now())
         routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week))   # D-129
-        return page(request, "home.html", user=user, baby=weeks.latest_baby(conn, user_id), given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
+        tour = request.cookies.get(TOUR_COOKIE) == "1"
+        response = page(request, "home.html", user=user, tour_steps=TOUR_STEPS if tour else (), baby=weeks.latest_baby(conn, user_id), given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
                     routine_visit=routine, moods=diary.MOODS, saved_mood=moods.saved(conn, user_id, today),
                     week=week, week_day=weeks.day_of_week(edd, today), edd=profile["edd"], days_left=(edd - today).days,
                     progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
@@ -173,6 +195,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     diary_today=conn.execute("SELECT 1 FROM DIARY_ENTRY WHERE user_id = ? AND entry_date = ?",
                                              (user_id, today.isoformat())).fetchone() is not None,
                     d=health, trends=history.previews(conn, user_id, clock.now()), last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)
+        if tour:
+            response.delete_cookie(TOUR_COOKIE)
+        return response
 
     @app.get("/m/{user_id}/notices", response_class=HTMLResponse)
     def notices_page(request: Request, user_id: str, type: str = "", unread: bool = False):

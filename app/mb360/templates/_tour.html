@@ -1,0 +1,20 @@
+{#- FR-030, D-158 (proposed): the Home tour. Without script it stays hidden and Home works as usual. -#}
+<div class="tour" data-tour hidden>
+  <div class="tour-spot" data-tour-spot aria-hidden="true"></div>
+  <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <p class="t-cap tour-count" data-tour-count aria-live="polite"></p>
+    <h2 class="tour-title" id="tour-title" data-tour-title></h2>
+    <p class="tour-text" id="tour-text" data-tour-text></p>
+    <div class="tour-actions">
+      <button type="button" class="lnk tour-skip" data-tour-skip>{{ _("Skip") }}</button>
+      <button type="button" class="btn o tour-back" data-tour-back>{{ _("Back") }}</button>
+      <button type="button" class="btn tour-next" data-tour-next data-next="{{ _('Next') }}" data-done="{{ _('Got it') }}">{{ _("Next") }}</button>
+    </div>
+  </section>
+  <ol hidden>
+    {% for target, title, text in tour_steps %}
+    <li data-tour-step data-target="{{ target }}" data-count="{{ _('Step {n} of {total}', n=loop.index, total=loop.length) }}"><b>{{ _(title) }}</b><span>{{ _(text) }}</span></li>
+    {% endfor %}
+  </ol>
+</div>
+<script src="/static/tour.js?v=20261221a" defer></script>
