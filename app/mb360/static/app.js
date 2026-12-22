@@ -379,16 +379,13 @@
       });
     }
 
-    /* D-163: a new notice pops in once on Home, then only the tab badge shows it */
+    /* D-163, revised 22/12/2026: an unread reminder or other notice pops in each time Home opens, then slides away;
+       once read it no longer comes (the server stops sending it). Once per session was too rare to be seen. */
     var toast = document.querySelector("[data-notice-toast]");
     if (toast) {
-      var seenKey = "mb360-toast-" + toast.dataset.noticeToast;
-      if (store(seenKey)) toast.remove();
-      else {
-        /* Into the app frame: fixed to the window, it sat off-centre beside the one-column app on a computer */
-        (document.querySelector(".scr") || document.body).appendChild(toast);
-        store(seenKey, "1"); setTimeout(function () { toast.remove(); }, 6500);
-      }
+      /* Into the app frame: fixed to the window, it sat off-centre beside the one-column app on a computer */
+      (document.querySelector(".scr") || document.body).appendChild(toast);
+      setTimeout(function () { toast.remove(); }, 6500);
     }
 
     /* Chat: newest message in view; the question appears at once while the answer is on its way */
