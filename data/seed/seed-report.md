@@ -280,6 +280,8 @@ One row per value of every ENUM column (parsed from the CHECK constraints of the
 | CASE_ASSIGNMENT | `reason` | Doctor on duty | assignment-C9-3 | — |
 | CASE_ASSIGNMENT | `reason` | Responsible doctor | assignment-C9-4 | — |
 | CASE_ASSIGNMENT | `reason` | All doctors | assignment-C9-5 | — |
+| CASE_ASSIGNMENT | `reason` | Doctor overdue | — | D-142 (proposed): the one escalated seed case is answered by its doctor in time; the move to the head nurse (CLI BR-028) is tested in the CLI tests |
+| CASE_ASSIGNMENT | `reason` | Backup doctor | — | D-142 (proposed): no seed doctor let an escalated case run late; giving it to the backup doctor on duty (CLI BR-028, FR-046) is tested in the CLI tests |
 
 ### Empty states
 

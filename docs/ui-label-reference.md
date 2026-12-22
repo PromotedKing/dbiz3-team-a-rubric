@@ -1264,6 +1264,12 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Assignment rules 20/12 (proposed D-141) | Present, {n} min late | Đã vào ca, trễ {n} phút |
 | Assignment rules 20/12 (proposed D-141) | {t} left before the system reassigns it | còn {t} trước khi hệ thống chia lại |
 | Assignment rules 20/12 (proposed D-141) | Nobody can take over your cases now. Tell the head nurse. | Hiện chưa có ai nhận lại các ca của bạn. Hãy báo điều dưỡng trưởng. |
+| Doctor overdue 21/12 (proposed D-142) | Doctor did not answer in time | Bác sĩ chưa xử lý kịp |
+| Doctor overdue 21/12 (proposed D-142) | Backup doctor on duty | Bác sĩ trực phụ |
+| Doctor overdue 21/12 (proposed D-142) | Give to another doctor | Giao cho bác sĩ khác |
+| Doctor overdue 21/12 (proposed D-142) | Given to another doctor | Đã giao cho bác sĩ khác |
+| Doctor overdue 21/12 (proposed D-142) | A doctor did not answer this case in time: give it to another doctor | Bác sĩ chưa xử lý kịp ca này: hãy giao cho bác sĩ khác |
+| Doctor overdue 21/12 (proposed D-142) | {t} left before the system gives it to another doctor | còn {t} trước khi hệ thống tự giao cho bác sĩ khác |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |

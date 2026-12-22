@@ -95,7 +95,8 @@ for k, kind, note, name, role, login, availability, on_duty, head in [
 ]:
     add('STAFF', kind, note, staff_id=S[k], full_name=name, role=role, login_account=login,
         availability=availability, on_duty=on_duty, is_head_nurse=head,
-        max_load=16 if role == 'Nurse' else None)   # CLI BR-026 (D-139; points: D-141, proposed): team draft 16 points, nurses only
+        max_load=16 if role == 'Nurse' else None,   # CLI BR-026 (D-139; points: D-141, proposed): team draft 16 points, nurses only
+        backup_on_duty=1 if k == 'S02' else 0)      # CLI BR-028 (D-142, proposed): S02 is the backup doctor on duty
 STAFF_ROLE = {r['staff_id']: r['role'] for r in T['STAFF']}
 
 # ---- STAFF_SHIFT (D-131, proposed — CLI BR-019): seed data standing in for Thu Cuc's roster (CLI §10 Q22, Q30).
@@ -134,6 +135,7 @@ for r in T['STAFF_SHIFT']:
     assert len(set(r['weekdays'])) == len(r['weekdays']) and r['weekdays'] == ''.join(sorted(r['weekdays'])), 'weekdays: each digit once, in order'
 for r in T['STAFF']:
     assert r['role'] == 'Doctor' or r['on_duty'] == 0, 'D-131: a nurse is on shift by STAFF_SHIFT, never by on_duty'
+    assert r['backup_on_duty'] == 0 or (r['role'] == 'Doctor' and r['on_duty'] == 0), 'CLI BR-028 (D-142): backup doctor, never on duty'
 assert any(on_shift_at(r['staff_id'], NOW) and r['is_head_nurse'] for r in T['STAFF']), 'BR-018: the seed has a head nurse on shift at NOW'
 assert any(on_shift_at(r['staff_id'], NOW.replace(hour=23)) for r in T['STAFF']), 'BR-019: some nurse is on shift at night'
 
@@ -636,7 +638,7 @@ mark('CASE_STATUS_HISTORY', 'exceptional', 'Resolved straight after Viewed: the 
 for k, case, kind, note, by, tpl, custom, at in [
     ('SR1', 'C1', 'ordinary', 'S-026 "Response from Nurse Trần Thị B"', 'S01', 'G02', None, dt('2026-09-26 20:38')),
     ('SR2', 'C5', 'ordinary', '', 'S03', None, 'Please send the dipstick result again tomorrow morning', dt('2026-09-26 08:25')),
-    ('SR3', 'C4', 'ordinary', 'doctor sends guidance; status unchanged (BR-015)', 'S02', 'G05', None, dt('2026-09-26 19:00')),
+    ('SR3', 'C4', 'ordinary', 'doctor sends guidance; status unchanged (BR-015); within act_within_min of the escalation at 18:22 (CLI BR-028, D-142)', 'S02', 'G05', None, dt('2026-09-26 18:45')),
     ('SR4', 'C7', 'ordinary', '', 'S02', 'G03', None, dt('2026-09-26 14:50')),
     ('SR5', 'C8', 'ordinary', '', 'S05', 'G05', None, dt('2026-09-27 07:25')),
     ('SR6', 'C3', 'boundary', 'custom_text exactly 1000 characters (D-46)', 'S03', None, LONG1000, dt('2026-09-27 09:15')),
@@ -1201,6 +1203,8 @@ ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Handed back')] = 'D-139 (proposed): no se
 ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Shift end')] = 'D-139 (proposed): no seed nurse ended her shift holding an open case; End shift with its handover note (CLI FR-041) is tested in the CLI tests'
 ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Absent')] = 'D-140 (proposed): no seed nurse holds an open case without having started her shift; the move past the grace (CLI BR-027) is tested in the CLI tests'
 ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Reassigned')] = 'D-141 (proposed): a head nurse is present all day in the seed, so the system never reassigns a seed case by itself; "Reassigned" (CLI BR-024) is tested in the CLI tests'
+ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Doctor overdue')] = 'D-142 (proposed): the one escalated seed case is answered by its doctor in time; the move to the head nurse (CLI BR-028) is tested in the CLI tests'
+ENUM_NA[('CASE_ASSIGNMENT', 'reason', 'Backup doctor')] = 'D-142 (proposed): no seed doctor let an escalated case run late; giving it to the backup doctor on duty (CLI BR-028, FR-046) is tested in the CLI tests'
 lines += ['', '## Edge-case register', '', '### Every enumerated value', '',
           'One row per value of every ENUM column (parsed from the CHECK constraints of the schema).', '',
           '| Table | Column | Value | First row with it | Not applicable (reason) |', '|---|---|---|---|---|']
