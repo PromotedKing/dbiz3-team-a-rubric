@@ -1,4 +1,5 @@
 """D-109 — the "Notifications" page of the clinical web (S-059, S-061 #4)."""
+import re
 from mb360 import ui
 from mb360.cli import actions
 
@@ -21,7 +22,8 @@ def test_nurse_has_notifications_and_the_count_of_her_cases_on_the_case_list(cli
 def test_doctor_bell_opens_the_notifications_page(client, db, staff_id):
     doctor = staff_id("Nguyễn Văn A")
     page = client.get(f"/staff/{doctor}/dashboard").text
-    assert f'href="/staff/{doctor}/notifications"' in page and '<span class="badge">1</span>' in page
+    assert f'href="/staff/{doctor}/notifications"' in page and '<span class="badge zero">0</span>' in page    # D-184: what
+    # waits for him; his one seed case has his answer and waits to be closed
 
 
 def test_nurse_notifications_list_the_cases_given_to_her(client, db, staff_id):
@@ -37,14 +39,14 @@ def test_doctor_page_names_the_nurse_who_escalated(client, db, staff_id, boundar
     nurse = staff_id("Trần Thị B")
     doctor = actions.escalate(db, boundary_case, nurse, NOW)
     page = client.get(f"/staff/{doctor}/notifications").text
-    assert ui.t("Cases a nurse escalated to you.") in page
-    assert f'data-case="{boundary_case}"' in page
-    assert ui.t("Escalated by Nurse {name} · {time}", name="Trần Thị B", time="27/09/2026 · 10:00") in page
+    assert ui.t("Cases passed or given to you, newest first.") in page
+    line = re.search(rf'data-case="{boundary_case}".*?</time>', page, re.S).group(0)
+    assert ui.t("Nurse {name}", name="Trần Thị B") in line and "10:00" in line
 
 
 def test_empty_state_for_a_doctor_with_no_escalated_case(client, staff_id):
     page = client.get(f"/staff/{staff_id('Phạm Quốc Dũng')}/notifications").text
-    assert ui.t("No notifications.") in page and ui.t("{n} waiting", n=0) in page
+    assert ui.t("No notifications.") in page and 'data-event=' not in page
 
 
 def test_unknown_staff_member_gets_404(client):
@@ -65,8 +67,8 @@ def test_doctor_on_duty_page_lists_the_urgent_cases_nobody_acknowledged(client, 
     Notifications list of the doctor on duty, marked like his take-over tab, and counted on his bell."""
     doctor = staff_id("Vũ Minh Hải")
     page = client.get(f"/staff/{doctor}/notifications").text
-    listed = page.split('class="notice-list"', 1)[1] if 'class="notice-list"' in page else ""
+    listed = page.split("<main>", 1)[1]
     for case in ("5558445c-0fc4-5ad7-af53-26fd8ce33d2c", "4782e0dd-fd44-5536-a04d-f24675bb33d3"):
         assert f"/staff/{doctor}/cases/{case}" in listed
-    assert listed.count(vi("Urgent, no nurse took it")) == 2
-    assert '<span class="badge">2</span>' in page
+    assert listed.count(vi("no nurse accepted it in time")) == 2                    # D-184: why he has them, in the sentence
+    assert re.search(r'<span class="badge"[^>]*>2<', page)

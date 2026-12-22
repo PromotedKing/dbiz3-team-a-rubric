@@ -1,5 +1,15 @@
 # Build Log
 
+## 23/12/2026 — The doctor's screens and steps after the team's canvas (D-184 proposed, Sang, with Claude Code)
+
+- **User request**: fix the doctor's flow and keep exactly the look of the canvas "Ref UI Bác sĩ" (12 frames); both are final.
+- **Built**: `cli/doctor_view.py` (what waits for him, who passed it on, the time left, whether the mother opened the answer; read only), `doctor_work.html`, `doctor_cases.html`, `doctor_notices.html`, `_doctor_case.html`, `_doctor_parts.html`, `_doctor_urgent.html`; the side tabs of the case page moved to `_case_side.html` for every role; the reminders, the pop-up "the case went to the head nurse" and the doctor's line of the Roster.
+- **Changed in the rules**: a doctor closes only after a doctor's answer (BR-012); passing on is refused for a case that is not Urgent (FR-045). No schema, seed or limit change.
+- **Tests**: `test_doctor_canvas_2312.py` is new (14). Older tests that read the doctor's old Overview, list, notifications or case page now read the new ones.
+- **Checked**: full test suite; the 12 frames against screenshots at 1480 px, "My work", the list and the case page at 500 px, with invented cases; answering a case in the browser; the nurse's and the head nurse's case page.
+- **Deleted** (with Sang's OK): `staff_dashboard.html`, `cases.html`, `staff_notices.html`, which no page used any more.
+- **Left**: mockups of S-061D and S-064D (Ánh, Chi). Points to confirm: CLI Q43.
+
 ## 22/12/2026 — The Roster after frames 9a and 9b (D-182 proposed, with Claude Code)
 
 - **User request**: the nurse's screens are fine; add the look of the Roster from two more frames.

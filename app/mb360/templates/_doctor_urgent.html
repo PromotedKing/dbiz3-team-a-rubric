@@ -1,0 +1,34 @@
+{#- D-184 (proposed): what is pushed to a doctor (FR-031, BR-016 – BR-021). On "My work" the urgent cases that wait for this
+    doctor stand in one red frame; on the case page, the Roster and the other pages in one line, the one to do first; the Case
+    list and Notifications show the same cases themselves, so there only the count for the title and the sound stays (BR-021).
+    While no head nurse is present the doctor on duty answers for the ward's late cases (BR-018): one line under it. -#}
+{% import "_doctor_parts.html" as dp %}
+{% import "_nurse_parts.html" as np %}
+{% set nav_now = nav | default('') %}
+{% set rows = [] if nav_now in ("notifications",) or (nav_now == "cases" and case is not defined) else doctor_now %}
+{% set ward = urgent and (urgent.unowned_late or urgent.stalled or urgent.over_cap) %}
+{% if rows or ward %}
+<div class="urgent-banner nurse-frame{% if nav_now != 'dashboard' %} one-line{% endif %}{% if not rows %} only-ward{% endif %}" aria-live="assertive" data-urgent="{{ doctor_urgent }}" data-interrupt="{{ urgent.interrupt if urgent else doctor_urgent }}">
+  {% if rows and nav_now == "dashboard" %}
+  <div class="nf-head"><span class="nf-dot" aria-hidden="true"></span><strong>{{ _("{n} urgent cases wait for you", n=rows | length) }}</strong>
+    <span>{{ _("Answer within {n} min. Past it, the case goes to the head nurse.", n=act_limits.Urgent) }}</span>
+    <a class="nf-all" href="/staff/{{ me.staff_id }}/notifications">{{ _("All notifications") }} ›</a></div>
+  <ul>{% for r in rows %}<li class="nf-row" data-urgent-row="{{ r.case_id }}" data-kind="{{ r.kind }}">
+    <div class="nf-who"><span class="nf-name">{{ np.level(r.level, r) }} <b>{{ r.mother }}</b></span><span class="ns">{% if r.week is not none %}{{ _("Week {n}", n=r.week) }} · {% endif %}{{ dp.came(r, today) }}</span></div>
+    <div class="nf-what"><a class="np" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"><span class="np-src">{{ r.case_source | t }}</span> {{ r | problem }}</a>{{ dp.cover(r, long=True) }}</div>
+    <div class="nf-due"><b class="nd nd-red"{% if r.left is not none %} data-left="{{ [r.left, 0] | max }}"{% endif %}>{{ dp.left(r) }}</b>{% if r.left is not none %}<i class="nf-bar" aria-hidden="true"><u style="width:{{ r.pct }}%"></u></i>{% endif %}</div>
+    {{ dp.action(me, r) }}</li>{% endfor %}</ul>
+  {% elif rows %}
+  {% set first = rows[0] %}
+  <div class="nf-head nf-slim" data-urgent-row="{{ first.case_id }}" data-kind="{{ first.kind }}"><span class="nf-dot" aria-hidden="true"></span>
+    <strong>{{ _("{n} urgent cases left for you to accept", n=rows | selectattr("kind", "equalto", "accept") | list | length) if first.kind == "accept" else _("{n} urgent cases left for you to answer", n=rows | length) }}</strong>
+    <span>{{ first.mother }}{% if first.week is not none %} · {{ _("Week {n}", n=first.week) }}{% endif %} · {{ dp.left(first) | string | lower }}</span>{{ dp.action(me, first, light=True) }}</div>
+  {% endif %}
+  {% if ward %}
+  <div class="nf-head ward"><span class="nf-dot" aria-hidden="true"></span><strong>{{ _("No head nurse is on shift: you answer for the ward") }}</strong><span class="hl-text">
+    {%- if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time", n=urgent.unowned_late | length) }}</span>{% endif %}
+    {%- if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
+    {%- for n in urgent.over_cap %}<span data-over-cap="{{ n.staff_id }}">{{ n.full_name | display_name }} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }} · {{ _("over the cap") }}</span>{% endfor %}</span></div>
+  {% endif %}
+</div>
+{% else %}<div class="urgent-banner" hidden data-urgent="{{ doctor_urgent }}" data-interrupt="{{ urgent.interrupt if urgent else doctor_urgent }}"></div>{% endif %}

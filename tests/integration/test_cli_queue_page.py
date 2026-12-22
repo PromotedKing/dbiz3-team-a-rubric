@@ -52,9 +52,9 @@ def test_nurse_queue_header_and_default_filter(client, db, staff_id):
 def test_doctor_default_filter_and_notifications(client, staff_id):
     page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases").text
     assert vi("Dr. {name}", name="Nguyễn Văn A") in page
-    assert 'data-active-filter="Escalated to doctor"' in page
-    assert page.count(vi("View report") + " ›") == 1
-    assert '<span class="badge">1</span>' in page
+    assert 'data-active-filter="To handle"' in page and page.count("data-row-case=") == 0            # D-184 (proposed)
+    page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases", params={"status": "Waiting to be closed"}).text
+    assert page.count("data-row-case=") == 1                                                       # he answered it: his to close
 
 
 def test_filter_and_empty_state(client, db, staff_id):

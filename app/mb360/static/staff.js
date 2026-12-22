@@ -11,6 +11,8 @@
    10. CLI FR-047, BR-029 (D-171, proposed): reminders on the open page for the cases she holds and has not handled —
       times from RESPONSE_RULE written by the server; a pop-up for an interrupting level, a small box otherwise.
       D-182 (proposed): the look of the team's template of 22/12/2026.
+   14. D-184 (proposed), the doctor: the clock on the open case, the note that an urgent case went to the head nurse, the
+       guidance box with its count.
    11. D-171: "Assign to …" waits 5 seconds with "Undo" before it is sent. 12. D-171: the sound prompt of a shift. */
 (function () {
   var SCROLL = "mb360-staff-scroll";
@@ -182,9 +184,10 @@
 
   /* 8. D-159 (proposed): the mother's context on the case page in three tabs — Pregnancy, Readings, Case history.
      Without this file every part shows, one under the other. */
-  var side = document.querySelector("[data-side-tabs]");
-  if (side) {
-    var aside = side.parentNode, tabs = side.querySelectorAll("[role=tab]"), KEY = "mb360-side-tab";
+  function sideTabs() {
+    var side = document.querySelector("[data-side-tabs]");
+    if (!side) return;
+    var aside = side.parentNode, tabs = side.querySelectorAll("[role=tab]"), KEY = "mb360-side-tab", start = side.dataset.first || tabs[0].dataset.tab;
     var show = function (key) {
       tabs.forEach(function (t) {
         var on = t.dataset.tab === key;
@@ -199,7 +202,7 @@
     /* in its own tab the metric history needs no second click */
     aside.querySelectorAll("#panel-readings details").forEach(function (d) { d.open = true; });
     var first = get(KEY);
-    show(first && side.querySelector('[data-tab="' + first + '"]') ? first : tabs[0].dataset.tab);
+    show(first && side.querySelector('[data-tab="' + first + '"]') ? first : start);
     side.addEventListener("click", function (e) {
       var t = e.target.closest("[role=tab]");
       if (t) { show(t.dataset.tab); set(KEY, t.dataset.tab); }
@@ -212,6 +215,7 @@
       show(next.dataset.tab); set(KEY, next.dataset.tab); next.focus(); e.preventDefault();
     });
   }
+  sideTabs();
   /* 9. FR-039 (D-167, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
         "Acknowledge" closes — Esc does not; without JavaScript it shows open at the top of the page */
   function popup() {
@@ -243,6 +247,7 @@
     var box = document.querySelector("[data-reminders]");
     /* the pop-up of a case given to her (D-167) comes first: a reminder waits until it is closed */
     if (!box || showing || document.querySelector("dialog[open]")) return;
+    if (movedUp(box)) return;
     var server = Date.parse(box.dataset.now);
     if (isNaN(server)) return;
     if (skew === null || box.dataset.now !== box.dataset.seenNow) { skew = server - Date.now(); box.dataset.seenNow = box.dataset.now; }
@@ -251,6 +256,7 @@
     for (var i = 0; i < items.length; i++) {
       var it = items[i], start = Date.parse(it.dataset.start), every = parseInt(it.dataset.every, 10), until = parseInt(it.dataset.until, 10);
       if (isNaN(start) || !every || !until) continue;
+      if (document.querySelector('[data-wait-clock="' + it.dataset.remindCase + '"]')) continue;     /* 14: said on the page itself */
       var gone = (now - start) / 60000, last = Math.ceil(until / every) - 1, k = Math.min(Math.floor(gone / every), last);
       if (k < 1 || gone >= until) continue;
       var key = "mb360-remind-" + it.dataset.remindCase + "-" + it.dataset.start + "-" + k;
@@ -306,13 +312,15 @@
     body.appendChild(who);
     var what = make("p", "rq");
     if (group.length > 1) what.textContent = L.labelMany.replace("{n}", group.length).replace("{list}", group.map(function (g) { return g.dataset.problem; }).join(" · "));
+    else if (urgent && L.labelUrgentBody) what.textContent = it.dataset.problem;
     else { what.appendChild(make("b", "", it.dataset.source)); what.appendChild(document.createTextNode(" · " + it.dataset.problem)); }
     body.appendChild(what);
-    body.appendChild(fill(make("p", "rs"), it.dataset.body, { time: it.dataset.start.slice(11, 16), t: minutes(gone) }));
+    if (urgent && L.labelUrgentBody) body.appendChild(fill(make("p", "rs"), L.labelUrgentBody, { left: minutes(left) }));
+    else body.appendChild(fill(make("p", "rs"), it.dataset.body, { time: it.dataset.start.slice(11, 16), t: minutes(gone) }));
     var bar = make("i", "rbar"), full = make("u"); full.style.width = Math.min(100, Math.round(gone * 100 / until)) + "%"; bar.appendChild(full); body.appendChild(bar);
     var ends = make("p", "rt");
     [it.dataset.began, L.labelLeft.replace("{t}", minutes(left)), (urgent ? L.labelNext : L.labelNextShort).replace("{n}", until)].forEach(function (t) { ends.appendChild(make("span", "", t)); });
-    body.appendChild(ends);
+    if (!(urgent && L.labelUrgentBody)) body.appendChild(ends);
     var acts = make("p", "ra"), go = make("a", "btn go", urgent ? L.labelOpen : L.labelOpenOther), ok = make("button", "btn outline", L.labelSeen);
     go.href = it.dataset.href; ok.type = "button";
     acts.appendChild(go); acts.appendChild(ok); body.appendChild(acts);
@@ -341,8 +349,77 @@
       try { if (localStorage.getItem("mb360-sound") === "on") beep(); } catch (e) {}
     }
   }
+  /* 14. D-184 (proposed). BR-028: an urgent case he did not answer in time went to the head nurse — said once */
+  function movedUp(box) {
+    var it = Array.prototype.find.call(box.querySelectorAll("[data-moved-case]"), function (m) {
+      return !get("mb360-moved-" + m.dataset.movedCase + "-" + m.dataset.key) && location.pathname !== pathOf(m.dataset.href);
+    });
+    if (!it) return false;
+    var el = make("dialog", "remind-pop moved-pop"), head = make("div", "rh"), words = make("div"), body = make("div", "rb");
+    el.setAttribute("role", "alertdialog"); el.setAttribute("data-moved", it.dataset.movedCase);
+    words.appendChild(make("b", "", it.dataset.title)); words.appendChild(make("small", "", it.dataset.sub));
+    head.appendChild(make("i", "ri")); head.appendChild(words); el.appendChild(head);
+    var who = make("p", "rw"); who.appendChild(make("strong", "", it.dataset.mother));
+    who.appendChild(document.createTextNode([""].concat([it.dataset.week, it.dataset.level].filter(Boolean)).join(" · ")));
+    body.appendChild(who); body.appendChild(make("p", "rq", it.dataset.problem));
+    var says = make("p", "rs"), at = it.dataset.head ? it.dataset.body.indexOf(it.dataset.head) : -1;
+    if (at < 0) says.textContent = it.dataset.body;
+    else { says.appendChild(document.createTextNode(it.dataset.body.slice(0, at))); says.appendChild(make("b", "", it.dataset.head)); says.appendChild(document.createTextNode(it.dataset.body.slice(at + it.dataset.head.length))); }
+    body.appendChild(says);
+    var acts = make("p", "ra"), go = make("a", "btn go", box.dataset.labelOpen), ok = make("button", "btn outline", box.dataset.labelSeen);
+    go.href = it.dataset.href; ok.type = "button"; acts.appendChild(go); acts.appendChild(ok); body.appendChild(acts); el.appendChild(body);
+    document.body.appendChild(el);
+    showing = el;
+    var seen = function () { set("mb360-moved-" + it.dataset.movedCase + "-" + it.dataset.key, "1"); };
+    ok.addEventListener("click", function () { seen(); el.remove(); showing = null; remind(); });
+    go.addEventListener("click", seen);
+    el.addEventListener("cancel", function (e) { e.preventDefault(); });
+    if (el.showModal) { try { el.showModal(); } catch (e) { el.setAttribute("open", ""); } } else el.setAttribute("open", "");
+    return true;
+  }
+  /* BR-029 on the open case: the minutes stay right and the reminder takes the place of the time box, without a pop-up over
+     what he is typing; it rings as the pop-up does */
+  var rung = 0;
+  function waitClock() {
+    var w = document.querySelector("[data-wait-clock]"), box = document.querySelector("[data-reminders]");
+    if (!w || !box) return;
+    if (skew === null) skew = Date.parse(box.dataset.now) - Date.now();
+    var every = parseInt(w.dataset.every, 10), until = parseInt(w.dataset.until, 10), gone = (Date.now() + skew - Date.parse(w.dataset.start)) / 60000;
+    if (isNaN(gone) || !every || !until) return;
+    var k = Math.min(Math.floor(gone / every), Math.ceil(until / every) - 1), now = gone >= until ? "late" : k < 1 ? "wait" : "remind";
+    var min = function (n) { return box.dataset.labelMin.replace("{m}", n); };
+    var values = { k: k, gone: min(Math.floor(gone)), next: min(Math.max(1, Math.ceil((k + 1) * every - gone))), left: min(Math.max(1, Math.ceil(until - gone))) };
+    w.querySelectorAll("[data-w]").forEach(function (part) {
+      part.hidden = part.dataset.w !== now;
+      part.querySelectorAll("[data-fill]").forEach(function (f) {
+        f.textContent = "";
+        if (now === "wait") fill(f, f.dataset.fill, values);
+        else f.textContent = f.dataset.fill.replace(/\{(\w+)\}/g, function (all, name) { return values[name] === undefined ? all : values[name]; });
+      });
+    });
+    if (now === "remind" && k > rung) {
+      rung = k;
+      var key = "mb360-remind-" + w.dataset.waitClock + "-" + w.dataset.start + "-" + k;
+      if (!get(key)) { set(key, "1"); try { if (localStorage.getItem("mb360-sound") === "on") beep(); } catch (e) {} }
+    }
+  }
+  /* the guidance box: how much is written, and nothing empty can be sent */
+  function countText(area) {
+    var form = area.form, n = area.value.length, out = form.querySelector("[data-counter]");
+    if (out) out.textContent = out.dataset.text.replace("{n}", n);
+    form.querySelector("[data-send]").disabled = !area.value.trim();
+  }
+  function guidance() { document.querySelectorAll("[data-count]").forEach(countText); }
+  document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-count]")) countText(e.target); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-close-details]");
+    if (b) b.closest("details").open = false;
+  });
+  window.addEventListener("pageshow", guidance);
+  guidance();
+  waitClock();
   remind();
-  setInterval(remind, 15000);
+  setInterval(function () { waitClock(); remind(); }, 15000);
 
   /* 3. Live list pages */
   var live = document.querySelector('meta[name="mb360-live"]');
@@ -352,7 +429,7 @@
   function dirty() {
     var a = document.activeElement;
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
-    if (document.querySelector("form[data-sent], form[data-waiting], dialog[open]")) return true;
+    if (document.querySelector("form[data-sent], form[data-waiting], dialog[open], main details.instr-details[open], main details.dc-more[open]")) return true;
     var fields = document.querySelectorAll("main input, main textarea, main select");
     for (var i = 0; i < fields.length; i++) {
       var f = fields[i];
@@ -393,7 +470,7 @@
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
       var wide = document.querySelector(".rt-wrap"), x = wide ? wide.scrollLeft : 0;
       if (swap(doc, "main")) {
-        dates(document.querySelector("main"));
+        dates(document.querySelector("main")); sideTabs(); guidance(); waitClock();
         if (x) document.querySelector(".rt-wrap").scrollLeft = x;
         document.dispatchEvent(new CustomEvent("mb360:refreshed"));
       }

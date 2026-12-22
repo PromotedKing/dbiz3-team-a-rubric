@@ -145,8 +145,11 @@ def save_review(conn: sqlite3.Connection, user_id: str, doctor_id: str, now: dat
 
 
 def save_instruction(conn: sqlite3.Connection, user_id: str, doctor_id: str, now: datetime, metric: str,
-                     note: str | None = None, template_id: str | None = None, custom_text: str | None = None) -> str:
-    """The form of the case page: one metric, added or edited."""
-    old = conn.execute("SELECT flag_id FROM WATCH_FLAG WHERE user_id = ? AND metric = ? AND active = 1", (user_id, metric)).fetchone()
+                     note: str | None = None, template_id: str | None = None, custom_text: str | None = None, keep: bool = False) -> str:
+    """The form of the case page: one metric, added or edited. `keep` (D-184): the form has no field for the
+    above-threshold guidance, so an edited instruction keeps the one it has."""
+    old = conn.execute("SELECT flag_id, template_id, custom_text FROM WATCH_FLAG WHERE user_id = ? AND metric = ? AND active = 1", (user_id, metric)).fetchone()
+    if keep and old:
+        template_id, custom_text = old["template_id"], old["custom_text"]
     return save_review(conn, user_id, doctor_id, now, [{"action": EDIT if old else ADD, "flag_id": old[0] if old else None, "metric": metric,
                                                         "note": note, "template_id": template_id, "custom_text": custom_text}])[0]

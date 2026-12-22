@@ -133,7 +133,8 @@ def trend(conn: sqlite3.Connection, metric: str, history, record) -> dict | None
     ticks = [{"v": int(t), "y": y(t)} for t in range(int(lo // step + 1) * step, int(hi) + 1, step)]
     if len(ticks) > 5:
         ticks = ticks[::2]
-    return {"w": w, "h": h, "left": left, "right": w - right, "base": h - bottom, "lines": lines, "ticks": ticks,
+    shown = range(0, len(rows), -(-len(rows) // 5))                    # D-184: at most five dates under the chart
+    return {"days": [{"x": x(i), "at": rows[i]["measured_at"]} for i in shown], "w": w, "h": h, "left": left, "right": w - right, "base": h - bottom, "lines": lines, "ticks": ticks,
             "limits": [{"key": k, "v": int(v) if v == int(v) else v, "y": y(v)} for k, v in limits.items()],
             "first": rows[0]["measured_at"], "last": rows[-1]["measured_at"], "unit": rows[-1]["unit"]}
 

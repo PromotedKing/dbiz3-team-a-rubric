@@ -70,7 +70,7 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 
 Menu theo vai trò:
 - **Y tá**: Việc của tôi · Danh sách ca · Thông báo; bấm vào **thẻ tên** ở cuối menu để mở **Lịch trực**, **Tạm vắng** và **Kết thúc ca** (D-182, đề xuất).
-- **Bác sĩ**: Tổng quan · Danh sách ca · **Các mẹ sau khám** · Thông báo.
+- **Bác sĩ**: Việc của tôi · Danh sách ca · Thông báo; **Lịch trực** và **Các mẹ sau khám** mở từ trang Việc của tôi (D-184, đề xuất).
 - **Điều dưỡng trưởng**: Phân công ca · Tổng quan · Lịch trực · Danh sách ca · Chỉ số · Thông báo.
 
 ### 2.3 Mật khẩu nhóm trên bản host
@@ -131,8 +131,8 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 1. Mở `/staff` → chọn **Y tá: Phạm Thị Lan** → **Đăng nhập**.
 2. **Việc của tôi** → bấm **Nhận ca** ở ca vừa gửi (ca khẩn nằm trong khung đỏ); app mở luôn trang ca. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
-4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Thông báo** hoặc **Danh sách ca** → mở ca.
-5. Bấm **Gửi hướng dẫn** → **Đóng ca**.
+4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Việc của tôi**: ca khẩn nằm trong khung đỏ, các ca khác ở **Cần bạn trả lời** → bấm **Trả lời mẹ** (ca khẩn giao thẳng cho bác sĩ thì bấm **Nhận ca** trước, hoặc **Chuyển bác sĩ khác**).
+5. Viết hướng dẫn → **Gửi hướng dẫn**. Trang ca báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
 7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
 
@@ -145,7 +145,7 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 
 ### 3.6 Bác sĩ xem lại chỉ dẫn sau mỗi lần khám
 
-1. Đăng nhập **BS. Trần Thu Hà** → **Các mẹ sau khám** → chọn một mẹ.
+1. Đăng nhập **BS. Trần Thu Hà** → **Việc của tôi** → **Các mẹ sau khám** ở cuối trang → chọn một mẹ.
 2. Với mỗi chỉ số đang dặn theo dõi, chọn **Tiếp tục**, **Sửa** hoặc **Ngừng**, hoặc thêm chỉ số mới → **Lưu chỉ dẫn**.
 3. Mẹ nhận một thông báo nếu có thay đổi. Bác sĩ chưa xem lại thì chỉ dẫn cũ vẫn giữ nguyên.
 

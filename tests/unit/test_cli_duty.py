@@ -249,9 +249,9 @@ def test_the_doctor_on_duty_sees_take_over_and_the_banner(client, db, staff_id):
     doctor = staff_id("Vũ Minh Hải")
     case_id = [r for r in _free_urgent(db) if r["waiting"] >= duty.rules(db)["Urgent"]["doctor_after_min"]][0]["case_id"]
     page = client.get(f"/staff/{doctor}/cases").text
-    assert "data-takeover" in page and 'data-interrupt="' in page and "/static/staff.js" in page
+    assert f'data-row-case="{case_id}"' in page and 'data-interrupt="' in page and "/static/staff.js" in page
     page = client.get(f"/staff/{doctor}/cases/{case_id}").text
-    assert vi("Take over this case") in page
+    assert "data-take-over" in page and vi("Accept case") in page                              # D-184 (proposed)
     assert client.post(f"/staff/{doctor}/cases/{case_id}/take-over").status_code == 303
     assert case_row(db, case_id)["status"] == "Escalated to doctor"
 
@@ -359,12 +359,12 @@ def test_end_of_shift_reminder_when_she_still_holds_cases(client, db, staff_id, 
     assert f'href="/staff/{nurse}/end-shift"' in page                                # BR-025: hand them over with a note
 
 
-def test_doctor_on_duty_has_a_take_over_tab_with_a_confirmation(client, db, staff_id):
+def test_doctor_on_duty_accepts_an_urgent_case_from_his_list(client, db, staff_id):
     doctor = actions.staff_info(db, staff_id("Vũ Minh Hải"))
     with at(NIGHT):                                                    # no head nurse; Hạnh on shift
         db.execute("DELETE FROM STAFF_SHIFT")                          # nobody on shift: every free urgent case may be taken over
-        page = client.get(f"/staff/{doctor['staff_id']}/cases", params={"scope": "takeover"}).text
-    assert 'data-tab="takeover"' in page and "data-row-take-over" in page and "data-confirm=" in page
+        page = client.get(f"/staff/{doctor['staff_id']}/cases").text
+    assert 'data-kind="accept"' in page and "data-take-over" in page                           # D-184: no separate tab
 
 
 def test_mother_sees_who_looks_after_her_report(client, db, staff_id, boundary_case):

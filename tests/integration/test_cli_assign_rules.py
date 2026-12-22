@@ -78,7 +78,7 @@ def test_the_doctor_given_an_urgent_case_sees_take_over_and_pass_on(client, db, 
     set_now(MONDAY)
     case = new_case(db, mai, MONDAY, ALARM)                                   # no nurse present: the doctor on duty
     banner = client.get(f"/staff/{hai}/dashboard").text
-    assert "data-given" in banner and vi("Urgent case given to you: no nurse is present") in banner
+    assert f'data-urgent-row="{case}"' in banner           # D-184
     page = client.get(f"/staff/{hai}/cases/{case}").text
     assert "data-take-over" in page and "data-pass-on" in page and vi("Pass to another doctor") in page
     r = client.post(f"/staff/{hai}/cases/{case}/pass-on")

@@ -3,8 +3,10 @@
 {% import "_head_parts.html" as hp %}
 {#- D-182 (proposed): a nurse who is not the head nurse has the screens of the team's template of 22/12/2026 -#}
 {% set own = me and me.role == "Nurse" and not me.is_head_nurse %}
+{#- D-184 (proposed): a doctor has the screens of the canvas "Ref UI Bác sĩ" -#}
+{% set doc = me and me.role == "Doctor" %}
 {#- the pages that refresh themselves every minute -#}
-{% set live = me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign', 'roster'] %}
+{% set live = me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign', 'roster'] or (doc and line is defined) %}
 <!doctype html>
 <html lang="{{ language() }}">
 <head>
@@ -15,22 +17,22 @@
       Source Serif 4 for page titles and big numbers; without the font service the page falls back to the system font -#}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
-  <link rel="stylesheet" href="/static/staff.css?v=20261223a">
+  <link rel="stylesheet" href="/static/staff.css?v=20261223b">
   <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
   {% if live %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}
   {% include "_speculation.html" %}
 </head>
-<body class="staff{% if me %} has-side{% endif %}{% if own %} nurse{% elif me and me.role == "Nurse" %} head{% endif %}{% if nav | default('') in (['board', 'metrics'] if own else ['board'] if me and me.role == 'Nurse' else ['dashboard', 'board', 'cases', 'notifications', 'metrics']) %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% elif nav | default('') == 'cases' and me and me.role == 'Doctor' %} cases-page{% endif %}">
+<body class="staff{% if me %} has-side{% endif %}{% if own %} nurse{% elif me and me.role == "Nurse" %} head{% elif doc %} doctor{% endif %}{% if nav | default('') in (['board'] if me and me.role == 'Nurse' and me.is_head_nurse else ['board', 'metrics']) %} overview-page{% endif %}{% if nav | default('') == 'board' %} board-page{% endif %}">
   {% if me %}
   {#- D-159 (proposed): a dark green menu on the left — the product, the pages grouped, and who is signed in at the foot
       (the team's "Ref UI màn Y tá v8"). The pages, their order and who sees which stay as they were. -#}
   <aside class="staff-side" aria-label="{{ _('Clinical web') }}">
     <a class="side-brand" href="/staff/{{ me.staff_id }}/dashboard"><span class="logo">{{ icon.mb(22) }}</span><span class="side-name"><b>{{ _("Mother & Baby 360") }}</b><span>{{ _("Clinical web") }}</span></span></a>
     {#- D-171 (proposed): the menu by role, as the design — nurse: Overview, Case list, Notifications; head nurse:
-        Coordinate (Assign cases, Overview, Roster), My cases, Follow-up (Measures), System; doctor: Overview, Case list,
-        Notifications. The Case board, the Roster and Measures still open at their addresses (FR-043: the Overview links
+        Coordinate (Assign cases, Overview, Roster), My cases, Follow-up (Measures), System; doctor: My work, Case list,
+        Notifications (D-184; "Mothers after a visit", FR-048, opens from My work). The Case board, the Roster and Measures still open at their addresses (FR-043: the Overview links
         the Roster). D-182 (proposed): the nurse's Overview is "My work" -#}
     {% set head = me.role == "Nurse" and me.is_head_nurse %}
     {% set i_overview = icon.o('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 20) %}
@@ -44,13 +46,9 @@
     <p class="nav-group">{{ _("Follow-up") }}</p>
     {% else %}
     <p class="nav-group">{{ _("Work") }}</p>
-    <a href="/staff/{{ me.staff_id }}/dashboard"{% if nav == "dashboard" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ i_overview }}</span><span class="nl">{{ _("My work") if own else _("Overview") }}</span></a>
+    <a href="/staff/{{ me.staff_id }}/dashboard"{% if nav == "dashboard" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ i_overview }}</span><span class="nl">{{ _("My work") }}</span></a>
     {% endif %}
-    <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ i_list }}</span><span class="nl">{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none and not head %} <span class="nav-count{% if not badge %} zero{% endif %}" data-home-count>{{ badge }}</span>{% endif %}</span></a>
-    {% if me.role == "Doctor" %}
-    {#- FR-048 (D-175): her instructions are reviewed after each visit, with or without a case -#}
-    <a href="/staff/{{ me.staff_id }}/mothers"{% if nav == "mothers" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>', 20) }}</span><span class="nl">{{ _("Mothers after a visit") }}</span></a>
-    {% endif %}
+    <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ i_list }}</span><span class="nl">{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none and not head %} <span class="nav-count{% if not badge %} zero{% endif %}" data-home-count>{{ badge }}</span>{% elif doc and doctor_urgent %} <span class="nav-count" data-home-count title="{{ _('Urgent') }}">{{ doctor_urgent }}</span>{% endif %}</span></a>
     {% if head %}
     <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 20) }}</span><span class="nl">{{ _("Measures") }}</span></a>
     {% endif %}
@@ -76,13 +74,20 @@
         </div></details>
       <div class="who-acts">{% set switch_icon = icon.o('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', 16) %}{% include "_language_switch.html" %}<a href="/staff" class="who-change" data-sign-out>{{ icon.o('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 16) }}<span>{{ _("Sign out") }}</span></a></div>
     </div>
+    {% elif doc %}
+    {#- D-184 (proposed): a doctor has no shift hours in the data (only STAFF.on_duty), so no "until" is shown -#}
+    <div class="who">
+      <div class="who-line"><span class="avatar">{{ initials(me.full_name | display_name) }}</span>
+      <span class="who-text"><b class="role-name">{{ _("Dr. {name}", name=me.full_name | display_name) }}</b>
+        <span class="shift{% if me.availability == 'Away' or not me.on_duty %} off{% endif %}" data-on-duty="{{ me.on_duty or 0 }}">{{ _("Away") if me.availability == "Away" else _("Doctor on duty") if me.on_duty else _("Not the doctor on duty") }}</span></span></div>
+      <div class="who-acts">{% set switch_icon = icon.o('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', 16) %}{% include "_language_switch.html" %}<a href="/staff" class="who-change" data-sign-out>{{ icon.o('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 16) }}<span>{{ _("Sign out") }}</span></a></div>
+    </div>
     {% else %}
     <div class="who">
       <div class="who-line"><span class="avatar">{{ initials(me.full_name | display_name) }}</span>
-      <span class="who-text"><b class="role-name">{{ (_("Head nurse: {name}", name=me.full_name | display_name) if me.is_head_nurse else _("Nurse: {name}", name=me.full_name | display_name)) if me.role == "Nurse" else _("Dr. {name}", name=me.full_name | display_name) }}</b>{% if me.role == "Nurse" %}
-        <span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{% if me.on_duty and me.shift_end %}{{ _("On shift until {time}", time=me.shift_end.strftime("%H:%M")) }}{% elif me.on_duty %}{{ _("On shift") }}{% else %}{{ _("Off shift") }}{% endif %}</span>{% if me.on_duty and me.presence == "Away" %} <span class="presence away" data-presence="Away">{{ "Away" | t }}</span>{% endif %}{% endif %}</span></div>
-      {#- FR-043 (D-168): every staff member reaches the Roster; D-171 moved it out of the nurse's and the doctor's menu -#}
-      <div class="who-acts">{% include "_language_switch.html" %}{% if not head %}<a href="/staff/{{ me.staff_id }}/roster" class="who-change"{% if nav == "roster" %} aria-current="page"{% endif %} data-roster-link>{{ _("Roster") }}</a>{% endif %}<a href="/staff" class="who-change" data-sign-out>{{ _("Sign out") if head else _("change") }}</a></div>
+      <span class="who-text"><b class="role-name">{{ _("Head nurse: {name}", name=me.full_name | display_name) }}</b>
+        <span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{% if me.on_duty and me.shift_end %}{{ _("On shift until {time}", time=me.shift_end.strftime("%H:%M")) }}{% elif me.on_duty %}{{ _("On shift") }}{% else %}{{ _("Off shift") }}{% endif %}</span>{% if me.on_duty and me.presence == "Away" %} <span class="presence away" data-presence="Away">{{ "Away" | t }}</span>{% endif %}</span></div>
+      <div class="who-acts">{% include "_language_switch.html" %}<a href="/staff" class="who-change" data-sign-out>{{ _("Sign out") }}</a></div>
     </div>
     {% endif %}
   </aside>
@@ -94,7 +99,7 @@
     {#- FR-041, BR-025 (D-167, proposed): a nurse on shift steps away (keeps her cases, gets no new one) and ends her shift
         with a handover note. D-169 (proposed, R1, R19): no "Start shift" — her first request starts her shift -#}
     {#- D-182 (proposed): the pages that refresh themselves say so, with the time of the data -#}
-    {% if live and (me.role == "Nurse" or nav == "roster") %}<span class="live-time" data-live-time><i aria-hidden="true"></i>{{ _("Updates by itself · {time}", time=now_iso[11:16]) }}</span>
+    {% if live %}<span class="live-time" data-live-time><i aria-hidden="true"></i>{{ _("Updates by itself · {time}", time=now_iso[11:16]) }}</span>
     <a class="btn sm outline top-refresh" href="">{{ icon.o('<path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M4 13a8 8 0 0 0 14.5 3.5L21 14"/><path d="M3 5v5h5M21 19v-5h-5"/>', 16) }}{{ _("Refresh") }}</a>{% endif %}
     {% if own and me.on_duty and me.presence == "Away" %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/presence"><input type="hidden" name="action" value="back"><input type="hidden" name="back" value="{{ request.url.path }}"><button class="btn sm">{{ _("I'm back") }}</button></form>{% endif %}
     {% if me.role == "Nurse" and me.on_duty and not own %}<span class="presence-actions">
@@ -130,65 +135,20 @@
   {% endif %}
   {% if own %}{% include "_nurse_urgent.html" %}
   {% elif urgent and me.role == "Nurse" %}{% include "_head_urgent.html" %}
-  {% elif urgent and (urgent.listed or urgent.over_cap or urgent.absent or urgent.doctor_late) %}
-  {#- BR-016 – BR-021 (D-125, D-130, D-131 proposed): urgent cases are pushed, by level, on every page — the nurse does not
-      have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021).
-      19/12/2026 (UI): one line per mother, how each stands against its limit; the open case is not pushed again on its own page -#}
-  <div class="urgent-banner{% if urgent.urgent or urgent.takeover %} level-urgent{% else %} level-high{% endif %}" aria-live="assertive" data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}" data-interrupt="{{ urgent.interrupt }}">
-    {#- D-159 (proposed): a red head line with the count and the way to the whole list, then one row per mother: her level,
-        name and wait, how she stands against the take limit (RESPONSE_RULE, BR-017) as words and a bar, and her case -#}
-    {% set ward_only = urgent.role == "Nurse" and not me.is_head_nurse and not (urgent.urgent + urgent.high) | selectattr("claimed_by") | list %}
-    {% set shown = urgent.listed if ward_only else urgent.listed[:3] %}
-    <div class="ub-head"><span class="ub-dot" aria-hidden="true"></span>
-    <div class="ub-text">
-    {% if urgent.role == "Doctor" %}
-    {% if urgent.urgent %}<strong>{{ _("{n} urgent cases are waiting for you", n=urgent.urgent | length) }}</strong>{% endif %}
-    {% if urgent.given %}<strong data-given>{{ _("Urgent case given to you: no nurse is present") }}</strong>{% endif %}
-    {% if urgent.takeover %}<strong data-takeover>{{ _("{n} urgent cases no nurse has taken: you can take them over", n=urgent.takeover | length) }}</strong>{% endif %}
-    {% else %}
-    {#- D-167 (proposed): her new cases (assigned to her, not acknowledged), then the ones nobody holds -#}
-    {% set free_urgent, free_high = urgent.urgent | rejectattr("claimed_by") | list, urgent.high | rejectattr("claimed_by") | list %}
-    {% if urgent.urgent | selectattr("claimed_by") | list %}<strong data-mine-urgent>{{ _("New urgent case assigned to you") }}</strong>{% endif %}
-    {% if free_urgent %}<strong>{{ _("{n} urgent cases nobody has taken", n=free_urgent | length) }}</strong>{% endif %}
-    {% if free_high %}<span>{{ _("{n} high-level cases nobody has taken", n=free_high | length) }}</span>{% endif %}
-    {#- D-179 (proposed): her list holds only her own cases (BR-023), so the banner says these are the ward's, not hers -#}
-    {% if (free_urgent or free_high) and not me.is_head_nurse %}<span data-ward>{{ _("Whole ward") }}</span>{% endif %}
-    {% endif %}
-    {% if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time: assign them", n=urgent.unowned_late | length) }}</span>{% endif %}
-    {% if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
-    {#- BR-026 (D-167, proposed): every nurse present was at her cap, so a case went over it -#}
-    {% for n in urgent.over_cap %}<span data-over-cap="{{ n.staff_id }}">{{ n.full_name | display_name }} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }} · {{ _("over the cap") }}</span>{% endfor %}
-    {#- BR-027 (D-168, proposed): the head nurse learns who has not started her shift past the grace (R9) -#}
-    {#- BR-028, FR-046 (D-170, proposed): an escalated case a doctor did not answer in time, for the head nurse -#}
-    {% for r in urgent.doctor_late %}<span data-doctor-late="{{ r.case_id }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a> · {{ _("A doctor did not answer this case in time: give it to another doctor") }}</span>{% endfor %}
-    {% for n in urgent.absent %}<span data-absent="{{ n.staff_id }}">{{ _("{name} has not started the shift ({n} min late)", name=n.full_name | display_name, n=n.late_min) }}</span>{% endfor %}
-    </div>
-    {% if not ward_only %}<a class="ub-all" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }} ›</a>{% endif %}</div>
-    <ul>{% for r in shown %}<li class="ub-case lv-{{ r.level | lower }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}"><span class="ub-level">{{ r.level | t }}</span><span class="ub-name">{{ r.mother }}</span>
-      <span class="ub-meta">{% if r.n > 1 %}<span class="ub-n">{{ _("{n} cases", n=r.n) }}</span> · {% endif %}<span class="ub-wait">{{ _("waiting {t}", t=r.waiting | waited) }}</span></span></a>
-      <span class="ub-due">
-      {#- D-167 (proposed): a case assigned to her, not acknowledged — how long before it moves to a backup -#}
-      {%- if r.held_by and r.held_by == me.staff_id %}<span class="due" data-due="assigned">{{ _("Assigned to you") }}{% if r.moves_in is not none %} · {{ _("{t} left before it moves to a backup", t=r.moves_in | waited) }}{% elif r.reassign_in is not none %} · {{ _("{t} left before the system reassigns it", t=r.reassign_in | waited) }}{% endif %}</span>
-      {%- elif r.stalled %}<span class="due late" data-due="stalled">{{ _("no action in time") }}</span>
-      {%- elif r.left is not none and r.left <= 0 %}<span class="due late" data-due="late">{{ _("late") }}</span><i class="ub-bar late" aria-hidden="true"><u style="width:100%"></u></i>
-      {%- elif r.left is not none %}<span class="due" data-due="left">{{ _("{t} left to take it", t=r.left | waited) }}</span>{% if r.limit %}{% set pct = [100, [4, (r.left * 100 / r.limit) | round | int] | max] | min %}<i class="ub-bar {{ 'ok' if pct > 50 else 'soon' }}" aria-hidden="true"><u style="width:{{ pct }}%"></u></i>{% endif %}{% endif %}</span>
-      <a class="ub-open" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("Open case") }}</a></li>{% endfor %}
-      {%- if urgent.listed | length > shown | length %}<li class="caption ub-more">{{ _("and {n} more", n=urgent.listed | length - shown | length) }}</li>{% endif %}</ul>
-  </div>
-  {% elif urgent %}
-  {#- the open case was the only one: nothing to push, the title count stays (BR-021) -#}
-  <div class="urgent-banner" hidden data-interrupt="{{ urgent.interrupt }}"></div>
-  {% endif %}
+  {% elif urgent and doc %}{% include "_doctor_urgent.html" %}{% endif %}
   <main>{% block content %}{% endblock %}</main>
   {#- FR-047, BR-029 (D-171, proposed): the cases this staff member holds and has not handled, with their reminder times
       from RESPONSE_RULE; staff.js shows each reminder on this page when its time comes (nothing is stored) -#}
-  {% if me %}<div data-reminders hidden data-now="{{ now_iso }}" data-list="/staff/{{ me.staff_id }}/cases" data-label-urgent="{{ _('Urgent case you hold is not handled yet') }}" data-label-other="{{ _('Case not handled yet') }}"
+  {% if me %}<div data-reminders hidden data-now="{{ now_iso }}" data-list="/staff/{{ me.staff_id }}/cases" data-label-urgent="{{ _('Urgent case not answered yet') if doc else _('Urgent case you hold is not handled yet') }}"{% if doc %} data-label-urgent-body="{{ _('{left} left. Past it, the case goes to the head nurse.', left='{left}') }}"{% endif %} data-label-other="{{ _('Case not handled yet') }}"
     data-label-step="{{ _('Reminder {k}', k='{k}') }}" data-label-left="{{ _('Left: {t}', t='{t}') }}" data-label-next="{{ _('Minute {n}: to the head nurse', n='{n}') }}" data-label-next-short="{{ _('Minute {n}: head nurse', n='{n}') }}" data-label-min="{{ _('{m} min', m='{m}') }}"
     data-label-now="{{ _('Just now') }}" data-label-ago="{{ _('{t} ago', t='{t}') }}" data-label-many="{{ _('{n} urgent cases: {list}', n='{n}', list='{list}') }}" data-label-short="{{ _('{t} left', t='{t}') }}" data-label-list="{{ _('See the list') }}"
-    data-label-open="{{ _('Open case now') }}" data-label-open-other="{{ _('Open case') }}" data-label-seen="{{ _('Seen') }}" data-label-undo="{{ _('Undo') }}" data-label-assigning="{{ _('Assigning to {name}', name='{name}') }}" data-label-again="{{ _('“Seen” only closes this reminder. If the case is still not handled, it shows again in {n} min.', n='{n}') }}">
+    data-label-open="{{ _('Reply to the mother now') if doc else _('Open case now') }}" data-label-open-other="{{ _('Reply to the mother') if doc else _('Open case') }}" data-label-seen="{{ _('Seen') }}" data-label-undo="{{ _('Undo') }}" data-label-assigning="{{ _('Assigning to {name}', name='{name}') }}" data-label-again="{{ _('“Seen” only closes this reminder. If the case is still not handled, it shows again in {n} min.', n='{n}') }}">
+    {#- D-184 (proposed), BR-028: his urgent cases that went to the head nurse; staff.js says so once for each -#}
+    {%- for r in moved_up | default([]) %}<span data-moved-case="{{ r.case_id }}" data-key="{{ r.due.isoformat() }}" data-title="{{ _('This case went to the head nurse') }}" data-sub="{{ _('{t} without an answer to the mother', t=act_limits.Urgent | waited) }}" data-mother="{{ r.mother }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}" data-level="{{ r.level | t }}" data-head="{{ (r.head_name or '') | display_name }}" data-problem="{{ r | problem }}"
+      data-body="{{ _('Head nurse {name} gives the case to another doctor. Until then, you can still answer the mother.', name=r.head_name | display_name) if r.head_name else _('The head nurse gives the case to another doctor. Until then, you can still answer the mother.') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}#guidance"></span>{% endfor %}
     {%- for r in reminders %}<span data-remind-case="{{ r.case_id }}" data-start="{{ r.start_iso }}" data-every="{{ r.every }}" data-until="{{ r.until }}" data-interrupts="{{ r.interrupts }}" data-level="{{ r.level | t }}" data-tone="{{ r.level | lower }}" data-mother="{{ r.mother }}" data-user="{{ r.user_id }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}"
-      data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"></span>{% endfor -%}
+      data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}{% if doc %}#guidance{% endif %}"></span>{% endfor -%}
   </div>{% endif %}
-  <script src="/static/staff.js?v=20261223a"></script>
+  <script src="/static/staff.js?v=20261223b"></script>
 </body>
 </html>

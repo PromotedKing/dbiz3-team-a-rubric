@@ -11,7 +11,7 @@
 {% set this_week = not board.offset %}
 <div class="nurse-page roster-page">
 <div class="rt-top">
-  {% if not (me.role == "Nurse" and me.is_head_nurse) %}<a class="link rt-back" href="/staff/{{ me.staff_id }}/dashboard">‹ {{ _("My work") if me.role == "Nurse" else _("Overview") }}</a>{% endif %}
+  {% if not (me.role == "Nurse" and me.is_head_nurse) %}<a class="link rt-back" href="/staff/{{ me.staff_id }}/dashboard">‹ {{ _("My work") }}</a>{% endif %}
   <h1>{{ _("Roster") }}</h1>
   <nav class="rt-week" aria-label="{{ _('Week {from} – {to}', **{'from': board['from'] | dmy, 'to': board['to'] | dmy}) }}">
     <a href="{{ url(board.offset - 1, board.shift) }}" data-week-prev title="{{ _('Previous week') }}" aria-label="{{ _('Previous week') }}">‹</a>
@@ -32,8 +32,14 @@
     {% else %}<dt>{{ _("You are not on shift now") }}</dt><dd>{{ me.shift }}</dd>{% endif %}</div>
   {% if mine.next %}<div data-next-shift><dt>{{ _("Your next shift") }}</dt><dd>{{ _(DAYS[mine.next.isoweekday() - 1]) }} {{ mine.next.strftime("%d/%m, %H:%M") }}</dd></div>{% endif %}
   {% endif %}
-  {% if panel.heads %}<div data-head-nurse><dt>{{ _("Head nurse") }}</dt><dd>{% for name in panel.heads %}{{ name | display_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if not panel.nurses | selectattr("is_head_nurse") | list %}<small> · {{ _("Off shift") | lower }}</small>{% endif %}</dd></div>{% endif %}
-  <div data-doctor-on-duty><dt>{{ _("Doctor on duty") }}{% if panel.backup %}<span data-backup-doctor> · {{ _("backup: Dr. {name}", name=panel.backup.full_name | display_name) }}</span>{% endif %}</dt><dd>{% if panel.doctor %}{{ _("Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</dd></div>
+  {#- D-184 (proposed): the doctor's own line first; his data has no shift hours, only who is on duty -#}
+  {% if me.role == "Doctor" %}{% set mine_now = panel.doctor and panel.doctor.staff_id == me.staff_id %}<div data-my-duty="{{ 1 if mine_now else 0 }}"><dt>{{ _("You") }}</dt><dd>{{ _("Doctor on duty") if mine_now else _("Backup doctor on duty") if panel.backup and panel.backup.staff_id == me.staff_id else _("Not the doctor on duty") }}</dd></div>{% endif %}
+  {% set head_cell %}{% if panel.heads %}<div data-head-nurse><dt>{{ _("Head nurse") }}</dt><dd>{% for name in panel.heads %}{{ name | display_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if not panel.nurses | selectattr("is_head_nurse") | list %}<small> · {{ _("Off shift") | lower }}</small>{% endif %}</dd></div>{% endif %}{% endset %}
+  {% set backup_cell %}{% if panel.backup %}<div data-doctor-on-duty><dt>{{ _("Backup doctor on duty") }}</dt><dd data-backup-doctor>{{ _("Dr. {name}", name=panel.backup.full_name | display_name) }}</dd></div>{% endif %}{% endset %}
+  {% if me.role != "Doctor" %}{{ head_cell }}{% endif %}
+  {% if me.role == "Doctor" and mine_now %}{{ backup_cell }}{% else %}<div data-doctor-on-duty><dt>{{ _("Doctor on duty") }}{% if panel.backup %}<span data-backup-doctor> · {{ _("backup: Dr. {name}", name=panel.backup.full_name | display_name) }}</span>{% endif %}</dt><dd>{% if panel.doctor %}{{ _("Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</dd></div>{% endif %}
+  {% if me.role == "Doctor" %}{{ head_cell }}{% endif %}
+  {% if me.role == "Doctor" %}{% set here = panel.nurses | selectattr("state", "in", ["Present", "Away"]) | list %}{% set gone = here | selectattr("state", "equalto", "Away") | list %}<div data-nurses-now><dt>{{ _("Nurses on shift") }}</dt><dd>{{ _("{n} people", n=here | length) }}{% if gone %}<small>, {{ _("{n} away", n=gone | length) }}</small>{% endif %}</dd></div>{% endif %}
 </dl>
 
 <section class="card rt-wrap" data-roster-week tabindex="0" aria-label="{{ _('Roster') }}">

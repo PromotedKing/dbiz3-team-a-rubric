@@ -1,0 +1,138 @@
+{#- S-064D (D-184, proposed), as frames "Trang ca" of the canvas "Ref UI Bác sĩ": his cases on the left; in the middle the
+    mother's report, the nurse's words, then the guidance he writes himself (no templates); her context on the right.
+    The doctor's minutes come from RESPONSE_RULE (BR-028, BR-029); a case closes only after a doctor's response (D-123, D-184). -#}
+{% import "_icons.html" as icon %}
+{% import "_nurse_parts.html" as np %}
+{% import "_doctor_parts.html" as dp %}
+{% set base = "/staff/" ~ me.staff_id ~ "/cases" %}
+{% set url = base ~ "/" ~ case.case_id %}
+{% set clock_icon = icon.o('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 18) %}
+{% macro when(text) %}{% if text[:10] == today %}{{ _("Today") }} · {% endif %}{{ text | short_time(today) }}{% endmacro %}
+
+{% set report_card %}
+<section class="card dc-report{% if urgent %} urgent{% endif %}" data-report>
+  <div class="dc-row"><h2>{{ _("The mother's report") }}</h2><span class="ns">{{ case.case_source | t }} · {{ when(line.submitted_at) }}</span></div>
+  {% if report %}
+  <p class="dc-what">{% if symptoms and symptoms != ["No symptoms"] %}{{ symptoms | t_list }}{% if report.other_symptom_text %} ({{ report.other_symptom_text }}){% endif %}{% if record %} · {% endif %}{% endif %}{% if record %}{{ record.metric | t }} {{ record.value | t_known }}{% if record.unit %} {{ record.unit }}{% endif %}{% endif %}</p>
+  {% if report.note %}<p>{{ _("Mother's note:") }} {{ report.note }}</p>{% endif %}
+  {% set flags_now = [_("Alarm symptoms") if alarm_symptoms, label | t if label in ("Above threshold", "Below threshold"), _("Severe range") if severe] | select | list %}
+  {% if flags_now %}<p class="dc-flags">{{ flags_now | join(" · ") }}</p>{% endif %}
+  {% else %}
+  <p class="ns">{{ _("Source: Chatbot · whole conversation") }}</p>
+  {% if danger %}<p class="dc-flags" data-danger>{{ _("Signs that need medical attention") }}</p>{% endif %}
+  {% for m in transcript %}<div class="msg {% if m.message_id == question_id %}marked{% endif %}" {% if m.message_id == question_id %}data-escalated-question{% endif %}><strong>{{ m.sender | t }}</strong> <span class="caption">{{ m.sent_at | show_time }}</span><br>{{ m.text | t_known }}</div>
+  {% endfor %}
+  {% endif %}
+  {% if other_cases %}<p class="ns" data-other-cases>{{ _("Other open cases of this mother: {n}", n=other_cases | length) }} · <a class="link" href="{{ base }}/{{ other_cases[0] }}">{{ _("View report") }} ›</a></p>{% endif %}
+</section>
+{% endset %}
+
+{% set note_card %}
+{% if note %}
+<section class="dc-note" data-nurse-note><span class="dc-ico" aria-hidden="true">{{ icon.o('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>', 19) }}</span><div>
+  <b>{% if note.passed %}{{ _("{who} passed the case to you · {time}", who=dp.who(line, full=True), time=line.moved_at | short_time(today)) }}{% else %}{{ _("The nurse wrote to the mother before the case came to you") }}{% endif %}</b>
+  <p>{% if note.passed and note.must %}{{ _("The mother has an alarm symptom, so the case had to go to a doctor.") if note.must == "alarm" else _("The value is above the threshold, so the case had to go to a doctor.") if note.must == "above" else _("The value is below the threshold, so the case had to go to a doctor.") if note.must == "below" else _("The chatbot marked a danger sign, so the case had to go to a doctor.") }}{% endif %}
+  {% for r in note.sent %}{{ _("The nurse wrote to the mother: “{words}”", words=(r.template_text | t_known ~ " " ~ (r.custom_text or "")) | trim) }} {% else %}{{ _("The nurse has not written to the mother.") }}{% endfor %}</p></div>
+</section>
+{% endif %}
+{% endset %}
+
+{% macro guidance_form(more=False) %}
+<form class="dc-guide" id="guidance" method="post" action="{{ url }}/guidance" data-guidance-form>
+  <div class="dc-row"><h2>{{ _("Send more guidance") if more else _("Send guidance to the mother") }}</h2><span class="ns">{{ _("The mother is notified at once") }}</span></div>
+  <textarea name="custom_text" maxlength="1000" rows="5" required aria-label="{{ _('Send guidance to the mother') }}" aria-describedby="guidance-hint" placeholder="{{ _('Write the guidance for the mother…') }}" data-count></textarea>
+  <p class="ns" id="guidance-hint" title="{{ _('Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit.') }}">{{ _("Say clearly what she should do and when she must come to the hospital.") }}</p>
+  <div class="dc-send"><span class="ns" data-counter data-text="{{ _('{n} of {max} characters', n='{n}', max=1000) }}">{{ _("{n} of {max} characters", n=0, max=1000) }}</span><button class="btn nb" data-send>{{ _("Send guidance") }}</button></div>
+</form>
+{% endmacro %}
+
+<div class="doc-case">
+<aside class="side-queue dc-list" aria-label="{{ _('To handle') }}" data-side-queue>
+  <div class="dc-list-head"><h2>{{ _("To handle") }}</h2><a class="link" href="{{ base }}?status=All">{{ _("All cases") }} ›</a></div>
+  {% for r in side %}
+  <a class="dc-item{% if r.case_id == case.case_id %} on{% endif %}" href="{{ base }}/{{ r.case_id }}"{% if r.case_id == case.case_id %} aria-current="page"{% endif %} data-side-case="{{ r.case_id }}"><b>{{ r.mother }}</b>{{ np.level(r.level) }}
+    <small class="nd nd-{{ dp.tone(r) }}">{{ case.status | t if r.kind == "view" else _("Answered, waiting to be closed") if r.kind == "close" else dp.left(r, short=True) }}</small></a>
+  {% endfor %}
+</aside>
+
+<div class="dc-mid">
+{% if done in done_labels %}<div class="case-toast" role="status" data-done="{{ done }}"><span>{{ done_labels[done] }}</span></div>{% endif %}
+{% if updated %}<p class="dc-warn" role="status" data-updated>{{ _("This case was already updated, maybe on another screen. Its current status is shown below.") }}</p>{% endif %}
+{% if error %}<p class="dc-warn" role="alert">{{ error | t }}</p>{% endif %}
+
+<header class="card dc-head" data-sticky-head>
+  <span class="avatar" aria-hidden="true">{{ initials(mother.full_name) }}</span>
+  <div class="dc-name"><h1>{{ mother.full_name }}</h1>
+    <p class="ns">{% if week is not none %}{{ _("Week {n}", n=week) }} · {% endif %}{% if mother.record_code %}{{ mother.record_code }} · {% endif %}<span data-responsible>{% if routing.responsible_name %}{{ _("Doctor in charge") }}: {{ routing.responsible_name | display_name }}{% if line.responsible and line.responsible.staff_id == me.staff_id %} ({{ _("you") }}){% elif routing.availability and routing.availability != "Available" %} ({{ routing.availability | t }}){% endif %}{% else %}{{ _("No responsible doctor") }}{% endif %}</span></p>
+    {{ dp.cover(line, long=True) }}</div>
+  <div class="dc-state">{% if level %}<span class="lv-tag lv-{{ level | lower }}" data-level="{{ level }}">{{ level | t }}</span>{% endif %}
+    <span class="dc-status {{ case.status | status_class }}"><i aria-hidden="true"></i>{{ case.status | t }}</span>
+    {% if line.kind == "view" and now_row.doctor_name %}<span class="ns" data-doctor-now>{{ _("Dr. {name}", name=now_row.doctor_name | display_name) }}</span>{% endif %}</div>
+</header>
+
+{% if line.kind == "reply" %}
+{% set wait = line.wait %}
+{% if wait %}
+{#- BR-029: the clock of this case on its own page; staff.js keeps the minutes right and swaps the box for the reminder, so no
+    pop-up covers what he is typing -#}
+<div data-wait-clock="{{ case.case_id }}" data-start="{{ wait.start_iso }}" data-every="{{ wait.every }}" data-until="{{ wait.until }}">
+  {% set passed = _("The nurse passed the case to you {gone} ago.", gone="{gone}") if line.by_role == "Nurse" else _("The case was given to you {gone} ago.", gone="{gone}") %}
+  <div class="dc-time" data-w="wait"{% if wait.k %} hidden{% endif %}>{{ clock_icon }}<p><span data-fill="{{ passed }}">{{ rich("The nurse passed the case to you {gone} ago." if line.by_role == "Nurse" else "The case was given to you {gone} ago.", gone=wait.gone | waited) }}</span>
+    {% if wait.next is not none %}<span data-fill="{{ _('You are reminded in {next}.', next='{next}') }}">{{ rich("You are reminded in {next}.", next=wait.next | waited) }}</span>{% endif %} <span>{{ _("Minute {n}: the case goes to the head nurse.", n=wait.until) }}</span></p></div>
+  <div class="dc-remind" data-w="remind" role="status"{% if not wait.k %} hidden{% endif %}>{{ icon.bell() }}<p><b data-fill="{{ _('Reminder {k} · This case has waited {gone}', k='{k}', gone='{gone}') }}">{{ _("Reminder {k} · This case has waited {gone}", k=wait.k, gone=wait.gone | waited) }}</b>
+    <span data-fill="{{ _('{left} left to answer the mother. What you are typing is kept.', left='{left}') }}">{{ _("{left} left to answer the mother. What you are typing is kept.", left=wait.left | waited) }}</span></p></div>
+  <div class="dc-remind" data-w="late" role="status" hidden>{{ icon.bell() }}<p><b>{{ _("Past the time to answer") }}</b><span>{{ _("The case goes to the head nurse. Until it is given to another doctor, you can still answer the mother.") }}</span></p></div>
+</div>
+{% elif line.late %}
+<div class="dc-remind" data-late role="status">{{ icon.bell() }}<p><b>{{ _("This case went to the head nurse") }}</b><span>{{ _("The case goes to the head nurse. Until it is given to another doctor, you can still answer the mother.") }}</span></p></div>
+{% endif %}
+{% elif line.kind == "accept" and line.left is not none %}
+<div class="dc-time" data-accept-time>{{ clock_icon }}<p><span>{{ rich("The case was given to you {gone} ago.", gone=line.moved_min | waited) }}</span> <b>{{ dp.left(line) }}</b>.</p></div>
+{% endif %}
+
+<section class="dc-next{% if line.kind == 'close' %} after{% endif %}" id="case-actions" aria-label="{{ _('Next step') }}"><div>
+  <p class="next-label">{{ _("Next step") }}</p>
+  {% if line.kind == "accept" %}<h2>{{ _("Accept case") }}</h2><p>{{ _("Read the report, then accept the case to answer the mother.") }}</p>
+  {% elif line.kind == "reply" %}<h2>{{ _("Reply to the mother") }}</h2><p data-no-reply>{{ _("Write the guidance in the box below. The case can be closed once it is sent.") }}</p>
+  {% elif line.kind == "close" %}<h2>{{ _("Guidance sent. Close the case when no more follow-up is needed") }}</h2><p>{{ _("Closing the case takes away the mother's red flag.") }}{% if line.seen == "unseen" %} {{ _("The mother has not opened the guidance: wait until she has seen it before you close.") }}{% endif %}</p>
+  {% elif case.status == "Resolved" %}<h2>{{ _("This case is closed") }}</h2><p>{% if line.closed_name %}{{ line.closed_name | display_name }} · {% endif %}{% if line.closed_at %}{{ when(line.closed_at) }}{% endif %}</p>
+  {% else %}<h2>{{ _("Nothing to do here") }}</h2><p>{{ _("This case is with other staff now: you can only view it.") }}</p>{% endif %}</div>
+  <div class="dc-acts">
+  {% if "take_over" in can %}{{ dp.accept(me, line, "red" if level == "Urgent" else "") }}{% endif %}
+  {% if "pass_on" in can %}<form class="inline" method="post" action="{{ url }}/pass-on"><button class="pas" data-pass-on>{{ _("Pass to another doctor") }}</button></form>{% endif %}
+  {% if "close" in can %}<form class="inline" method="post" action="{{ url }}/close"><button class="btn nb" data-close>{{ _("Close case") }}</button></form>
+  {% elif line.kind == "reply" %}<button type="button" class="btn nb" disabled data-close-off>{{ _("Close case") }}</button>{% endif %}
+  </div>
+</section>
+
+{% if line.answer %}{{ note_card }}{{ report_card }}{% else %}{{ report_card }}{{ note_card }}{% endif %}
+
+{% if line.kind == "close" and line.seen == "unseen" %}
+<div class="dc-unseen" role="status" data-unseen>{{ clock_icon }}<p><b>{{ _("The mother has not opened the guidance") }}</b><span>{{ _("Sent at {time} · {t} ago. This page updates by itself when she opens it.", time=line.answer.sent_at | short_time(today), t=line.answer_min | ago) }}</span></p></div>
+{% endif %}
+
+{% set own = responses | selectattr("responder_role", "equalto", "Doctor") | list %}
+{% if own %}
+<section class="card" data-sent>
+  <div class="dc-row"><h2>{{ _("Guidance already sent") }}</h2>{% if line.seen in ("seen", "unseen") %}<span class="nd nd-{{ 'green' if line.seen == 'seen' else 'amber' }} dc-seen" data-seen="{{ line.seen }}"><i aria-hidden="true"></i>{{ _("The mother opened it") ~ " " ~ line.seen_at | short_time(today) if line.seen == "seen" else _("Not opened by the mother yet") }}</span>{% endif %}</div>
+  {% for r in own %}<div class="dc-sent"><p class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</p><p class="ns">{{ _("Dr. {name}", name=r.full_name | display_name) }} · {{ r.sent_at | short_time(today) }}{% if r.understood_at %} · <span data-mother-understood>{{ _("Mother understood · {time}", time=r.understood_at | short_time(today)) }}</span>{% endif %}</p></div>{% endfor %}
+  {% if "guidance" in can %}<details class="dc-more"><summary class="link">{{ _("Send more guidance") }}</summary>{{ guidance_form(more=True) }}</details>{% endif %}
+</section>
+{% elif "guidance" in can %}<section class="card">{{ guidance_form() }}</section>{% endif %}
+
+{#- FR-025, BR-030: his instructions for the mother. The above-threshold guidance of an instruction has no field here (the
+    canvas has none): an edited instruction keeps the one it has, a new one uses the hospital's (D-24) -#}
+<details class="card instr-details"{% if editing or (error and request.url.path.endswith("/instructions")) %} open{% endif %}>
+  <summary><span><b>{{ _("Instructions for the mother to follow") }}</b><span class="ns when-closed">{{ _("Optional. The app reminds the mother to report this metric.") }}</span><span class="ns when-open">{{ _("The app will remind the mother to report this metric.") }}</span></span>
+    <span class="btn nb outline grey when-closed">{{ _("Add instruction") }}</span><span class="cov green when-open">{{ _("Doctor only") }}</span></summary>
+  <form id="instruction-form" data-instruction-form method="post" action="{{ url }}/instructions">
+    <label for="instr-metric">{{ _("Metric to monitor") }}</label>
+    <select id="instr-metric" name="metric">{% for m in group2 %}<option value="{{ m }}"{% if editing and editing.metric == m %} selected{% endif %}>{{ m | t }}</option>{% endfor %}</select>
+    <label for="instr-note">{{ _("Note for the mother (how to measure, how often)") }}</label>
+    <textarea id="instr-note" name="note" rows="3" placeholder="{{ _('Enter a note…') }}">{{ editing.note or "" if editing else "" }}</textarea>
+    <div class="dc-send">{% if editing %}<a class="btn nb outline grey" href="{{ url }}">{{ _("Cancel") }}</a>{% else %}<button type="reset" class="btn nb outline grey" data-close-details>{{ _("Cancel") }}</button>{% endif %}<button class="btn nb">{{ _("Save instruction") }}</button></div>
+  </form>
+</details>
+</div>
+{% include "_case_side.html" %}
+</div>

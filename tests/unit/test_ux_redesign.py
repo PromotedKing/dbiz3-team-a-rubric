@@ -6,12 +6,12 @@ nurse in one tap and can still choose another. No rule or data change. Seed cloc
 from tests.integration.helpers import vi
 
 
-def test_a_doctor_lands_on_his_cases_and_a_nurse_on_her_overview(client, staff_id):
+def test_a_doctor_and_a_nurse_land_on_their_work(client, staff_id):
     doctor, nurse = staff_id("Nguyễn Văn A"), staff_id("Trần Thị B")
     r = client.get(f"/staff/{doctor}", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == f"/staff/{doctor}/cases"
+    assert r.status_code == 303 and r.headers["location"] == f"/staff/{doctor}/dashboard"            # D-184 (proposed)
     signed_in = client.post("/staff/sign-in", data={"staff_id": doctor}, follow_redirects=False)
-    assert signed_in.headers["location"] == f"/staff/{doctor}/cases"
+    assert signed_in.headers["location"] == f"/staff/{doctor}/dashboard"
     assert client.get(f"/staff/{nurse}", follow_redirects=False).headers["location"] == f"/staff/{nurse}/dashboard"
 
 

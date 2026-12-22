@@ -43,7 +43,7 @@ def test_the_page_shows_how_many_other_open_cases_the_mother_has(client, db, sta
 
 def test_doctor_keeps_the_same_page_with_the_instruction_form(client, db, staff_id, boundary_case):
     page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases/{case_by_code(db, RPT002)}").text
-    assert "case-grid" in page and "data-instruction-form" in page and "data-responsible" in page
+    assert "doc-case" in page and "data-instruction-form" in page and "data-responsible" in page
     assert vi("Take case") not in page                  # S-064D: no nurse buttons
 
 
@@ -60,14 +60,6 @@ def test_every_card_row_and_tag_carries_the_colour_of_its_stage(client, db, staf
             i = page.index(case_id)                      # D-183: in the head nurse's table the tag follows the row's start
             chunk = page[i - 400: i + 50] if page is board else page[i: page.index("</tr>", i)]
             assert classes[status] in chunk, (case_id, status)
-
-
-def test_overview_has_the_colour_key_and_the_stacked_bar(client, staff_id):
-    page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/dashboard").text      # D-183: the doctors keep this overview
-    assert "data-color-key" in page and 'class="stack"' in page
-    for text in (vi("Red: above threshold, alarm symptoms"), vi("Amber: waiting for the nurse"),
-                 vi("Blue: waiting for the doctor"), vi("Green: done"), vi("Open case")):
-        assert text in page, text
 
 
 def test_nurse_history_is_one_click_away_and_the_doctor_keeps_it_open(client, db, staff_id, boundary_case):

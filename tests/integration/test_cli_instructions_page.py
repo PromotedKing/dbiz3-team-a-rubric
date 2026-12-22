@@ -9,10 +9,10 @@ def _template(db, title):
 
 def test_doctor_sees_edit_and_the_form(client, db, staff_id, boundary_case):
     page = client.get(f"/staff/{staff_id('Phạm Quốc Dũng')}/cases/{boundary_case}").text
-    assert ">" + vi("Edit") + "<" in page and "data-instruction-form" in page and vi("Add / edit instruction") in page
+    assert ">" + vi("Edit") + "<" in page and "data-instruction-form" in page and vi("Add instruction") in page
     for metric in ("Blood pressure", "Blood glucose", "Urine protein"):
         assert f'value="{metric}"' in page
-    assert vi("Blood glucose guidance") in page and vi("Save instruction") in page
+    assert vi("Save instruction") in page and 'name="template_id"' not in page   # D-184: no template on the doctor's page
 
 
 def test_doctor_adds_an_instruction_and_the_mother_sees_it(client, db, user_id, staff_id, boundary_case):
