@@ -1,89 +1,93 @@
 {% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_head_parts.html" as hp %}
 {% block content %}
-{#- D-134 (proposed): the head nurse's "Assign cases" page. D-171 (proposed): as the team's design "ĐDT v2" — one card per
-    case that waits for her, urgent first, why it is here, one button to the nurse the system suggests (FR-036: her nurse,
-    else the least loaded; never the nurse it came from), "Someone else" and "Handle it myself", and 5 seconds to undo
-    before it is sent (staff.js; without it the form is sent at once). Escalated cases a doctor did not answer in time
-    (BR-028) are given to another doctor here too (FR-046). Right: "Who is free", the nurses who cannot be given a case
-    now, and the doctors on duty. She still chooses (BR-015). -#}
-<div class="clinical-overview assign-page">
-<div class="assign-head">
-  <h1 data-need-count="{{ need | length }}">{{ _("{n} cases need you to assign them", n=need | length) }}</h1>
-  <p class="caption">{{ _("Tap “Assign to …” to give a case to the nurse with the least work. Urgent cases are at the top.") }}</p>
-</div>
-{% if done_text %}<div class="case-toast" role="status" data-done="{{ done }}"><span>{{ done_text }}</span></div>{% endif %}
-<div class="assign-grid">
-<section class="assign-cards" aria-label="{{ _('Needs a nurse') }}">
-  {% for r in need %}
-  <article class="assign-card lv-{{ r.level | lower }}" data-need="{{ r.case_id }}" data-why="{{ r.why }}">
-    <span class="bar" aria-hidden="true"></span>
-    <div class="assign-who">
-      <p class="tn"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"><strong>{{ r.mother }}</strong></a>
-        {% if r.week is not none %}<span class="caption">· {{ _("Week {n}", n=r.week) }}</span>{% endif %}
-        <span class="tag level level-{{ r.level | lower }}">{{ r.level | t }}</span>
-        {% if r.mark == "not_taken" %}<span class="due late" data-mark="not_taken">{{ _("late") }}</span>
-        {% elif r.mark == "stalled" %}<span class="due late" data-mark="stalled">{{ _("no action in time") }}</span>{% endif %}</p>
-      <p class="tw">{{ r.case_source | t }} · <b>
-        {%- if r.why == "doctor_late" %}{{ _("Dr. {name} did not answer in time", name=r.previous | display_name) if r.previous else _("A doctor did not answer this case in time: give it to another doctor") }}
-        {%- elif r.why == "back" %}{{ _("{name} did not handle it in time", name=r.previous | display_name) if r.previous else _("No action in time: back to you") }}
-        {%- elif r.why == "not_acknowledged" %}{{ _("{name} has not acknowledged it", name=r.previous | display_name) }}
-        {%- elif r.why == "stalled_ack" %}{{ _("{name} took it, no action in time", name=r.previous | display_name) }}
-        {%- else %}{{ _("Nobody has taken it") }}{% endif %}</b> · {{ _("waiting {t}", t=r.waiting | waited) }}</p>
-    </div>
-    <div class="assign-acts">
-    {% if r.why == "doctor_late" %}
-      {#- FR-046 (D-170): the doctor is chosen by BR-028 -#}
-      <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/give-doctor"><button class="btn go" data-give-doctor>{{ _("Give to another doctor") }}</button></form>
-    {% elif r.nurses %}
-      {% if r.pick %}
-      <form class="inline assign-suggest" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/assign" data-suggest="{{ r.pick.staff_id }}" data-undo-delay="5" data-undo-name="{{ r.pick.full_name | display_name }}">
-        <input type="hidden" name="back" value="assign"><input type="hidden" name="nurse_id" value="{{ r.pick.staff_id }}">
-        <button class="btn go">{{ _("Assign to {name}", name=r.pick.full_name | display_name) }} <small>{{ _("{n} open", n=r.pick.total) }}{% if r.pick.her_nurse %} · {{ _("follows this mother") }}{% endif %}</small></button>
-      </form>
-      {% endif %}
-      <details class="assign-other"><summary class="btn outline">{{ _("Someone else") }}</summary>
-        <form class="inline assign" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/assign" data-undo-delay="5">
-          <input type="hidden" name="back" value="assign">
-          <select name="nurse_id" aria-label="{{ _('Assign to') }}">{% for n in r.nurses %}<option value="{{ n.staff_id }}" data-name="{{ n.full_name | display_name }}"{% if n.staff_id == r.claimed_by %} selected{% endif %}>{{ n.full_name | display_name }} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }}{% if n.urgent %} ({{ _("{n} urgent", n=n.urgent) }}){% endif %}{% if n.her_nurse %} · {{ _("follows this mother") }}{% endif %}</option>{% endfor %}</select>
-          <button class="btn sm">{{ _("Assign") }}</button>
-        </form>
-      </details>
-      {#- she takes it herself: a case the system moved to her is acknowledged, any other is assigned to her (BR-015) -#}
-      {% if r.claimed_by == me.staff_id %}
-      <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/acknowledge"><button class="link-btn" data-self>{{ _("Handle it myself") }}</button></form>
-      {% elif r.nurses | selectattr("staff_id", "equalto", me.staff_id) | list %}
-      <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/assign" data-undo-delay="5" data-undo-name="{{ me.full_name | display_name }}">
-        <input type="hidden" name="back" value="assign"><input type="hidden" name="nurse_id" value="{{ me.staff_id }}"><button class="link-btn" data-self>{{ _("Handle it myself") }}</button></form>
-      {% endif %}
-    {% else %}<p class="caption">{{ _("No nurse is on shift.") }}</p>{% endif %}
-    </div>
-  </article>
-  {% else %}
-  <div class="empty done"><p>{{ _("Every case has a nurse.") }}</p></div>
+{#- D-134, D-171; the look of D-183 (proposed), frames 1 – 1e of the design canvas: the cases that wait for the head nurse, in
+    three groups — a nurse let it run late, a doctor did not answer in time (BR-028), nobody has it —, urgent first. "Give to
+    someone else" opens the box of frame 1c (`?case=`, so it works without JavaScript); the assignment waits 5 seconds with
+    "Undo" before it is sent (staff.js). The system picks the doctor (FR-046). She still chooses (BR-015). -#}
+{% set base = "/staff/" ~ me.staff_id %}
+{% set late = need | selectattr("late") | list | length %}
+<div class="nurse-page head-page assign-page">
+{% if given %}
+<div class="hok" role="status" data-done="assign">{{ icon.o('<path d="M5 12l5 5L20 7"/>', 18, "currentColor", 2) }}<span>{{ rich("The case of {mother} was given to {name}.", mother=given.mother, name=given.owner | display_name) }}</span></div>
+{% elif done_text %}<div class="hok" role="status" data-done="{{ done }}">{{ icon.o('<path d="M5 12l5 5L20 7"/>', 18, "currentColor", 2) }}<span>{{ done_text }}</span></div>{% endif %}
+<div class="hgrid">
+<div class="hcol">
+  <div class="hh"><h1 data-need-count="{{ need | length }}">{% if late %}{{ _("{n} cases are overdue", n=late) }}{% elif need %}{{ _("{n} cases have no nurse", n=need | length) }}{% else %}{{ _("No overdue case") }}{% endif %}</h1>
+    <p class="ns">{{ _("The system already shares out the cases. Give an overdue one to someone else, or accept it yourself.") if need else _("The system already shares out the cases. Every case is within its limit.") }}</p></div>
+  {% for r in waiting %}
+  <div class="hwait" data-waiting-case="{{ r.case_id }}">{{ icon.o('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 18, "currentColor", 2) }}<span>{{ rich("{mother} is with {name}, not accepted yet: {t}.", plain=("name",), mother=r.mother, name=r.owner | display_name, t=_("{t} left", t=r.left | waited) if r.left is not none and r.left > 0 else _("past its time")) }}</span>
+    {% if me.on_duty %}<a class="link" href="{{ hp.give_url(me, r.case_id) }}">{{ _("Change nurse") }}</a>{% endif %}</div>
   {% endfor %}
-</section>
-<section class="card who-free" aria-label="{{ _('Who is free') }}">
-  <div class="who-free-head"><h2>{{ _("Who is free") }}</h2><a class="link" href="/staff/{{ me.staff_id }}/roster">{{ _("Roster") }} ›</a></div>
-  {% for n in board %}
-  <div class="nurse-load" data-nurse="{{ n.staff_id }}">
-    <div class="row"><strong class="grow">{{ n.full_name | display_name }}{% if n.staff_id == me.staff_id %} <span class="caption">({{ _("you") }})</span>{% elif n.is_head_nurse %} · <span class="caption">{{ _("Head nurse") }}</span>{% endif %}</strong>
-      <span class="caption">{{ _("{n}/{max} points", n=n.load, max=n.cap) }}{% if n.urgent %} · <strong class="k-red">{{ _("{n} urgent", n=n.urgent) }}</strong>{% endif %}{% if n.over_cap %} · <strong class="k-red" data-over-cap>{{ _("over the cap") }}</strong>{% endif %}</span></div>
-    <div class="load-bar" aria-hidden="true"><i class="u" style="flex:{{ n.urgent }}"></i><i class="h" style="flex:{{ n.high }}"></i><i class="r" style="flex:{{ n.routine }}"></i>{% if not n.total %}<i class="none"></i>{% endif %}</div>
-    {% if n.cases %}<ul class="caption">{% for r in n.cases[:5] %}<li><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a> · {{ r.level | t }}</li>{% endfor %}{% if n.cases | length > 5 %}<li>{{ _("and {n} more", n=n.cases | length - 5) }}</li>{% endif %}</ul>{% endif %}
-  </div>
-  {% else %}
-  <p class="caption">{{ _("No nurse is on shift.") }}</p>
-  {% endfor %}
-  {% if cannot %}
-  <p class="who-free-group">{{ _("Cannot be given now") }}</p>
-  {% for n in cannot %}<div class="nurse-load off" data-cannot="{{ n.staff_id }}"><strong>{{ n.full_name | display_name }}</strong>
-    <span class="caption">{% if n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}{% elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}{% else %}{{ _("Not started") }}{% endif %} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }}</span></div>{% endfor %}
+  {% for key, title in (("nurse", _("A nurse let it run late")), ("doctor", _("A doctor is slow to answer")), ("free", _("Nobody has taken it yet"))) %}
+  {% if groups[key] %}
+  <section class="hgroup" aria-label="{{ title }}" data-group="{{ key }}">
+    <h2>{{ title }} <em class="g-{{ key }}">{{ groups[key] | length }}</em></h2>
+    {% for r in groups[key] %}
+    <article class="hcard lv-{{ r.level | lower }}" id="case-{{ r.case_id }}" data-need="{{ r.case_id }}" data-why="{{ r.why }}">
+      <span class="hbar" aria-hidden="true"></span>
+      <div class="hbody">
+        <p class="hname"><a href="{{ base }}/cases/{{ r.case_id }}"><b>{{ r.mother }}</b></a>{% if r.week is not none %} <span class="ns">{{ _("Week {n}", n=r.week) }}</span>{% endif %} {{ hp.level(r.level) }}</p>
+        <p>{% if r.case_source == "Chatbot" %}<span class="np-src">{{ r.case_source | t }}</span> {% endif %}{{ r | problem }}</p>
+        <p><b>{{ hp.story(r) }}</b>{% if r.system_in is not none %} <span class="ns">· {{ _("{t} left before the system gives it on", t=r.system_in | waited) }}</span>{% endif %}</p>
+      </div>
+      <div class="hacts">
+      {% if not me.on_duty %}<a class="btn hb outline" href="{{ base }}/cases/{{ r.case_id }}">{{ _("View case") }}</a>
+      {% elif r.why == "doctor_late" %}
+        {#- FR-046 (D-170): the doctor is chosen by BR-028 -#}
+        <form class="inline" method="post" action="{{ base }}/cases/{{ r.case_id }}/give-doctor"><button class="btn hb" data-give-doctor>{{ _("Give to another doctor") }}</button></form>
+      {% else %}
+        {#- a case that came back to her is acknowledged; any other she takes for herself in the box (BR-015) -#}
+        {% if r.claimed_by == me.staff_id %}<form class="inline" method="post" action="{{ base }}/cases/{{ r.case_id }}/acknowledge"><button class="btn hb outline" data-self data-acknowledge>{{ _("Accepted") }}</button></form>
+        {%- elif not r.claimed_by %}<form class="inline" method="post" action="{{ base }}/cases/{{ r.case_id }}/take"><button class="btn hb outline" data-row-take>{{ _("Take it") }}</button></form>{% endif %}
+        <a class="btn hb{% if r.level == 'Urgent' %} red{% endif %}" href="{{ hp.give_url(me, r.case_id) }}" data-give>{{ _("Give to someone else") if r.claimed_by else _("Give to a nurse") }}</a>
+      {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
   {% endif %}
-  <div class="who-free-doctors">
-    <p data-doctor-on-duty>{% if panel.doctor %}{{ _("Doctor on duty: Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</p>
-    {% if panel.backup %}<p data-backup-doctor>{{ _("Backup doctor on duty") }}: {{ panel.backup.full_name | display_name }}</p>{% endif %}
-  </div>
+  {% endfor %}
+  {% if not need %}
+  <div class="hempty">{{ icon.o('<path d="M5 12l5 5L20 7"/>', 28, "currentColor", 2) }}<b>{{ _("Every case has a nurse.") }}</b><span class="ns">{{ _("An overdue case will show here.") }}</span></div>
+  {% endif %}
+</div>
+<section class="card hfree" aria-label="{{ _('Who is free') }}">
+  <div class="hfree-head"><h2>{{ _("Who is free") }}</h2><a class="link" href="{{ base }}/roster">{{ _("Roster") }} ›</a></div>
+  {% for n in board %}
+  <div class="hrow" data-nurse="{{ n.staff_id }}" title="{{ _('{n}/{max} points', n=n.load, max=n.cap) }}">
+    <div><b>{{ n.full_name | display_name }}{% if n.staff_id == me.staff_id %} ({{ _("you") }}){% endif %}</b>
+      {% if n.over_cap %}<span class="ns nd-red" data-over-cap="{{ n.staff_id }}">{{ _("{n}/{max} points", n=n.load, max=n.cap) }} · {{ _("over the cap") }}</span>{% endif %}</div>
+    {{ hp.load(n, top) }}<span class="ns">{{ _("{n} cases", n=n.total) }}</span></div>
+  {% else %}<p class="hrow ns">{{ _("No nurse is on shift.") }}</p>{% endfor %}
+  {% if cannot %}
+  <p class="hfree-group">{{ _("Cannot be given now") }}</p>
+  {% for n in cannot %}<div class="hrow off" data-cannot="{{ n.staff_id }}"><div><b>{{ n.full_name | display_name }}</b><span class="ns">{% if n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}{% elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}{% else %}{{ _("Not started") }}{% endif %}</span></div><span class="hload"></span><span class="ns">{{ _("{n} cases", n=n.open) }}</span></div>{% endfor %}
+  {% endif %}
+  <dl class="hfree-doctors"><dt>{{ _("Doctor on duty") }}</dt><dd data-doctor-on-duty>{% if panel.doctor %}{{ _("Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</dd>
+    {% if panel.backup %}<dt>{{ _("Backup doctor on duty") }}</dt><dd data-backup-doctor>{{ _("Dr. {name}", name=panel.backup.full_name | display_name) }}</dd>{% endif %}</dl>
 </section>
 </div>
 </div>
+{% if pick %}
+{% set c = pick.case %}
+<dialog class="hpick" open data-pick aria-labelledby="hpick-title">
+  <form method="post" action="{{ base }}/cases/{{ c.case_id }}/assign" data-undo-delay="5" data-pick-form>
+    <input type="hidden" name="back" value="assign">
+    <p class="ns">{{ c.mother }}{% if c.week is not none %} · {{ _("Week {n}", n=c.week) }}{% endif %} · {{ c.level | t }}</p>
+    <h2 id="hpick-title">{{ _("Who gets this case?") }}</h2>
+    {% for n in pick.nurses %}
+    <label class="hopt"{% if n.is_pick %} data-suggest="{{ n.staff_id }}"{% endif %}><input type="radio" name="nurse_id" value="{{ n.staff_id }}" data-name="{{ n.full_name | display_name }}"{% if n.staff_id == pick.chosen %} checked{% endif %}{% if n.holds_it %} disabled{% endif %} required>
+      {{ hp.person(n.full_name) }}<span><b>{{ n.full_name | display_name }}{% if n.staff_id == me.staff_id %} ({{ _("you") }}){% endif %}{% if n.is_pick %} <em>{{ _("Best match") }}</em>{% endif %}</b>
+      <small>{{ _("Holding {n} cases", n=n.total) }}, {{ _("{n} urgent", n=n.urgent) if n.urgent else _("none urgent") }}{% if n.over_cap %} · {{ _("over the cap") }}{% endif %}{% if n.holds_it %} · {{ _("has this case now") }}{% elif n.let_late %} · {{ _("just let this case run late") }}{% elif n.her_nurse %} · {{ _("follows this mother") }}{% endif %}</small></span></label>
+    {% else %}<p class="ns">{{ _("No nurse is on shift.") }}</p>{% endfor %}
+    {% if pick.cannot %}<p class="hopt-group">{{ _("Cannot be given now") }}</p>
+    {% for n in pick.cannot %}<div class="hopt off">{{ hp.person(n.full_name) }}<span><b>{{ n.full_name | display_name }}</b><small>{% if n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}{% elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}{% else %}{{ _("Not started") }}{% endif %}</small></span></div>{% endfor %}{% endif %}
+    {% if pick.chosen %}{% set chosen = pick.nurses | selectattr("staff_id", "equalto", pick.chosen) | first %}
+    <button class="btn hb hgo" data-go="{{ _('Give to {name}', name='{name}') }}">{{ _("Give to {name}", name=chosen.full_name | display_name) }}</button>{% endif %}
+    <a class="hcancel" href="{{ base }}/{{ back }}">{{ _("Cancel") }}</a>
+  </form>
+</dialog>
+{% endif %}
 {% endblock %}

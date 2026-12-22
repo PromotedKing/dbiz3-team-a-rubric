@@ -1,0 +1,20 @@
+{#- D-183 (proposed): what is pushed to the head nurse on every page (FR-031, BR-016 – BR-021), as one line: the cases that wait for
+    her, a doctor who did not answer, a nurse who has not started, a nurse over the cap. On "Assign cases" the page itself lists
+    them, so only the count for the title and the sound stays (BR-021). -#}
+{% set nav_now = nav | default('') %}
+{% set new = urgent.urgent + urgent.high %}
+{% set loud = urgent.urgent or urgent.doctor_late | selectattr("level", "equalto", "Urgent") | list or urgent.stalled | selectattr("level", "equalto", "Urgent") | list %}
+{% set absent = [] if nav_now == "roster" else urgent.absent %}
+{% if nav_now != "assign" and (need_count or new or urgent.over_cap or absent) %}
+<div class="urgent-banner nurse-frame head-line{% if not loud %} only-ward{% endif %}" aria-live="assertive" data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}" data-interrupt="{{ urgent.interrupt }}">
+  <div class="nf-head{% if loud %} nf-slim{% else %} ward{% endif %}"><span class="nf-dot" aria-hidden="true"></span>
+  {% if need_count %}<strong>{{ _("{n} cases need you to assign them", n=need_count) }}</strong>{% elif new %}<strong>{{ _("{n} new cases wait for you to accept", n=new | length) }}</strong>{% endif %}
+  <span class="hl-text">
+    {%- if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time: assign them", n=urgent.unowned_late | length) }}</span>{% endif %}
+    {%- if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
+    {%- for r in urgent.doctor_late %}<span data-doctor-late="{{ r.case_id }}"><a href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a>: {{ _("A doctor did not answer this case in time: give it to another doctor") }}</span>{% endfor %}
+    {%- for n in urgent.over_cap %}<span data-over-cap="{{ n.staff_id }}">{{ n.full_name | display_name }} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }} · {{ _("over the cap") }}</span>{% endfor %}
+    {%- for n in absent %}<span data-absent="{{ n.staff_id }}">{{ _("{name} has not started the shift ({n} min late)", name=n.full_name | display_name, n=n.late_min) }}</span>{% endfor %}</span>
+  {% if need_count %}<a class="btn nb light" href="/staff/{{ me.staff_id }}/assign">{{ _("Give cases") }} ›</a>{% elif new %}<a class="btn nb light" href="/staff/{{ me.staff_id }}/notifications?show=todo">{{ _("View cases") }} ›</a>{% elif absent %}<a class="btn nb light" href="/staff/{{ me.staff_id }}/roster">{{ _("Roster") }} ›</a>{% endif %}</div>
+</div>
+{% else %}<div class="urgent-banner" hidden data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}" data-interrupt="{{ urgent.interrupt }}"></div>{% endif %}

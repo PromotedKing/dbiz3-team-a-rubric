@@ -21,9 +21,8 @@ def test_list_and_board_are_two_views_with_a_level_strip(client, staff_id):
     nurse = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
     assert "view-toggle" not in page and f'href="/staff/{nurse}/board"' not in page
-    strip = page[page.index("data-summary"):page.index("</div>\n</div>", page.index("data-summary"))]
-    for label in ("Urgent", "High", "Routine", "Past the limit"):
-        assert vi(label) in strip
+    for tab in ("Open", "Overdue", "Due soon", "With nurses", "Escalated to doctor", "Resolved"):      # D-183: six tabs with their counts
+        assert f'data-tab="{tab}"' in page
     board = client.get(f"/staff/{nurse}/board").text
     assert 'aria-current="page">' + vi("Columns") in board
 
@@ -57,10 +56,13 @@ def test_the_head_nurse_assigns_the_suggested_nurse_in_one_tap(client, db, staff
     assert f'data-need="{boundary_case}"' in page
     card = page[page.index(f'data-need="{boundary_case}"'):]
     card = card[:card.index("</article>")]
-    # the suggestion is the least loaded nurse present, never the head nurse herself ("Handle it myself") nor B
-    assert f'data-suggest="{other}"' in card and vi("Assign to {name}", name="Đỗ Thị Thử") in card
-    assert vi("Handle it myself") in card
-    assert '<select name="nurse_id"' in card                              # she can still choose another (BR-015)
+    assert f"/cases/{boundary_case}/take" in card and f'/assign?case={boundary_case}' in card
+    with actions.replaying():
+        box = client.get(f"/staff/{head}/assign?case={boundary_case}").text
+    box = box[box.index("data-pick"):]
+    # the suggestion is the least loaded nurse present, never the head nurse herself nor B; she can choose another (BR-015)
+    assert f'data-suggest="{other}"' in box and vi("Give to {name}", name="Đỗ Thị Thử") in box
+    assert re.search(rf'value="{other}"[^>]*checked', box) and f'value="{head}"' in box
 
 
 def test_a_case_another_nurse_holds_is_still_marked_in_the_side_queue(client, staff_id, boundary_case):
@@ -107,16 +109,13 @@ def test_an_empty_status_filter_says_where_the_open_cases_of_the_tab_are(client,
     assert "data-other-status" not in page
 
 
-def test_past_the_limit_counts_the_response_rule_limits_like_the_banner(client, staff_id, db):
+def test_past_the_limit_counts_the_cases_that_wait_for_the_head_nurse(client, staff_id, db):
     from mb360 import clock
-    from mb360.cli import duty, queue
-    nurse = staff_id("Hoàng Thị Yến")
-    page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
-    strip = page[page.index('class="qs-late"'):]
-    shown = int(strip[strip.index("<b>") + 3:strip.index("</b>")])
-    rules, at = duty.rules(db), clock.now()
-    rows = [r for r in queue.list_cases(db, None, viewer=nurse, scope=queue.EVERYONE) if r["status"] != "Resolved"]
-    assert shown == sum(queue.late(db, r, at, rules) is not None for r in rows)
+    from mb360.cli import head_view
+    head = staff_id("Hoàng Thị Yến")
+    page = client.get(f"/staff/{head}/cases", params={"scope": "all"}).text
+    shown = int(re.search(r'data-tab="Overdue"[^>]*>[^<]*<span class="n">(\d+)<', page).group(1))
+    assert shown == sum(r["late"] for r in head_view.needs(db, head, clock.now()))
 
 
 def test_the_menu_count_is_a_badge_and_template_names_are_vietnamese(client, staff_id, boundary_case):
@@ -182,8 +181,8 @@ def test_the_level_counts_follow_the_language_of_each_request(client, staff_id):
     client.get(f"/staff/{nurse}/cases")                                    # Vietnamese first
     client.cookies.set(ui.LANGUAGE_COOKIE, "en")
     page = client.get(f"/staff/{nurse}/cases").text
-    strip = page[page.index("data-summary"):page.index('class="qs-late"')]
-    assert ">Urgent<" in strip and ">Routine<" in strip and not VIETNAMESE.search(strip)
+    strip = page[page.index('name="level"'):page.index("</select>", page.index('name="level"'))]
+    assert ">Level: Urgent<" in strip and ">Level: Routine<" in strip and not VIETNAMESE.search(strip)
 
 
 def test_the_demo_case_pages_keep_to_one_language(db, client, staff_id):
@@ -237,13 +236,9 @@ def test_take_it_sits_beside_view_report_not_over_the_waiting_time(client, db, s
     from mb360.cli import actions
     head = staff_id("Hoàng Thị Yến")   # D-171: a free case shows on the head nurse's list (a nurse's holds hers only)
     with actions.replaying():          # read the list without her first request starting her shift (FR-044)
-        page = client.get(f"/staff/{head}/cases", params={"scope": "all"}).text
-    rows = [r for r in page.split("<tr class=")[1:] if "data-row-take" in r]
-    assert rows
-    for row in rows:
-        mother = row[row.index('class="mother-cell"'):row.index("</td>")]
-        assert "data-row-take" not in mother
-        act = row[row.index('class="act-cell"'):]
-        assert act.index("data-row-take") < act.index(vi("View report"))
+        page = client.get(f"/staff/{head}/assign").text
+    card = page[page.index(f'data-need="{boundary_case}"'):]                # D-183: with the button that gives it to a nurse
+    card = card[:card.index("</article>")]
+    assert "data-row-take" in card[card.index('class="hacts"'):] and f"/cases/{boundary_case}/take" in card
     css = (pathlib.Path(__file__).parents[2] / "app/mb360/static/staff.css").read_text(encoding="utf-8")
     assert "@media (min-width: 1280px) and (max-width: 1599px)" in css and "td.act-cell { display: flex;" in css

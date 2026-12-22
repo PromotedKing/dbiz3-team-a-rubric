@@ -1,0 +1,44 @@
+{#- FR-047 (D-171, D-182; D-183, proposed), frame 4 of the head nurse's design canvas: what needs her and what was done on the
+    ward, as sentences grouped by day. Read from the cases, nothing stored, no read state (DM-32). -#}
+{% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_head_parts.html" as hp %}
+{% block content %}
+{% set base = "/staff/" ~ me.staff_id %}
+{% set clock_icon, warn, ok = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>', '<path d="M5 12l5 5L20 7"/>' %}
+<div class="nurse-page head-page notice-page">
+<div class="hh"><h1>{{ _("Notifications") }}</h1><p class="ns">{{ _("The cases that need you, and what was done. Newest first.") }}</p></div>
+<nav class="ntabs" aria-label="{{ _('Show') }}">{% for key, label, n in (("", _("All"), total), ("todo", _("To do"), todo)) %}<a class="ntab{% if show == key %} on{% endif %}" href="{{ base }}/notifications{% if key %}?show={{ key }}{% endif %}" data-tab="{{ key or 'all' }}"{% if show == key %} aria-current="page"{% endif %}>{{ label }} <span class="n">{{ n }}</span></a>{% endfor %}</nav>
+{% if groups %}
+<section class="card nn">
+  {% for day, items in groups %}
+  <h2 class="nn-day">{{ _(day) }}</h2>
+  {% for e in items %}
+  {% set urgent_todo = e.todo and e.level == "Urgent" %}
+  <div class="nn-row h-{{ 'urgent' if urgent_todo else 'doctor' if e.kind == 'need' and e.why == 'doctor_late' else 'todo' if e.todo else 'done' }}{% if e.todo %} is-new{% endif %}" data-event="{{ e.kind }}"{% if e.kind == "new" or e.kind == "need" and e.claimed_by == me.staff_id %} data-given="{{ e.case_id }}" data-new="1"{% endif %}>
+    <span class="nn-icon">{{ icon.o(warn if urgent_todo else clock_icon if e.todo else ok, 20, "currentColor", 1.9) }}</span>
+    <p class="nn-text">{% if e.todo %}<i class="nn-new" title="{{ _('To do') }}"><span class="sr">{{ _("To do") }}</span></i> {% endif %}
+    {%- if e.kind == "need" %}{% set s = e.story %}{% if urgent_todo %}{{ _("Urgent case:") }} {% endif %}
+      {%- if e.why == "free" %}{{ rich("nobody has taken the case of {mother}.", mother=e.mother) if urgent_todo else rich("Nobody has taken the case of {mother}.", mother=e.mother) }}
+      {%- elif not s.who %}{{ rich("the case of {mother} came back to you.", mother=e.mother) if urgent_todo else rich("The case of {mother} came back to you.", mother=e.mother) }}
+      {%- elif e.why == "doctor_late" %}{{ rich("{name} did not answer the case of {mother} after {t}.", plain=("t",), name=_("Dr. {name}", name=s.who | display_name), mother=e.mother, t=s.held | waited) }}
+      {%- elif s.accepted %}{{ rich("{name} accepted the case of {mother} but did not handle it after {t}.", plain=("t",), name=s.who | display_name, mother=e.mother, t=s.held | waited) }}
+      {%- else %}{{ rich("{name} did not accept the case of {mother} after {t}.", plain=("t",), name=s.who | display_name, mother=e.mother, t=s.held | waited) }}{% endif %}
+    {%- elif e.kind == "new" %}{{ rich("The case of {mother} was given to you and waits for you to accept it.", mother=e.mother) }}
+    {%- elif e.kind == "gave" %}{{ rich("You gave the case of {mother} to {name}.", mother=e.mother, name=_("Dr. {name}", name=e.to | display_name) if e.to_doctor else e.to | display_name) }}{% if not e.to_doctor %} {{ _("Accepted.") if e.accepted else _("Not accepted yet.") }}{% endif %}
+    {%- elif e.kind == "answered" %}{{ rich("{name} answered the case of {mother}.", name=_("Dr. {name}", name=e.by | display_name), mother=e.mother) }}
+    {%- elif e.by_me %}{{ rich("You closed the case of {mother}.", mother=e.mother) }}
+    {%- else %}{{ rich("{name} finished the case of {mother}.", name=_("Dr. {name}", name=e.by | display_name) if e.by_doctor else e.by | display_name, mother=e.mother) }}{% endif %}</p>
+    <time class="ns" datetime="{{ e.at | replace(' ', 'T') }}">{{ e.at | short_time(today) }}</time>
+    {% if e.kind == "need" %}<a class="btn nb{% if urgent_todo %} red{% endif %}" href="{{ base }}/assign#case-{{ e.case_id }}">{{ _("Handle") }}</a>
+    {%- elif e.kind == "new" and me.on_duty %}<form class="inline" method="post" action="{{ base }}/cases/{{ e.case_id }}/acknowledge"><button class="btn nb{% if urgent_todo %} red{% endif %}" data-acknowledge>{{ _("Accepted") }}</button></form>
+    {%- else %}<a class="btn nb outline plain" href="{{ base }}/cases/{{ e.case_id }}">{{ _("View case") }}</a>{% endif %}
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
+{% else %}
+<section class="card empty"><p>{{ _("No notifications.") }}</p></section>
+{% endif %}
+</div>
+{% endblock %}

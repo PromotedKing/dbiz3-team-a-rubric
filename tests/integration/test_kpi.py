@@ -65,9 +65,11 @@ def test_measures_page(client, staff_id):
     nurse = staff_id("Hoàng Thị Yến")       # D-171 (proposed): "Measures" sits in the head nurse's menu, under "Follow-up"
     page = client.get(f"/staff/{nurse}/metrics").text
     assert 'href="/staff/' + nurse + '/metrics" class="on"' in page
-    for key in ("above-within-target", "overdue", "handoff", "set-up"):
+    for key in ("above-within-target", "overdue", "agreed", "set-up", "answered"):
         assert f'data-kpi="{key}"' in page
-    assert vi("Answered within {m} min", m=30) in page
+    assert vi("Above-threshold cases answered within {m} min", m=30) in page
+    doctor = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/metrics").text              # D-183: this page stays for the others
+    assert 'data-kpi="handoff"' in doctor and vi("Answered within {m} min", m=30) in doctor
     assert "Cảnh báo" not in page                                     # the word Alert stays on S-028 (ALR BR-010)
     assert client.get(f"/staff/{nurse}/metrics?days=7").status_code == 200
     assert 'aria-current="page">' + vi("Last 30 days") in client.get(f"/staff/{nurse}/metrics?days=999").text

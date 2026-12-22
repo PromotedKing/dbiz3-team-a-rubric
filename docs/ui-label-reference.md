@@ -1669,6 +1669,138 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Nurse screens per template 22/12 (proposed D-182) | Nurse | Y tá |
 | Nurse screens per template 22/12 (proposed D-182) | {n} urgent cases left for you to accept | Còn {n} ca khẩn chờ bạn nhận |
 | Nurse screens per template 22/12 (proposed D-182) | and {n} more mothers | và {n} mẹ khác |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Give cases | Giao ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} cases are overdue | {n} ca đang quá hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} cases have no nurse | {n} ca chưa có người nhận |
+| Head nurse screens per canvas 22/12 (proposed D-183) | No overdue case | Không có ca quá hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The system already shares out the cases. Give an overdue one to someone else, or accept it yourself. | Hệ thống đã tự chia ca. Với ca quá hạn, bạn giao người khác hoặc bấm “Đã nhận” để tự xử lý. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The system already shares out the cases. Every case is within its limit. | Hệ thống đã tự chia ca. Mọi ca đang được xử lý trong hạn. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The case of {mother} was given to {name}. | Đã giao ca của {mother} cho {name}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {mother} is with {name}, not accepted yet: {t}. | {mother} đã giao cho {name}, đang chờ nhận: {t}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | past its time | đã quá giờ nhận |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Change nurse | Đổi người |
+| Head nurse screens per canvas 22/12 (proposed D-183) | A nurse let it run late | Y tá để quá hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | A doctor is slow to answer | Bác sĩ trả lời chậm |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Nobody has taken it yet | Chưa có người nhận |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {t} left before the system gives it on | còn {t} trước khi hệ thống tự giao lại |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Accepted | Đã nhận |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Give to someone else | Giao người khác |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Give to a nurse | Giao cho y tá |
+| Head nurse screens per canvas 22/12 (proposed D-183) | An overdue case will show here. | Khi có ca quá hạn, ca sẽ hiện ở đây. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Who gets this case? | Giao ca này cho ai? |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Best match | Phù hợp nhất |
+| Head nurse screens per canvas 22/12 (proposed D-183) | none urgent | không có ca khẩn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | has this case now | đang giữ ca này |
+| Head nurse screens per canvas 22/12 (proposed D-183) | just let this case run late | vừa để quá hạn ca này |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Give to {name} | Giao cho {name} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Ward overview | Tổng quan khoa |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} open cases | {n} ca đang mở |
+| Head nurse screens per canvas 22/12 (proposed D-183) | tap to handle | bấm để xử lý |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Every case is within its limit | Mọi ca đang trong hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Due soon | Sắp quá hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | the nearest in {t} | Gần nhất còn {t} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} answered late | {n} ca bác sĩ trả lời chậm |
+| Head nurse screens per canvas 22/12 (proposed D-183) | None late | Không có ca trả lời chậm |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {a} of {b} in time | {a} trên {b} ca đúng hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Who holds how many cases | Ai đang giữ bao nhiêu ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Whoever has an overdue case is on top. Red is urgent, orange is high, green is routine. | Người có ca quá hạn ở trên cùng. Đỏ là khẩn, cam là cao, xanh là thường. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Person | Người |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Urgent cases | Ca khẩn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Longest wait | Ca chờ lâu nhất |
+| Head nurse screens per canvas 22/12 (proposed D-183) | You | Bạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} overdue cases | {n} ca quá hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | within the limit | trong hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | View cases | Xem ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | A case not handled when its time is up goes to “Assign cases”. | Hết giờ mà chưa xử lý, ca sẽ chuyển sang màn Giao ca. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | No case is close to its limit. | Không có ca nào sắp quá hạn. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Still open | Đang mở |
+| Head nurse screens per canvas 22/12 (proposed D-183) | With nurses | Y tá đang giữ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | With a nurse | Y tá đang giữ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Every case of the ward. Tap “Change” to give a case to another nurse. | Mọi ca của khoa. Bấm Đổi để giao ca cho y tá khác. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Scope | Phạm vi |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Scope: {x} | Phạm vi: {x} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Held by | Người giữ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Held by: {x} | Người giữ: {x} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Holder | Người giữ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Every doctor | Mọi bác sĩ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Change | Đổi |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Change who holds the case of {mother} | Đổi người giữ ca của {mother} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Overdue {t} | Quá hạn {t} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | the doctor has not answered | bác sĩ chưa trả lời |
+| Head nurse screens per canvas 22/12 (proposed D-183) | No limit running | Không tính hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Handle | Xử lý |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Showing {a} of {b} cases. | Đang hiện {a} trên {b} ca. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Show more | Xem thêm |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The cases that need you, and what was done. Newest first. | Những ca cần bạn ra tay và việc đã xong. Mới nhất ở trên. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | To do | Cần làm |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Urgent case: | Ca khẩn: |
+| Head nurse screens per canvas 22/12 (proposed D-183) | nobody has taken the case of {mother}. | chưa ai nhận ca của {mother}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Nobody has taken the case of {mother}. | Chưa ai nhận ca của {mother}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | the case of {mother} came back to you. | ca của {mother} đã chuyển về bạn. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The case of {mother} came back to you. | Ca của {mother} đã chuyển về bạn. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} did not answer the case of {mother} after {t}. | {name} chưa trả lời ca của {mother} sau {t}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} accepted the case of {mother} but did not handle it after {t}. | {name} đã nhận ca của {mother} nhưng chưa xử lý sau {t}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} did not accept the case of {mother} after {t}. | {name} chưa nhận ca của {mother} sau {t}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The case of {mother} was given to you and waits for you to accept it. | Ca của {mother} được giao cho bạn, đang chờ bạn nhận. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | You gave the case of {mother} to {name}. | Bạn đã giao ca của {mother} cho {name}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Accepted. | Đã nhận. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Not accepted yet. | Chưa nhận. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} answered the case of {mother}. | {name} đã trả lời ca của {mother}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | You closed the case of {mother}. | Bạn đã đóng ca của {mother}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} finished the case of {mother}. | {name} đã xử lý xong ca của {mother}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Numbers only, no mother is named. | Chỉ có số, không có tên mẹ. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Compared with the {n} days before. | So với {n} ngày trước đó. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Above-threshold cases answered within {m} min | Ca vượt ngưỡng phản hồi trong {m} phút |
+| Head nurse screens per canvas 22/12 (proposed D-183) | No case yet | Chưa có ca nào |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Below the target of {n}% | Chưa đạt, mục tiêu từ {n}% |
+| Head nurse screens per canvas 22/12 (proposed D-183) | On target, from {n}% | Đạt mục tiêu từ {n}% |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Above-threshold cases overdue, no answer yet | Ca vượt ngưỡng quá hạn, chưa phản hồi |
+| Head nurse screens per canvas 22/12 (proposed D-183) | On target, 0 cases | Đạt mục tiêu 0 ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | The target is 0 cases | Mục tiêu là 0 ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} mothers | {n} mẹ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} mothers have not agreed | {n} mẹ chưa đồng ý |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Mothers set up after agreeing | Mẹ thiết lập xong sau khi đồng ý |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} mothers not finished | {n} mẹ chưa xong |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Questions the chatbot answered itself | Chatbot tự trả lời được |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} questions got the nurse offer | {n} câu đề nghị gặp y tá |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Cases per day | Số ca mỗi ngày |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Cases over time | Số ca theo thời gian |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Day {d} | Ngày {d} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | This period | Kỳ này |
+| Head nurse screens per canvas 22/12 (proposed D-183) | This period: {n} cases | Kỳ này: {n} ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Period before: {n} cases | Kỳ trước: {n} ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | period before | kỳ trước |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} days before | {n} ngày trước đó |
+| Head nurse screens per canvas 22/12 (proposed D-183) | First answer | Phản hồi đầu tiên |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Typical. The slowest: {t}. | Thường gặp. Nhóm chậm nhất: {t}. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {level}: taken in time | {level}: nhận đúng hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | By level | Theo mức độ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Cases | Số ca |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Taken in time | Nhận đúng hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Against the period before | So với kỳ trước |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Typical answer | Phản hồi thường gặp |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Answered late | Trả lời trễ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Take within {a} min, handle within {b} min | Nhận trong {a} phút, xử lý trong {b} phút |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Where cases are | Ca đang ở đâu |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Done | Đã xong |
+| Head nurse screens per canvas 22/12 (proposed D-183) | How far mothers get in the app | Mẹ dùng app đến bước nào |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Agreed to the terms | Đồng ý điều khoản |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Set up the pregnancy profile | Thiết lập hồ sơ thai kỳ |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Sent at least 1 report | Gửi ít nhất 1 báo cáo |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Asked the chatbot | Hỏi chatbot |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Wrote in the diary | Viết nhật ký |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Chatbot, {n} questions | Chatbot, {n} câu hỏi |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Answered itself | Tự trả lời |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Offered a nurse | Đề nghị gặp y tá |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Held by the output check (all time) | Bị bộ kiểm tra giữ lại (toàn bộ thời gian) |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} gave no answer after {t} | {name} chưa trả lời sau {t} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} did not handle it after {t} | {name} chưa xử lý sau {t} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} did not accept it after {t} | {name} chưa nhận ca sau {t} |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {u} urgent, {h} high, {r} routine | {u} khẩn, {h} cao, {r} thường |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {n} new cases wait for you to accept | {n} ca mới chờ bạn nhận |
+| Head nurse screens per canvas 22/12 (proposed D-183) | An urgent case is overdue | Ca khẩn đã quá hạn |
+| Head nurse screens per canvas 22/12 (proposed D-183) | {name} has not started this shift, {n} min late. | {name} chưa vào ca này, trễ {n} phút. |
+| Head nurse screens per canvas 22/12 (proposed D-183) | Last {n} days | {n} ngày |
 
 ## Proposed S-106 labels
 

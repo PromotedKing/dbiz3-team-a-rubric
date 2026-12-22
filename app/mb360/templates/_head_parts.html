@@ -1,0 +1,33 @@
+{#- D-183 (proposed): the parts shared by the head nurse's screens of the design canvas "Ref UI Điều dưỡng trưởng (bản ghép)".
+    No rule here: every value comes from head_view.py (RESPONSE_RULE, CASE_ASSIGNMENT, CASE_STATUS_HISTORY). -#}
+{% macro level(value) %}<span class="lv-tag lv-{{ value | lower }}" data-level="{{ value }}">{{ value | t }}</span>{% endmacro %}
+
+{% macro person(name, me=False, tone=0) %}<span class="hav hav-{{ (name | display_name | length + tone) % 5 }}{% if me %} me{% endif %}" aria-hidden="true">{{ initials(name) }}</span>{% endmacro %}
+
+{#- cases held, by level, out of `top` -#}
+{% macro load(n, top) %}<span class="hload" role="img" aria-label="{{ _('{u} urgent, {h} high, {r} routine', u=n.urgent, h=n.high, r=n.routine) }}"><i class="u" style="width:{{ (n.urgent * 100 / top) | round(1) }}%"></i><i class="h" style="width:{{ (n.high * 100 / top) | round(1) }}%"></i><i class="r" style="width:{{ (n.routine * 100 / top) | round(1) }}%"></i></span>{% endmacro %}
+
+{#- who let it run late, for how long, how many reminders fell due (BR-024, BR-028, BR-029) -#}
+{% macro story(r) %}{% set s = r.story %}{% set who = (_("Dr. {name}", name=s.who | display_name) if s.doctor else s.who | display_name) if s.who else "" %}
+{%- if r.why == "free" %}{{ _("Nobody has taken it") }} · {{ _("waiting {t}", t=r.waiting | waited) }}
+{%- elif not who %}{{ _("A doctor did not answer this case in time: give it to another doctor") if r.why == "doctor_late" else _("No action in time: back to you") }}
+{%- elif r.why == "doctor_late" %}{{ _("{name} gave no answer after {t}", name=who, t=s.held | waited) }}
+{%- elif s.accepted %}{{ _("{name} did not handle it after {t}", name=who, t=s.held | waited) }}
+{%- else %}{{ _("{name} did not accept it after {t}", name=who, t=s.held | waited) }}{% endif %}
+{%- if s.reminded %}, {{ _("reminded {n} times", n=s.reminded) }}{% endif %}{% endmacro %}
+
+{#- the place where a case is given on: the box of "Assign cases" -#}
+{% macro give_url(me, case_id, back="") %}/staff/{{ me.staff_id }}/assign?case={{ case_id }}{% if back %}&amp;from={{ back }}{% endif %}{% endmacro %}
+
+{#- FR-039, frame 2b: an urgent case that waits for the head nurse, in the pop-up — she accepts it or gives it to someone else -#}
+{% macro take_line(me, line) %}
+<li class="hpop" data-take-line="{{ line.user_id }}">
+  {% for r in line.cases %}<div class="hpop-case">
+  <p class="hname"><b>{{ r.mother }}</b> <span class="ns">{% if r.week is not none %}{{ _("Week {n}", n=r.week) }} · {% endif %}{{ r.level | t }}</span></p>
+  <p>{{ r | problem }}</p>
+  {% if r.story %}<p class="ns">{{ story(r) }}{% if r.left is not none %} · {{ _("{t} left before the system gives it on", t=[r.left, 0] | max | waited) }}{% endif %}</p>{% endif %}
+  <div class="hpop-acts">{% if me.on_duty %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/acknowledge"><button class="btn hb outline" data-acknowledge>{{ _("Accepted") }}</button></form><a class="btn hb red" href="{{ give_url(me, r.case_id) }}">{{ _("Give to someone else") }}</a>
+    {%- else %}<a class="btn hb outline" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("View case") }}</a>{% endif %}</div>
+  </div>{% endfor %}
+</li>
+{% endmacro %}

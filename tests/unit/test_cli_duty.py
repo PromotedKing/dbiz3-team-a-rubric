@@ -324,7 +324,8 @@ def test_list_tabs_split_mine_and_free(client, db, staff_id, user_id, boundary_c
     assert "case-tabs" not in page and "data-row-take" not in page          # D-171: a nurse's list is hers only
     head = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{head}/cases", params={"scope": "free", "status": "All"}).text
-    assert 'data-scope="free"' in page and "data-row-take" in page          # the head nurse keeps the tabs
+    assert 'data-scope="free"' in page and page.count("data-row-case=") == len(free)      # D-183: a filter of her list
+    assert "data-row-take" in client.get(f"/staff/{head}/assign").text      # she takes a free case where she gives cases
 
 
 def test_assign_page_is_the_head_nurses_and_stays_after_assigning(client, db, staff_id, boundary_case):
@@ -335,7 +336,7 @@ def test_assign_page_is_the_head_nurses_and_stays_after_assigning(client, db, st
     page = client.get(f"/staff/{head}/assign").text
     assert f'data-need="{late}"' in page and f'data-nurse="{nurse}"' in page
     r = client.post(f"/staff/{head}/cases/{late}/assign", data={"nurse_id": head, "back": "assign"})
-    assert r.headers["location"] == f"/staff/{head}/assign?done=assign"
+    assert r.headers["location"] == f"/staff/{head}/assign?done=assign&given={late}"
     assert case_row(db, late)["claimed_by"] == head
 
 

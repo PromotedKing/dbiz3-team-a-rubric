@@ -57,12 +57,13 @@ def test_every_card_row_and_tag_carries_the_colour_of_its_stage(client, db, staf
     listing = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text.split("<main>", 1)[1]
     for case_id, status in db.execute("SELECT case_id, status FROM CARE_CASE"):
         for page in (board, listing):
-            chunk = page[page.index(case_id) - 400: page.index(case_id) + 50]
+            i = page.index(case_id)                      # D-183: in the head nurse's table the tag follows the row's start
+            chunk = page[i - 400: i + 50] if page is board else page[i: page.index("</tr>", i)]
             assert classes[status] in chunk, (case_id, status)
 
 
 def test_overview_has_the_colour_key_and_the_stacked_bar(client, staff_id):
-    page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/dashboard").text
+    page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/dashboard").text      # D-183: the doctors keep this overview
     assert "data-color-key" in page and 'class="stack"' in page
     for text in (vi("Red: above threshold, alarm symptoms"), vi("Amber: waiting for the nurse"),
                  vi("Blue: waiting for the doctor"), vi("Green: done"), vi("Open case")):
