@@ -46,14 +46,14 @@
     <g font-size="10" fill="#6F6F6F">{% for tick in h.chart.ticks %}<text x="0" y="{{ tick.y + 3 }}">{{ tick.text | t_known }}</text>{% endfor %}
       <text x="{{ h.chart.left }}" y="154">{{ h.rows[-1].at[:10] | dmy }}</text><text x="{{ h.chart.right }}" y="154" text-anchor="end">{{ h.rows[0].at[:10] | dmy }}</text></g>
     {% for line in h.chart.lines %}<line data-line="{{ line.kind }}" x1="{{ h.chart.left }}" x2="{{ h.chart.right }}" y1="{{ line.y }}" y2="{{ line.y }}" stroke="#C4520A" stroke-width="1.2" stroke-dasharray="4 3"/>{% endfor %}
-    {% for s in h.chart.series %}
+    <g class="draw">{% for s in h.chart.series %}
       {% if s.points | length > 1 %}
       <defs><linearGradient id="fill-{{ loop.index }}" x2="0" y2="1"><stop stop-color="{{ colors[loop.index0] }}" stop-opacity=".23"/><stop offset="1" stop-color="{{ colors[loop.index0] }}" stop-opacity="0"/></linearGradient></defs>
       <polygon fill="url(#fill-{{ loop.index }})" points="{{ s.polyline }} {{ h.chart.right }},{{ h.chart.bottom }} {{ h.chart.left }},{{ h.chart.bottom }}"/>
       {% endif %}
       <polyline stroke-linejoin="round" fill="none" stroke="{{ colors[loop.index0] }}" stroke-width="2" points="{{ s.polyline }}"/>
       {% set color = colors[loop.index0] %}{% for p in s.points %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" stroke="white" stroke-width="1.5" fill="{{ color }}"/>{% endfor %}
-    {% endfor %}
+    {% endfor %}</g>
   </svg>
   {% if h.stats %}
   <div class="history-stats">

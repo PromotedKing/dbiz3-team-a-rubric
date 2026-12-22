@@ -27,6 +27,7 @@
     <div class="growth-halo" aria-hidden="true">
       <span data-stage-row="{{ growth.y // 50 }}" style="background-position-x:{{ growth.x }}%"></span>
     </div>
+    {% if size_of %}<figcaption class="size-of" data-size-of><i aria-hidden="true">{{ size_of[1] }}</i><span>{{ _("Your baby is about the size of") }}<b>{{ _(size_of[0]) }}</b></span></figcaption>{% endif %}
   </figure>
   {% endif %}
   <div class="week7">

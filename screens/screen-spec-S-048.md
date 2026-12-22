@@ -141,3 +141,9 @@ View each gestational week, top to bottom (D-75): the week's health indicators l
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
 - 21/12/2026 (D-148, proposed): the visit card lists the baby's heart rate, estimated weight and length (#9) on separate lines under "Baby's measurements".
+
+
+## D-165 — size comparison (22/12/2026)
+
+- Under the stage illustration, weeks 4–40: a glass pill "About the size of {item}" (vi: "Bé to cỡ {item}"), popping in when the week changes. Fixed list in `tml/weeks.py` (source eva.vn, 05/10/2024); not a measurement. Hidden for weeks outside 4–40.
+- Revised the same day: a card with the nearest emoji in a round badge, "Tuần này bé to cỡ" over the item name in bold (🌿 where no emoji exists).

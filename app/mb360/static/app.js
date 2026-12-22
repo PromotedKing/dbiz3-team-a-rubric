@@ -76,7 +76,7 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest("a");
     if (!a) return;
-    store(NAV, a.hasAttribute("data-back") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
+    store(NAV, a.hasAttribute("data-back") || a.hasAttribute("data-pop") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
     var href = a.getAttribute("href") || "";
     if (href && href.charAt(0) !== "#" && !/^(tel|mailto):/.test(href) && !a.target && !a.hasAttribute("download")
         && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting();
@@ -365,7 +365,7 @@
       zoom.hidden = false;
     });
 
-    /* Timeline: swipe between weeks */
+    /* Timeline: swipe between weeks; the onboarding guide: swipe between its pages (D-162) */
     var swipe = document.querySelector("[data-swipe]");
     if (swipe) {
       var x0 = null;
@@ -373,10 +373,19 @@
       swipe.addEventListener("touchend", function (e) {
         if (x0 === null) return;
         var dx = e.changedTouches[0].clientX - x0;
-        var to = document.querySelector(dx > 0 ? "[data-week-prev]" : "[data-week-next]");
+        var to = document.querySelector(dx > 0 ? "[data-week-prev],[data-swipe-prev]" : "[data-week-next],[data-swipe-next]");
         if (Math.abs(dx) > 70 && to) to.click();
         x0 = null;
       });
+    }
+
+    /* D-163, revised 22/12/2026: an unread reminder or other notice pops in each time Home opens, then slides away;
+       once read it no longer comes (the server stops sending it). Once per session was too rare to be seen. */
+    var toast = document.querySelector("[data-notice-toast]");
+    if (toast) {
+      /* Into the app frame: fixed to the window, it sat off-centre beside the one-column app on a computer */
+      (document.querySelector(".scr") || document.body).appendChild(toast);
+      setTimeout(function () { toast.remove(); }, 6500);
     }
 
     /* Chat: newest message in view; the question appears at once while the answer is on its way */

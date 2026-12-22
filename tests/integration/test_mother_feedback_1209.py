@@ -77,10 +77,10 @@ def test_level_2_bell_and_notice_pin_until_resolved(client, db, user_id):
     alert = my_reports.open_alert(db, u)
     assert alert["report_id"] == rep["report_id"] and alert["level"] == 2
     home = client.get(f"/m/{u}/home").text
-    assert "data-flagged-report" in home and "notice-bang" in home
-    assert f'href="/m/{u}/notices"' in home and "data-report-pin" not in home
+    assert "data-flagged-report" in home and f'href="/m/{u}/reports/{rep["report_id"]}"' in home   # D-166: red card
+    assert "data-report-pin" not in home
     client.post(f"/m/{u}/notices/read-all")
-    assert "notice-bang" in client.get(f"/m/{u}/home").text
+    assert "data-flagged-report" in client.get(f"/m/{u}/home").text
     page = client.get(f"/m/{u}/notices").text
     assert page.index("data-report-pin") < page.index("/my-reports")
     assert f'/reports/{rep["report_id"]}' in page and "150/95" in page

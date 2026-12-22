@@ -2386,6 +2386,87 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Video**: recorded from the local demo (scratch database, sample mother after "Chạy lại từ lần mở đầu tiên") with Playwright driving Microsoft Edge, 1920×1080, 1 min 40 s, Vietnamese captions beside a phone frame; Playwright and ffmpeg were installed in a scratch folder, not added to the project.
 - **Checks**: new `tests/integration/test_home_tour.py` (4 tests); full suite passed; tour stepped through in the browser at 390×844 (all 6 steps, Back, Got it); video frames checked against the captions.
 
+## 22/12/2026: first routine visit wording and visits already had (D-160 proposed, Hải Anh, with Claude Code)
+
+- **User request**: An Nhiên at week 3 saw "Khám thai tuần 12 · còn 9 tuần"; why not an early visit, is the schedule fixed, check every mother. Hải Anh chose "fix it within the WHO model".
+- **Changes**: `visit_plan.next_routine_visit()` takes the weeks of her past visits and skips a contact already had, and marks the first contact; `visit_plan.visit_weeks()`; Home passes them (`acc/routes.py`) and shows "First check-up: as early as possible, by week {n}" (`home.html`, one label); spec-APT BR-005 v1.8.1, S-008, D-160.
+- **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; the three demo mothers computed on live-like data (Mai and Lan keep their booked appointment, An Nhiên shows the first-visit line).
+- **Not changed**: the weeks themselves (WHO placeholder, spec-APT §10 Q12 still open); no warning for a missed contact.
+
+## 22/12/2026: diary and own metrics follow a changed due date (D-161 proposed, Hải Anh, with Claude Code)
+
+- **User request**: "if I change a mother's due date, do the suggestions, diary and metrics follow, or are they fixed? Testers will call it a bug."
+- **Found**: Home, the week card and the routine visit are worked out from the due date each time; diary entries and self-entered metrics kept the week they were saved in, so after a change the Timeline no longer showed today's diary. Mai and Lan are linked to a hospital record and cannot change their due date (ACC BR-003); only An Nhiên can.
+- **Changes**: `tml/weeks.rebase()`; called by `acc/profile.save()` when the due date changes and by `acc/setup.save()`; spec-TML BR-005 v1.7.2, D-161.
+- **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; An Nhiên on live-like data, due date moved to week 20 then 30: Home, the routine visit and the Timeline week with today's diary all follow.
+
+## 22/12/2026: onboarding guide refined, motion across the mother's app (D-162 proposed, Hải Anh, with Claude Code)
+
+- **User request**: make the 4 onboarding pages more modern; the first mockup (new cards and colours) was rejected as worse than before; Hải Anh chose "keep the old look, refine it", then asked for animation on the guide and wherever the app can have it.
+- **Changes**: `guide.html` (no "1 / 4" text or logo row, two sample labels per page, swipe hooks), `app.js` (guide swipe reuses the Timeline week swipe; `data-pop` slides back), `base.html` (inline flag `html.same` for a screen shown again), `history.html` (chart lines grouped to draw in), `tci.css` (guide sizes and motion; charts, active tab, badge, confirmation boxes), two labels; CSS and JS versions bumped to `20261222a`.
+- **Checks**: full suite; local server at 375 × 812: the four guide pages, consent to guide, Mai's Home (charts draw in on arrival, not on reload).
+- **Not done**: dark mode not checked; no real phone; the clinical web is unchanged.
+
+## 22/12/2026: Home and the symptom report easier to read (D-163 proposed, Hải Anh, with Claude Code)
+
+- **User request**: after a walk-through as a mother and two mockup rounds, Hải Anh chose: a countdown line on Home, one appointment card, the mood leading to the diary, plain notices as a pop-up (above-threshold card unchanged), a beating heart in the baby's heart-rate tile, a one-screen grouped symptom report with the note and an automatic time, and greyed metrics for a mother without instructions (the MVP rule ALR-02 kept).
+- **Changes**: `home.html`, `report_form.html`, `main.py` (alarm list and all metrics passed to the form), `tci.css`, `app.js` (notice pop-up shown once per session), 9 labels, S-008 and S-025A notes, D-163; CSS and JS versions `20261222b`.
+- **Tests**: `test_lecturer_review_1209.py` updated (mood card) and 2 new tests; full suite.
+- **Checks**: local server at 375 × 812: Mai (requested visit row, flagged card kept, symptom groups and 115 note), An Nhiên (greyed metrics, explanation), Lan (pop-up once, emergency card kept), mood chosen on Home opens the diary with it.
+- **Not done**: the fruit-size comparison waits for the Client (D-02); the symptom groups need Tâm's review (spec-ALR owner).
+
+## 22/12/2026: every mother may report the three Group 2 metrics (D-164 proposed, Hải Anh, with Claude Code)
+
+- **User request**: Hải Anh said the team changed the rule: An Nhiên (no Doctor's instructions) must see the metric tabs like the other mothers, not greyed.
+- **Changes**: `main.py` (form and submit accept every Group 2 metric), `report_form.html` (greyed tabs and the explanation removed), `tci.css`, 2 labels removed; spec-ALR v1.10.0 (ALR-02 revised in §1, §2, US-1, edge cases, FR-011); S-025A note; D-163 row amended, D-164 added.
+- **Tests**: `test_report_form.py`, `test_app_shell.py`, `test_lecturer_review_1209.py` updated; a mother without instructions sends a blood pressure report, which has no watch-flag; full suite.
+- **Checks**: local server at 375 × 812: An Nhiên sees and can fill blood pressure; guide swipe left and right with touch events.
+- **To do by others**: the Spec Kit snapshot `specs/001-alr-core/spec.md` was not edited by hand and needs a refresh by the team (the active feature 012 already reports drift for spec-APT, from before this change); PRD MVP v8 §4 wording (Trung); spec-ALR review (Tâm).
+
+## 22/12/2026: the "Size of" comparison on the Timeline (D-165, Hải Anh, with Claude Code)
+
+- **User request**: the Client approved the fruit comparison; put it on the Timeline under the baby illustration, from a reputable source.
+- **Source**: BabyCenter, What to Expect and The Bump refused automated fetching, Healthline and Vinmec errored, Cleveland Clinic has only four monthly comparisons; Hải Anh gave an eva.vn article, whose 13 pictures were read in the built-in browser for weeks 4–40.
+- **Changes**: `tml/weeks.py` (`SIZE_OF`, `size_of`), `tml/routes.py`, `timeline.html`, `tci.css`, 38 labels; spec-TML v1.8.0, S-048 note, D-165.
+- **Tests**: new test in `test_lecturer_review_1209.py`; full suite.
+- **Not done**: hospital review of the list; weekly tips (FR-001, FR-007) stay out, D-02 still pending for them.
+
+## 22/12/2026: Home and onboarding fixes after the PR #88 review on Render (Hải Anh, with Claude Code)
+
+- **User request**: the app lags right after onboarding; the countdown line is still out of place; the earlier-visit card looks broken; the size comparison is only words.
+- **Changes**: `tour.js` starts the Home tour once the page's entrance motion has finished (looping animations ignored, at most 1.2 s) and redraws its highlight once per frame while scrolling; `tci.css` gives the countdown the greeting's side padding and the earlier-visit row its margins inside the appointment card; S-048 size card with an emoji badge (`tml/weeks.py`, `timeline.html`, one label changed).
+- **Tests**: full suite; checked in the built-in browser at 375×812 (onboarding → Home → tour, Home, Timeline weeks 12/13/24, notices, appointments, report, profile, chatbot).
+
+## 22/12/2026: the mother scene on Home (Hải Anh, with Claude Code)
+
+- **User request**: the "mẹ đợi con" picture of mockup v4 option D was left out when only its countdown line was taken.
+- **Changes**: `home.html` wraps the greeting and countdown in `.home-scene` with a decorative SVG (mother, sun, cloud, hills, two rising hearts; aria-hidden); `tci.css` places it and animates it only under prefers-reduced-motion: no-preference. No data shown in the picture.
+- **Checked**: the notice pop-up for a non-threshold notice still shows (mẹ Lan); Mai keeps the above-threshold card. Full suite; 375×812 in the built-in browser.
+
+## 22/12/2026: the notice pop-up stays inside the app frame (Hải Anh, with Claude Code)
+
+- **User request**: on a computer the pop-up sat off-centre, half outside the one-column app.
+- **Changes**: `app.js` moves the pop-up into `.scr` when it shows; `tci.css` positions it there (absolute instead of fixed).
+- **Checked**: 1280×720 and full suite.
+
+## 22/12/2026: an above-threshold report pops in instead of a Home card (D-166, Hải Anh, with Claude Code)
+
+- **Changes**: `home.html` drops the level-2 card; the notice pop-up carries it (bell with "!", report and status). Test updated.
+- **Checked**: full suite; Mai on 375×812.
+
+## 22/12/2026: above threshold is red on Home; the baby's history shows every visit (Hải Anh, with Claude Code)
+
+- **User request**: an above-threshold report must be red on Home, only reminders and other notices pop in; the fetal heart rate history showed one visit only.
+- **Changes**: `home.html` + `tci.css` red `.alert-card` for a level-2 report (D-166 revised); `hlt/history.py` opens a baby metric (fetal heart rate, ultrasound) from its first measurement instead of the last 30 days. Tests updated and one added.
+- **Checked**: full suite; Mai on 375×812 (red card, fetal heart rate 28/08 – 22/12 with 5 visits).
+
+## 22/12/2026: the notice pop-up shows each time Home opens (Hải Anh, with Claude Code)
+
+- **User request**: mẹ Lan has a reminder for tomorrow but no pop-up showed.
+- **Cause**: the pop-up showed once per browser session, so a second look never saw it.
+- **Changes**: `app.js` shows it every time Home opens while the notice is unread. Render was also still on the previous build when checked.
+- **Checked**: full suite; Lan opened twice locally.
+
 ## 21/12/2026: A case a doctor does not answer in time (D-170 proposed, Trung)
 
 - **User request**: after the team's review of the doctor screens ("spec luồng bác sĩ còn thiếu phần này"): an escalated case a doctor has not handled after 15 min (Urgent) or 30 min (High, Routine) goes to the head nurse, who gives it to the doctor on duty, or the backup doctor on duty when the doctor on duty is the late one. Trung's answers (21/12/2026): handled = a doctor's response or closing, counted from the move; no backup doctor → the responsible doctor; a head nurse who does not act → the system; same pull request as D-169.
@@ -2415,3 +2496,8 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Tests**: new `tests/unit/test_cli_canvas_ui.py` and `tests/integration/test_cli_canvas_ui.py` (30, written first, red before the code). Earlier tests read against D-171 (11 files): the nurse's menu has Notifications (D-105 reversed), her list opens on "To handle" and "Due soonest", only the head nurse's list shows the whole ward, no "Hand back" button or its Undo, Measures in the head nurse's menu, the assign page suggests a nurse other than the head nurse and the nurse the case came from.
 - **Readings for the reviewer**: (1) the "Assign to …" suggestion skips the head nurse (she has "Handle it myself") and the nurse the case came from, so with only one other nurse present no suggestion shows; (2) the Case board and Measures still open at their addresses, they only left the nurse's and the doctor's menu; (3) reminders start from the same anchor as the act limit (the head nurse's move restarts it), and "Seen" keeps a reminder closed in that tab only.
 - **Checks**: full suite 1494 passed, 1 deselected (`test_profile_page`, already failing on `main`), 1 xfailed; `generate_seed.py --check` OK (30 tables, 186 rows); `check_data_model.py` OK; `start_feature.py --check` OK; `node --check static/staff.js` OK. Checked in Chromium at 1440 × 900: nurse list, notifications, a reminder pop-up for an Urgent case (shown with the page clock moved, closed with "Seen"), the assign page at 10:25 with B Away (two cases, "Handle it myself", Undo cancels and sends nothing, sending after 5 s), roster cards, head nurse Overview, doctor list. Push to `main` from the cloud session is refused (403): the user applies the patches and pushes.
+
+## 22/12/2026: `main` merged again, the clinical-web decisions renumbered D-167 – D-171 (Trung, with Claude Code)
+
+- **Why**: while D-171 was built, `main` took D-160 – D-166 for Hải Anh's decisions (PR #88 – #94). This branch's numbers moved up in their own commit before the merge, in every file that names them: D-160 → **D-167** (automatic assignment), D-161 → **D-168** (roster, start of shift), D-162 → **D-169** (assignment rules), D-163 → **D-170** (doctor overdue), D-164 → **D-171** (design canvas screens). The entries above that say "D-139 – D-142 became D-160 – D-163" now read D-167 – D-170 after this second move. The seed CSV and `seed-report.md` were rewritten by the seed command.
+- **Conflicts resolved** (3 files, both sides kept): `docs/decisions.md` (main's D-160 – D-166, then D-167 – D-171), `docs/build/build-log.md` (main's entries, then this branch's), `specs/spec-ALR.md` version line (v1.10.0 of main, then v1.9.2 of this branch).

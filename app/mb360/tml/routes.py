@@ -62,7 +62,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         today = clock.now().date()
         strip = weeks.week_days(w, today)
         return page(request, "timeline.html", user=user, w=w, saved=saved, media_exists=media_exists, strip=strip,
-                    growth=weeks.illustration(w["week"]), week_options=range(weeks.FIRST_WEEK, weeks.LAST_WEEK + 1),
+                    growth=weeks.illustration(w["week"]), size_of=weeks.size_of(w["week"]), week_options=range(weeks.FIRST_WEEK, weeks.LAST_WEEK + 1),
                     today_cell=next((d for d in strip if d["is_today"]), None))
 
     @app.get("/m/{user_id}/timeline/day/{day}", response_class=HTMLResponse)

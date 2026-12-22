@@ -156,7 +156,7 @@ Hải Anh selected preserving the populated card height and allowing a taller em
 ## Proposed D-129 — routine visit and weekly check (18/12/2026)
 
 Lecturer review of 09/12/2026; spec-APT BR-005.
-- Card **"Routine pregnancy check-up"**: "Week {n} check-up · in {n} weeks", its source (WHO 2016 model, placeholder until the hospital's schedule), "Book this check-up". Hidden when the next appointment already reaches that week or after the due date.
+- Card **"Routine pregnancy check-up"**: "Week {n} check-up · in {n} weeks", its source (WHO 2016 model, placeholder until the hospital's schedule), "Book this check-up". Hidden when the next appointment already reaches that week or after the due date. *(D-160, proposed:)* a contact she already had is skipped; before her first visit the card reads "First check-up: as early as possible, by week 12".
 - **How are you feeling today?** offers the five diary moods. The selection prefills S-051 for this mother and day in the same tab. She can change or clear it before saving. “Something feels wrong: report a symptom” opens the symptom form.
 
 ## Proposed D-135 – D-137 — mother feedback (19/12/2026)
@@ -183,3 +183,14 @@ Integration decision (20/12/2026): retain the home diary actions from 1146344 in
 ### Home metric navigation update (21/12/2026, proposed for review)
 
 This supersedes the shared selector and Home tile destinations above (S-008, S-025, HLT FR-009). Each Home tile opens only that metric's history with date filters. The baby title opens the latest visit day directly, or the empty baby history without visits. Baby history shows visits newest first with their own measurements and links to the day. The mother title opens S-023 directly in mother-only mode, including after refresh. Baby includes visit-only fetal heart rate, estimated fetal weight (g) and fetal length (cm) by ultrasound report date from VISIT. Mother includes the remaining S-025 metrics. Each history selector stays within its group. Include the latest dated scan in the initial ultrasound range. No new stored fields or thresholds.
+
+
+## Proposed D-163 — Home easier to read (22/12/2026)
+
+- Under the greeting: "{n} days until you meet your baby".
+- A visit asked for earlier is a row at the top of the appointment card (date, who asked, "Not booked yet", "Book this visit"); no separate card.
+- Mood card: the button under the faces is "Write today's diary" (opens with the chosen mood). The symptom button moved out; symptoms are reported from the "Report metric / symptom" card.
+- Notification card only for an open above-threshold report (unchanged). Any other new notice slides in once at the top for a few seconds and the Notifications tab badge pulses. The emergency card is unchanged.
+- Fetal heart rate tile: beating heart icon and a moving trace, decoration only; the value and date stay those of the visit.
+
+- 22/12/2026 (mockup v4 option D): a decorative mother-waiting scene sits to the right of the greeting and countdown; it carries no data.
