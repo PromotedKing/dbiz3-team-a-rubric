@@ -73,7 +73,8 @@ def align_cases(conn, user, lmp, today, ref):
     modifier = f"{delta:+d} days"
     for table, columns, predicate in (
         ("METRIC_REPORT", ("submitted_at",), "user_id=?"),
-        ("CARE_CASE", ("created_at", "closed_at"), "user_id=?"),
+        ("CARE_CASE", ("created_at", "closed_at", "claimed_at"), "user_id=?"),
+        ("CASE_ASSIGNMENT", ("assigned_at", "acknowledged_at"), "case_id IN (SELECT case_id FROM CARE_CASE WHERE user_id=?)"),
         ("CASE_STATUS_HISTORY", ("changed_at",), "case_id IN (SELECT case_id FROM CARE_CASE WHERE user_id=?)"),
         ("STAFF_RESPONSE", ("sent_at",), "case_id IN (SELECT case_id FROM CARE_CASE WHERE user_id=?)"),
         ("CHAT_MESSAGE", ("sent_at",), "conversation_id IN (SELECT conversation_id FROM CONVERSATION WHERE user_id=?)"),

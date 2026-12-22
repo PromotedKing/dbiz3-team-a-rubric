@@ -9,7 +9,7 @@
       Source Serif 4 for page titles and big numbers; without the font service the page falls back to the system font -#}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
-  <link rel="stylesheet" href="/static/staff.css?v=20261222d">
+  <link rel="stylesheet" href="/static/staff.css?v=20261222e">
   <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
@@ -109,6 +109,8 @@
   <div class="urgent-banner{% if urgent.urgent or urgent.takeover %} level-urgent{% else %} level-high{% endif %}" aria-live="assertive" data-urgent="{{ urgent.urgent | length }}" data-high="{{ urgent.high | length }}" data-interrupt="{{ urgent.interrupt }}">
     {#- D-159 (proposed): a red head line with the count and the way to the whole list, then one row per mother: her level,
         name and wait, how she stands against the take limit (RESPONSE_RULE, BR-017) as words and a bar, and her case -#}
+    {% set ward_only = urgent.role == "Nurse" and not me.is_head_nurse and not (urgent.urgent + urgent.high) | selectattr("claimed_by") | list %}
+    {% set shown = urgent.listed if ward_only else urgent.listed[:3] %}
     <div class="ub-head"><span class="ub-dot" aria-hidden="true"></span>
     <div class="ub-text">
     {% if urgent.role == "Doctor" %}
@@ -121,6 +123,8 @@
     {% if urgent.urgent | selectattr("claimed_by") | list %}<strong data-mine-urgent>{{ _("New urgent case assigned to you") }}</strong>{% endif %}
     {% if free_urgent %}<strong>{{ _("{n} urgent cases nobody has taken", n=free_urgent | length) }}</strong>{% endif %}
     {% if free_high %}<span>{{ _("{n} high-level cases nobody has taken", n=free_high | length) }}</span>{% endif %}
+    {#- D-179 (proposed): her list holds only her own cases (BR-023), so the banner says these are the ward's, not hers -#}
+    {% if (free_urgent or free_high) and not me.is_head_nurse %}<span data-ward>{{ _("Whole ward") }}</span>{% endif %}
     {% endif %}
     {% if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time: assign them", n=urgent.unowned_late | length) }}</span>{% endif %}
     {% if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
@@ -131,8 +135,8 @@
     {% for r in urgent.doctor_late %}<span data-doctor-late="{{ r.case_id }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a> · {{ _("A doctor did not answer this case in time: give it to another doctor") }}</span>{% endfor %}
     {% for n in urgent.absent %}<span data-absent="{{ n.staff_id }}">{{ _("{name} has not started the shift ({n} min late)", name=n.full_name | display_name, n=n.late_min) }}</span>{% endfor %}
     </div>
-    <a class="ub-all" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }} ›</a></div>
-    <ul>{% for r in urgent.listed[:3] %}<li class="ub-case lv-{{ r.level | lower }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}"><span class="ub-level">{{ r.level | t }}</span><span class="ub-name">{{ r.mother }}</span>
+    {% if not ward_only %}<a class="ub-all" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }} ›</a>{% endif %}</div>
+    <ul>{% for r in shown %}<li class="ub-case lv-{{ r.level | lower }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}"><span class="ub-level">{{ r.level | t }}</span><span class="ub-name">{{ r.mother }}</span>
       <span class="ub-meta">{% if r.n > 1 %}<span class="ub-n">{{ _("{n} cases", n=r.n) }}</span> · {% endif %}<span class="ub-wait">{{ _("waiting {t}", t=r.waiting | waited) }}</span></span></a>
       <span class="ub-due">
       {#- D-167 (proposed): a case assigned to her, not acknowledged — how long before it moves to a backup -#}
@@ -141,7 +145,7 @@
       {%- elif r.left is not none and r.left <= 0 %}<span class="due late" data-due="late">{{ _("late") }}</span><i class="ub-bar late" aria-hidden="true"><u style="width:100%"></u></i>
       {%- elif r.left is not none %}<span class="due" data-due="left">{{ _("{t} left to take it", t=r.left | waited) }}</span>{% if r.limit %}{% set pct = [100, [4, (r.left * 100 / r.limit) | round | int] | max] | min %}<i class="ub-bar {{ 'ok' if pct > 50 else 'soon' }}" aria-hidden="true"><u style="width:{{ pct }}%"></u></i>{% endif %}{% endif %}</span>
       <a class="ub-open" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("Open case") }}</a></li>{% endfor %}
-      {%- if urgent.listed | length > 3 %}<li class="caption ub-more">{{ _("and {n} more", n=urgent.listed | length - 3) }}</li>{% endif %}</ul>
+      {%- if urgent.listed | length > shown | length %}<li class="caption ub-more">{{ _("and {n} more", n=urgent.listed | length - shown | length) }}</li>{% endif %}</ul>
   </div>
   {% elif urgent %}
   {#- the open case was the only one: nothing to push, the title count stays (BR-021) -#}

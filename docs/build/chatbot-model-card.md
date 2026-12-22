@@ -23,7 +23,7 @@ A question is classified **before** any model is called (`classify.py`, FR-006).
 | Route | Who answers | Source of the answer |
 |---|---|---|
 | Danger sign (bleeding, waters breaking, baby moving less, fits, self-harm …) | The app, fixed card | No model. Notice, hotline, "Connect to nurse" (FR-011) |
-| Her own health, a symptom, a medicine decision, distress | The app, fixed card | No model. Offer to send the question to a nurse (FR-007, BR-002) |
+| Her own health, a reading she gives ("huyết áp em 170/110", D-178), a symptom, a medicine decision, distress | The app, fixed card | No model. Offer to send the question to a nurse (FR-007, BR-002) |
 | Her own data (next appointment, last blood pressure …) | The app | Her rows in the sub-app, arithmetic only. The data never goes to the model (FR-012, BR-006) |
 | Hospital prices, addresses, hours | The app, fixed line | Points to the TCI app and the hotline, never guessed (D-95) |
 | Greeting, thanks, "/help" | The app, fixed text | No model (D-95, D-111) |

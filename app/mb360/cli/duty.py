@@ -86,16 +86,6 @@ def shift_start(conn: sqlite3.Connection, staff_id: str, when: datetime) -> tupl
     return None
 
 
-def shift_began(conn: sqlite3.Connection, staff_id: str, when: datetime) -> datetime | None:
-    """For the header notice of FR-044 (D-168, proposed): when her time on shift began or, when her shifts never begin
-    within a week (the demo nurse), when the shift she is in now began. None when she is not on shift."""
-    began = shift_start(conn, staff_id, when)
-    if began is not None:
-        return began[0]
-    shift = next((s for s in shifts(conn, staff_id) if covers(s, when)), None)
-    return _began(shift, when) if shift is not None else None
-
-
 def nurses_on_shift(conn: sqlite3.Connection, when: datetime) -> list:
     rows = conn.execute("SELECT staff_id, full_name, is_head_nurse FROM STAFF WHERE role = 'Nurse' ORDER BY full_name").fetchall()
     return [r for r in rows if on_shift(conn, r["staff_id"], when)]

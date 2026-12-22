@@ -1,5 +1,16 @@
 # Build Log
 
+## 22/12/2026 — Fixes from the review of `main` (D-177 – D-179 proposed, Sang, with Claude Code)
+
+- **User request**: fix every finding of the review of `main` at `1943a00`, the nice-to-have ones too. Not done here: branch protection on GitHub (a setting of the repository owner) and the length of the report note (ALR §10 Q14, Tâm).
+- **Chatbot (D-178)**: a reading of her own goes to the nurse offer, never to the LLM (`classify.own_reading`, `keywords.json` `own_readings`); danger words for every urgent symptom of S-025A, falls and English wishes to die, Pending SME; the patterns are compiled once.
+- **Clinical web (D-179)**: `must_escalate` reads the danger flag, not `is_risk`; the banner says "Whole ward" to a nurse for cases nobody has taken; the demo moves `CASE_ASSIGNMENT` and `claimed_at` with their cases.
+- **Mother's app (D-179)**: a fever already sent opens its report; "Other" below 38 °C; a `<main>` landmark; text and avatar colours at 4.5 : 1 or more.
+- **Server**: a session reopened by a chat question is written under the lock; a blood pressure of more than 4 digits is refused before it is read as a number.
+- **Clean-up**: the second D-108 is now D-177 (old entries of this log keep D-108); `queue.is_priority`, `duty.shift_began`, `db.schema_columns` and three unused imports removed; `prenatal` and `tci-reference` are WebP (2.6 MB → 0.5 MB, made once with Pillow outside the project; no package added).
+- **Docs**: spec-BOT v1.25.0, spec-CLI v1.20.1, spec-ALR v1.10.3, spec-HLT v1.11.2, spec-APT v1.8.2; S-008, S-025A, S-051, S-061, S-106; model card, label reference; snapshots refreshed. No schema or seed change.
+- **Tests**: `tests/unit/test_review_2212.py`, `tests/integration/test_review_2212.py`, 2 in `test_server_restart.py`; 30 of them failed before the code. Full suite 1608 passed, 1 xfailed. Not tried on Render.
+
 ## 22/12/2026 — Fever hint: "Send to a nurse" (D-176 proposed, Sang, with Claude Code)
 
 - **User request**: a mother who logs a fever and ignores the hint is seen by nobody; make sending it easy.

@@ -1,7 +1,7 @@
 """BOT FR-006, FR-010, FR-011, BR-002, BR-005: classify a question (research R2).
 
 Order: danger phrase or danger cluster (D-117) → needs_nurse (+ danger); personal-health marker or symptom / medicine word,
-distress, violence or ending the pregnancy → needs_nurse; a data lookup (FR-012, D-89 proposed) → lookup, or needs_nurse when
+distress, violence or ending the pregnancy → needs_nurse; her own measured value → needs_nurse (D-178 proposed); a data lookup (FR-012, D-89 proposed) → lookup, or needs_nurse when
 it also asks what the value means (BR-002, BR-006); the baby's sex → a fixed reply; sharing feelings or everyday life in
 pregnancy → talk (FR-013, D-117 proposed); no pregnancy-topic word → out_of_scope; otherwise general. A symptom is checked before the topic so that a question about
 the mother's own health is offered to a nurse instead of being declined (BR-002).
@@ -13,6 +13,7 @@ compared without accents ("ra mau" matches "ra máu"); a question with accents k
 import json
 import re
 import unicodedata
+from functools import cache
 from pathlib import Path
 
 KEYWORDS_FILE = Path(__file__).with_name("keywords.json")
@@ -35,6 +36,11 @@ def _pattern(phrase: str) -> str:
     return r"(?<!\w)" + words + tail
 
 
+@cache
+def _rx(phrase: str) -> re.Pattern:
+    return re.compile(_pattern(phrase))     # the lists hold more phrases than the re module's own cache
+
+
 def has_any(text: str, phrases: list[str]) -> bool:
     """True when the question contains one of the phrases as whole words (accent rule above)."""
     lowered = (text or "").lower()
@@ -42,11 +48,19 @@ def has_any(text: str, phrases: list[str]) -> bool:
     for p in phrases:
         p = p.lower()
         if accentless:
-            if re.search(_pattern(plain(p)), lowered):
+            if _rx(plain(p)).search(lowered):
                 return True
-        elif re.search(_pattern(p), lowered):
+        elif _rx(p).search(lowered):
             return True
     return False
+
+
+def without(text: str, phrases: list[str]) -> str:
+    """The text with these phrases taken out (accent rule above)."""
+    accentless = text.lower() == plain(text)
+    for p in phrases:
+        text = _rx(plain(p) if accentless else p).sub(" ", text.lower())
+    return text
 
 
 _CLAUSE = re.compile(r"[,.;:!?\n]|\b(?:nhưng|nhung|mà|but|however)\b")
@@ -68,7 +82,7 @@ def danger_hits(text: str, phrases: list[str], negation: dict | None) -> tuple[b
     fillers = {form(f) for f in (negation or {}).get("fillers", [])}
     affirmed = denied = False
     for p in phrases:
-        for m in re.finditer(_pattern(form(p)), lowered):
+        for m in _rx(form(p)).finditer(lowered):
             clause = _CLAUSE.split(lowered[:m.start()])[-1]
             words = _WORD.findall(clause)
             i, skipped = len(words), 0
@@ -180,13 +194,30 @@ def help_command(text: str, k: dict | None = None) -> bool:
     return any(msg in (c.lower(), plain(c)) for c in commands)
 
 
+_BLOOD_PRESSURE = re.compile(r"(?<![\d/])\d{3}\s*/\s*\d{2,3}(?![\d/])")
+_NUMBER = re.compile(r"([^\W\d_]*)\s*(?<![\w.,])\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+)?\s*([^\W\d_]*)")
+
+
+def own_reading(text: str, k: dict | None = None) -> bool:
+    """BR-002 (D-178, proposed): the message tells a measured value of the mother or her baby ("huyết áp em 170/110").
+    No limit is read here: whatever the value, a nurse answers. When it is not clear whose value it is, it counts as hers."""
+    o = (k or _lists()).get("own_readings")
+    if not o:
+        return False
+    text = (text or "").lower()
+    found = bool(_BLOOD_PRESSURE.search(text)) or has_any(text, o["metrics"]) and any(
+        before not in o["before_not_reading"] and after not in o["units_not_reading"] for before, after in _NUMBER.findall(text))
+    return found and (has_any(text, o["own"]) or not has_any(text, o["general"]))
+
+
 def classify(text: str, history: list[str] | None = None) -> dict:
     """`history`: the mother's earlier messages of the last hours, read for the danger clusters (D-117)."""
     k = _lists()
     if help_command(text, k):                        # D-111: "/help" and the like, before anything else
         return {"category": "small_talk", "danger": False, "reply": "help"}
     text = expand_short_no(text, k)                  # "ko" → "không" (D-112)
-    affirmed, denied = danger_hits(text, k["danger_phrases"], k.get("negation"))
+    # D-178: "căng tức ngực" is breast fullness, not the danger sign "tức ngực"
+    affirmed, denied = danger_hits(without(text, k.get("danger_exceptions", [])), k["danger_phrases"], k.get("negation"))
     general = (affirmed or denied) and general_framing(text, k)
     if affirmed and not general:
         return {"category": "needs_nurse", "danger": True}
@@ -200,12 +231,14 @@ def classify(text: str, history: list[str] | None = None) -> dict:
         markers = [m for m in markers if m not in ignore]
     if not general and has_any(text, k.get("emotional_markers", [])):          # distress, violence, ending the pregnancy (D-93, D-117)
         return {"category": "needs_nurse", "danger": False, "reason": "distress"}
-    if not general and (has_any(text, markers) or has_any(text, k["symptom_words"])
+    if not general and (has_any(text, markers) or has_any(without(text, k.get("symptom_exceptions", [])), k["symptom_words"])
                         or has_any(text, k.get("nurse_requests", []))           # "gọi y tá cho em" → the nurse offer (D-93)
                         or (has_any(text, k.get("medicine_words", []))           # a medicine / vitamin / supplement and a decision
                             and has_any(text, k.get("medicine_decision", [])))):  # about taking it → the nurse offer (D-101)
         return {"category": "needs_nurse", "danger": False}
     found = lookup(text, k)
+    if own_reading(text, k) and not (found or {}).get("topic", "").startswith("act_"):    # "gửi báo cáo 130/85" opens the form (D-93)
+        return {"category": "needs_nurse", "danger": False}
     if found:
         if has_any(text, k["app_lookups"]["interpretation"]):     # what the value means → nurse (BR-002, BR-006)
             return {"category": "needs_nurse", "danger": False}

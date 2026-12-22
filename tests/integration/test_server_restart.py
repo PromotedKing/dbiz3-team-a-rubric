@@ -240,3 +240,22 @@ def test_the_demo_nurse_starts_her_shift_on_the_live_demo(start):
     assert assign.present(server.conn, nurse, clock.now())
     client.get(f"/staff/{nurse}/dashboard")
     assert server.conn.execute(count, (nurse,)).fetchone()[0] == 1
+
+
+def test_the_demo_moves_the_assignments_with_their_cases(start):
+    """Review 22/12/2026 (D-179): the dates of the sample cases follow today; who held them, and since when, must follow too."""
+    server, _ = start()
+    early = server.conn.execute("""SELECT COUNT(*) FROM CARE_CASE c LEFT JOIN CASE_ASSIGNMENT a USING(case_id)
+                                   WHERE a.assigned_at < c.created_at OR c.claimed_at < c.created_at""").fetchone()[0]
+    assert early == 0
+
+
+def test_a_chat_question_reopens_an_expired_session_under_the_lock(start, monkeypatch):
+    """A chat POST is outside the lock of the other requests (serial.py), but reopening the session writes and commits."""
+    server, client = start()
+    open_from_tci(client, server)
+    client.cookies.delete(entry.COOKIE)
+    held, reopen = [], entry.reopen
+    monkeypatch.setattr(entry, "reopen", lambda *a: (held.append(server.serial.LOCK.locked()), reopen(*a))[1])
+    assert client.post(f"/m/{persona.USER}/chat", data={"text": "Bà bầu ăn gì?"}).status_code == 303
+    assert held == [True]

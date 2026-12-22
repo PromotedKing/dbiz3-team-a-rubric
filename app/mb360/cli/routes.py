@@ -176,7 +176,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         f = filters(source, start, end)
         rows = dashboard.cases(conn, clock.now(), viewer=staff_id, **f)          # BR-010
         mine = dashboard.cases(conn, clock.now(), doctor_id=staff_id, viewer=staff_id, **f) if me["role"] == "Doctor" else None
-        return page(request, "staff_dashboard.html", me=me, s=dashboard.summary(rows, staff_id, mine), f=f, sources=dashboard.SOURCES,
+        return page(request, "staff_dashboard.html", me=me, s=dashboard.summary(rows, mine), f=f, sources=dashboard.SOURCES,
                     badge=notices.count(conn, staff_id, me["role"]), nav="dashboard", updated=clock.now())
 
     INTENT_LABELS = {"general": "General answer", "lookup": "Data in the app", "needs_nurse": "Nurse offer",

@@ -9,6 +9,7 @@ from datetime import date, datetime
 
 from .. import clock
 from ..alr import notifications, thresholds
+from ..bot.chat import danger_of
 from . import duty
 from . import assign as assign_mod      # the module; `assign` below is the head nurse's action (BR-015)
 
@@ -75,14 +76,13 @@ def _case(conn, case_id: str) -> sqlite3.Row:
 def must_escalate(conn: sqlite3.Connection, case_id: str) -> str | None:
     """BR-012 (D-98, proposed): a case a nurse may not close, and why — None when she may.
 
-    "Above threshold" comes from THRESHOLD_RULE, never from a number written here. The chatbot's danger
-    flag is CHAT_MESSAGE.`is_risk`, read through CARE_CASE.`chat_message_id` — the option §10 Q24 names
-    for the case where the flag is kept only on the message; no new column.
+    "Above threshold" comes from THRESHOLD_RULE, never from a number written here. The chatbot's danger flag is
+    read from the Chat Message through CARE_CASE.`chat_message_id` (§10 Q24), as the queue reads it (`danger_of`):
+    `is_risk` alone only says that the question was offered to a nurse (review 22/12/2026, D-179).
     """
     case = _case(conn, case_id)
     if case["case_source"] == "Chatbot":
-        row = conn.execute("SELECT is_risk FROM CHAT_MESSAGE WHERE message_id = ?", (case["chat_message_id"],)).fetchone()
-        return "danger" if row is not None and row[0] else None
+        return "danger" if danger_of(conn.execute("SELECT * FROM CHAT_MESSAGE WHERE message_id = ?", (case["chat_message_id"],)).fetchone()) else None
     from .dashboard import ALARM_SYMPTOMS     # local import: dashboard imports this module
     symptoms = {r[0] for r in conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ?", (case["metric_report_id"],))}
     if ALARM_SYMPTOMS & symptoms:             # D-123 (proposed, QA BUG-33): a danger sign needs a doctor (WHO PCPNC, CDC Hear Her)

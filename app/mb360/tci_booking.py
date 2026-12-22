@@ -3,7 +3,6 @@ import hashlib
 import hmac
 import json
 import secrets
-import sqlite3
 import uuid
 from datetime import datetime, time, timedelta
 
