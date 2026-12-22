@@ -28,6 +28,8 @@
     <a href="/staff/{{ me.staff_id }}/board"{% if nav == "board" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>', 20) }}</span><span class="nl">{{ _("Case board") }}</span></a>
     <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', 20) }}</span><span class="nl">{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none %} <span class="nav-count{% if not badge %} zero{% endif %}" data-home-count>{{ badge }}</span>{% endif %}</span></a>
     {% if me.role == "Nurse" and me.is_head_nurse %}<a href="/staff/{{ me.staff_id }}/assign"{% if nav == "assign" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/>', 20) }}</span><span class="nl">{{ _("Assign cases") }}</span></a>{% endif %}
+    {#- FR-043 (D-161, proposed): the read-only roster -#}
+    <a href="/staff/{{ me.staff_id }}/roster"{% if nav == "roster" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 20) }}</span><span class="nl">{{ _("Roster") }}</span></a>
     <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 20) }}</span><span class="nl">{{ _("Measures") }}</span></a>
     {#- S-059 bell: the doctor keeps it — cases escalated to him (S-061D #4, D-109); the nurse has none (D-105).
         D-159: it moves from the header into the menu, under "System" -#}
@@ -37,7 +39,7 @@
     <div class="who">
       <div class="who-line"><span class="avatar">{{ initials(me.full_name | display_name) }}</span>
       <span class="who-text"><b class="role-name">{{ (_("Head nurse: {name}", name=me.full_name | display_name) if me.is_head_nurse else _("Nurse: {name}", name=me.full_name | display_name)) if me.role == "Nurse" else _("Dr. {name}", name=me.full_name | display_name) }}</b>{% if me.role == "Nurse" %}
-        <span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{% if me.on_duty and me.shift_end %}{{ _("On shift until {time}", time=me.shift_end.strftime("%H:%M")) }}{% elif me.on_duty %}{{ _("On shift") }}{% else %}{{ _("Off shift") }}{% endif %}</span>{% endif %}</span></div>
+        <span class="shift{% if not me.on_duty %} off{% endif %}" data-shift="{{ me.on_duty }}">{% if me.on_duty and me.shift_end %}{{ _("On shift until {time}", time=me.shift_end.strftime("%H:%M")) }}{% elif me.on_duty %}{{ _("On shift") }}{% else %}{{ _("Off shift") }}{% endif %}</span>{% if me.on_duty and me.presence == "Away" %} <span class="presence away" data-presence="Away">{{ "Away" | t }}</span>{% endif %}{% endif %}</span></div>
       <div class="who-acts">{% include "_language_switch.html" %}<a href="/staff" class="who-change">{{ _("change") }}</a></div>
     </div>
   </aside>
@@ -46,6 +48,11 @@
     {% if me %}
     <button type="button" class="side-toggle" data-side-toggle aria-expanded="true" data-hide="{{ _('Hide menu') }}" data-show="{{ _('Show menu') }}" aria-label="{{ _('Hide menu') }}" title="{{ _('Hide menu') }}">{{ icon.o('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>', 20) }}</button>
     <span class="top-gap"></span>
+    {#- FR-041, BR-025 (D-160, proposed): a nurse on shift steps away (keeps her cases, gets no new one) and ends her shift
+        with a handover note. D-162 (proposed, R1, R19): no "Start shift" — her first request starts her shift -#}
+    {% if me.role == "Nurse" and me.on_duty %}<span class="presence-actions">
+      <form class="inline" method="post" action="/staff/{{ me.staff_id }}/presence"><input type="hidden" name="action" value="{{ 'back' if me.presence == 'Away' else 'away' }}"><input type="hidden" name="back" value="{{ request.url.path }}"><button class="btn sm outline" data-presence-toggle="{{ 'back' if me.presence == 'Away' else 'away' }}">{{ _("I'm back") if me.presence == "Away" else _("Step away") }}</button></form>
+      <a class="btn sm outline" href="/staff/{{ me.staff_id }}/end-shift" data-end-shift>{{ _("End shift") }}</a></span>{% endif %}
     <button type="button" class="sound-toggle" data-sound-toggle hidden data-on="{{ _('Sound for urgent cases: on') }}" data-off="{{ _('Sound for urgent cases: off') }}">{{ _('Sound for urgent cases: off') }}</button>
     {% else %}
     <span class="logo">{{ icon.mb(24) }}</span>
@@ -56,9 +63,18 @@
   {% if shift_notice %}
   {#- D-134 (proposed): before her shift ends, her open cases would fall free silently (BR-019) -#}
   <div class="shift-notice" role="status" data-shift-notice="{{ shift_notice.n }}">{{ _("Your shift ends at {time} and you still hold {n} cases: hand them back or ask the head nurse to reassign them.", time=shift_notice.end.strftime("%H:%M"), n=shift_notice.n) }}
-    <a class="btn sm outline" href="/staff/{{ me.staff_id }}/cases?scope=own&amp;status=All">{{ _("See my cases") }}</a></div>
+    <a class="btn sm outline" href="/staff/{{ me.staff_id }}/end-shift" data-end-shift>{{ _("End shift") }}</a></div>
   {% endif %}
-  {% if urgent and urgent.listed %}
+  {% if urgent and urgent.popup %}
+  {#- FR-039 (D-160, proposed): an Urgent case assigned to her and not acknowledged opens on every page; only
+      "Acknowledge" closes it (staff.js keeps Esc from closing it) -#}
+  <dialog class="ack-popup" data-ack-popup open aria-labelledby="ack-popup-title">
+    <h2 id="ack-popup-title">{{ _("New urgent case assigned to you") }}</h2>
+    <ul>{% for r in urgent.popup %}<li data-popup-case="{{ r.case_id }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a> · {{ r.level | t }} · {{ _("waiting {t}", t=r.waiting | waited) }}
+      <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/acknowledge"><button class="btn sm" data-acknowledge>{{ _("Acknowledge") }}</button></form></li>{% endfor %}</ul>
+  </dialog>
+  {% endif %}
+  {% if urgent and (urgent.listed or urgent.over_cap or urgent.absent or urgent.doctor_late) %}
   {#- BR-016 – BR-021 (D-125, D-130, D-131 proposed): urgent cases are pushed, by level, on every page — the nurse does not
       have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021).
       19/12/2026 (UI): one line per mother, how each stands against its limit; the open case is not pushed again on its own page -#}
@@ -69,19 +85,31 @@
     <div class="ub-text">
     {% if urgent.role == "Doctor" %}
     {% if urgent.urgent %}<strong>{{ _("{n} urgent cases are waiting for you", n=urgent.urgent | length) }}</strong>{% endif %}
+    {% if urgent.given %}<strong data-given>{{ _("Urgent case given to you: no nurse is present") }}</strong>{% endif %}
     {% if urgent.takeover %}<strong data-takeover>{{ _("{n} urgent cases no nurse has taken: you can take them over", n=urgent.takeover | length) }}</strong>{% endif %}
     {% else %}
-    {% if urgent.urgent %}<strong>{{ _("{n} urgent cases nobody has taken", n=urgent.urgent | length) }}</strong>{% endif %}
-    {% if urgent.high %}<span>{{ _("{n} high-level cases nobody has taken", n=urgent.high | length) }}</span>{% endif %}
+    {#- D-160 (proposed): her new cases (assigned to her, not acknowledged), then the ones nobody holds -#}
+    {% set free_urgent, free_high = urgent.urgent | rejectattr("claimed_by") | list, urgent.high | rejectattr("claimed_by") | list %}
+    {% if urgent.urgent | selectattr("claimed_by") | list %}<strong data-mine-urgent>{{ _("New urgent case assigned to you") }}</strong>{% endif %}
+    {% if free_urgent %}<strong>{{ _("{n} urgent cases nobody has taken", n=free_urgent | length) }}</strong>{% endif %}
+    {% if free_high %}<span>{{ _("{n} high-level cases nobody has taken", n=free_high | length) }}</span>{% endif %}
     {% endif %}
     {% if urgent.unowned_late %}<span data-unowned-late>{{ _("{n} cases not taken in time: assign them", n=urgent.unowned_late | length) }}</span>{% endif %}
     {% if urgent.stalled %}<span data-stalled>{{ _("{n} taken cases with no action in time", n=urgent.stalled | length) }}</span>{% endif %}
+    {#- BR-026 (D-160, proposed): every nurse present was at her cap, so a case went over it -#}
+    {% for n in urgent.over_cap %}<span data-over-cap="{{ n.staff_id }}">{{ n.full_name | display_name }} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }} · {{ _("over the cap") }}</span>{% endfor %}
+    {#- BR-027 (D-161, proposed): the head nurse learns who has not started her shift past the grace (R9) -#}
+    {#- BR-028, FR-046 (D-163, proposed): an escalated case a doctor did not answer in time, for the head nurse -#}
+    {% for r in urgent.doctor_late %}<span data-doctor-late="{{ r.case_id }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a> · {{ _("A doctor did not answer this case in time: give it to another doctor") }}</span>{% endfor %}
+    {% for n in urgent.absent %}<span data-absent="{{ n.staff_id }}">{{ _("{name} has not started the shift ({n} min late)", name=n.full_name | display_name, n=n.late_min) }}</span>{% endfor %}
     </div>
     <a class="ub-all" href="/staff/{{ me.staff_id }}/cases?status=All&amp;sort=Priority{% if urgent.role == 'Nurse' and not me.is_head_nurse %}&amp;scope=mine{% endif %}">{{ _("Open now") }} ›</a></div>
     <ul>{% for r in urgent.listed[:3] %}<li class="ub-case lv-{{ r.level | lower }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}"><span class="ub-level">{{ r.level | t }}</span><span class="ub-name">{{ r.mother }}</span>
       <span class="ub-meta">{% if r.n > 1 %}<span class="ub-n">{{ _("{n} cases", n=r.n) }}</span> · {% endif %}<span class="ub-wait">{{ _("waiting {t}", t=r.waiting | waited) }}</span></span></a>
       <span class="ub-due">
-      {%- if r.stalled %}<span class="due late" data-due="stalled">{{ _("no action in time") }}</span>
+      {#- D-160 (proposed): a case assigned to her, not acknowledged — how long before it moves to a backup -#}
+      {%- if r.held_by and r.held_by == me.staff_id %}<span class="due" data-due="assigned">{{ _("Assigned to you") }}{% if r.moves_in is not none %} · {{ _("{t} left before it moves to a backup", t=r.moves_in | waited) }}{% elif r.reassign_in is not none %} · {{ _("{t} left before the system reassigns it", t=r.reassign_in | waited) }}{% endif %}</span>
+      {%- elif r.stalled %}<span class="due late" data-due="stalled">{{ _("no action in time") }}</span>
       {%- elif r.left is not none and r.left <= 0 %}<span class="due late" data-due="late">{{ _("late") }}</span><i class="ub-bar late" aria-hidden="true"><u style="width:100%"></u></i>
       {%- elif r.left is not none %}<span class="due" data-due="left">{{ _("{t} left to take it", t=r.left | waited) }}</span>{% if r.limit %}{% set pct = [100, [4, (r.left * 100 / r.limit) | round | int] | max] | min %}<i class="ub-bar {{ 'ok' if pct > 50 else 'soon' }}" aria-hidden="true"><u style="width:{{ pct }}%"></u></i>{% endif %}{% endif %}</span>
       <a class="ub-open" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("Open case") }}</a></li>{% endfor %}

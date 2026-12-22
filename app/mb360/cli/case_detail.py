@@ -139,9 +139,9 @@ def trend(conn: sqlite3.Connection, metric: str, history, record) -> dict | None
 
 def timeline(conn: sqlite3.Connection, case_id: str) -> list[dict]:
     """D-134 (proposed): what happened to the case, oldest first — opened, viewed, taken, guidance sent, escalated, closed —
-    with who did it. Read from CARE_CASE, CASE_STATUS_HISTORY and STAFF_RESPONSE; nothing new is stored. Only the
-    current (or last) holder is known: an earlier holder who handed the case back is not kept."""
-    case = conn.execute("SELECT created_at, claimed_by, claimed_at, status FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
+    with who did it. Read from CARE_CASE, CASE_STATUS_HISTORY, STAFF_RESPONSE and (D-160, proposed) CASE_ASSIGNMENT:
+    "taken" is when a nurse acknowledged it; who it was assigned to, and why, is the "Assignment history" (FR-042)."""
+    case = conn.execute("SELECT created_at, claimed_by, claimed_at FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
     if case is None:
         return []
     events = [{"at": case["created_at"], "what": "Case opened", "who": None, "role": None}]
@@ -150,12 +150,14 @@ def timeline(conn: sqlite3.Connection, case_id: str) -> list[dict]:
     for h in conn.execute("SELECT status, changed_at, changed_by, role FROM CASE_STATUS_HISTORY WHERE case_id = ?", (case_id,)):
         if h["status"] in words:
             events.append({"at": h["changed_at"], "what": words[h["status"]], "who": names.get(h["changed_by"]), "role": h["role"]})
-    if case["claimed_by"] and case["claimed_at"]:
-        # D-141 (proposed, UI): a case held while still "Not viewed", with no reply from its nurse, was assigned and is
-        # not taken yet (the same reading as queue.late, BR-015) — the history says so instead of "Taken by a nurse"
-        acted = conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ? AND responder_id = ?", (case_id, case["claimed_by"])).fetchone()
-        what = "Assigned to a nurse" if case["status"] == "Not viewed" and acted is None else "Taken by a nurse"
-        events.append({"at": case["claimed_at"], "what": what, "who": names.get(case["claimed_by"]), "role": "Nurse"})
+    taken = conn.execute("SELECT staff_id, acknowledged_at FROM CASE_ASSIGNMENT WHERE case_id = ? AND acknowledged_at IS NOT NULL",
+                         (case_id,)).fetchall()
+    if taken:            # D-160 (proposed): each nurse who acknowledged it (claimed_at is the assignment time, FR-042)
+        for a in taken:
+            events.append({"at": a["acknowledged_at"], "what": "Taken by a nurse", "who": names.get(a["staff_id"]), "role": "Nurse"})
+    elif case["claimed_by"] and case["claimed_at"] and not conn.execute(
+            "SELECT 1 FROM CASE_ASSIGNMENT WHERE case_id = ?", (case_id,)).fetchone():     # a case from before D-160
+        events.append({"at": case["claimed_at"], "what": "Taken by a nurse", "who": names.get(case["claimed_by"]), "role": "Nurse"})
     for r in conn.execute("SELECT sent_at, responder_id, responder_role FROM STAFF_RESPONSE WHERE case_id = ?", (case_id,)):
         events.append({"at": r["sent_at"], "what": "Guidance sent", "who": names.get(r["responder_id"]), "role": r["responder_role"]})
     order = {"Case opened": 0, "Viewed": 1, "Taken by a nurse": 2, "Assigned to a nurse": 2, "Guidance sent": 3, "Escalated to doctor": 4, "Case closed": 5}

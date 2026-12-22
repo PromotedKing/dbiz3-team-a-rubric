@@ -14,11 +14,15 @@ CREATE TABLE STAFF (
     availability TEXT CHECK (availability IN ('Available', 'Away')),  -- ENUM (Available / Away) — doctors only, default Available
     on_duty INTEGER NOT NULL CHECK (on_duty IN (0, 1)),  -- BOOLEAN — doctor: the doctor on duty (D-97); nurse: always 0, her shifts are in STAFF_SHIFT (D-131, proposed)
     is_head_nurse INTEGER NOT NULL DEFAULT 0 CHECK (is_head_nurse IN (0, 1)),  -- BOOLEAN — nurses only (D-125, proposed)
+    max_load INTEGER CHECK (max_load BETWEEN 1 AND 99),  -- INT — nurses only: the most points of open cases she is given, each case counting RESPONSE_RULE.load_weight of its level (CLI BR-026, D-160; points: D-162 proposed)
+    backup_on_duty INTEGER NOT NULL DEFAULT 0 CHECK (backup_on_duty IN (0, 1)),  -- BOOLEAN — doctors only: the backup doctor on duty (CLI BR-028, D-163 proposed)
     PRIMARY KEY (staff_id),
     UNIQUE (login_account),
     CONSTRAINT ck_staff_doctor_fields CHECK ((role = 'Doctor') = (availability IS NOT NULL)),  -- CLI §6 Staff (D-97); DM-40
     CONSTRAINT ck_staff_head_nurse CHECK (is_head_nurse = 0 OR role = 'Nurse'),  -- CLI §6 Staff (D-125, proposed)
-    CONSTRAINT ck_staff_nurse_shift CHECK (role = 'Doctor' OR on_duty = 0)  -- CLI §6 Staff (D-131, proposed): a nurse's shift is in STAFF_SHIFT
+    CONSTRAINT ck_staff_nurse_cap CHECK ((role = 'Nurse') = (max_load IS NOT NULL)),  -- CLI §6 Staff (D-160, D-162, proposed)
+    CONSTRAINT ck_staff_nurse_shift CHECK (role = 'Doctor' OR on_duty = 0),  -- CLI §6 Staff (D-131, proposed): a nurse's shift is in STAFF_SHIFT
+    CONSTRAINT ck_staff_backup CHECK (backup_on_duty = 0 OR (role = 'Doctor' AND on_duty = 0))  -- CLI §6 Staff (D-163, proposed): doctors only, never with on_duty
 );
 
 CREATE TABLE THRESHOLD_RULE (
@@ -374,6 +378,7 @@ CREATE TABLE RESPONSE_RULE (
     act_within_min INTEGER NOT NULL CHECK (act_within_min BETWEEN 1 AND 1440),  -- INT — a taken case must move on by then (CLI BR-017)
     doctor_after_min INTEGER CHECK (doctor_after_min BETWEEN 1 AND 1440),  -- INT — Urgent only: the doctor on duty may take over (CLI BR-020)
     interrupts INTEGER NOT NULL CHECK (interrupts IN (0, 1)),  -- BOOLEAN — CLI BR-021
+    load_weight INTEGER NOT NULL CHECK (load_weight BETWEEN 1 AND 99),  -- INT — points one open case of this level adds to a nurse's load (CLI BR-026, D-162 proposed)
     source VARCHAR(100) NOT NULL CHECK (length(source) <= 100),  -- VARCHAR(100)
     confirmation_status TEXT NOT NULL CHECK (confirmation_status IN ('Confirmed', 'Pending SME')),  -- ENUM (Confirmed / Pending SME)
     effective_from TEXT NOT NULL CHECK (effective_from GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),  -- DATE
@@ -387,6 +392,7 @@ CREATE TABLE STAFF_SHIFT (
     weekdays VARCHAR(7) NOT NULL CHECK (length(weekdays) BETWEEN 1 AND 7 AND weekdays NOT GLOB '*[^1-7]*'),  -- VARCHAR(7) — ISO weekday digits
     start_time TEXT NOT NULL CHECK (start_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM)
     end_time TEXT NOT NULL CHECK (end_time GLOB '[0-2][0-9]:[0-5][0-9]'),  -- TIME (HH:MM) — before start_time: the shift runs past midnight
+    checkin_grace_min INTEGER NOT NULL CHECK (checkin_grace_min BETWEEN 1 AND 1440),  -- INT — minutes after the start of the shift before a nurse who has not started it is absent (CLI BR-027; team draft 10, Pending SME — D-161, D-162, proposed)
     PRIMARY KEY (shift_id),
     FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
     CONSTRAINT ck_shift_not_empty CHECK (start_time <> end_time)  -- CLI §6 Staff Shift (D-131, proposed)
@@ -396,6 +402,40 @@ CREATE TABLE STAFF_SHIFT (
 CREATE UNIQUE INDEX ux_assignment_one_active ON PATIENT_ASSIGNMENT (user_id) WHERE valid_to IS NULL;  -- CLI §6 ("at most 1 active responsible doctor")
 CREATE UNIQUE INDEX ux_watch_flag_one_active ON WATCH_FLAG (user_id, metric) WHERE active = 1;  -- DM-21 (default)
 CREATE UNIQUE INDEX ux_template_one_default ON GUIDANCE_TEMPLATE (is_default) WHERE is_default = 1;  -- ALR §5.2 BR-013 ("the hospital's default template")
+CREATE TABLE STAFF_PRESENCE (
+    presence_id TEXT NOT NULL CHECK (length(presence_id) = 36),  -- UUID
+    staff_id TEXT NOT NULL CHECK (length(staff_id) = 36),  -- UUID — a nurse (checked by the seed generator and the app)
+    status TEXT NOT NULL CHECK (status IN ('Away', 'Off', 'On')),  -- ENUM (Away / Off / On) — CLI BR-025; On: she started her shift (FR-044, D-161, proposed)
+    since TEXT NOT NULL CHECK (since GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
+    until TEXT CHECK (until GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — Away: empty until she is back; Off: the end of her time on shift; On: the end of her time on shift, or when she ended it (empty only when her shifts never end within a week — the demo nurse, D-131)
+    PRIMARY KEY (presence_id),
+    FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
+    CONSTRAINT ck_presence_off_until CHECK (status IN ('Away', 'On') OR until IS NOT NULL),  -- CLI §6 Staff Presence (D-160; On: D-161, proposed)
+    CONSTRAINT ck_presence_order CHECK (until IS NULL OR until > since)  -- CLI §6 Staff Presence (D-160, proposed)
+);
+CREATE TABLE CASE_ASSIGNMENT (
+    assignment_id TEXT NOT NULL CHECK (length(assignment_id) = 36),  -- UUID
+    case_id TEXT NOT NULL CHECK (length(case_id) = 36),  -- UUID
+    staff_id TEXT CHECK (length(staff_id) = 36),  -- UUID — the nurse who holds the case from then on, or the doctor for Doctor on duty / Responsible doctor (D-162); empty: no nurse was present, or every doctor (All doctors)
+    assigned_at TEXT NOT NULL CHECK (assigned_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
+    reason TEXT NOT NULL CHECK (reason IN ('New case', 'Late', 'Handed back', 'Shift end', 'Head nurse', 'Taken', 'Absent', 'Reassigned', 'Doctor on duty', 'Responsible doctor', 'All doctors', 'Doctor overdue', 'Backup doctor')),  -- ENUM — CLI BR-023 – BR-025; Absent: BR-027 (D-161); Reassigned and the three doctor steps: BR-023, BR-024, FR-045 (D-162, proposed); Doctor overdue, Backup doctor: BR-028, FR-046 (D-163, proposed)
+    assigned_by TEXT CHECK (length(assigned_by) = 36),  -- UUID — the head nurse, for reason "Head nurse" (CLI BR-015); the doctor who passed an Urgent case on (FR-045, D-162 proposed)
+    acknowledged_at TEXT CHECK (acknowledged_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — "Acknowledge" (CLI BR-024)
+    handover_status VARCHAR(500) CHECK (length(handover_status) <= 500),  -- VARCHAR(500) — handover note: current status (CLI BR-025)
+    handover_done VARCHAR(500) CHECK (length(handover_done) <= 500),  -- VARCHAR(500) — handover note: what was done
+    handover_next VARCHAR(500) CHECK (length(handover_next) <= 500),  -- VARCHAR(500) — handover note: what is next
+    PRIMARY KEY (assignment_id),
+    FOREIGN KEY (case_id) REFERENCES CARE_CASE (case_id),
+    FOREIGN KEY (staff_id) REFERENCES STAFF (staff_id),
+    FOREIGN KEY (assigned_by) REFERENCES STAFF (staff_id),
+    CONSTRAINT ck_assignment_by CHECK ((reason <> 'Head nurse' OR assigned_by IS NOT NULL)
+        AND (assigned_by IS NULL OR reason IN ('Head nurse', 'Doctor on duty', 'Backup doctor', 'Responsible doctor', 'All doctors'))),  -- CLI BR-015 (D-160); FR-045 (D-162, proposed); FR-046 (D-163, proposed)
+    CONSTRAINT ck_assignment_ack CHECK (acknowledged_at IS NULL OR (staff_id IS NOT NULL AND acknowledged_at >= assigned_at)),  -- CLI BR-024
+    CONSTRAINT ck_assignment_nobody CHECK (CASE WHEN reason = 'All doctors' THEN staff_id IS NULL
+        ELSE staff_id IS NOT NULL OR reason IN ('New case', 'Shift end', 'Absent') END),  -- CLI BR-023, BR-025, BR-027: nobody present; All doctors names nobody (D-162, proposed)
+    CONSTRAINT ck_assignment_handover CHECK ((handover_status IS NULL) = (handover_done IS NULL) AND (handover_done IS NULL) = (handover_next IS NULL)
+        AND (handover_status IS NULL OR reason = 'Shift end'))  -- CLI BR-025: the three notes together, only at a shift end (D-160, proposed)
+);
 CREATE INDEX ix_case_queue ON CARE_CASE (status, created_at);  -- S-061 queue (CLI FR-002, FR-020)
 CREATE INDEX ix_case_doctor ON CARE_CASE (assigned_doctor_id, status);  -- S-061 doctor view, S-059 (D-68, DM-32)
 CREATE INDEX ix_case_mother ON CARE_CASE (user_id, created_at);  -- S-029 My reports (ALR FR-002)
@@ -405,3 +445,5 @@ CREATE INDEX ix_notification_list ON NOTIFICATION (user_id, created_at);  -- S-0
 CREATE INDEX ix_chat_conversation ON CHAT_MESSAGE (conversation_id, sent_at);  -- S-034 (BOT FR-002)
 CREATE INDEX ix_diary_week ON DIARY_ENTRY (user_id, gestational_week);  -- S-048 week view (TML FR-003)
 CREATE INDEX ix_shift_staff ON STAFF_SHIFT (staff_id);  -- CLI BR-019 (who is on shift)
+CREATE INDEX ix_assignment_case ON CASE_ASSIGNMENT (case_id, assigned_at);  -- CLI BR-024 (latest assignment of a case), FR-042
+CREATE INDEX ix_presence_staff ON STAFF_PRESENCE (staff_id, since);  -- CLI BR-025 (who is present)

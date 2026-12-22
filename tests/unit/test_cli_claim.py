@@ -2,13 +2,15 @@
 
 spec-CLI BR-014 (take a case; only a nurse on shift acts), BR-015 (the head nurse assigns), BR-016 (urgent cases pushed by level).
 A nurse is on shift by her STAFF_SHIFT rows (BR-019, D-131): at NOW (Sunday 10:00) the day nurses are, Lê Thị Hạnh (night) is not.
+D-160 (proposed, spec-CLI v1.13.0): every case is assigned to one nurse when it is created (BR-023) and she accepts it with
+"Acknowledge" (BR-024); "Take case" stays for a case nobody holds. `boundary_case` is Trần Thị B's (tests/cli_helpers.py).
 """
 import uuid
 
 import pytest
 
 from mb360.cli import actions, queue
-from tests.cli_helpers import NOW, case_row
+from tests.cli_helpers import NOW, assignments, case_row, make_away, new_case, start_shift
 from tests.integration.helpers import vi
 
 
@@ -17,9 +19,12 @@ def staff(db, staff_id, name):
 
 
 def day_shift(db, nurse):
-    """Put a nurse on the day shift too (07:00 – 19:00, every day)."""
-    db.execute("INSERT INTO STAFF_SHIFT VALUES (?, ?, '1234567', '07:00', '19:00')", (str(uuid.uuid4()), nurse))
+    """Put a nurse on the day shift too (07:00 – 19:00, every day). D-161 (proposed, BR-025): she started it at 07:00
+    today, as the seed's day nurses did, so she is present."""
+    db.execute("INSERT INTO STAFF_SHIFT SELECT ?, ?, '1234567', '07:00', '19:00', MIN(checkin_grace_min) FROM STAFF_SHIFT",
+               (str(uuid.uuid4()), nurse))
     db.commit()
+    start_shift(db, nurse, NOW.replace(hour=7))
 
 
 def off_shift(db, nurse):
@@ -28,10 +33,12 @@ def off_shift(db, nurse):
 
 
 def test_taking_a_case_makes_the_nurse_its_owner(db, staff_id, boundary_case):
+    """D-160: "Take case" on her own case acknowledges it; she stays its holder since the assignment (09:55, D-162)."""
     nurse = staff_id("Trần Thị B")
     actions.mark_viewed(db, boundary_case, nurse, NOW)
     row = case_row(db, boundary_case)
-    assert (row["status"], row["claimed_by"], row["claimed_at"]) == ("Viewed", nurse, "2026-09-27 10:00")
+    assert (row["status"], row["claimed_by"], row["claimed_at"]) == ("Viewed", nurse, "2026-09-27 09:55")
+    assert assignments(db, boundary_case)[-1]["acknowledged_at"] == "2026-09-27 10:00"
 
 
 def test_another_nurse_can_only_look_at_a_taken_case(db, staff_id, boundary_case):
@@ -45,11 +52,17 @@ def test_another_nurse_can_only_look_at_a_taken_case(db, staff_id, boundary_case
     assert case_row(db, boundary_case)["status"] == "Viewed"
 
 
-def test_the_first_action_on_a_free_case_takes_it(db, staff_id, boundary_case):
-    nurse = staff_id("Lê Thị Hạnh")
-    day_shift(db, nurse)
-    actions.escalate(db, boundary_case, nurse, NOW)
-    assert case_row(db, boundary_case)["claimed_by"] == nurse
+def test_the_first_action_on_a_free_case_takes_it(db, staff_id, user_id):
+    """D-160: a case is free only while no nurse is present (every nurse Away here); the first nurse who acts on it
+    takes it ("Taken", acknowledged at once)."""
+    nurse, head = staff_id("Trần Thị B"), staff_id("Hoàng Thị Yến")
+    make_away(db, nurse, "2026-09-27 09:00")
+    make_away(db, head, "2026-09-27 09:00")
+    case = new_case(db, user_id("tci-000126"), NOW)
+    assert case_row(db, case)["claimed_by"] is None
+    actions.escalate(db, case, nurse, NOW)
+    assert case_row(db, case)["claimed_by"] == nurse
+    assert (assignments(db, case)[-1]["reason"], assignments(db, case)[-1]["acknowledged_at"]) == ("Taken", "2026-09-27 10:00")
 
 
 def test_a_nurse_off_shift_can_only_look(db, staff_id, boundary_case):
@@ -59,7 +72,8 @@ def test_a_nurse_off_shift_can_only_look(db, staff_id, boundary_case):
     with pytest.raises(actions.ActionError) as e:
         actions.mark_viewed(db, boundary_case, nurse, NOW)
     assert e.value.status == 403
-    assert case_row(db, boundary_case)["claimed_by"] is None
+    row = case_row(db, boundary_case)                   # D-160 (BR-025): off shift, her case went to the nurse present
+    assert row["status"] == "Not viewed" and row["claimed_by"] == staff_id("Hoàng Thị Yến")
 
 
 def test_the_head_nurse_assigns_and_reassigns(db, staff_id, boundary_case):
@@ -104,10 +118,13 @@ def test_levels_follow_the_priority_groups(db):
 
 
 def test_urgent_summary_lists_free_urgent_cases_until_someone_takes_them(db, staff_id):
+    """D-160: the nurse is pushed the urgent cases assigned to her and not acknowledged (seed C9 / C10, given back to
+    her by the head nurse at 09:50) and those nobody holds; they open the pop-up (FR-039) until she acknowledges them."""
     nurse = staff(db, staff_id, "Trần Thị B")
     summary = queue.urgent_summary(db, nurse)
     assert summary and summary["urgent"]
-    assert all(r["claimed_by"] is None and r["level"] == queue.URGENT for r in summary["urgent"])
+    assert all(r["claimed_by"] in (None, nurse["staff_id"]) and r["level"] == queue.URGENT for r in summary["urgent"])
+    assert {r["case_id"] for r in summary["popup"]} == {r["case_id"] for r in summary["urgent"] if r["claimed_by"]}
     assert summary["unowned_late"] == []                                   # only the head nurse is asked to assign
     for r in summary["urgent"] + summary["high"]:
         actions.mark_viewed(db, r["case_id"], nurse["staff_id"], NOW)
@@ -115,10 +132,23 @@ def test_urgent_summary_lists_free_urgent_cases_until_someone_takes_them(db, sta
     assert after is None or not (after["urgent"] or after["high"])
 
 
-def test_the_head_nurse_is_told_which_free_cases_waited_too_long(db, staff_id):
+def test_the_head_nurse_is_told_which_free_cases_waited_too_long(db, staff_id, user_id):
+    """D-160: the head nurse present is told the cases assigned and not acknowledged in time (D-162: a Routine case given
+    to B at 09:45, take limit 10 min, no backup present, so it waits for step (b) at 10:15). Cases nobody holds wait only
+    while no nurse is present — then the doctor on duty is told (BR-018); D-162 (R5): an Urgent one goes through the
+    doctor steps to every doctor."""
+    from mb360.cli import assign
     head = staff(db, staff_id, "Hoàng Thị Yến")
     rules = {r["level"]: r["take_within_min"] for r in db.execute("SELECT * FROM RESPONSE_RULE")}
-    late = queue.urgent_summary(db, head)["unowned_late"]
+    waiting = new_case(db, user_id("tci-000126"), NOW.replace(hour=9, minute=45))
+    stalled = queue.urgent_summary(db, head)["stalled"]
+    assert waiting in {r["case_id"] for r in stalled}
+    assert all(r["claimed_by"] and not r["acknowledged"] for r in stalled)
+    make_away(db, staff_id("Trần Thị B"), "2026-09-27 09:00")
+    make_away(db, head["staff_id"], "2026-09-27 09:00")
+    new_case(db, user_id("tci-000126"), NOW.replace(hour=9, minute=20), "Severe abdominal pain")   # Urgent, nobody present
+    assign.settle_all(db, NOW)
+    late = queue.urgent_summary(db, staff(db, staff_id, "Vũ Minh Hải"))["unowned_late"]
     assert late and all(r["claimed_by"] is None and r["waiting"] >= rules[r["level"]] for r in late)
 
 
@@ -135,11 +165,11 @@ def test_banner_on_the_list_and_not_on_measures(client, staff_id):
 def test_case_page_shows_the_owner_and_view_only_reason(client, db, staff_id, boundary_case):
     first, second, head = staff_id("Trần Thị B"), staff_id("Lê Thị Hạnh"), staff_id("Hoàng Thị Yến")
     day_shift(db, second)
-    assert vi("Nobody has taken this case yet") in client.get(f"/staff/{first}/cases/{boundary_case}").text
+    assert vi("Assigned to you") in client.get(f"/staff/{first}/cases/{boundary_case}").text          # D-160 (FR-038)
     assert client.post(f"/staff/{first}/cases/{boundary_case}/view").status_code == 303
     page = client.get(f"/staff/{second}/cases/{boundary_case}").text
     assert 'data-blocked="taken"' in page and vi("Take case") not in page
-    assert vi("Taken by: {name}", name="Trần Thị B") in page
+    assert vi("Assigned to: {name}", name="Trần Thị B") in page
     assert "data-assign" not in page                                       # only the head nurse assigns
     page = client.get(f"/staff/{head}/cases/{boundary_case}").text
     assert "data-assign" in page

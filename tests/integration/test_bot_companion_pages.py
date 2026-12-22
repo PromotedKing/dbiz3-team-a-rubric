@@ -189,14 +189,14 @@ def test_the_case_page_shows_her_mood_of_14_days(client, db, user_id, staff_id):
     staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
     assert "data-mood-private" in staff and 'class="md-worried"' not in staff        # D-153: not shared yet
     assert client.post(f"/m/{uid}/profile/mood-sharing", data={"value": "1"}).status_code == 303
-    staff = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text
-    assert "data-mood-others" in staff and 'class="md-worried"' not in staff        # D-154: she has not taken the case
+    other_nurse = client.get(f"/staff/{staff_id('Lê Thị Hạnh')}/cases/{case}").text
+    assert "data-mood-others" in other_nurse and 'class="md-worried"' not in other_nurse   # D-154: not her case
     head = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases/{case}").text      # the head nurse
     assert "data-mood" in head and head.count('<li class="md-') == 14 and 'class="md-worried"' in head
     assert vi("Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result.") in head
-    client.post(f"/staff/{staff_id('Trần Thị B')}/cases/{case}/take")                  # she takes the case
-    assert 'class="md-worried"' in client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text   # now her nurse
-    assert 'class="md-worried"' not in client.get(f"/staff/{staff_id('Lê Thị Hạnh')}/cases/{case}").text
+    # D-160 (proposed): the new case is assigned at once to a nurse present (here Trần Thị B), who answers for it
+    assert db.execute("SELECT claimed_by FROM CARE_CASE WHERE case_id = ?", (case,)).fetchone()[0] == staff_id("Trần Thị B")
+    assert 'class="md-worried"' in client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text   # her nurse
     doctor = db.execute("SELECT doctor_id FROM PATIENT_ASSIGNMENT WHERE user_id = ? AND valid_to IS NULL", (uid,)).fetchone()
     if doctor:                                                                           # her responsible doctor
         assert 'class="md-worried"' in client.get(f"/staff/{doctor[0]}/cases/{case}").text

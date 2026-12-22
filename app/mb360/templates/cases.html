@@ -64,7 +64,8 @@
       {% if r.covering %}<br><span class="tag source" data-covering>{{ _("Covering") }}</span>{% endif %}
       {% else %}{{ _("No responsible doctor") }}{% endif %}</td>
     {% endif %}
-    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}">{% if r.owner %}{{ _("Me") if r.claimed_by == me.staff_id else r.owner | display_name }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Free") }}</span>{% endif %}</td>{% endif %}
+    {#- FR-038 (D-160, proposed): the nurse each case is assigned to -#}
+    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}" data-acknowledged="{{ 1 if r.acknowledged else 0 }}">{% if r.owner %}{{ _("Assigned to you") if r.claimed_by == me.staff_id else _("Assigned to: {name}", name=r.owner | display_name) }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Nobody assigned") }}</span>{% endif %}</td>{% endif %}
     <td><span class="tag status {{ r.status | status_class }}{% if r.status == 'Resolved' %} done{% endif %}">{{ r.status | t }}</span></td>
     <td class="act-cell">
       {#- D-134 (proposed): take a free case from the list (20/12: beside "View report", so the button sits in the flow and covers nothing), without opening it first (BR-014); the doctor on duty takes over (BR-020) -#}

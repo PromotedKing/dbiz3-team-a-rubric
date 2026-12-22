@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import appointment_demo, art, demo_diary, tci_feed
+from .cli import assign
 from .tml.diary import MEDIA_DIR
 
 TCI_REF = "tci-000200"
@@ -89,12 +90,15 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
         return (GESTATIONAL_DAYS - n) // 7
 
     conn.execute(tci_feed.DDL)
-    conn.execute("""INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty)
-                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 0)""",
+    # CLI BR-026 (D-160; points: D-162, proposed): a nurse's cap in points (team draft 16); empty for a doctor
+    conn.execute("""INSERT INTO STAFF (staff_id, full_name, role, login_account, availability, on_duty, max_load)
+                    VALUES (?, 'Trần Thu Hà', 'Doctor', 'bs.thuha', 'Available', 1, NULL), (?, 'Phạm Thị Lan', 'Nurse', 'yt.lan', NULL, 0, 16)""",
                  (DOCTOR, NURSE))
     # CLI BR-019 (D-131, proposed): a nurse is on shift by her STAFF_SHIFT rows. The demo nurse works a day and a night
     # shift so the demo can be shown at any hour; the seed nurses show a plain day / night roster.
-    conn.executemany("INSERT INTO STAFF_SHIFT (shift_id, staff_id, weekdays, start_time, end_time) VALUES (?, ?, '1234567', ?, ?)",
+    # CLI BR-027 (D-161, proposed): the same check-in grace as the seed roster (team draft, Pending SME — CLI §10 Q36)
+    conn.executemany("INSERT INTO STAFF_SHIFT (shift_id, staff_id, weekdays, start_time, end_time, checkin_grace_min) "
+                     "VALUES (?, ?, '1234567', ?, ?, (SELECT MIN(checkin_grace_min) FROM STAFF_SHIFT))",
                      [(_id("shift/day"), NURSE, "07:00", "19:00"), (_id("shift/night"), NURSE, "19:00", "07:00")])
     conn.execute("""INSERT INTO USER_ACCOUNT (user_id, tci_account_ref, full_name, phone, date_of_birth, sex, record_code, role)
                     VALUES (?, ?, 'Nguyễn Thị Mai', '0912000678', '1996-04-12', 'Female', 'TC-00200', 'Mother')""", (USER, TCI_REF))
@@ -154,8 +158,10 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
 
     def history(cid, status, when, staff, role) -> None:
         conn.execute("INSERT INTO CASE_STATUS_HISTORY (case_id, status, changed_at, changed_by, role) VALUES (?, ?, ?, ?, ?)", (cid, status, when, staff, role))
-        if role == "Nurse":     # CLI BR-014 (D-125, proposed): the first nurse who handles the case answers for it
-            conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ? AND claimed_by IS NULL", (staff, when, cid))
+        if role == "Nurse" and conn.execute("SELECT claimed_by FROM CARE_CASE WHERE case_id = ?", (cid,)).fetchone()[0] is None:
+            # CLI BR-014 / BR-023 (D-160, proposed): the nurse who handled the case holds it — one CASE_ASSIGNMENT row
+            # ("Taken", acknowledged when she acted), CARE_CASE.claimed_by kept in step with it (data model N8)
+            assign.record(conn, cid, staff, when, assign.TAKEN, acknowledged=when)
 
     def respond(key, cid, staff, role, text, when) -> None:
         conn.execute("INSERT INTO STAFF_RESPONSE (response_id, case_id, responder_id, responder_role, template_id, custom_text, sent_at) VALUES (?, ?, ?, ?, NULL, ?, ?)",

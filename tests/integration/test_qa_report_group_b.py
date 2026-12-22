@@ -52,8 +52,8 @@ def test_a_new_alarm_symptom_comes_before_an_older_ordinary_report(client, db, u
     uid = user_id("tci-000133")
     client.post(f"/m/{uid}/report", data=_symptoms("Palpitations"))
     older = _last_case(db, uid)
-    db.execute("UPDATE CARE_CASE SET created_at = '2026-09-27 09:25' WHERE case_id = ?", (older,))
-    db.execute("UPDATE METRIC_REPORT SET submitted_at = '2026-09-27 09:25' WHERE report_id = "
+    db.execute("UPDATE CARE_CASE SET created_at = '2026-09-27 09:45' WHERE case_id = ?", (older,))   # D-162: inside
+    db.execute("UPDATE METRIC_REPORT SET submitted_at = '2026-09-27 09:45' WHERE report_id = "        # its act limit
                "(SELECT metric_report_id FROM CARE_CASE WHERE case_id = ?)", (older,))
     db.commit()
     client.post(f"/m/{uid}/report", data=_symptoms(ALARM, "Vaginal bleeding"))

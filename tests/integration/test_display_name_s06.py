@@ -14,12 +14,19 @@ SAMPLE_MARKER = "sample text"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
-def _any_nurse_case(db):
-    """Return any Not-viewed case_id (from seed) so the nurse can mark it as viewed."""
+def _any_nurse_case(db, client):
+    """A Not-viewed case (from seed) given to S06, so she can mark it as viewed. D-160 (proposed): every case is
+    assigned to one nurse (BR-023) and only she acts on it (BR-014); the seed keeps S06 Away, so she comes back and
+    the head nurse gives her the case (BR-015)."""
+    from tests.cli_helpers import make_present
     row = db.execute(
         "SELECT case_id FROM CARE_CASE WHERE status = 'Not viewed' AND metric_report_id IS NOT NULL LIMIT 1"
     ).fetchone()
     assert row, "Seed must have at least one Not-viewed case"
+    make_present(db, S06_STAFF_ID)
+    head = db.execute("SELECT staff_id FROM STAFF WHERE is_head_nurse = 1").fetchone()[0]
+    r = client.post(f"/staff/{head}/cases/{row[0]}/assign", data={"nurse_id": S06_STAFF_ID})
+    assert r.status_code == 303
     return row[0]
 
 
@@ -54,7 +61,7 @@ def test_staff_select_does_not_show_sample_text(client):
 def test_report_status_progress_does_not_show_sample_text(client, db):
     """After S06 views and escalates a case, the mother's S-026 progress page
     must show only the real name, not 'sample text'."""
-    case_id = _any_nurse_case(db)
+    case_id = _any_nurse_case(db, client)
     user = _user_id_for_case(db, case_id)
 
     # S06 marks as viewed
@@ -74,7 +81,7 @@ def test_report_status_progress_does_not_show_sample_text(client, db):
 
 def test_case_responses_do_not_show_sample_text(client, db):
     """When S06 sends guidance, the clinical case page must not show 'sample text' next to the name."""
-    case_id = _any_nurse_case(db)
+    case_id = _any_nurse_case(db, client)
 
     # S06 marks as viewed first
     client.post(f"/staff/{S06_STAFF_ID}/cases/{case_id}/view")

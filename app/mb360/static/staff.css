@@ -1522,3 +1522,32 @@ body.cases-page .table-wrap tr.lv-urgent { background: #fff; }
 body.staff .queue-summary .qs-u b, body.staff .queue-summary .qs-h b, body.staff .queue-summary .qs-r b { color: var(--v8-ink); }
 body.staff .queue-summary .qs-late b { color: var(--v8-red); }
 body.staff .clinical-overview .work-panels > .panel > .next-grid { flex: 0 0 calc(100% + 40px); width: calc(100% + 40px); }
+
+/* D-160 (proposed): header buttons for presence, the urgent pop-up only "Acknowledge" closes, the assignment history */
+.presence-actions { display: inline-flex; gap: 6px; align-items: center; margin-right: 8px; }
+.presence.away { color: #C4520A; font-weight: 600; }
+dialog.ack-popup { border: 0; border-top: 6px solid #B3261E; border-radius: 12px; padding: 20px 24px; max-width: 520px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+dialog.ack-popup::backdrop { background: rgba(20, 20, 20, .45); }
+dialog.ack-popup h2 { margin: 0 0 12px; color: #B3261E; }
+dialog.ack-popup ul { list-style: none; margin: 0; padding: 0; }
+dialog.ack-popup li { padding: 8px 0; border-top: 1px solid #eee; }
+.case-assignments ol { margin: 0; padding-left: 18px; }
+.case-assignments li { margin-bottom: 8px; }
+.case-assignments .handover { margin-top: 4px; padding: 6px 8px; background: #F7F4EF; border-radius: 6px; }
+.end-shift-page textarea { width: 100%; }
+
+/* FR-043 (D-161, proposed): the roster page — the week grid and "Working now" */
+.roster-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.roster-layout .card { margin: 0; }
+.roster-scroll { overflow-x: auto; }
+.roster-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.roster-table th, .roster-table td { padding: 8px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.roster-table thead th { font-weight: 600; white-space: nowrap; }
+.roster-table tbody th { white-space: nowrap; font-weight: 600; }
+.roster-table .today { background: #EEF4FC; }
+.roster-table td div + div { margin-top: 6px; }
+.roster-now ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.roster-now li { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+.roster-now .state-present { color: var(--status-normal-fg); font-weight: 600; }
+.roster-now .state-not-started { color: var(--status-alert-fg); font-weight: 600; }
+@media (max-width: 900px) { .roster-layout { grid-template-columns: minmax(0, 1fr); } }

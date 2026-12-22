@@ -1,8 +1,8 @@
 """D-141 (proposed, 19/12/2026): clinical-web UI after the reference review (docs/build/cli-flow-ui-handover.md).
 
 Look only — the list fits without a sideways scroll (week and level with the mother, time with the content), the case
-head carries the level and the status, and a case assigned by the head nurse reads "assigned, not taken yet" until
-its nurse takes it. Seed clock: Sunday 27/09/2026 10:00 (tests/cli_helpers.NOW)."""
+head carries the level and the status; since the merge with D-160 (22/12/2026) every case is assigned and reads
+"Assigned to …" with "Acknowledge" until its nurse acknowledges it. Seed clock: Sunday 27/09/2026 10:00 (tests/cli_helpers.NOW)."""
 from mb360 import ui
 from tests.cli_helpers import case_row
 from tests.integration.helpers import vi
@@ -26,29 +26,32 @@ def test_case_head_shows_level_status_and_a_jump_to_the_actions(client, staff_id
     assert vi("Go to actions") in head and 'id="case-actions"' in page
 
 
-def test_an_assigned_case_reads_assigned_until_its_nurse_takes_it(client, db, staff_id, boundary_case):
+def test_an_assigned_case_reads_assigned_until_its_nurse_acknowledges_it(client, db, staff_id, boundary_case):
+    """D-141 (4) as replaced by D-160 (proposed, merge of 22/12/2026): every case is assigned, so the head reads
+    "Assigned to you" / "Assigned to: …" with "Acknowledge" until its nurse acknowledges it (BR-024, FR-039)."""
     head, nurse = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B")
     assert case_row(db, boundary_case)["status"] == "Not viewed"
     client.post(f"/staff/{head}/cases/{boundary_case}/assign", data={"nurse_id": nurse})
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
-    assert "data-assigned" in page and vi("Assigned to you · not taken yet") in page
-    assert vi("Assigned to a nurse") in page and vi("Taken by a nurse") not in page
-    assert vi("Take case") in page                                          # she accepts it
+    assert 'data-acknowledged="0"' in page and vi("Assigned to you") in page
+    assert vi("Acknowledge") in page and vi("Taken by a nurse") not in page
     other = client.get(f"/staff/{head}/cases/{boundary_case}").text
-    assert vi("Assigned to {name} · not taken yet", name="Trần Thị B") in other
-    client.post(f"/staff/{nurse}/cases/{boundary_case}/view")
+    assert vi("Assigned to: {name}", name="Trần Thị B") in other
+    client.post(f"/staff/{nurse}/cases/{boundary_case}/acknowledge")
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
-    assert "data-assigned" not in page and vi("Your case") in page and vi("Taken by a nurse") in page
+    assert 'data-acknowledged="1"' in page and vi("Taken by a nurse") in page
 
 
-def test_a_case_she_replied_to_while_not_viewed_is_only_marked_as_viewed(client, db, staff_id, boundary_case):
+def test_a_case_she_replied_to_while_not_viewed_keeps_acknowledge(client, db, staff_id, boundary_case):
+    """BR-008: guidance keeps the status; her own case still offers "Acknowledge", never "Take case" (D-160)."""
     nurse = staff_id("Trần Thị B")
+    client.post(f"/staff/{staff_id('Hoàng Thị Yến')}/cases/{boundary_case}/assign", data={"nurse_id": nurse})
     tpl = db.execute("SELECT template_id FROM GUIDANCE_TEMPLATE ORDER BY title").fetchone()[0]
     client.post(f"/staff/{nurse}/cases/{boundary_case}/guidance", data={"template_id": tpl})
     row = case_row(db, boundary_case)
-    assert row["status"] == "Not viewed" and row["claimed_by"] == nurse      # BR-008: guidance keeps the status
+    assert row["status"] == "Not viewed" and row["claimed_by"] == nurse
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
-    assert "data-assigned" not in page and vi("Mark as viewed") in page and vi("Your case") in page
+    assert vi("Assigned to you") in page and "data-take" not in page.split('id="case-actions"', 1)[1].split("</div>", 1)[0]
 
 
 def test_assign_wording_is_phan_cong_not_giao_ca(client, staff_id):

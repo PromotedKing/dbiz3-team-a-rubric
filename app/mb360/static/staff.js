@@ -165,6 +165,16 @@
       show(next.dataset.tab); set(KEY, next.dataset.tab); next.focus(); e.preventDefault();
     });
   }
+  /* 9. FR-039 (D-160, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
+        "Acknowledge" closes — Esc does not; without JavaScript it shows open at the top of the page */
+  function popup() {
+    var d = document.querySelector("dialog[data-ack-popup]");
+    if (!d || d.dataset.ready) return;
+    d.dataset.ready = "1";
+    d.addEventListener("cancel", function (e) { e.preventDefault(); });
+    if (d.showModal) { try { d.close(); d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
+  }
+  popup();
 
   /* 3. Live list pages */
   var live = document.querySelector('meta[name="mb360-live"]');
@@ -209,6 +219,7 @@
       var y = window.scrollY;
       swap(doc, ".staff-side .who");
       swap(doc, ".staff-nav");
+      if (swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
       if (swap(doc, "main")) dates(document.querySelector("main"));
       window.scrollTo(0, y);

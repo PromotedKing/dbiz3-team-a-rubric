@@ -35,10 +35,12 @@ def test_the_case_page_keeps_the_queue_beside_it_with_the_open_case_marked(clien
     assert 'aria-current="page"' in mark
 
 
-def test_the_head_nurse_assigns_the_suggested_nurse_in_one_tap(client, staff_id):
+def test_the_head_nurse_assigns_the_suggested_nurse_in_one_tap(client, db, staff_id, boundary_case):
     head = staff_id("Hoàng Thị Yến")
+    # D-160, D-162 (proposed, merged 22/12/2026): every case is assigned at once; the seed case the system moved to
+    # the head nurse waits on this page for her to give it to a nurse
     page = client.get(f"/staff/{head}/assign").text
-    assert "data-need=" in page                                            # the seed has free cases at this time
+    assert f'data-need="{boundary_case}"' in page
     assert "data-suggest=" in page and vi("Suggested: {name}", name="X").split(":")[0] + ":" in page
     assert '<select name="nurse_id"' in page                              # she can still choose another (BR-015)
 
@@ -199,17 +201,24 @@ def test_sizes_and_spacing_keep_bubbles_apart(client, staff_id, boundary_case):
     head = staff_id("Hoàng Thị Yến")
     nav = client.get(f"/staff/{head}/cases").text
     nav = nav[nav.index('<nav class="staff-nav"'):nav.index("</nav>")]
-    assert nav.count('<span class="nl">') == 5 and re.search(r'<span class="nl">[^<]*<span class="nav-count', nav)
+    assert nav.count('<span class="nl">') == 6 and re.search(r'<span class="nl">[^<]*<span class="nav-count', nav)
     css = (pathlib.Path(__file__).parents[2] / "app/mb360/static/staff.css").read_text(encoding="utf-8")
     assert ".tag { height: auto; min-height: 22px;" in css and ".assign-who { display: flex; flex-wrap: wrap;" in css
 
 
-def test_take_it_sits_beside_view_report_not_over_the_waiting_time(client, staff_id):
+def test_take_it_sits_beside_view_report_not_over_the_waiting_time(client, db, staff_id, boundary_case):
     """20/12 (proposed D-144): an on-shift nurse's "Take it" is in the row's action cell with "View report", in the flow,
     instead of a button laid over the waiting time; the case page shows the queue beside it only from 1600 px."""
     import pathlib
     nurse = staff_id("Trần Thị B")
-    page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
+    # D-160 (proposed, merged 22/12/2026): every new case is assigned at once to a nurse present, so a case is free
+    # only while no nurse is present — here nobody has started her shift yet
+    db.execute("DELETE FROM STAFF_PRESENCE")
+    db.execute("UPDATE CARE_CASE SET claimed_by = NULL, claimed_at = NULL WHERE case_id = ?", (boundary_case,))
+    db.commit()
+    from mb360.cli import actions
+    with actions.replaying():          # read the list without her first request starting her shift (FR-044)
+        page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
     rows = [r for r in page.split("<tr class=")[1:] if "data-row-take" in r]
     assert rows
     for row in rows:

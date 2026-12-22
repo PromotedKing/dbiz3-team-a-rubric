@@ -197,3 +197,46 @@ def test_testers_see_when_the_demo_data_was_reset(start):
     assert "data-data-since" in client.get("/tci").text and str(escape(label)) in client.get("/tci").text
     server, client = start()                                          # restart with the file kept (a paid disk)
     assert ui.DATA_SINCE is None and "data-data-since" not in client.get("/tci").text
+
+
+def test_a_file_built_before_a_column_was_added_is_built_again(start, tmp_path):
+    """D-161 (proposed), research R15: STAFF_SHIFT gained `checkin_grace_min` with no new table; a file kept from before
+    must not be reused (the first "Start shift" would fail on it), so it is set aside and the server starts afresh."""
+    import sqlite3
+
+    from mb360 import db as dbmod
+    old = tmp_path / "mb360-app.sqlite"
+    conn = dbmod.build(str(old))
+    conn.execute("ALTER TABLE STAFF_SHIFT DROP COLUMN checkin_grace_min")
+    conn.commit()
+    conn.close()
+    server, _ = start()
+    assert (tmp_path / "mb360-app.sqlite.old").exists()
+    columns = {r[1] for r in server.conn.execute("PRAGMA table_info(STAFF_SHIFT)")}
+    assert "checkin_grace_min" in columns
+    kept = sqlite3.connect(str(tmp_path / "mb360-app.sqlite.old"))
+    assert "checkin_grace_min" not in {r[1] for r in kept.execute("PRAGMA table_info(STAFF_SHIFT)")}
+    kept.close()
+
+
+def test_a_file_with_the_current_schema_is_kept(start, tmp_path):
+    start()
+    start()                                                                # a restart without a schema change
+    assert not (tmp_path / "mb360-app.sqlite.old").exists()
+
+
+def test_the_demo_nurse_starts_her_shift_on_the_live_demo(start):
+    """D-161 (proposed), research R13: no code starts a shift for anybody at start-up. D-162 (proposed, R1): on the live
+    demo the demo nurse's first page starts it. Her shifts never end within a week, so her start has no end and she is
+    never absent (BR-027)."""
+    from mb360.cli import assign
+    server, client = start()
+    nurse = persona.NURSE
+    count = "SELECT COUNT(*) FROM STAFF_PRESENCE WHERE staff_id = ?"
+    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 0
+    assert nurse not in {n["staff_id"] for n in assign.absent_nurses(server.conn, clock.now())}
+    assert "data-start-shift" not in client.get(f"/staff/{nurse}/cases").text
+    assert tuple(server.conn.execute("SELECT status, until FROM STAFF_PRESENCE WHERE staff_id = ?", (nurse,)).fetchone()) == ("On", None)
+    assert assign.present(server.conn, nurse, clock.now())
+    client.get(f"/staff/{nurse}/dashboard")
+    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 1

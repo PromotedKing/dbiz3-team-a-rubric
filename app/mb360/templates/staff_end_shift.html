@@ -1,0 +1,30 @@
+{% extends "staff_base.html" %}
+{% block content %}
+{#- FR-041, BR-025 (D-160, proposed): "End shift" — a handover note for each open case she holds (current status, what
+    was done, what is next; 500 characters each). Nothing is written until every note is there; then her cases go to the
+    nurses present (BR-023, "Shift end") with her note, and she is Off until her shift ends. -#}
+<div class="clinical-overview end-shift-page">
+<h1>{{ _("End shift") }}</h1>
+<p class="caption">{{ _("Write a handover note for each open case before you end your shift") }}</p>
+{% if error %}<p class="card" role="alert" data-error="{{ error }}" style="border-left:4px solid #C4520A;margin-bottom:12px">{% if error == "Nobody can take over your cases now. Tell the head nurse." %}{{ _("Nobody can take over your cases now. Tell the head nurse.") }}{% else %}{{ _("Write a handover note for each open case before you end your shift") }}{% endif %}</p>{% endif %}
+<form method="post" action="/staff/{{ me.staff_id }}/end-shift" data-end-shift-form>
+  {% for r in rows %}
+  {% set v = values.get(r.case_id, ("", "", "")) %}
+  <section class="card" data-handover-case="{{ r.case_id }}">
+    <div class="row"><a class="link grow" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"><strong>{{ r.mother }}</strong></a>
+      <span class="tag level level-{{ r.level | lower }}">{{ r.level | t }}</span>
+      <span class="tag status {{ r.status | status_class }}">{{ r.status | t }}</span></div>
+    <p class="caption">{{ r.case_source | t }} · {{ _("waiting {t}", t=r.waiting | waited) }}</p>
+    <h2>{{ _("Handover note") }}</h2>
+    <label>{{ _("Current status") }}</label>
+    <textarea name="status_{{ r.case_id }}" maxlength="500" rows="2" required>{{ v[0] }}</textarea>
+    <label>{{ _("What was done") }}</label>
+    <textarea name="done_{{ r.case_id }}" maxlength="500" rows="2" required>{{ v[1] }}</textarea>
+    <label>{{ _("What is next") }}</label>
+    <textarea name="next_{{ r.case_id }}" maxlength="500" rows="2" required>{{ v[2] }}</textarea>
+  </section>
+  {% endfor %}
+  <div class="actions" style="justify-content:flex-start"><button class="btn" style="flex:none" data-end-shift-submit>{{ _("End shift") }}</button></div>
+</form>
+</div>
+{% endblock %}
