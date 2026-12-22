@@ -148,8 +148,8 @@ def test_home_d163_countdown_toast_and_one_visit_card(client, db, user_id):
     page = client.get(f"/m/{u}/home").text
     assert "data-countdown" in page and "data-mood-diary" in page
     assert vi("Something feels wrong: report a symptom") not in page
-    if "data-flagged-report" in page:          # revised 22/12: the above-threshold report pops in too, no card
-        assert "data-notice-toast" in page and 'class="card feature-tile"' not in page.split("data-daily-mood")[0]
+    if "data-flagged-report" in page:          # D-166: an above-threshold report is a red card, never the pop-up
+        assert 'class="alert-card"' in page and "data-notice-toast" not in page
     form = client.get(f"/m/{u}/report", params={"metric": "Symptom"}).text
     assert "data-urgent-note" in form and form.count('name="symptoms"') == 14 and 'name="note"' in form
     assert form.index(vi("Vaginal bleeding")) < form.index(vi("Palpitations"))
@@ -170,3 +170,13 @@ def test_timeline_shows_the_size_of_the_week():
 def test_timeline_page_has_the_size_line(client, user_id):
     page = client.get(f"/m/{user_id('tci-000126')}/timeline").text
     assert "data-size-of" in page
+
+
+def test_baby_history_starts_at_the_first_visit(db):
+    """Fetal heart rate is measured at visits about once a month: its history opens on all of them, not 30 days."""
+    from datetime import datetime
+    from mb360.hlt import history
+    u, first = db.execute("""SELECT user_id, MIN(substr(measured_at, 1, 10)) FROM HEALTH_METRIC_RECORD
+                             WHERE metric = 'Fetal heart rate' GROUP BY user_id ORDER BY 2 LIMIT 1""").fetchone()
+    h = history.load(db, u, "Fetal heart rate", None, None, None, datetime(2027, 1, 30, 9, 0))
+    assert h["start"].isoformat() == first and len(h["rows"]) >= 1
