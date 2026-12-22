@@ -1,14 +1,16 @@
 # Team sheet — Group A, Mother & Baby 360°
 
-**Draft of 21/12/2026.** Areas are taken from the owner table of `AGENTS.md` §7, the pull requests and the build log. Each member checks their own row; the team agrees on the shares before handing in.
+**22/12/2026.** The team shares the work equally: each of the six members has one sixth (about 16.7 %), as stated by Sang on 22/12/2026. Areas are taken from the owner table of `AGENTS.md` §7, the pull requests and the build log. Each member confirms their own row.
 
 **Demo video (3 – 5 minutes)**: *link to add*
 
-| Member | Owns (spec and documents) | Also did (build log, pull requests) | Reviewed | Share of the work | Confirmed by the member |
+| Member | Specification and documents | Built in the app | Reviewed | Share | Confirmed by the member |
 |---|---|---|---|---|---|
-| Trung | `spec-CLI.md`, PRD, decision log, `AGENTS.md`, README, tools | Clinical web: roster and case assignment | ACC spec, data model | *to agree* | *pending* |
-| Tâm | `spec-ALR.md`, `spec-TML.md`, data model and schema | Screens of the mother's app and the TCI home, December | CLI spec, seed data | *to agree* | *pending* |
-| Sang | `spec-BOT.md`, build documents | First build of the slices 001 – 011, the hosted app, the chatbot, fixes of the QA report | ALR spec | *to agree* | *pending* |
-| Hải Anh | `spec-APT.md`, seed data | Appointments and the simulated TCI booking, demo mothers, diary metrics, alert levels, this submission package | HLT spec, seed data | *to agree* | *pending* |
-| Chi | `spec-ACC.md`, screen specs, UI labels | Clinical web: permissions, nurse and doctor views | PRD, BOT and APT specs | *to agree* | *pending* |
-| Ánh | `spec-HLT.md` | Clinical web: permissions, nurse and doctor views | TML spec, screens | *to agree* | *pending* |
+| Trung | `spec-CLI.md`, PRD, decision log, `AGENTS.md`, README, tools | Clinical web rules: who sees which case, notifications for staff, automatic case assignment, roster, doctor who does not answer (PR 48, 51, 83) | ACC spec, data model, PR 43 | 1/6 | *pending* |
+| Tâm | `spec-ALR.md`, `spec-TML.md`, data model and schema | Look of the mother's app: TCI home, Home, reports, notifications, appointment cards (PR 24, 52, 53, 64, 81, 86, 100) | CLI spec, seed data, PR 6, 9, 10, 19, 20 | 1/6 | *pending* |
+| Sang | `spec-BOT.md`, build documents, build log | First version of slices 001 – 011, hosting, the chatbot, fixes of the QA report and audit, onboarding (PR 6 – 22, 34 – 42, 73 – 78, 95 – 99, 101) | ALR spec | 1/6 | Sang, 22/12/2026 |
+| Hải Anh | `spec-APT.md`, seed data and generator | Appointments and the simulated TCI booking, demo mothers, language switch, diary metrics, alert levels, Home (PR 23, 25 – 33, 54, 55, 61, 79, 84, 88 – 94) | HLT spec, PR 5 | 1/6 | *pending* |
+| Chi | `spec-ACC.md`, screen specs, screen list, UI labels | Nurse screens with Ánh: two-column case page, colour by stage, overview (PR 60, 72) | PRD, BOT and APT specs, PR 4, 8, 11, 14, 15, 17, 20 | 1/6 | *pending* |
+| Ánh | `spec-HLT.md`, clinical-web part of `spec-CLI.md` v1.9 with Chi (PR 43, 47, 49, 50) | Separate nurse and doctor screens, staff sign-in by role (PR 56, 58, 65) | TML spec, screens, PR 12, 15, 16, 18, 19 | 1/6 | *pending* |
+
+AI tools helped with most of this work: see `docs/ai-use-log.md`.

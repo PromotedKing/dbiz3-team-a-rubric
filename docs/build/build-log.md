@@ -1,5 +1,14 @@
 # Build Log
 
+## 22/12/2026 — Stage 1 hand-in documents brought up to date (Sang, with Claude Code)
+
+- **User request**: prepare everything of the Stage 1 list in the repository; the AI usage log from the commits and this build log, the test report as the agent judges fit.
+- **Docs**: `docs/build/test-report.md` (results of 22/12, story → slice → tests, CLI US-5 – US-7, scenarios without a test named), `docs/ai-use-log.md` (stages to 22/12 with pull requests, key prompts, where the agent was wrong or overruled), `HUONG-DAN-SU-DUNG.md` (first opening, fever to a nurse, automatic assignment, roster, instructions after a visit), `README.md` (the product in short, counts), `AGENTS.md` §4 – §5, `data/data-model-MB360.md` header and §10, `data/seed/README.md` (counts only).
+- **Spec**: spec-ALR v1.10.4, US-1 scenario 2 now follows D-164 like scenario 1 (Tâm to review); snapshots 001 and 003 refreshed. No code, schema or seed change.
+- **Checked**: 1612 passed, 1 xfailed; seed, data model, 18 of 18 snapshots and `check_env.py --repo` OK; README on a fresh clone; the mother → nurse → doctor path by script; the open pages of the hosted app.
+- **Team sheet**: equal shares (1/6 each) and the areas of each member, on Sang's request; Sang's own confirmation and sign-off recorded.
+- **Left to people**: the video link, the confirmations of the other five members, real user feedback.
+
 ## 22/12/2026 — Onboarding again: consent, guide, setup, Home tour (D-180 proposed, Sang, with Claude Code)
 
 - **User request**: redo the mother's onboarding and the guide inside the app; of two sketches Sang chose the one with real pieces of the app. No video. Shown to Sang before any commit.
