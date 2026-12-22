@@ -1248,7 +1248,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Home and report labels (proposed D-163) | If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply. | Nếu thấy nặng, mẹ gọi 115 hoặc tới cơ sở y tế gần nhất, đừng chờ phản hồi. |
 | Home and report labels (proposed D-163) | Recorded at {time} | Ghi lúc {time} |
 | Home and report labels (proposed D-163) | Edit | Sửa |
-| Timeline size comparison (D-02 rejected) | About the size of {item} | Bé to cỡ {item} |
+| Timeline size comparison (D-02 rejected) | Your baby is about the size of | Tuần này bé to cỡ |
 | Timeline size comparison (D-02 rejected) | Poppy seed | hạt anh túc |
 | Timeline size comparison (D-02 rejected) | Sesame seed | hạt vừng |
 | Timeline size comparison (D-02 rejected) | Lentil | hạt đậu lăng |

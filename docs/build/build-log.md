@@ -2228,3 +2228,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Changes**: `tml/weeks.py` (`SIZE_OF`, `size_of`), `tml/routes.py`, `timeline.html`, `tci.css`, 38 labels; spec-TML v1.8.0, S-048 note, D-165.
 - **Tests**: new test in `test_lecturer_review_1209.py`; full suite.
 - **Not done**: hospital review of the list; weekly tips (FR-001, FR-007) stay out, D-02 still pending for them.
+
+## 22/12/2026: Home and onboarding fixes after the PR #88 review on Render (Hải Anh, with Claude Code)
+
+- **User request**: the app lags right after onboarding; the countdown line is still out of place; the earlier-visit card looks broken; the size comparison is only words.
+- **Changes**: `tour.js` starts the Home tour once the page's entrance motion has finished (looping animations ignored, at most 1.2 s) and redraws its highlight once per frame while scrolling; `tci.css` gives the countdown the greeting's side padding and the earlier-visit row its margins inside the appointment card; S-048 size card with an emoji badge (`tml/weeks.py`, `timeline.html`, one label changed).
+- **Tests**: full suite; checked in the built-in browser at 375×812 (onboarding → Home → tour, Home, Timeline weeks 12/13/24, notices, appointments, report, profile, chatbot).

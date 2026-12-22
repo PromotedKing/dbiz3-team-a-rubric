@@ -52,8 +52,8 @@
   function end() {
     tour.hidden = true;
     document.documentElement.classList.remove("touring");
-    removeEventListener("resize", place);
-    removeEventListener("scroll", place, true);
+    removeEventListener("resize", soon);
+    removeEventListener("scroll", soon, true);
     if (opener && opener.focus) opener.focus({ preventScroll: true });
   }
   next.addEventListener("click", function () { at < steps.length - 1 ? show(at + 1) : end(); });
@@ -68,9 +68,18 @@
       else if (!e.shiftKey && i === b.length - 1) { e.preventDefault(); b[0].focus(); }
     }
   });
-  addEventListener("resize", place);
-  addEventListener("scroll", place, true);
-  tour.hidden = false;
-  document.documentElement.classList.add("touring");
-  requestAnimationFrame(function () { show(0); });
+  var queued = false;
+  function soon() { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; place(); }); } }
+  /* Start once the screen has settled: lit over a page still sliding in, the tour lagged right after onboarding */
+  function start() {
+    addEventListener("resize", soon);
+    addEventListener("scroll", soon, true);
+    tour.hidden = false;
+    document.documentElement.classList.add("touring");
+    show(0);
+  }
+  var moving = document.getAnimations ? document.getAnimations().filter(function (a) {   /* the heartbeat loops for ever: not waited for */
+    return a.effect && isFinite(a.effect.getComputedTiming().endTime);
+  }).map(function (a) { return a.finished.catch(function () {}); }) : [];
+  Promise.race([Promise.all(moving), new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { requestAnimationFrame(start); });
 })();
