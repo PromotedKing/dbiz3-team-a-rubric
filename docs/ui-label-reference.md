@@ -1240,6 +1240,16 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Your diary and your metrics | Nhật ký và chỉ số của mẹ |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | When something feels wrong | Khi mẹ thấy bất thường |
+| Onboarding guide labels (proposed D-162) | Reminder the day before | Nhắc trước 1 ngày |
+| Onboarding guide labels (proposed D-162) | A nurse sees it | Y tá đã nhận |
+| Home and report labels (proposed D-163) | {n} days until you meet your baby | Còn {n} ngày nữa là gặp con |
+| Home and report labels (proposed D-163) | Not booked yet | Chưa đặt chỗ |
+| Home and report labels (proposed D-163) | Needs a check now | Cần đi khám ngay |
+| Home and report labels (proposed D-163) | If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply. | Nếu thấy nặng, mẹ gọi 115 hoặc tới cơ sở y tế gần nhất, đừng chờ phản hồi. |
+| Home and report labels (proposed D-163) | Recorded at {time} | Ghi lúc {time} |
+| Home and report labels (proposed D-163) | Edit | Sửa |
+| Home and report labels (proposed D-163) | Your doctor has not asked you to monitor a metric yet. When they do, it opens here so you can send the reading. | Bác sĩ chưa dặn mẹ theo dõi chỉ số nào. Khi bác sĩ dặn, ô đó sẽ mở để mẹ gửi số đo. |
+| Home and report labels (proposed D-163) | Write weight, temperature or sleep in the diary | Ghi cân nặng, nhiệt độ, giấc ngủ vào Nhật ký |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
 | Reference review UI 19/12 (proposed D-141) | Assigned to you · not taken yet | Được giao cho bạn · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |

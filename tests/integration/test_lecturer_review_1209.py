@@ -119,7 +119,7 @@ def test_home_shows_the_routine_visit_and_the_weekly_check(client, db, user_id):
     db.commit()
     page = client.get(f"/m/{u}/home").text
     assert "data-daily-mood" in page and vi("Enter my weight") not in page
-    assert vi("Something feels wrong: report a symptom") in page
+    assert "data-mood-diary" in page and "data-report-cta" in page          # D-163: mood leads to the diary
     assert page.count('name="mood"') == 5
     assert "Alert" not in page and "Cảnh báo" not in page              # ALR BR-010
     edd = date.fromisoformat(db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (u,)).fetchone()[0])
@@ -140,3 +140,22 @@ def test_a_changed_due_date_moves_the_diary_week(client, db, user_id):
     profile.save(db, u, {"edd": "2027-02-14", "height_cm": ""}, clock.now())     # week 20 on 27/09/2026
     week = db.execute("SELECT gestational_week FROM DIARY_ENTRY WHERE user_id = ? AND text = 'Test entry'", (u,)).fetchone()[0]
     assert week == weeks.current_week(date(2027, 2, 14), clock.now().date()) == 20
+
+
+def test_home_d163_countdown_toast_and_one_visit_card(client, db, user_id):
+    """D-163 (proposed): countdown line, a plain notice pops in instead of a card, symptom screen grouped."""
+    u = user_id("tci-000126")
+    page = client.get(f"/m/{u}/home").text
+    assert "data-countdown" in page and "data-mood-diary" in page
+    assert vi("Something feels wrong: report a symptom") not in page
+    if "data-notice-toast" in page:
+        assert "data-flagged-report" not in page
+    form = client.get(f"/m/{u}/report", params={"metric": "Symptom"}).text
+    assert "data-urgent-note" in form and form.count('name="symptoms"') == 14 and 'name="note"' in form
+    assert form.index(vi("Vaginal bleeding")) < form.index(vi("Palpitations"))
+
+
+def test_mother_without_instructions_sees_why(client, db, user_id):
+    u = user_id("tci-000133")
+    form = client.get(f"/m/{u}/report").text
+    assert "data-no-instructions" in form and 'value="Blood pressure"' not in form   # ALR-02 unchanged

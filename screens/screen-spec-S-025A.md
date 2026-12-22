@@ -134,3 +134,11 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 - [x] All five states are filled in, or marked "not applicable"/`[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List; undecided cases carry `[NEEDS CLARIFICATION]`.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+
+## Proposed D-163 — symptom mode grouped (22/12/2026)
+
+- "Needs a check now" (red): the PRD M3 alarm list used by the nurse queue (D-73, D-123). Ticking one shows "If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply."
+- "Other": the remaining symptoms, including "Other" with its text box.
+- The measured time is filled when the form opens and shown as "Recorded at hh:mm dd/mm · Edit"; it opens for editing only on request or on an error. The note stays.
+- Metric tabs: a metric without an active instruction is shown greyed and cannot be chosen (ALR-02 unchanged). With no instruction at all, a sentence says why and links to the diary.

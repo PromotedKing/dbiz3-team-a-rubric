@@ -97,3 +97,9 @@ Not drawn yet. Until the image exists, this element inventory is the reference.
 ## Proposed D-138 — four pages (19/12/2026)
 
 spec-ACC BR-008. One page per service: (1) "Mother & Baby 360 is part of your TCI app"; (2) "Never miss a check-up"; (3) "Your diary and your metrics"; (4) "When something feels wrong" (red illustration mark). Counter "n / 4"; Skip, Next and Get started unchanged. Texts in `docs/ui-label-reference.md`.
+
+## Proposed D-162 — refined look and motion (22/12/2026)
+
+- Same four pages, texts, wash and glass sheet. No "1 / 4" text (the dots carry it for screen readers) and no logo row.
+- The illustration is larger and floats; two small labels with sample values pop in beside it (page 1 "Blood pressure 118/76", "Fetal heart rate 146"; page 2 "Week 20 check-up", "Reminder the day before"; page 3 "Calm", "Weight 58,2 kg"; page 4 "A nurse sees it", "Call emergency 115"). They are decoration, hidden from screen readers.
+- Swipe left for the next page and right for the previous one. All motion stops with "reduce motion".

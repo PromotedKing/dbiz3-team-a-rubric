@@ -76,7 +76,7 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest("a");
     if (!a) return;
-    store(NAV, a.hasAttribute("data-back") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
+    store(NAV, a.hasAttribute("data-back") || a.hasAttribute("data-pop") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
     var href = a.getAttribute("href") || "";
     if (href && href.charAt(0) !== "#" && !/^(tel|mailto):/.test(href) && !a.target && !a.hasAttribute("download")
         && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting();
@@ -365,7 +365,7 @@
       zoom.hidden = false;
     });
 
-    /* Timeline: swipe between weeks */
+    /* Timeline: swipe between weeks; the onboarding guide: swipe between its pages (D-162) */
     var swipe = document.querySelector("[data-swipe]");
     if (swipe) {
       var x0 = null;
@@ -373,10 +373,18 @@
       swipe.addEventListener("touchend", function (e) {
         if (x0 === null) return;
         var dx = e.changedTouches[0].clientX - x0;
-        var to = document.querySelector(dx > 0 ? "[data-week-prev]" : "[data-week-next]");
+        var to = document.querySelector(dx > 0 ? "[data-week-prev],[data-swipe-prev]" : "[data-week-next],[data-swipe-next]");
         if (Math.abs(dx) > 70 && to) to.click();
         x0 = null;
       });
+    }
+
+    /* D-163: a new notice pops in once on Home, then only the tab badge shows it */
+    var toast = document.querySelector("[data-notice-toast]");
+    if (toast) {
+      var seenKey = "mb360-toast-" + toast.dataset.noticeToast;
+      if (store(seenKey)) toast.remove();
+      else { store(seenKey, "1"); setTimeout(function () { toast.remove(); }, 6500); }
     }
 
     /* Chat: newest message in view; the question appears at once while the answer is on its way */

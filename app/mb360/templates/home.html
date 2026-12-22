@@ -17,6 +17,8 @@
 {% set intro, comma, name = greeting.partition(", ") %}
 <h1 class="home-greeting" aria-label="{{ greeting }}"><span class="hello-text">{% if comma %}<span>{{ intro }},</span> {{ name }}{% else %}{{ greeting }}{% endif %}</span>
 </h1>
+{#- D-163 (proposed): the countdown says what the mother waits for -#}
+{% if days_left >= 0 %}<p class="home-countdown" data-countdown>{{ _("{n} days until you meet your baby", n=days_left) }}</p>{% endif %}
 <a href="/m/{{ user.user_id }}/timeline" class="hero hero-week" data-week-card>
   <div class="week-summary">
     <strong>{{ _("Week {n} + {d} days", n=week, d=week_day) }}</strong>
@@ -38,9 +40,16 @@
 {{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true) }}
 <a class="lnk" href="{{ open_alert.href }}" style="align-self:center">{{ _("View status") }} ›</a>
 {% endif %}
-{% include "_requested_visit.html" %}
-{% if latest_notice or flagged %}
-<a href="/m/{{ user.user_id }}/notices{% if not flagged and unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="card feature-tile">
+{#- D-163 (proposed): only an above-threshold report keeps a card here; any other new notice pops in and goes -#}
+{% if latest_notice and not flagged %}
+<a href="/m/{{ user.user_id }}/notices{% if unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="notice-toast" role="status" data-notice-toast="{{ latest_notice[0].notification_id }}">
+  <span class="ic40 notice-bell">{{ icon.bell() }}</span>
+  <span style="flex:1;min-width:0"><span class="t-body b">{{ _("You have {n} new notices", n=unread_count) }}</span>
+    {% if latest_notice[0].subtitle %}<span class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</span>{% endif %}</span>
+</a>
+{% endif %}
+{% if flagged %}
+<a href="/m/{{ user.user_id }}/notices" class="card feature-tile">
   <div class="ic40 notice-bell">{{ icon.bell() }}{% if flagged %}<span class="notice-bang" aria-hidden="true">!</span>{% endif %}</div>
   <div style="flex:1;min-width:0"><p class="t-body b">{% if not latest_notice %}{{ _("Notifications") }}{% else %}{{ _("You have {n} new notices", n=unread_count) }}{% endif %}</p>
     {% if flagged %}<p class="t-cap" data-flagged-report>{{ _("Report") }} {{ open_alert.label | default("Above threshold") | t | lower }} · {{ open_alert.status | t }}</p>
@@ -52,11 +61,20 @@
 <section class="card daily-mood" data-daily-mood>
   <h2 class="t-title">{{ _("How are you feeling today?") }}</h2>
   {% include "_moods.html" %}
-  <a class="lnk" href="/m/{{ user.user_id }}/diary/new">{{ _("Write today's diary") }} {{ icon.chev() }}</a>
-  <a class="btn o full symptom-link" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Something feels wrong: report a symptom") }}</a>
+  {#- D-163 (proposed): the mood leads to the diary, which opens with it; a symptom is reported from the card below -#}
+  <a class="btn full" href="/m/{{ user.user_id }}/diary/new" data-mood-diary>{{ icon.pen() }} {{ _("Write today's diary") }}</a>
 </section>
 {% set routine = routine_visit if days_left >= 0 else none %}
 <section class="card home-visit"{% if not appointment %} data-empty-appointment{% endif %}>
+  {#- D-163 (proposed): a visit asked for earlier sits in the same card as the booked one, not in a card of its own -#}
+  {% for v in requested_visits %}
+  <div class="req-visit" data-requested-visit="{{ v.day }}">
+    <span class="req-date"><small>{{ v.at.strftime("%m/%Y") }}</small>{{ v.at.strftime("%d") }}</span>
+    <span style="flex:1;min-width:0"><span class="t-body b">{{ _("Your doctor asked you to come in earlier") if v.role == "Doctor" else _("Clinical staff asked you to come in earlier") }}</span>
+      <span class="t-cap">{{ v.at.strftime("%d/%m/%Y · %H:%M") }} · {{ _("Not booked yet") }}</span></span>
+    <a class="req-book" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+  </div>
+  {% endfor %}
   {% if appointment %}
   {% set day, separator, hour = appointment.at.partition(" · ") %}
   <a href="/m/{{ user.user_id }}/appointments" class="next-visit" data-appointment
@@ -124,8 +142,9 @@
     {% set r = rows | selectattr("metric", "eq", metric) | first %}
     {% set newest = (r.reported or r) if r else none %}
     <a href="/m/{{ user.user_id }}/history?metric={{ metric | urlencode }}&amp;single=1" class="tile"{% if r and r.reported %} data-reported{% endif %}>
+      {% set beat = metric == "Fetal heart rate" and newest and newest.value %}
       <div class="metric-heading">
-        <span class="metric-icon" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
+        <span class="metric-icon{% if beat %} beat{% endif %}" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
         {{ metric | t }}
       </div>
       {% if newest and newest.value %}
@@ -133,6 +152,8 @@
         <div class="metric-reading"><strong>{{ parts[0] | t_known }}</strong>{% if parts | length > 1 %} <span>{{ parts[1] }}</span>{% endif %}</div>
         {% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
         <p class="t-cap metric-source">{{ newest.source | t }} · {{ newest.at | show_time if newest.at else d.visit_date | dmy }}</p>
+        {#- D-163 (proposed): a moving trace for the baby's heart; decoration only, the value is the visit's -#}
+        {% if beat %}<span class="ecg" aria-hidden="true"><svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M0 12h22l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h15"/></svg></span>{% endif %}
         {% include "_trend.html" %}
       {% else %}
         <div class="metric-reading"><strong>—</strong> <span>{{ _("Not assessed") }}</span></div>

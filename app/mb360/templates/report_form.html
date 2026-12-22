@@ -7,14 +7,18 @@
 {% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block header_actions %}<a class="ib" href="/m/{{ user.user_id }}/my-reports" aria-label="{{ _('My reports') }}">{{ icon.clock(24) }}</a>{% endblock %}
 {% block main %}
-{% if metrics %}
-<div class="body" style="gap:20px;padding-bottom:0;flex:none">
-  <form method="get" action="/m/{{ user.user_id }}/report" class="seg" style="grid-template-columns:repeat({{ metrics | length + 1 }},minmax(0,1fr))" aria-label="{{ _('Change metric ▾') }}">
-    {% for m in metrics %}<button name="metric" value="{{ m }}"{% if m == metric %} class="on" aria-pressed="true"{% endif %}>{{ m | t }}</button>{% endfor %}
+{#- D-163 (proposed): a metric the doctor has not assigned shows greyed, so the mother sees why she cannot send it (ALR-02 unchanged) -#}
+<div class="body" style="gap:12px;padding-bottom:0;flex:none">
+  <form method="get" action="/m/{{ user.user_id }}/report" class="seg" style="grid-template-columns:repeat({{ all_metrics | length + 1 }},minmax(0,1fr))" aria-label="{{ _('Change metric ▾') }}">
+    {% for m in all_metrics %}{% if m in metrics %}<button name="metric" value="{{ m }}"{% if m == metric %} class="on" aria-pressed="true"{% endif %}>{{ m | t }}</button>
+    {% else %}<span class="seg-off" aria-disabled="true">{{ m | t }}</span>{% endif %}{% endfor %}
     <button name="metric" value="Symptom"{% if metric == "Symptom" %} class="on" aria-pressed="true"{% endif %}>{{ _("Symptom") }}</button>
   </form>
+  {% if not metrics %}
+  <p class="report-none" data-no-instructions>{{ _("Your doctor has not asked you to monitor a metric yet. When they do, it opens here so you can send the reading.") }}</p>
+  <a class="lnk" href="/m/{{ user.user_id }}/diary/new">{{ _("Write weight, temperature or sleep in the diary") }} ›</a>
+  {% endif %}
 </div>
-{% endif %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/report" data-live-rules='{{ live_rules | tojson }}'>
   <div class="body" style="gap:20px">
     <input type="hidden" name="metric" value="{{ metric }}">
@@ -51,6 +55,26 @@
     </div>
     {% endif %}
 
+    {% if metric == "Symptom" %}
+    {#- D-163 (proposed): the time is taken when the form opens; she opens it only to change it -#}
+    {% set at = form.get('measured_at', '') %}
+    <details class="when"{% if errors.get('measured_at') %} open{% endif %}>
+      <summary>{{ icon.clock(16) }} {{ _("Recorded at {time}", time=at[11:16] ~ " " ~ (at[8:10] ~ "/" ~ at[5:7] if at else "")) }} · <u>{{ _("Edit") }}</u></summary>
+      <div class="fld"><label for="at">{{ _("Measured at") }}</label><input id="at" class="inp" type="datetime-local" name="measured_at" value="{{ at }}"></div>
+    </details>{{ err("measured_at") }}
+    {% for group in (alarm, none) %}
+    <div class="fld">
+      <p class="lbl{% if group %} urgent{% endif %}">{% if group %}● {{ _("Needs a check now") }}{% else %}{{ _("Other") }}{% endif %}</p>
+      <div class="chips{% if group %} urgent{% endif %}">
+        {% for s in symptoms if s != "No symptoms" and ((s in alarm) == (group is not none)) %}
+        <label><input type="checkbox" name="symptoms" value="{{ s }}" {% if s in form.get('symptoms', []) %}checked{% endif %}><span class="chip">{{ s | symptom_label | t }}</span></label>
+        {% endfor %}
+      </div>
+      {% if group %}<p class="urgent-note" data-urgent-note>{{ _("If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply.") }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    {{ err("symptoms") }}
+    {% else %}
     <div class="fld"><label for="at">{{ _("Measured at") }}</label><input id="at" class="inp" type="datetime-local" name="measured_at" value="{{ form.get('measured_at', '') }}">{{ err("measured_at") }}</div>
 
     <div class="fld">
@@ -62,6 +86,7 @@
       </div>
       {{ err("symptoms") }}
     </div>
+    {% endif %}
     <div class="fld" data-other-row><label for="other">{{ _("Describe other symptom (max 100 characters)") }}</label>
       <input id="other" class="inp" name="other_symptom_text" maxlength="100" value="{{ form.get('other_symptom_text', '') }}">{{ err("other_symptom_text") }}</div>
     <div class="fld"><label for="note">{{ _("Note") }} <span class="opt">{{ _("(optional)") }}</span></label>

@@ -54,13 +54,14 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         return TEMPLATES.TemplateResponse(request, name, ctx, status_code=status)
 
     def report_form(request: Request, user, metric: str, form: dict, errors: dict, status: int = 200):
+        from .cli.dashboard import ALARM_SYMPTOMS    # PRD M3 alarm list (D-73, D-123): the red group, D-163
         flags = {f["metric"]: f for f in instructions(user["user_id"])}
         if metric != "Symptom" and metric not in flags:
             metric = "Symptom"
         ctx = form.get("glucose_context") or None
         card = thresholds.card_text(conn, metric, ctx) if metric in ("Blood pressure", "Urine protein") or ctx else None
         return page(request, "report_form.html", status, user=user, metric=metric, metrics=[m for m in validation.GROUP2 if m in flags], flag=flags.get(metric),
-                    card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, glucose_labels=GLUCOSE_LABELS,
+                    card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, alarm=ALARM_SYMPTOMS, all_metrics=validation.GROUP2, glucose_labels=GLUCOSE_LABELS,
                     urine_scale=thresholds.URINE_SCALE)
 
     @app.get("/")

@@ -2197,3 +2197,18 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Found**: Home, the week card and the routine visit are worked out from the due date each time; diary entries and self-entered metrics kept the week they were saved in, so after a change the Timeline no longer showed today's diary. Mai and Lan are linked to a hospital record and cannot change their due date (ACC BR-003); only An Nhiên can.
 - **Changes**: `tml/weeks.rebase()`; called by `acc/profile.save()` when the due date changes and by `acc/setup.save()`; spec-TML BR-005 v1.7.2, D-161.
 - **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; An Nhiên on live-like data, due date moved to week 20 then 30: Home, the routine visit and the Timeline week with today's diary all follow.
+
+## 22/12/2026: onboarding guide refined, motion across the mother's app (D-162 proposed, Hải Anh, with Claude Code)
+
+- **User request**: make the 4 onboarding pages more modern; the first mockup (new cards and colours) was rejected as worse than before; Hải Anh chose "keep the old look, refine it", then asked for animation on the guide and wherever the app can have it.
+- **Changes**: `guide.html` (no "1 / 4" text or logo row, two sample labels per page, swipe hooks), `app.js` (guide swipe reuses the Timeline week swipe; `data-pop` slides back), `base.html` (inline flag `html.same` for a screen shown again), `history.html` (chart lines grouped to draw in), `tci.css` (guide sizes and motion; charts, active tab, badge, confirmation boxes), two labels; CSS and JS versions bumped to `20261222a`.
+- **Checks**: full suite; local server at 375 × 812: the four guide pages, consent to guide, Mai's Home (charts draw in on arrival, not on reload).
+- **Not done**: dark mode not checked; no real phone; the clinical web is unchanged.
+
+## 22/12/2026: Home and the symptom report easier to read (D-163 proposed, Hải Anh, with Claude Code)
+
+- **User request**: after a walk-through as a mother and two mockup rounds, Hải Anh chose: a countdown line on Home, one appointment card, the mood leading to the diary, plain notices as a pop-up (above-threshold card unchanged), a beating heart in the baby's heart-rate tile, a one-screen grouped symptom report with the note and an automatic time, and greyed metrics for a mother without instructions (the MVP rule ALR-02 kept).
+- **Changes**: `home.html`, `report_form.html`, `main.py` (alarm list and all metrics passed to the form), `tci.css`, `app.js` (notice pop-up shown once per session), 9 labels, S-008 and S-025A notes, D-163; CSS and JS versions `20261222b`.
+- **Tests**: `test_lecturer_review_1209.py` updated (mood card) and 2 new tests; full suite.
+- **Checks**: local server at 375 × 812: Mai (requested visit row, flagged card kept, symptom groups and 115 note), An Nhiên (greyed metrics, explanation), Lan (pop-up once, emergency card kept), mood chosen on Home opens the diary with it.
+- **Not done**: the fruit-size comparison waits for the Client (D-02); the symptom groups need Tâm's review (spec-ALR owner).
