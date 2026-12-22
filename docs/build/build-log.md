@@ -2234,3 +2234,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **User request**: the app lags right after onboarding; the countdown line is still out of place; the earlier-visit card looks broken; the size comparison is only words.
 - **Changes**: `tour.js` starts the Home tour once the page's entrance motion has finished (looping animations ignored, at most 1.2 s) and redraws its highlight once per frame while scrolling; `tci.css` gives the countdown the greeting's side padding and the earlier-visit row its margins inside the appointment card; S-048 size card with an emoji badge (`tml/weeks.py`, `timeline.html`, one label changed).
 - **Tests**: full suite; checked in the built-in browser at 375×812 (onboarding → Home → tour, Home, Timeline weeks 12/13/24, notices, appointments, report, profile, chatbot).
+
+## 22/12/2026: the mother scene on Home (Hải Anh, with Claude Code)
+
+- **User request**: the "mẹ đợi con" picture of mockup v4 option D was left out when only its countdown line was taken.
+- **Changes**: `home.html` wraps the greeting and countdown in `.home-scene` with a decorative SVG (mother, sun, cloud, hills, two rising hearts; aria-hidden); `tci.css` places it and animates it only under prefers-reduced-motion: no-preference. No data shown in the picture.
+- **Checked**: the notice pop-up for a non-threshold notice still shows (mẹ Lan); Mai keeps the above-threshold card. Full suite; 375×812 in the built-in browser.
