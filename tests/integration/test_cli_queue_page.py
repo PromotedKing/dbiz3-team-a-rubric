@@ -38,14 +38,14 @@ def test_nurse_queue_header_and_default_filter(client, db, staff_id):
     page = client.get(f"/staff/{nurse}/cases").text
     assert vi("Nurse: {name}", name="Trần Thị B") in page
     assert 'data-active-filter="To handle"' in page
-    assert page.count(vi("View report") + " ›") == db.execute(
+    assert page.count("data-row-case=") == db.execute(
         "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)).fetchone()[0]
     head = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text      # D-125: "Whole ward"
     assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
     # BR-014 (D-125), D-171: a nurse's list holds the cases assigned to her, whatever "scope" the address asks for
     page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text
-    assert page.count(vi("View report") + " ›") == db.execute(
+    assert page.count("data-row-case=") == db.execute(
         "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ?", (nurse,)).fetchone()[0]
 
 
@@ -60,7 +60,7 @@ def test_doctor_default_filter_and_notifications(client, staff_id):
 def test_filter_and_empty_state(client, db, staff_id):
     nurse = staff_id("Trần Thị B")
     expected = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
-    assert client.get(f"/staff/{nurse}/cases", params={"status": "Not viewed"}).text.count(vi("View report") + " ›") == expected
+    assert client.get(f"/staff/{nurse}/cases", params={"status": "Not viewed"}).text.count("data-row-case=") == expected
     db.execute("UPDATE CARE_CASE SET status = 'Not viewed' WHERE status = 'Viewed'")
     assert vi("No cases to handle.") in client.get(f"/staff/{nurse}/cases", params={"status": "Viewed"}).text
 

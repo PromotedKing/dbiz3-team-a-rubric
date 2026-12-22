@@ -77,8 +77,8 @@ def test_with_every_nurse_away_the_case_waits_with_nobody(client, db, user_id, b
 
 def test_the_list_and_the_case_page_name_the_nurse(client, db, user_id, b, yen):
     case = new_case(db, user_id("tci-000126"), NOW)
-    mine = client.get(f"/staff/{b}/cases", params={"status": "All"}).text
-    assert vi("Assigned to you") in mine
+    mine = client.get(f"/staff/{b}/cases", params={"status": "All"}).text      # D-181: her list holds only the cases given to her
+    assert vi("Every case given to you.") in mine and f'data-row-case="{case}" data-owner="{b}"' in mine
     ward = client.get(f"/staff/{yen}/cases", params={"status": "All", "scope": "all"}).text
     assert vi("Assigned to: {name}", name="Trần Thị B") in ward
     page = client.get(f"/staff/{yen}/cases/{case}").text
@@ -99,7 +99,7 @@ def test_another_nurse_can_only_look(client, db, user_id, yen):
 def test_acknowledge_from_the_case_page(client, db, user_id, b):
     case = new_case(db, user_id("tci-000126"), NOW)
     page = client.get(f"/staff/{b}/cases/{case}").text
-    assert vi("Acknowledge") in page and "data-moves-in" in page
+    assert vi("Accept case") in page and "data-moves-in" in page
     take = db.execute("SELECT take_within_min FROM RESPONSE_RULE WHERE level = 'Routine'").fetchone()[0]   # D-169: 10
     assert vi("{t} left before it moves to a backup", t=vi("{m} min", m=take)) in page
     r = client.post(f"/staff/{b}/cases/{case}/acknowledge")
@@ -113,20 +113,25 @@ def test_acknowledge_from_the_case_page(client, db, user_id, b):
 def test_the_urgent_pop_up_is_hers_until_she_acknowledges(client, db, user_id, b, yen):
     """Seed C9 / C10 are Urgent, B's, not acknowledged: the pop-up opens on her pages only."""
     c9 = case_by_code(db, RPT010)
-    page = client.get(f"/staff/{b}/dashboard").text
+    page = client.get(f"/staff/{b}/notifications").text
     assert "data-ack-popup" in page and vi("New urgent case assigned to you") in page
     assert f"/cases/{c9}/acknowledge" in page
-    assert "data-ack-popup" not in client.get(f"/staff/{yen}/dashboard").text
+    # D-181 (proposed): on "My work" and the Case list the same cases (both of Lan) stand first with one button, without the pop-up
+    for path in ("dashboard", "cases"):
+        page = client.get(f"/staff/{b}/{path}").text
+        assert "data-ack-popup" not in page
+        assert f'action="/staff/{b}/acknowledge"' in page and f'name="case_id" value="{c9}"' in page
+    assert "data-ack-popup" not in client.get(f"/staff/{yen}/notifications").text
     for (case,) in db.execute("SELECT case_id FROM CARE_CASE WHERE claimed_by = ? AND status = 'Not viewed'", (b,)).fetchall():
         assert client.post(f"/staff/{b}/cases/{case}/acknowledge").status_code == 303
-    assert "data-ack-popup" not in client.get(f"/staff/{b}/dashboard").text
+    assert "data-ack-popup" not in client.get(f"/staff/{b}/notifications").text
 
 
 def test_a_routine_case_opens_no_pop_up(client, db, user_id, b):
     for (case,) in db.execute("SELECT case_id FROM CARE_CASE WHERE claimed_by = ? AND status = 'Not viewed'", (b,)).fetchall():
         client.post(f"/staff/{b}/cases/{case}/acknowledge")
     new_case(db, user_id("tci-000126"), NOW)                                                 # Palpitations: Routine
-    assert "data-ack-popup" not in client.get(f"/staff/{b}/dashboard").text
+    assert "data-ack-popup" not in client.get(f"/staff/{b}/notifications").text
 
 
 # ---------------------------------------------------------------- FR-040, FR-042: moves and the assignment history

@@ -69,7 +69,7 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 - Dữ liệu mẫu còn một y tá có tên rất dài, chỉ dùng để kiểm thử độ dài trường; trang đăng nhập ẩn y tá này.
 
 Menu theo vai trò:
-- **Y tá**: Tổng quan · Danh sách ca · Thông báo; **Lịch trực**, **Tạm vắng** và **Kết thúc ca** ở góc trên.
+- **Y tá**: Việc của tôi · Danh sách ca · Thông báo; bấm vào **thẻ tên** ở cuối menu để mở **Lịch trực**, **Tạm vắng** và **Kết thúc ca** (D-181, đề xuất).
 - **Bác sĩ**: Tổng quan · Danh sách ca · **Các mẹ sau khám** · Thông báo.
 - **Điều dưỡng trưởng**: Phân công ca · Tổng quan · Lịch trực · Danh sách ca · Chỉ số · Thông báo.
 
@@ -129,9 +129,9 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 ### 3.4 Y tá và bác sĩ xử lý ca
 
 1. Mở `/staff` → chọn **Y tá: Phạm Thị Lan** → **Đăng nhập**.
-2. **Danh sách ca** → mở ca vừa gửi → bấm **Đã nhận ca**. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
+2. **Việc của tôi** → bấm **Nhận ca** ở ca vừa gửi (ca khẩn nằm trong khung đỏ); app mở luôn trang ca. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
-4. Bấm **đổi** → chọn **BS. Trần Thu Hà** → **Thông báo** hoặc **Danh sách ca** → mở ca.
+4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Thông báo** hoặc **Danh sách ca** → mở ca.
 5. Bấm **Gửi hướng dẫn** → **Đóng ca**.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
 7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.

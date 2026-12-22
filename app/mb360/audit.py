@@ -12,7 +12,8 @@ TABLE = "ACCESS_LOG"
 LIST, CASE, MOTHER = "list", "case", "mother"
 REPEAT_MIN = 10          # the pages refresh themselves every minute: the same view again within this time is not repeated
 STAMP = "%Y-%m-%d %H:%M"
-PAGES = {"staff_dashboard.html", "staff_board.html", "cases.html", "staff_assign.html", "staff_notices.html", "staff_end_shift.html", "staff_mothers.html"}
+PAGES = {"staff_dashboard.html", "staff_board.html", "cases.html", "staff_assign.html", "staff_notices.html", "staff_end_shift.html", "staff_mothers.html",
+         "nurse_work.html", "nurse_cases.html"}
 DDL = f"""
 CREATE TABLE IF NOT EXISTS {TABLE} (
     at TEXT NOT NULL, staff_id TEXT NOT NULL, action TEXT NOT NULL, case_id TEXT, user_id TEXT);

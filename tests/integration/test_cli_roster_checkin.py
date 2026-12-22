@@ -122,15 +122,15 @@ def test_every_staff_member_sees_the_roster(client, b, yen, staff_id):
         page = r.text
         assert vi("Roster") in page and vi("Week {from} – {to}", **{"from": "21/09/2026", "to": "27/09/2026"}) in page
         assert "07:00 – 19:00" in page and "19:00 – 07:00" in page
-        assert vi("Today") in page and vi("Working now") in page
-        assert vi("Doctor on duty: Dr. {name}", name="Vũ Minh Hải") in page
+        assert vi("Today") in page and vi("On shift right now") in page
+        assert vi("Doctor on duty") in page and vi("Dr. {name}", name="Vũ Minh Hải") in page
 
 
 def test_working_now_on_the_page(client, db, b):
     add_nurse(db)
     page = client.get(f"/staff/{b}/roster").text
     assert vi("{n}/{max} points", n=6, max=16) in page                         # D-169: B holds C9 and C10, Urgent 3 each
-    assert vi("Present") in page and vi("Away since {time}", time="07:00") in page
+    assert vi("Started on time") in page and vi("Away since {time}", time="07:00") in page
     assert vi("Not started, {n} min late", n=180) in page
     assert vi("Head nurse") in page
 

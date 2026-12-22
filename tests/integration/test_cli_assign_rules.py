@@ -135,7 +135,7 @@ def test_the_assign_page_and_the_roster_count_points(client, db, b, yen):
     late = add_nurse(db)
     start_shift(db, late, NOW.replace(hour=7, minute=25))
     page = client.get(f"/staff/{b}/roster").text
-    assert vi("Present, {n} min late", n=25) in page and vi("{n}/{max} points", n=6, max=16) in page
+    assert vi("Started {t} late", t=vi("{m} min", m=25)) in page and vi("{n}/{max} points", n=6, max=16) in page
 
 
 def test_over_the_cap_in_points_in_the_head_nurses_banner(client, db, b, yen):

@@ -62,7 +62,7 @@ def test_every_card_row_and_tag_carries_the_colour_of_its_stage(client, db, staf
 
 
 def test_overview_has_the_colour_key_and_the_stacked_bar(client, staff_id):
-    page = client.get(f"/staff/{staff_id('Trần Thị B')}/dashboard").text
+    page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/dashboard").text
     assert "data-color-key" in page and 'class="stack"' in page
     for text in (vi("Red: above threshold, alarm symptoms"), vi("Amber: waiting for the nurse"),
                  vi("Blue: waiting for the doctor"), vi("Green: done"), vi("Open case")):

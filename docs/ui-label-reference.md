@@ -1534,6 +1534,122 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Onboarding 22/12 (proposed D-180) | The red number counts what you have not read. | Số màu đỏ là số thông báo mẹ chưa đọc. |
 | Onboarding 22/12 (proposed D-180) | To see this guide again, open Profile. | Muốn xem lại hướng dẫn này, mẹ mở Hồ sơ. |
 | Onboarding 22/12 (proposed D-180) | Example | Ví dụ |
+| Nurse screens per template 22/12 (proposed D-181) | My work | Việc của tôi |
+| Nurse screens per template 22/12 (proposed D-181) | My shift | Ca trực của tôi |
+| Nurse screens per template 22/12 (proposed D-181) | Sign out | Đăng xuất |
+| Nurse screens per template 22/12 (proposed D-181) | Updates by itself · {time} | Tự động cập nhật · {time} |
+| Nurse screens per template 22/12 (proposed D-181) | under 1 min | dưới 1 phút |
+| Nurse screens per template 22/12 (proposed D-181) | {t} ago | {t} trước |
+| Nurse screens per template 22/12 (proposed D-181) | {n} mothers have urgent cases waiting for you to accept | {n} mẹ có ca khẩn chờ bạn nhận |
+| Nurse screens per template 22/12 (proposed D-181) | Accept within {n} min. Past it, the case goes to another nurse. | Nhận trong {n} phút. Quá {n} phút, ca chuyển cho y tá khác. |
+| Nurse screens per template 22/12 (proposed D-181) | {n} urgent or high-level cases nobody has taken | {n} ca Khẩn hoặc Cao chưa ai nhận |
+| Nurse screens per template 22/12 (proposed D-181) | given {t} ago | giao {t} trước |
+| Nurse screens per template 22/12 (proposed D-181) | given by the head nurse {t} ago | ĐDT giao {t} trước |
+| Nurse screens per template 22/12 (proposed D-181) | {t} left to accept | Còn {t} để nhận |
+| Nurse screens per template 22/12 (proposed D-181) | {t} left to handle | Còn {t} để xử lý |
+| Nurse screens per template 22/12 (proposed D-181) | Past the time to accept | Quá hạn nhận |
+| Nurse screens per template 22/12 (proposed D-181) | Past the time to handle | Quá hạn xử lý |
+| Nurse screens per template 22/12 (proposed D-181) | Waiting for you to accept | Chờ bạn nhận |
+| Nurse screens per template 22/12 (proposed D-181) | Answered, not closed yet | Đã trả lời mẹ, chưa đóng ca |
+| Nurse screens per template 22/12 (proposed D-181) | sent {t} ago | mẹ gửi {t} trước |
+| Nurse screens per template 22/12 (proposed D-181) | sent {time} | mẹ gửi {time} |
+| Nurse screens per template 22/12 (proposed D-181) | Accept case | Nhận ca |
+| Nurse screens per template 22/12 (proposed D-181) | Accept {n} cases | Nhận {n} ca |
+| Nurse screens per template 22/12 (proposed D-181) | View case | Xem ca |
+| Nurse screens per template 22/12 (proposed D-181) | Do now | Làm ngay |
+| Nurse screens per template 22/12 (proposed D-181) | Urgent cases waiting for you to accept | Ca khẩn đang chờ bạn nhận |
+| Nurse screens per template 22/12 (proposed D-181) | No urgent case is waiting | Không có ca khẩn chờ nhận |
+| Nurse screens per template 22/12 (proposed D-181) | Yours to handle | Cần bạn xử lý |
+| Nurse screens per template 22/12 (proposed D-181) | High and Routine cases, not finished | Ca Cao và Thường, chưa xử lý xong |
+| Nurse screens per template 22/12 (proposed D-181) | {n} urgent cases accepted | {n} ca khẩn đã nhận |
+| Nurse screens per template 22/12 (proposed D-181) | With the doctor | Đang chờ bác sĩ |
+| Nurse screens per template 22/12 (proposed D-181) | You passed them on | Bạn đã chuyển |
+| Nurse screens per template 22/12 (proposed D-181) | {n} cases overdue | {n} ca quá hạn |
+| Nurse screens per template 22/12 (proposed D-181) | Newest case first. | Ca mới nhất ở trên. |
+| Nurse screens per template 22/12 (proposed D-181) | Urgent cases first, then the newest. | Ca khẩn ở trên, rồi đến ca mới nhất. |
+| Nurse screens per template 22/12 (proposed D-181) | Open the case list | Mở danh sách ca |
+| Nurse screens per template 22/12 (proposed D-181) | Nothing left to handle. | Không còn ca nào cần xử lý. |
+| Nurse screens per template 22/12 (proposed D-181) | See {n} more cases | Xem thêm {n} ca |
+| Nurse screens per template 22/12 (proposed D-181) | You have passed these on. Overdue cases first. | Bạn đã chuyển xong. Ca quá hạn ở trên. |
+| Nurse screens per template 22/12 (proposed D-181) | Waiting for Dr. {name} | Chờ BS. {name} |
+| Nurse screens per template 22/12 (proposed D-181) | Waiting for any doctor | Chờ bác sĩ nhận |
+| Nurse screens per template 22/12 (proposed D-181) | A doctor answered | Bác sĩ đã trả lời |
+| Nurse screens per template 22/12 (proposed D-181) | Overdue | Quá hạn |
+| Nurse screens per template 22/12 (proposed D-181) | passed on {t} ago | chuyển {t} trước |
+| Nurse screens per template 22/12 (proposed D-181) | closed {time} | đóng ca {time} |
+| Nurse screens per template 22/12 (proposed D-181) | Done today | Đã xong hôm nay |
+| Nurse screens per template 22/12 (proposed D-181) | Latest: {name} | Gần nhất: {name} |
+| Nurse screens per template 22/12 (proposed D-181) | closed by the doctor at {time} | bác sĩ đóng ca lúc {time} |
+| Nurse screens per template 22/12 (proposed D-181) | closed by you at {time} | bạn đóng ca lúc {time} |
+| Nurse screens per template 22/12 (proposed D-181) | closed by a nurse at {time} | y tá đóng ca lúc {time} |
+| Nurse screens per template 22/12 (proposed D-181) | See {n} cases | Xem {n} ca |
+| Nurse screens per template 22/12 (proposed D-181) | No case closed yet today. | Hôm nay chưa đóng ca nào. |
+| Nurse screens per template 22/12 (proposed D-181) | Every case given to you. | Mọi ca được giao cho bạn. |
+| Nurse screens per template 22/12 (proposed D-181) | Source: {x} | Nguồn: {x} |
+| Nurse screens per template 22/12 (proposed D-181) | Level: {x} | Mức độ: {x} |
+| Nurse screens per template 22/12 (proposed D-181) | Day: {x} | Ngày: {x} |
+| Nurse screens per template 22/12 (proposed D-181) | Day sent | Ngày gửi |
+| Nurse screens per template 22/12 (proposed D-181) | Problem | Vấn đề |
+| Nurse screens per template 22/12 (proposed D-181) | Time limit | Hạn xử lý |
+| Nurse screens per template 22/12 (proposed D-181) | {n} cases of one mother | {n} ca của 1 mẹ |
+| Nurse screens per template 22/12 (proposed D-181) | Urgent {u} min · High {h} min · Routine {r} min. Past it, the case goes to the head nurse. | Khẩn {u} phút · Cao {h} phút · Thường {r} phút. Quá hạn, ca chuyển lên điều dưỡng trưởng. |
+| Nurse screens per template 22/12 (proposed D-181) | What is new on your cases, newest first. | Việc mới liên quan đến ca của bạn, mới nhất ở trên. |
+| Nurse screens per template 22/12 (proposed D-181) | Show | Hiển thị |
+| Nurse screens per template 22/12 (proposed D-181) | Only open cases | Chỉ việc còn mở |
+| Nurse screens per template 22/12 (proposed D-181) | Yesterday | Hôm qua |
+| Nurse screens per template 22/12 (proposed D-181) | Earlier | Trước đó |
+| Nurse screens per template 22/12 (proposed D-181) | Head nurse {name} | Điều dưỡng trưởng {name} |
+| Nurse screens per template 22/12 (proposed D-181) | The system | Hệ thống |
+| Nurse screens per template 22/12 (proposed D-181) | {who} gave you the case of {mother}: {problem} | {who} giao cho bạn ca của {mother}: {problem} |
+| Nurse screens per template 22/12 (proposed D-181) | past its limit | quá hạn phản hồi |
+| Nurse screens per template 22/12 (proposed D-181) | in time | kịp hạn |
+| Nurse screens per template 22/12 (proposed D-181) | The case of {mother} was {late} and went to the head nurse | Ca của {mother} đã {late} và được báo lên điều dưỡng trưởng |
+| Nurse screens per template 22/12 (proposed D-181) | The case of {mother} was {late} and went to {who} | Ca của {mother} đã {late} và được chuyển cho {who} |
+| Nurse screens per template 22/12 (proposed D-181) | The case of {mother} was {late} and went to the doctors | Ca của {mother} đã {late} và được chuyển cho các bác sĩ |
+| Nurse screens per template 22/12 (proposed D-181) | The doctor did not answer the case of {mother} {late}: it went to the head nurse | Bác sĩ chưa trả lời ca của {mother} {late}, ca được báo lên điều dưỡng trưởng |
+| Nurse screens per template 22/12 (proposed D-181) | {who} answered the case of {mother} ({problem}) | {who} đã trả lời ca của {mother} ({problem}) |
+| Nurse screens per template 22/12 (proposed D-181) | The case of {mother} was closed by {who} | Ca của {mother} đã được {who} xử lý xong |
+| Nurse screens per template 22/12 (proposed D-181) | You took the case of {mother}: {problem} | Bạn đã tự nhận ca của {mother}: {problem} |
+| Nurse screens per template 22/12 (proposed D-181) | See the answer | Xem trả lời |
+| Nurse screens per template 22/12 (proposed D-181) | Case not handled yet | Ca chưa được xử lý |
+| Nurse screens per template 22/12 (proposed D-181) | Just now | Vừa xong |
+| Nurse screens per template 22/12 (proposed D-181) | Left: {t} | Còn {t} |
+| Nurse screens per template 22/12 (proposed D-181) | Minute {n}: to the head nurse | Phút {n}: chuyển điều dưỡng trưởng |
+| Nurse screens per template 22/12 (proposed D-181) | Minute {n}: head nurse | Phút {n}: chuyển ĐDT |
+| Nurse screens per template 22/12 (proposed D-181) | {n} urgent cases: {list} | {n} ca khẩn: {list} |
+| Nurse screens per template 22/12 (proposed D-181) | See the list | Xem danh sách |
+| Nurse screens per template 22/12 (proposed D-181) | Given to you | Giao cho bạn |
+| Nurse screens per template 22/12 (proposed D-181) | Mother sent it | Mẹ gửi |
+| Nurse screens per template 22/12 (proposed D-181) | The case was given to you at {time}; after {t} no guidance was sent and no doctor has it. | Ca được giao cho bạn lúc {time}, đã {t} chưa gửi hướng dẫn hoặc chuyển bác sĩ. |
+| Nurse screens per template 22/12 (proposed D-181) | The mother sent it at {time}; after {t} no guidance was sent and no doctor has it. | Mẹ gửi lúc {time}, đã {t} chưa gửi hướng dẫn hoặc chuyển bác sĩ. |
+| Nurse screens per template 22/12 (proposed D-181) | The case was given to you at {time}; after {t} the mother has no answer yet. | Ca được chuyển cho bạn lúc {time}, đã {t} chưa trả lời mẹ. |
+| Nurse screens per template 22/12 (proposed D-181) | {n} min after it was given to you | {n} phút sau khi giao cho bạn |
+| Nurse screens per template 22/12 (proposed D-181) | {n} min after the mother sent it | {n} phút sau khi mẹ gửi |
+| Nurse screens per template 22/12 (proposed D-181) | You just started your shift. Turn the sound on? | Bạn vừa vào ca. Bật âm báo nhé? |
+| Nurse screens per template 22/12 (proposed D-181) | It rings when a new urgent case comes, even while you are on another page. | Âm báo kêu khi có ca khẩn mới, kể cả khi bạn đang ở trang khác. |
+| Nurse screens per template 22/12 (proposed D-181) | Turn on the sound | Bật âm báo |
+| Nurse screens per template 22/12 (proposed D-181) | read only | chỉ để xem |
+| Nurse screens per template 22/12 (proposed D-181) | Previous week | Tuần trước |
+| Nurse screens per template 22/12 (proposed D-181) | Next week | Tuần sau |
+| Nurse screens per template 22/12 (proposed D-181) | Back to this week | Về tuần này |
+| Nurse screens per template 22/12 (proposed D-181) | You are on the day shift {hours} | Bạn đang trực ca ngày {hours} |
+| Nurse screens per template 22/12 (proposed D-181) | You are on the night shift {hours} | Bạn đang trực ca đêm {hours} |
+| Nurse screens per template 22/12 (proposed D-181) | You are not on shift now | Bạn đang ngoài ca trực |
+| Nurse screens per template 22/12 (proposed D-181) | {t} to go | Còn {t} |
+| Nurse screens per template 22/12 (proposed D-181) | started at {time} | vào ca lúc {time} |
+| Nurse screens per template 22/12 (proposed D-181) | {t} late | trễ {t} |
+| Nurse screens per template 22/12 (proposed D-181) | Next shift: {when} | Ca tới: {when} |
+| Nurse screens per template 22/12 (proposed D-181) | Day | Ngày |
+| Nurse screens per template 22/12 (proposed D-181) | Night | Đêm |
+| Nurse screens per template 22/12 (proposed D-181) | You | Bạn |
+| Nurse screens per template 22/12 (proposed D-181) | On shift right now | Đang trực lúc này |
+| Nurse screens per template 22/12 (proposed D-181) | Started on time | Vào ca đúng giờ |
+| Nurse screens per template 22/12 (proposed D-181) | Started {t} late | Vào ca trễ {t} |
+| Nurse screens per template 22/12 (proposed D-181) | Holding: | Đang giữ việc: |
+| Nurse screens per template 22/12 (proposed D-181) | Dr. | BS |
+| Nurse screens per template 22/12 (proposed D-181) | backup: Dr. {name} | phụ: BS. {name} |
+| Nurse screens per template 22/12 (proposed D-181) | Yellow | Vàng |
+| Nurse screens per template 22/12 (proposed D-181) | Green | Xanh |
 
 ## Proposed S-106 labels
 

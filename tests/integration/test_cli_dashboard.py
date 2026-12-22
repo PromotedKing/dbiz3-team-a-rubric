@@ -18,7 +18,7 @@ def test_staff_page_opens_the_dashboard(client, staff_id):
 
 
 def test_dashboard_counts_match_the_cases(client, db, staff_id):
-    nurse = staff_id("Trần Thị B")
+    nurse = staff_id("Hoàng Thị Yến")                          # D-181 (proposed): a nurse who is not the head nurse has "My work"
     page = client.get(f"/staff/{nurse}/dashboard").text
     open_cases = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status <> 'Resolved'").fetchone()[0]
     not_viewed = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
@@ -33,10 +33,10 @@ def test_dashboard_counts_match_the_cases(client, db, staff_id):
 
 def test_a_new_above_threshold_report_shows_up(client, user_id, staff_id):
     nurse, u09 = staff_id("Trần Thị B"), user_id("tci-000126")
-    before = client.get(f"/staff/{nurse}/cases?flag=above").text.count(vi("View report") + " ›")
+    before = client.get(f"/staff/{nurse}/cases?flag=above").text.count("data-row-case=")
     client.post(f"/m/{u09}/report", data=bp_form(160, 100, ["No symptoms"]))
     after = client.get(f"/staff/{nurse}/cases?flag=above").text
-    assert after.count(vi("View report") + " ›") == before + 1
+    assert after.count("data-row-case=") == before + 1
 
 
 def test_board_columns_and_cards_open_cases(client, db, staff_id):
@@ -64,7 +64,7 @@ def test_doctor_board_starts_at_escalated_to_doctor(client, db, staff_id):
 
 
 def test_filters_by_source_and_date(client, db, staff_id):
-    nurse = staff_id("Trần Thị B")
+    nurse = staff_id("Hoàng Thị Yến")
     chat = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE case_source = 'Chatbot'").fetchone()[0]
     page = client.get(f"/staff/{nurse}/dashboard", params={"source": "Chatbot"}).text
     assert vi("{n} cases in this view", n=chat) in page

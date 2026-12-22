@@ -96,11 +96,14 @@ def test_due_soonest_is_the_default_order_and_rows_show_the_time_left(client, db
     assert re.search(rf'data-row-case="{later}"[^>]*>.*?data-left="\d+"', page, re.S)
 
 
-def test_the_list_states_the_act_limits_of_response_rule(client, db, b):
+def test_the_list_states_the_act_limits_of_response_rule(client, db, b, yen):
     acts = dict(db.execute("SELECT level, act_within_min FROM RESPONSE_RULE").fetchall())
-    page = client.get(f"/staff/{b}/cases").text
+    limits = {"u": acts["Urgent"], "h": acts["High"], "r": acts["Routine"]}
     assert vi("Handle each case within its limit: Urgent {u} min, High {h} min, Routine {r} min. Past it, the case goes to the head nurse.",
-              u=acts["Urgent"], h=acts["High"], r=acts["Routine"]) in page
+              **limits) in client.get(f"/staff/{yen}/cases").text
+    # D-181 (proposed): the nurse reads it under her table
+    assert vi("Urgent {u} min · High {h} min · Routine {r} min. Past it, the case goes to the head nurse.",
+              **limits) in client.get(f"/staff/{b}/cases").text
 
 
 def test_the_doctor_can_sort_by_due_soonest(client, hai):
@@ -154,11 +157,11 @@ def test_the_head_nurse_overview_says_how_many_cases_wait_for_her(client, db, ye
 
 # (8) roster ---------------------------------------------------------------------------------------------------------
 
-def test_the_roster_is_one_card_per_day_with_markers(client, db, yen, b):
+def test_the_roster_is_one_column_per_day_with_markers(client, db, yen, b):
     make_away(db, b, since="2026-09-27 09:30")
     page = client.get(f"/staff/{yen}/roster").text
     assert len(re.findall(r'data-roster-day="\d"', page)) == 7
-    assert re.search(r'class="rchip head"[^>]*data-roster-nurse="' + yen, page)
+    assert re.search(r'class="rc head me"[^>]*data-roster-nurse="' + yen, page)          # D-181: the viewer reads "You"
     assert re.search(rf'data-roster-nurse="{b}"[^>]*>.*?data-dot="away"', page, re.S)
 
 

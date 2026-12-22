@@ -1,0 +1,25 @@
+{#- D-181 (proposed): what is pushed to a nurse who is not the head nurse on every page (FR-031, FR-039, BR-016). Her own
+    urgent cases not acknowledged stand in one red frame, one row per mother; on the Case list they are the first rows of
+    the table, so the frame is left out there. The cases nobody holds are marked as the ward's (D-179). -#}
+{% import "_nurse_parts.html" as np %}
+{% set frame = take_now and nav | default('') != "cases" %}
+{% set free = urgent.urgent + urgent.high if urgent else [] %}
+{% if frame or free %}
+<div class="urgent-banner nurse-frame{% if not frame %} only-ward{% endif %}" aria-live="assertive" data-urgent="{{ take_now | length }}" data-interrupt="{{ urgent.interrupt if urgent else 0 }}">
+  {% if frame %}
+  {% set take_min = urgent.rules.Urgent.take_within_min %}
+  <div class="nf-head"><span class="nf-dot" aria-hidden="true"></span><strong>{{ _("{n} mothers have urgent cases waiting for you to accept", n=take_now | length) }}</strong>
+    <span>{{ _("Accept within {n} min. Past it, the case goes to another nurse.", n=take_min) }}</span>
+    <a class="nf-all" href="/staff/{{ me.staff_id }}/notifications">{{ _("All notifications") }} ›</a></div>
+  <ul>{% for line in take_now %}{{ np.take_line(me, line) }}{% endfor %}</ul>
+  {% endif %}
+  {% if free %}
+  <div class="nf-head ward"><span class="nf-dot" aria-hidden="true"></span><strong>{{ _("{n} urgent or high-level cases nobody has taken", n=free | length) }}</strong> <span data-ward>{{ _("Whole ward") }}</span></div>
+  <ul>{% for r in free %}<li class="nf-row ward"><div class="nf-who"><span class="nf-name">{{ np.level(r.level) }} <b>{{ r.mother }}</b></span><span class="ns">{% if r.week is not none %}{{ _("Week {n}", n=r.week) }} · {% endif %}{{ _("waiting {t}", t=r.waiting | waited) }}</span></div>
+    <div class="nf-what"><span class="np"><span class="np-src">{{ r.case_source | t }}</span> {{ r | problem }}</span></div>
+    <a class="btn nb outline" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ _("Open case") }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% elif urgent %}
+<div class="urgent-banner" hidden data-interrupt="{{ urgent.interrupt }}"></div>
+{% endif %}

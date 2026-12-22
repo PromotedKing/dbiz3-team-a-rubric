@@ -9,6 +9,8 @@ from tests.cli_helpers import NOW, reply
 
 def case_order(page: str, staff: str) -> list[str]:
     page = page.split("<main>", 1)[1]           # the urgent banner above <main> links the same cases (BR-016, D-125)
+    if "data-row-case=" in page:                # D-181 (proposed): a nurse's row links its case twice, the words and the button
+        return re.findall(r'data-row-case="([0-9a-f-]{36})"', page)
     return re.findall(rf'href="/staff/{staff}/cases/([0-9a-f-]{{36}})"', page)
 
 
@@ -50,8 +52,8 @@ def test_nurse_can_switch_to_newest(client, db, staff_id, boundary_case):
 
 
 def test_waiting_column_shows_hours_and_minutes_and_a_dash_when_resolved(client, db, staff_id):
-    nurse = staff_id("Trần Thị B")
-    page = client.get(f"/staff/{nurse}/cases", params={"status": "All"}).text
+    nurse = staff_id("Hoàng Thị Yến")           # D-181 (proposed): the other nurses read the time limit instead
+    page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text
     assert f"<th>{ui.t('Waiting')}</th>" in page
     # seed: symptom case of Lan submitted 27/09/2026 09:05, the clock is 10:00 → 55 minutes, no "0 h"
     assert ui.t("{m} min", m=55) in page and ui.t("{h} h {m} min", h=0, m=55) not in page
@@ -70,7 +72,7 @@ def test_nurse_has_the_to_handle_count_on_her_chip_and_next_to_the_case_list(cli
     nurse = staff_id("Trần Thị B")
     n = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)).fetchone()[0]
     page = client.get(f"/staff/{nurse}/cases").text
-    assert f"{ui.t('To handle')} ({n})" in page
+    assert f"""{ui.t('To handle')} <span class="n">{n}</span>""" in page        # D-181 (proposed): a tab, no longer a chip
     assert f"data-home-count>{n}</span>" in page
 
 

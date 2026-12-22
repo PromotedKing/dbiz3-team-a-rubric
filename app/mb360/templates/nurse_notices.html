@@ -1,0 +1,48 @@
+{#- FR-047 (D-171; D-181, proposed): a nurse's Notifications as sentences — who did what to which mother's case — grouped by
+    day, one icon per kind, one button for what to do next (frame "Thông báo" of the team's template of 22/12/2026). Read
+    from CASE_ASSIGNMENT, STAFF_RESPONSE and CASE_STATUS_HISTORY; nothing stored, no read state (DM-32). -#}
+{% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_nurse_parts.html" as np %}
+{% block content %}
+{% set icons = {
+  "given": '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  "overdue": '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 4 2 6.5M20 4l2 2.5"/>',
+  "answered": '<path d="M6 3v6a5 5 0 0 0 10 0V3M4.5 3H7M15 3h2.5M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="1.5"/>',
+  "closed": '<path d="m6 12.5 4 4L18 8"/>'} %}
+<div class="nurse-page notice-page">
+<div class="nhead"><div><h1>{{ _("Notifications") }}</h1><p class="ns">{{ _("What is new on your cases, newest first.") }}</p></div>
+  <form method="get" action="/staff/{{ me.staff_id }}/notifications"><select name="show" aria-label="{{ _('Show') }}" onchange="this.form.submit()">
+    <option value="open"{% if show == "open" %} selected{% endif %}>{{ _("Only open cases") }}</option><option value="all"{% if show == "all" %} selected{% endif %}>{{ _("All notifications") }}</option></select>
+    <noscript><button class="btn sm outline">{{ _("Show") }}</button></noscript></form></div>
+{% if groups %}
+<section class="card nn">
+  {% for day, items in groups %}
+  <h2 class="nn-day">{{ _(day) }}</h2>
+  {% for e in items %}
+  {% set what = e | problem %}{% set what = (what[:1] | lower) ~ what[1:] %}
+  {% set mine_open = e.status in ("Not viewed", "Viewed") and not e.moved %}
+  <div class="nn-row k-{{ e.kind }}{% if e.new %} is-new{% endif %}" data-event="{{ e.kind }}"{% if e.kind == "given" %} data-given="{{ e.case_id }}" data-new="{{ 1 if e.new else 0 }}"{% endif %}>
+    <span class="nn-icon">{{ icon.o(icons[e.kind], 20, "currentColor", 1.9) }}</span>
+    <p class="nn-text">{% if e.new %}<i class="nn-new" title="{{ _('New') }}"><span class="sr">{{ _("New") }}</span></i> {% endif %}
+    {%- if e.kind == "given" and e.reason == "Taken" %}{{ rich("You took the case of {mother}: {problem}", plain=("problem",), mother=e.mother, problem=what) }}
+    {%- elif e.kind == "given" %}{{ rich("{who} gave you the case of {mother}: {problem}", plain=("problem",), who=_("Head nurse {name}", name=e.by | display_name) if e.by else _("The system"), mother=e.mother, problem=what ~ (" (chatbot)" if e.case_source == "Chatbot" else "")) }}
+      {%- if e.reason not in ("New case", "Head nurse") %} <span class="ns">· {{ _(assign_reasons[e.reason]) }}</span>{% endif %}{% if e.moved %} <span class="ns">· {{ _("Given to someone else") }}</span>{% endif %}
+    {%- elif e.kind == "overdue" and e.doctor_late %}{{ rich("The doctor did not answer the case of {mother} {late}: it went to the head nurse", plain=("late",), mother=e.mother, late=_("in time")) }}
+    {%- elif e.kind == "overdue" and e.to_head %}{{ rich("The case of {mother} was {late} and went to the head nurse", mother=e.mother, late=_("past its limit")) }}
+    {%- elif e.kind == "overdue" and e.to_name %}{{ rich("The case of {mother} was {late} and went to {who}", mother=e.mother, late=_("past its limit"), who=_("Dr. {name}", name=e.to_name | display_name) if e.to_doctor else e.to_name | display_name) }}
+    {%- elif e.kind == "overdue" %}{{ rich("The case of {mother} was {late} and went to the doctors", mother=e.mother, late=_("past its limit")) }}
+    {%- elif e.kind == "answered" %}{{ rich("{who} answered the case of {mother} ({problem})", plain=("problem",), who=_("Dr. {name}", name=e.by | display_name), mother=e.mother, problem=what) }}
+    {%- else %}{{ rich("The case of {mother} was closed by {who}", mother=e.mother, who=_("Dr. {name}", name=e.by | display_name) if e.by_role == "Doctor" else e.by | display_name) }}{% endif %}</p>
+    <time class="ns" datetime="{{ e.at | replace(' ', 'T') }}">{{ e.at | short_time(today) }}</time>
+    {% if e.new and me.on_duty %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ e.case_id }}/acknowledge"><button class="btn nb{% if e.level == 'Urgent' %} red{% endif %}" data-acknowledge>{{ _("Accept case") }}</button></form>
+    {%- else %}<a class="btn nb{% if e.kind == 'overdue' %} red{% elif not (e.kind == 'given' and mine_open) %} outline{% endif %}" href="/staff/{{ me.staff_id }}/cases/{{ e.case_id }}">{{ _("See the answer") if e.kind == "answered" else _("Open case") if mine_open or e.kind == "overdue" else _("View case") }}</a>{% endif %}
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
+{% else %}
+<section class="card empty"><p>{{ _("No notifications.") }}</p></section>
+{% endif %}
+</div>
+{% endblock %}

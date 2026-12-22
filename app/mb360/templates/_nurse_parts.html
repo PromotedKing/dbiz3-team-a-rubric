@@ -1,0 +1,48 @@
+{#- D-181 (proposed): the parts shared by the nurse's screens of the team's template of 22/12/2026 — the level, the time
+    limit in words, what a doctor's or a closed case waits for, and the one button of a row. No rule here: every value
+    comes from nurse_view.py (RESPONSE_RULE, CASE_ASSIGNMENT, CASE_STATUS_HISTORY). -#}
+{% macro level(value, case=None) %}<span class="lv-tag lv-{{ value | lower }}" data-level="{{ value }}"{% if case and case.danger %} data-danger title="{{ _('Signs that need medical attention') }}"{% elif case and case.alarm %} data-alarm title="{{ _('Alarm symptoms') }}"{% endif %}>{{ value | t }}</span>{% endmacro %}
+
+{% macro week(line, code=False) %}{% if line.week is not none %}{{ _("Week {n}", n=line.week) }}{% endif %}{% if code and line.record_code %}{% if line.week is not none %} · {% endif %}{{ line.record_code }}{% endif %}{% endmacro %}
+
+{#- what the mother reported; each case of the line opens on its own page -#}
+{% macro problems(me, line, source=False) %}{% for r in line.cases %}<a class="np" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-row-case="{{ r.case_id }}" data-owner="{{ r.claimed_by or '' }}" data-acknowledged="{{ 1 if r.acknowledged else 0 }}">{% if source %}<span class="np-src">{{ r.case_source | t }}</span> {% endif %}{{ r | problem }}</a>{% endfor %}{% endmacro %}
+
+{#- the limit that runs on the case now (BR-017, BR-024): to accept it, or to handle it -#}
+{% macro limit_text(line) %}{% if line.left is none %}{{ _("Answered, not closed yet") if not line.waits else _("Waiting for you to accept") }}
+  {%- elif line.waits %}{{ _("Past the time to accept") if line.left <= 0 else _("{t} left to accept", t=line.left | waited) }}
+  {%- else %}{{ _("Past the time to handle") if line.left <= 0 else _("{t} left to handle", t=line.left | waited) }}{% endif %}{% endmacro %}
+
+{% macro limit_tone(line) %}{% if line.left is none %}quiet{% elif line.left <= 0 or (line.waits and line.level == "Urgent") %}red{% elif line.bar == "soon" %}amber{% else %}ink{% endif %}{% endmacro %}
+
+{#- the time column: an open case (`sent`: the line under it), a case a doctor has (BR-028), a closed case -#}
+{% macro due(line, me, today, sent, count=False) %}
+{%- if line.status in ("Not viewed", "Viewed") %}<b class="nd nd-{{ limit_tone(line) }}"{% if line.left is not none %} data-left="{{ [line.left, 0] | max }}"{% endif %}>{{ limit_text(line) }}</b><span class="ns">{{ sent }}{% if count and line.reminded %} · {{ _("reminded {n} times", n=line.reminded) }}{% endif %}</span>
+{%- elif line.status == "Escalated to doctor" %}<b class="nd nd-{{ 'green' if line.doctor_answered else 'blue' }}" data-doctor-now>{% if line.doctor_answered %}{{ _("A doctor answered") }}{% elif line.waits_head %}{{ _("Waiting for the head nurse") }}{% elif line.doctor_name %}{{ _("Waiting for Dr. {name}", name=line.doctor_name | display_name) }}{% else %}{{ _("Waiting for any doctor") }}{% endif %}</b>
+  <span class="ns">{% if line.doctor_late and not line.doctor_answered %}<b class="nd-red" data-doctor-late>{{ _("Overdue") }}</b> · {% endif %}{% if line.escalated_min is not none %}{{ _("passed on {t} ago", t=line.escalated_min | ago) }}{% endif %}</span>
+{%- else %}<span class="ns">{{ _("closed {time}", time=line.closed_at | short_time(today)) if line.closed_at else "—" }}</span>{% endif %}
+{%- endmacro %}
+
+{#- FR-039: accept one case, or every urgent case of this mother at once -#}
+{% macro accept(me, line, tone="") %}
+{%- if line.n > 1 %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/acknowledge">{% for r in line.cases %}<input type="hidden" name="case_id" value="{{ r.case_id }}">{% endfor %}<button class="btn nb {{ tone }}" data-acknowledge>{{ _("Accept {n} cases", n=line.n) }}</button></form>
+{%- else %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ line.cases[0].case_id }}/acknowledge"><button class="btn nb {{ tone }}" data-acknowledge>{{ _("Accept case") }}</button></form>{% endif %}
+{%- endmacro %}
+
+{% macro action(me, line) %}
+{%- if line.status not in ("Not viewed", "Viewed") %}<a class="btn nb outline blue" href="/staff/{{ me.staff_id }}/cases/{{ line.case_id }}">{{ _("View case") }}</a>
+{%- elif not me.on_duty %}<a class="btn nb outline" href="/staff/{{ me.staff_id }}/cases/{{ line.case_id }}">{{ _("View case") }}</a>
+{%- elif line.waits %}{{ accept(me, line, "red" if line.level == "Urgent" else "") }}
+{%- else %}<a class="btn nb{% if line.level == 'Urgent' %} red{% endif %}" href="/staff/{{ me.staff_id }}/cases/{{ line.case_id }}">{{ _("Open case") }}</a>{% endif %}
+{%- endmacro %}
+
+{#- one mother of the red frame and of the pop-up -#}
+{% macro take_line(me, line) %}
+<li class="nf-row" data-take-line="{{ line.user_id }}">
+  <div class="nf-who"><span class="nf-name">{{ level(line.level) }} <b>{{ line.mother }}</b></span>
+    <span class="ns">{% if line.week is not none %}{{ _("Week {n}", n=line.week) }} · {% endif %}{% if line.n > 1 %}<b>{{ _("{n} cases", n=line.n) }}</b>{% else %}<b class="nd-red">{{ _("New") }}</b>{% endif %}{% if line.given_min is not none %} · {{ _("given by the head nurse {t} ago", t=line.given_min | ago) if line.by_head else _("given {t} ago", t=line.given_min | ago) }}{% endif %}</span></div>
+  <div class="nf-what">{{ problems(me, line, source=True) }}</div>
+  <div class="nf-due"><b class="nd nd-red"{% if line.left is not none %} data-left="{{ [line.left, 0] | max }}"{% endif %}>{{ limit_text(line) }}</b><i class="nf-bar" aria-hidden="true"><u style="width:{{ line.pct }}%"></u></i></div>
+  {% if me.on_duty %}{{ accept(me, line, "red") }}{% else %}<a class="btn nb outline" href="/staff/{{ me.staff_id }}/cases/{{ line.case_id }}">{{ _("View case") }}</a>{% endif %}
+</li>
+{% endmacro %}

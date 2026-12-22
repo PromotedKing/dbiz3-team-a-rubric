@@ -109,6 +109,7 @@ def with_limits(conn: sqlite3.Connection, rows: list[dict], at: datetime) -> lis
     for r in rows:
         found = assign.limit(conn, r["case_id"], at)
         r["due"] = r["left"] = r["reminded"] = None
+        r["limit_kind"] = found["kind"] if found is not None else None      # D-181: "take", "act" or "doctor"
         r["bar"], r["pct"] = None, 0
         if found is not None:
             left = int((found["due"] - at).total_seconds() // 60)
@@ -148,7 +149,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     `only`: one case. D-167 (proposed): the holder is the nurse the case is assigned to (CARE_CASE.claimed_by, kept in
     step with CASE_ASSIGNMENT by `assign`); `acknowledged` says whether she accepted it (BR-024)."""
     rows = conn.execute(
-        f"""SELECT c.case_id, c.status, c.case_source, c.created_at, c.user_id, c.assigned_doctor_id, u.full_name, p.edd,
+        f"""SELECT c.case_id, c.status, c.case_source, c.created_at, c.user_id, c.assigned_doctor_id, u.full_name, u.record_code, p.edd,
                   r.report_id, r.metric, r.submitted_at, h.value, h.unit, h.glucose_context, m.text AS question,
                   m.text, m.is_risk, m.parsed_intent, c.claimed_by, c.claimed_at, o.full_name AS owner, {_SYMPTOMS},
                   (SELECT MAX(sr.sent_at) FROM STAFF_RESPONSE sr WHERE sr.case_id = c.case_id) AS answered_at,
@@ -203,6 +204,9 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             # BR-025: her shift ended while nobody was present to take her case over
             "left_by": row["last_nurse"] if not held and row["last_reason"] == "Shift end" and row["status"] in ("Not viewed", "Viewed") else None,
             "last_reason": row["last_reason"],                                # D-169: a doctor step names the doctor
+            # D-181 (proposed): the nurse's list shows the record code, and the symptoms sent with a measured value
+            "record_code": row["record_code"],
+            "with_symptoms": "" if value is None else ", ".join(SYMPTOM_LABELS.get(s, s) for s in sorted(signs["symptoms"] - {"No symptoms"})),
         })
         result[-1]["level"] = level_of(result[-1])
         if mine is not None and row["user_id"] not in mine and not waits_for(conn, row["case_id"], viewer, at) and not (
@@ -417,6 +421,16 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
         for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "popup", "given"):
             out[k] = [r for r in out[k] if r["case_id"] != skip]
     out["listed"] = listed(out, rules)
+    return out
+
+
+def only_free(summary: dict) -> dict:
+    """D-181 (proposed): the banner of a nurse who is not the head nurse keeps only the cases nobody holds (BR-016, D-179);
+    her own urgent cases stand in the red frame of `nurse_view.take_groups`. The title count (`interrupt`) stays whole."""
+    out = dict(summary)
+    for k in ("urgent", "high"):
+        out[k] = [r for r in summary[k] if r["claimed_by"] is None]
+    out["listed"] = listed(out, summary["rules"])
     return out
 
 

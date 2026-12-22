@@ -1,48 +1,70 @@
 {% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
 {% block content %}
-{#- FR-043, US-6 (D-168, proposed): the roster — who works which shift this week (STAFF_SHIFT) and who is working now
-    (BR-025, BR-027). Every staff member; read only; no mother's data. Screen ID and mockup pending (spec-CLI §10 Q37). -#}
+{#- FR-043, US-6 (D-168; the look of D-181, proposed — frame "Lịch trực" of the team's template of 22/12/2026): the
+    viewer's own shift, the week as a grid of days × shifts (STAFF_SHIFT) and who is working now (BR-025, BR-027). Every
+    staff member; read only; no mother's data. Screen ID and mockup pending (spec-CLI §10 Q37). -#}
 {% set DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}
-<div class="clinical-overview roster-page">
-<h1>{{ _("Roster") }}</h1>
-<p class="caption">{{ _("Who works which shift this week, and who is working now. Read only.") }}</p>
-<div class="roster-layout">
-<section class="roster-week" data-roster-week aria-label="{{ _('Week {from} – {to}', **{'from': week['from'] | dmy, 'to': week['to'] | dmy}) }}">
-  <h2>{{ _("Week {from} – {to}", **{"from": week["from"] | dmy, "to": week["to"] | dmy}) }}</h2>
-  {#- D-171 (proposed): as the team's design "ĐDT v2 — Lịch trực": one card per day, each shift with its nurses; the head
-      nurse in a yellow border; on today's card an orange dot for a nurse Away, a red dot for one who has not started -#}
-  {% set states = {} %}{% for n in panel.nurses %}{% set ignored = states.update({n.staff_id: n.state}) %}{% endfor %}
-  <p class="roster-key caption"><span class="rchip head">{{ _("Head nurse") }}</span> <span><i class="dot away"></i> {{ _("Away") }}</span> <span><i class="dot not-started"></i> {{ _("Not started") }}</span></p>
-  <div class="roster-days">
-  {% for d in week.days %}{% set i = loop.index0 %}
-  <article class="roster-day{% if d.today %} today{% endif %}" data-roster-day="{{ d.weekday }}"{% if d.today %} aria-current="date"{% endif %}>
-    <h3>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d/%m") }}{% if d.today %} <span class="tag status">{{ _("Today") }}</span>{% endif %}</h3>
-    {% for r in week.rows %}
-    <div class="rd-shift" data-shift-row="{{ r.start }}-{{ r.end }}"><span class="caption">{{ r.start }} – {{ r.end }}</span>
-      <div class="rd-names">{% for n in r.cells[i] %}<span class="rchip{% if n.is_head_nurse %} head{% endif %}" data-roster-nurse="{{ n.staff_id }}">{{ n.full_name | display_name }}
-        {%- if d.today and states.get(n.staff_id) == "Away" %} <i class="dot away" data-dot="away" title="{{ _('Away') }}"></i>
-        {%- elif d.today and states.get(n.staff_id) == "Not started" %} <i class="dot not-started" data-dot="not-started" title="{{ _('Not started') }}"></i>{% endif %}</span>
-      {%- else %}<span class="caption">{{ _("No nurse on this shift") }}</span>{% endfor %}</div></div>
-    {% endfor %}
-  </article>
-  {% endfor %}
-  </div>
+{% set sun = icon.o('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>', 18) %}
+{% set moon = icon.o('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>', 18) %}
+{% set url = "/staff/" ~ me.staff_id ~ "/roster" %}
+{% set span = {"from": week["from"] | dmy, "to": week["to"] | dmy} %}
+<div class="nurse-page roster-page">
+<div class="nhead"><div><h1>{{ _("Roster") }}</h1><p class="ns">{{ _("Week {from} – {to}", **span) }} · {{ _("read only") }}</p></div>
+  <nav class="rweek" aria-label="{{ _('Roster') }}"><a class="btn nb outline" href="{{ url }}?week={{ week.offset - 1 }}" data-week-prev>‹ {{ _("Previous week") }}</a>
+    {% if week.offset %}<a class="btn nb outline" href="{{ url }}" data-week-now>{{ _("Back to this week") }}</a>{% endif %}
+    <a class="btn nb outline" href="{{ url }}?week={{ week.offset + 1 }}" data-week-next>{{ _("Next week") }} ›</a></nav></div>
+
+{% if mine %}
+{% set self = panel.nurses | selectattr("staff_id", "equalto", me.staff_id) | first %}
+<section class="rmine{% if not mine.current %} off{% endif %}" data-my-shift="{{ 1 if mine.current else 0 }}">
+  <span class="rmine-icon">{{ icon.o('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>', 28) if mine.night or not mine.current else icon.o('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>', 28) }}</span>
+  <div class="rmine-text">
+  {% if mine.current %}{% set hours = mine.current.start_time ~ " – " ~ mine.current.end_time %}
+    <b>{{ _("You are on the night shift {hours}", hours=hours) if mine.night else _("You are on the day shift {hours}", hours=hours) }}</b>
+    <span>{{ _("{t} to go", t=mine.left | waited) }}{% if self and self.state == "Away" %} · {{ _("Away since {time}", time=self.since.strftime("%H:%M")) }}{% elif self and self.state == "Ended" %} · {{ _("Ended the shift") }}{% elif self and self.since %} · {{ _("started at {time}", time=self.since.strftime("%H:%M")) }}{% if self.late_min is not none %} ({{ _("{t} late", t=self.late_min | waited) }}){% endif %}{% endif %}</span>
+  {% else %}<b>{{ _("You are not on shift now") }}</b><span>{{ me.shift }}</span>{% endif %}</div>
+  {% if mine.next %}<span class="rmine-next">{{ _("Next shift: {when}", when=_(DAYS[mine.next.isoweekday() - 1]) ~ " " ~ mine.next.strftime("%d/%m · %H:%M")) }}</span>{% endif %}
 </section>
+{% endif %}
+
+<div class="roster-layout">
+{% set states = {} %}{% if not week.offset %}{% for n in panel.nurses %}{% set ignored = states.update({n.staff_id: n.state}) %}{% endfor %}{% endif %}
+<section class="card rgrid-wrap" data-roster-week aria-label="{{ _('Week {from} – {to}', **span) }}">
+<table class="rgrid">
+  <thead><tr><th></th>{% for d in week.days %}<th scope="col" data-roster-day="{{ d.weekday }}"{% if d.today %} class="today" aria-current="date"{% endif %}>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d") }}{% if d.today %} · {{ _("Today") }}{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in week.rows %}
+  <tr data-shift-row="{{ r.start }}-{{ r.end }}"><th scope="row"><span>{{ moon if r.night else sun }} {{ _("Night") if r.night else _("Day") }}</span><small>{{ r.start }} – {{ r.end }}</small></th>
+    {% for d in week.days %}<td{% if d.today %} class="today"{% endif %}>
+      {%- for n in r.cells[loop.index0] %}<span class="rc{% if n.is_head_nurse %} head{% endif %}{% if n.staff_id == me.staff_id %} me{% endif %}" title="{{ n.full_name | display_name }}" data-roster-nurse="{{ n.staff_id }}">{{ _("You") if n.staff_id == me.staff_id else n.short }}
+        {%- if d.today and states.get(n.staff_id) == "Away" %}<i class="dot away" data-dot="away" title="{{ _('Away') }}"></i>
+        {%- elif d.today and states.get(n.staff_id) == "Not started" %}<i class="dot not-started" data-dot="not-started" title="{{ _('Not started') }}"></i>{% endif %}</span>
+      {%- else %}<span class="ns">{{ _("No nurse on this shift") }}</span>{% endfor %}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+
 <section class="card roster-now" data-roster-now>
-  <h2>{{ _("Working now") }}</h2>
+  <h2>{{ _("On shift right now") }}</h2>
   <ul>{% for n in panel.nurses %}
-    <li data-now="{{ n.staff_id }}" data-state="{{ n.state }}"><strong>{{ n.full_name | display_name }}</strong>{% if n.is_head_nurse %} <span class="caption">· {{ _("Head nurse") }}</span>{% endif %}<br>
-      <span class="state state-{{ n.state | lower | replace(' ', '-') }}">
-      {%- if n.state == "Present" and n.late_min is not none %}{{ _("Present, {n} min late", n=n.late_min) }}
-      {%- elif n.state == "Present" %}{{ _("Present") }}
+    <li data-now="{{ n.staff_id }}" data-state="{{ n.state }}"><span class="rn-av">{{ initials(n.full_name | display_name) }}</span>
+      <div><b class="rn-name">{{ n.full_name | display_name }}{% if n.staff_id == me.staff_id %} ({{ _("you") }}){% endif %}</b>{% if n.is_head_nurse %}<span class="ns"> · {{ _("Head nurse") }}</span>{% endif %}
+      <span class="ns state state-{{ n.state | lower | replace(' ', '-') }}">
+      {%- if n.state == "Present" and n.late_min is not none %}{{ _("Started {t} late", t=n.late_min | waited) }}
+      {%- elif n.state == "Present" %}{{ _("Started on time") }}
       {%- elif n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}
       {%- elif n.state == "Ended" %}{{ _("Ended the shift") }}
       {%- elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}
       {%- else %}{{ _("Not started") }}{% endif %}</span>
-      · <span data-open="{{ n.open }}" data-load="{{ n.load }}">{{ _("{n}/{max} points", n=n.load, max=n.cap) }}</span></li>
-  {% else %}<li class="caption">{{ _("No nurse is on shift.") }}</li>{% endfor %}</ul>
-  <p data-doctor-on-duty>{% if panel.doctor %}{{ _("Doctor on duty: Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</p>
-  {% if panel.backup %}<p data-backup-doctor>{{ _("Backup doctor on duty") }}: {{ panel.backup.full_name | display_name }}</p>{% endif %}
+      <span class="ns rn-load" data-open="{{ n.open }}" data-load="{{ n.load }}" title="{{ _('{n}/{max} points', n=n.load, max=n.cap) }}">{{ _("Holding:") }} <b>{{ n.load }}/{{ n.cap }}</b> <i aria-hidden="true"><u style="width:{{ [100, n.load * 100 // (n.cap or 1)] | min }}%"></u></i></span></div></li>
+  {% else %}<li class="ns">{{ _("No nurse is on shift.") }}</li>{% endfor %}
+    <li data-doctor-on-duty><span class="rn-av doc">{{ _("Dr.") }}</span><div>{% if panel.doctor %}<b class="rn-name">{{ _("Dr. {name}", name=panel.doctor.full_name | display_name) }}</b>
+      <span class="ns">{{ _("Doctor on duty") }}{% if panel.backup %} · <span data-backup-doctor>{{ _("backup: Dr. {name}", name=panel.backup.full_name | display_name) }}</span>{% endif %}</span>
+      {%- else %}<b class="rn-name">{{ _("No doctor on duty") }}</b>{% if panel.backup %}<span class="ns" data-backup-doctor>{{ _("backup: Dr. {name}", name=panel.backup.full_name | display_name) }}</span>{% endif %}{% endif %}</div></li></ul>
+  <p class="rkey ns"><span class="rc head">{{ _("Yellow") }}</span> {{ _("Head nurse") | lower }}{% if me.role == "Nurse" %} · <span class="rc me">{{ _("Green") }}</span> {{ _("you") }}{% endif %}<br>
+    <i class="dot away"></i> {{ _("Away") | lower }} · <i class="dot not-started"></i> {{ _("Not started") | lower }}</p>
 </section>
 </div>
 </div>
