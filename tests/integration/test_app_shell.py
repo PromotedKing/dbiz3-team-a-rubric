@@ -118,10 +118,10 @@ def test_alert_shows_only_the_template_guidance(client, db, user_id):
     assert default not in page and "data-guidance-pending" in page      # title-only seed template (QA BUG-07, D-121)
 
 
-def test_report_tabs_show_only_active_instructions(client, user_id):
+def test_report_tabs_show_every_group_2_metric(client, user_id):
     page = client.get(f"/m/{user_id('tci-000123')}/report", params={"metric": "Blood pressure"}).text     # D-11, U16
     assert 'name="metric" value="Blood pressure"' in page and 'name="metric" value="Symptom"' in page
-    assert 'name="metric" value="Urine protein"' not in page
+    assert 'name="metric" value="Urine protein"' in page          # D-164 (proposed): ALR-02 revised
 
 
 # Screens

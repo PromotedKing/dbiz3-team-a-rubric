@@ -7,6 +7,7 @@ import uuid
 from datetime import date, datetime, timedelta
 
 from .. import numbers
+from ..tml.weeks import rebase
 from ..alr import thresholds, validation as report_rules
 
 PREGNANCY_DAYS = 280
@@ -91,6 +92,7 @@ def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> N
                                 measured_at, source, visit_id, gestational_week, created_at)
                             VALUES (?, ?, 'Weight', 'Group 1', ?, 'kg', NULL, ?, 'Self-entered', NULL, ?, ?)""",
                          (str(uuid.uuid4()), user_id, weight, stamp, calc["week"], stamp))
+        rebase(conn, user_id, calc["edd"])      # D-161: entries kept from before a new setup follow the new due date
         conn.commit()
     except Exception:
         conn.rollback()

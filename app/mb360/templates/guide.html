@@ -5,19 +5,24 @@
 {% set white = true %}
 {% block header %}
 <div class="guide-top" data-slide="{{ n }}">
-  <p class="t-cap">{{ n }} / {{ total }}</p>
-  <div style="display:flex;gap:6px" aria-hidden="true">
+  <div class="guide-dots" role="img" aria-label="{{ n }} / {{ total }}">
     {% for i in range(1, total + 1) %}<span class="dotp{% if i == n %} on{% endif %}"></span>{% endfor %}
   </div>
   <a href="/m/{{ user.user_id }}/guide/done" class="lnk">{{ _("Skip") }}</a>
 </div>
 {% endblock %}
 {% block main %}
-<div class="guide-page" data-guide-pages="{{ total }}">
-  <div class="guide-brand"><img src="/static/icon.svg" width="36" height="36" alt="">{{ _("Mother & Baby 360") }}</div>
+<div class="guide-page" data-guide-pages="{{ total }}" data-swipe>
   <div class="guide-ill"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
     {%- if n == 1 %}<rect x="35" y="20" width="80" height="112" rx="14" fill="#fff" stroke="#00A651" stroke-width="3"/><rect x="47" y="36" width="56" height="26" rx="8" fill="#00A651"/><rect x="53" y="44" width="28" height="4" rx="2" fill="#fff"/><rect x="53" y="52" width="18" height="4" rx="2" fill="#CCF6D2"/><rect x="47" y="70" width="26" height="22" rx="6" fill="#E6F6EC"/><rect x="77" y="70" width="26" height="22" rx="6" fill="#E6F6EC"/><rect x="47" y="98" width="56" height="12" rx="6" fill="#48D07C"/><circle cx="114" cy="104" r="20" fill="#F66A0B"/><path d="M114 98c-2.4-3.4-7.5-1.6-7.5 2.2 0 4 7.5 8.8 7.5 8.8s7.5-4.8 7.5-8.8c0-3.8-5.1-5.6-7.5-2.2z" fill="#fff"/><circle cx="30" cy="50" r="10" fill="#009788"/>{% elif n == 2 %}<rect x="30" y="34" width="90" height="90" rx="14" fill="#fff" stroke="#00A651" stroke-width="3"/><rect x="30" y="34" width="90" height="24" rx="12" fill="#00A651"/><path d="M52 24v18M98 24v18" stroke="#009788" stroke-width="5" stroke-linecap="round"/><circle cx="55" cy="78" r="6" fill="#F66A0B"/><circle cx="75" cy="78" r="6" fill="#48D07C"/><circle cx="95" cy="78" r="6" fill="#48D07C"/><circle cx="55" cy="102" r="6" fill="#48D07C"/><circle cx="75" cy="102" r="6" fill="#CCF6D2"/><circle cx="95" cy="102" r="6" fill="#CCF6D2"/><circle cx="118" cy="116" r="20" fill="#F66A0B"/><path d="M118 110c-2.4-3.4-7.5-1.6-7.5 2.2 0 4 7.5 8.8 7.5 8.8s7.5-4.8 7.5-8.8c0-3.8-5.1-5.6-7.5-2.2z" fill="#fff"/>{% elif n == 3 %}<rect x="36" y="22" width="78" height="106" rx="10" fill="#fff" stroke="#00A651" stroke-width="3"/><path d="M36 40h-8M36 62h-8M36 84h-8M36 106h-8" stroke="#009788" stroke-width="5" stroke-linecap="round"/><rect x="50" y="38" width="50" height="6" rx="3" fill="#48D07C"/><rect x="50" y="52" width="38" height="6" rx="3" fill="#CCF6D2"/><rect x="50" y="72" width="22" height="20" rx="5" fill="#E6F6EC"/><rect x="78" y="72" width="22" height="20" rx="5" fill="#E6F6EC"/><circle cx="116" cy="112" r="20" fill="#00A651"/><path d="M108 112l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>{% else %}<path d="M75 28c-30 0-54 20-54 45 0 14 8 26 20 34l-6 22 24-13c5 1 10 2 16 2 30 0 54-20 54-45s-24-45-54-45z" fill="#fff" stroke="#00A651" stroke-width="3"/><circle cx="53" cy="73" r="6" fill="#48D07C"/><circle cx="75" cy="73" r="6" fill="#00A651"/><circle cx="97" cy="73" r="6" fill="#48D07C"/><circle cx="122" cy="112" r="20" fill="#C62828"/><path d="M122 101v13M122 121v.5" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>{% endif -%}
-  </svg></div>
+  </svg>
+    {#- D-162 (proposed): two small labels say what this page does; sample values, not her data -#}
+    {%- set chips = {1: [("Blood pressure", "118/76", "g"), ("Fetal heart rate", "146", "o")],
+                     2: [("Week {n} check-up", "", "o"), ("Reminder the day before", "", "g")],
+                     3: [("Calm", "", "g"), ("Weight", "58,2 kg", "t")],
+                     4: [("A nurse sees it", "", "g"), ("Call emergency 115", "", "r")]}[n] %}
+    {% for label, value, tone in chips %}<span class="guide-chip c{{ loop.index }} {{ tone }}" aria-hidden="true"><i></i>{{ _(label, n=20) }}{% if value %} <b>{{ value }}</b>{% endif %}</span>{% endfor %}
+  </div>
   <div class="guide-copy">
     <h1 class="t-title">{{ title | t }}</h1>
     <p class="t-body">{{ text | t }}</p>
@@ -25,8 +30,8 @@
 
 </div>
 <div class="foot-plain guide-actions">
-  {% if n > 1 %}<a href="/m/{{ user.user_id }}/guide?page={{ n - 1 }}" class="btn o" aria-label="{{ _('Back') }}">{{ icon.back() }}</a>{% endif %}
-  {% if n < total %}<a href="/m/{{ user.user_id }}/guide?page={{ n + 1 }}" class="btn">{{ _("Next") }}</a>
-  {% else %}<a href="/m/{{ user.user_id }}/guide/done" class="btn">{{ _("Get started") }}</a>{% endif %}
+  {% if n > 1 %}<a href="/m/{{ user.user_id }}/guide?page={{ n - 1 }}" class="btn o" aria-label="{{ _('Back') }}" data-pop data-swipe-prev>{{ icon.back() }}</a>{% endif %}
+  {% if n < total %}<a href="/m/{{ user.user_id }}/guide?page={{ n + 1 }}" class="btn" data-swipe-next>{{ _("Next") }}</a>
+  {% else %}<a href="/m/{{ user.user_id }}/guide/done" class="btn" data-swipe-next>{{ _("Get started") }}</a>{% endif %}
 </div>
 {% endblock %}

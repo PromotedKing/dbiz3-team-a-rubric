@@ -2183,3 +2183,48 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Changes**: ACC FR-030 (spec v1.13.0, function list row 29); the setup step sets a short-lived cookie, Home shows `_tour.html` + `static/tour.js` once and clears it; `GET /m/{id}/tour` and "Show the app tour again" on S-103; 11 labels in group "Home tour (proposed D-158)"; tour styles in `tci.css` (mother's app look unchanged otherwise).
 - **Video**: recorded from the local demo (scratch database, sample mother after "Chạy lại từ lần mở đầu tiên") with Playwright driving Microsoft Edge, 1920×1080, 1 min 40 s, Vietnamese captions beside a phone frame; Playwright and ffmpeg were installed in a scratch folder, not added to the project.
 - **Checks**: new `tests/integration/test_home_tour.py` (4 tests); full suite passed; tour stepped through in the browser at 390×844 (all 6 steps, Back, Got it); video frames checked against the captions.
+
+## 22/12/2026: first routine visit wording and visits already had (D-160 proposed, Hải Anh, with Claude Code)
+
+- **User request**: An Nhiên at week 3 saw "Khám thai tuần 12 · còn 9 tuần"; why not an early visit, is the schedule fixed, check every mother. Hải Anh chose "fix it within the WHO model".
+- **Changes**: `visit_plan.next_routine_visit()` takes the weeks of her past visits and skips a contact already had, and marks the first contact; `visit_plan.visit_weeks()`; Home passes them (`acc/routes.py`) and shows "First check-up: as early as possible, by week {n}" (`home.html`, one label); spec-APT BR-005 v1.8.1, S-008, D-160.
+- **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; the three demo mothers computed on live-like data (Mai and Lan keep their booked appointment, An Nhiên shows the first-visit line).
+- **Not changed**: the weeks themselves (WHO placeholder, spec-APT §10 Q12 still open); no warning for a missed contact.
+
+## 22/12/2026: diary and own metrics follow a changed due date (D-161 proposed, Hải Anh, with Claude Code)
+
+- **User request**: "if I change a mother's due date, do the suggestions, diary and metrics follow, or are they fixed? Testers will call it a bug."
+- **Found**: Home, the week card and the routine visit are worked out from the due date each time; diary entries and self-entered metrics kept the week they were saved in, so after a change the Timeline no longer showed today's diary. Mai and Lan are linked to a hospital record and cannot change their due date (ACC BR-003); only An Nhiên can.
+- **Changes**: `tml/weeks.rebase()`; called by `acc/profile.save()` when the due date changes and by `acc/setup.save()`; spec-TML BR-005 v1.7.2, D-161.
+- **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; An Nhiên on live-like data, due date moved to week 20 then 30: Home, the routine visit and the Timeline week with today's diary all follow.
+
+## 22/12/2026: onboarding guide refined, motion across the mother's app (D-162 proposed, Hải Anh, with Claude Code)
+
+- **User request**: make the 4 onboarding pages more modern; the first mockup (new cards and colours) was rejected as worse than before; Hải Anh chose "keep the old look, refine it", then asked for animation on the guide and wherever the app can have it.
+- **Changes**: `guide.html` (no "1 / 4" text or logo row, two sample labels per page, swipe hooks), `app.js` (guide swipe reuses the Timeline week swipe; `data-pop` slides back), `base.html` (inline flag `html.same` for a screen shown again), `history.html` (chart lines grouped to draw in), `tci.css` (guide sizes and motion; charts, active tab, badge, confirmation boxes), two labels; CSS and JS versions bumped to `20261222a`.
+- **Checks**: full suite; local server at 375 × 812: the four guide pages, consent to guide, Mai's Home (charts draw in on arrival, not on reload).
+- **Not done**: dark mode not checked; no real phone; the clinical web is unchanged.
+
+## 22/12/2026: Home and the symptom report easier to read (D-163 proposed, Hải Anh, with Claude Code)
+
+- **User request**: after a walk-through as a mother and two mockup rounds, Hải Anh chose: a countdown line on Home, one appointment card, the mood leading to the diary, plain notices as a pop-up (above-threshold card unchanged), a beating heart in the baby's heart-rate tile, a one-screen grouped symptom report with the note and an automatic time, and greyed metrics for a mother without instructions (the MVP rule ALR-02 kept).
+- **Changes**: `home.html`, `report_form.html`, `main.py` (alarm list and all metrics passed to the form), `tci.css`, `app.js` (notice pop-up shown once per session), 9 labels, S-008 and S-025A notes, D-163; CSS and JS versions `20261222b`.
+- **Tests**: `test_lecturer_review_1209.py` updated (mood card) and 2 new tests; full suite.
+- **Checks**: local server at 375 × 812: Mai (requested visit row, flagged card kept, symptom groups and 115 note), An Nhiên (greyed metrics, explanation), Lan (pop-up once, emergency card kept), mood chosen on Home opens the diary with it.
+- **Not done**: the fruit-size comparison waits for the Client (D-02); the symptom groups need Tâm's review (spec-ALR owner).
+
+## 22/12/2026: every mother may report the three Group 2 metrics (D-164 proposed, Hải Anh, with Claude Code)
+
+- **User request**: Hải Anh said the team changed the rule: An Nhiên (no Doctor's instructions) must see the metric tabs like the other mothers, not greyed.
+- **Changes**: `main.py` (form and submit accept every Group 2 metric), `report_form.html` (greyed tabs and the explanation removed), `tci.css`, 2 labels removed; spec-ALR v1.10.0 (ALR-02 revised in §1, §2, US-1, edge cases, FR-011); S-025A note; D-163 row amended, D-164 added.
+- **Tests**: `test_report_form.py`, `test_app_shell.py`, `test_lecturer_review_1209.py` updated; a mother without instructions sends a blood pressure report, which has no watch-flag; full suite.
+- **Checks**: local server at 375 × 812: An Nhiên sees and can fill blood pressure; guide swipe left and right with touch events.
+- **To do by others**: the Spec Kit snapshot `specs/001-alr-core/spec.md` was not edited by hand and needs a refresh by the team (the active feature 012 already reports drift for spec-APT, from before this change); PRD MVP v8 §4 wording (Trung); spec-ALR review (Tâm).
+
+## 22/12/2026: the "Size of" comparison on the Timeline (D-165, Hải Anh, with Claude Code)
+
+- **User request**: the Client approved the fruit comparison; put it on the Timeline under the baby illustration, from a reputable source.
+- **Source**: BabyCenter, What to Expect and The Bump refused automated fetching, Healthline and Vinmec errored, Cleveland Clinic has only four monthly comparisons; Hải Anh gave an eva.vn article, whose 13 pictures were read in the built-in browser for weeks 4–40.
+- **Changes**: `tml/weeks.py` (`SIZE_OF`, `size_of`), `tml/routes.py`, `timeline.html`, `tci.css`, 38 labels; spec-TML v1.8.0, S-048 note, D-165.
+- **Tests**: new test in `test_lecturer_review_1209.py`; full suite.
+- **Not done**: hospital review of the list; weekly tips (FR-001, FR-007) stay out, D-02 still pending for them.

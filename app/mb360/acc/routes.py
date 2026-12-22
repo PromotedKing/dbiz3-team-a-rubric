@@ -183,7 +183,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             except ValueError:
                 pass
         appointment = tci_feed.next_appointment(conn, user_id, clock.now())
-        routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week))   # D-129
+        routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week),
+                                                visit_plan.visit_weeks(conn, user_id, today))   # D-129, D-160
         tour = request.cookies.get(TOUR_COOKIE) == "1"
         response = page(request, "home.html", user=user, tour_steps=TOUR_STEPS if tour else (), baby=weeks.latest_baby(conn, user_id), given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
                     routine_visit=routine, moods=diary.MOODS, saved_mood=moods.saved(conn, user_id, today),

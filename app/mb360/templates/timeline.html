@@ -27,6 +27,7 @@
     <div class="growth-halo" aria-hidden="true">
       <span data-stage-row="{{ growth.y // 50 }}" style="background-position-x:{{ growth.x }}%"></span>
     </div>
+    {% if size_of %}<figcaption class="size-of" data-size-of>{{ _("About the size of {item}", item=_(size_of)) }}</figcaption>{% endif %}
   </figure>
   {% endif %}
   <div class="week7">
