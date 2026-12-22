@@ -1381,7 +1381,8 @@ body.app[data-mother]{
 .mother-schedule .schedule-doctor{font-weight:600}
 .mother-schedule .schedule-doctor-missing,.mother-schedule .schedule-location{color:#456458;font-weight:400}
 .mother-schedule .schedule-result{
-  display:flex;align-items:center;min-height:44px;border-top:1px solid #e3eee9;font-weight:650;
+  display:flex;align-items:center;min-height:44px;margin-top:12px;padding-top:8px;
+  border-top:1px solid #e3eee9;font-weight:650;
 }
 .mother-schedule .schedule-actions{gap:4px}
 

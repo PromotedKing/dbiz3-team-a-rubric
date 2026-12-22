@@ -1,5 +1,9 @@
 # Build Log
 
+## 22/12/2026 — Space the appointment result divider (Tâm, with Codex)
+
+- Added space above the result divider and below it before the link text in tci.css. Updated the stylesheet version in base.html.
+
 ## 22/12/2026 — Improve appointment readability (Tâm, with Codex)
 
 - On tam/tci-home-ui, refined dates, status and spacing in appointments.html, _appointment_list.html and tci.css. Updated the stylesheet version in base.html. Preserved appointment fields, links, statuses and TCI cancellation behaviour.
