@@ -2604,3 +2604,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - **Why**: while D-171 was built, `main` took D-160 – D-166 for Hải Anh's decisions (PR #88 – #94). This branch's numbers moved up in their own commit before the merge, in every file that names them: D-160 → **D-167** (automatic assignment), D-161 → **D-168** (roster, start of shift), D-162 → **D-169** (assignment rules), D-163 → **D-170** (doctor overdue), D-164 → **D-171** (design canvas screens). The entries above that say "D-139 – D-142 became D-160 – D-163" now read D-167 – D-170 after this second move. The seed CSV and `seed-report.md` were rewritten by the seed command.
 - **Conflicts resolved** (3 files, both sides kept): `docs/decisions.md` (main's D-160 – D-166, then D-167 – D-171), `docs/build/build-log.md` (main's entries, then this branch's), `specs/spec-ALR.md` version line (v1.10.0 of main, then v1.9.2 of this branch).
+
+## 22/12/2026: One dropdown arrow on every select (Chi, with Claude Code)
+
+- **User request**: the arrow of the "Staff member" dropdown on the clinical sign-in sits on the right border; fix the same fault on every screen. Plan shown and confirmed before the change.
+- **Cause**: these selects used the browser's own arrow, which ignores the padding of the field.
+- **Code** (look only, no flow or data change): `static/staff.css` — one rule for every select of the clinical web (arrow 14 px from the border, room kept for it, long text ends in "…"), sign-in card 420 → 480 px; `static/tci.css` — every `select.inp` takes the arrow the mother's screens already had (fixes "Sex" on the TCI demo accounts page); the `?v=` of both files moved up.
+- **Label**: "Choose a guidance template ▾" → "Choose a guidance template" (the field showed two arrows), in `case.html`, `staff_mother.html`, `docs/ui-label-reference.md`, `screens/screen-spec-S-064.md` and `screens/screen-spec-S-064D.md`.
+- **Checks**: full suite 1612 passed, 1 xfailed; every dropdown measured in Chrome at 1366 px and 390 px. The nurse list on "Assign cases" was checked with its markup placed in the page, as the sample data had no case to assign.

@@ -163,7 +163,7 @@
     <label>{{ _("Note for the mother (how to measure, frequency)") }}</label>
     <textarea name="note" rows="2" placeholder="{{ _('Enter a note…') }}">{{ editing.note or "" if editing else "" }}</textarea>
     <label>{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
-    <select name="template_id"><option value="">{{ _("Choose a guidance template ▾") }}</option>
+    <select name="template_id"><option value="">{{ _("Choose a guidance template") }}</option>
       {% for tpl in templates %}<option value="{{ tpl.template_id }}" {% if editing and editing.template_id == tpl.template_id %}selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
     <textarea name="custom_text" maxlength="1000" rows="2" style="margin-top:8px" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ editing.custom_text or "" if editing else "" }}</textarea>
     <div class="actions" style="justify-content:flex-start">
