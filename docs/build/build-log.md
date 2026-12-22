@@ -7,7 +7,7 @@
 - **Spec**: spec-ALR v1.10.4, US-1 scenario 2 now follows D-164 like scenario 1 (Tâm to review); snapshots 001 and 003 refreshed. No code, schema or seed change.
 - **Checked**: 1612 passed, 1 xfailed; seed, data model, 18 of 18 snapshots and `check_env.py --repo` OK; README on a fresh clone; the mother → nurse → doctor path by script; the open pages of the hosted app.
 - **Team sheet**: equal shares (1/6 each) and the areas of each member, on Sang's request; Sang's own confirmation and sign-off recorded.
-- **Left to people**: the video link, the confirmations of the other five members, real user feedback.
+- **Left to people**: the video link, real user feedback. The other five members confirmed their rows to Sang the same evening; recorded in a second pull request.
 
 ## 22/12/2026 — Onboarding again: consent, guide, setup, Home tour (D-180 proposed, Sang, with Claude Code)
 

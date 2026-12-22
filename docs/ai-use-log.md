@@ -22,7 +22,7 @@ One row per artefact that an AI tool drafted or changed. "Checked by" must name 
 
 ## From 14/10 to 22/12/2026: building the app
 
-Written from the commits, the pull requests and `docs/build/build-log.md`, which has the full entry of every run (prompt or request, files, tests, what was corrected). One row here per stage. The first table stays as it was written: a row marked "not yet checked" is open until a member checks it. In "Reviewed by" below, the names are those the build log or GitHub gives for that stage; **Sang confirmed the rows that name Sang on 22/12/2026; the other members still have to confirm theirs**.
+Written from the commits, the pull requests and `docs/build/build-log.md`, which has the full entry of every run (prompt or request, files, tests, what was corrected). One row here per stage. The first table stays as it was written: a row marked "not yet checked" is open until a member checks it. In "Reviewed by" below, the names are those the build log or GitHub gives for that stage; **Sang confirmed the rows that name Sang on 22/12/2026, and the other members confirmed theirs to Sang the same day**.
 
 ### How much of the work used AI
 
