@@ -28,12 +28,10 @@ DDL = f"""CREATE TABLE IF NOT EXISTS {TABLE} (
 )"""
 
 
-WEEKDAYS = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
-
-
 def slot_picker(conn, user_id, now, chosen_day=""):
-    """D-181 (proposed): the booking screen offers the next 14 days and the 30-minute slots as chips (the reference
-    doctor-app layout), with the ones already taken by the mother or by each doctor, so the page can strike them out.
+    """D-181 (proposed): the booking screen offers the 30-minute slots of the day picked in the calendar as chips, with
+    the ones already taken by the mother or by each doctor, so the page can strike them out; the first of the next 14
+    days with a free slot is picked for her.
     The server still checks the slot on confirm (409); the chosen day from a doctor's request is always in the list."""
     days = [now.date() + timedelta(days=n) for n in range(15)]
     try:
@@ -55,7 +53,8 @@ def slot_picker(conn, user_id, now, chosen_day=""):
             taken["mine"].append(row["appointment_at"])
         if row["doctor_id"]:
             taken["doctors"].setdefault(row["doctor_id"], []).append(row["appointment_at"])
-    return {"days": [{"iso": d.isoformat(), "dow": WEEKDAYS[d.weekday()], "day": d.strftime("%d/%m")} for d in days],
+    return {"days": [{"iso": d.isoformat()} for d in days],
+            "last_day": (now.date() + timedelta(days=30)).isoformat(),
             "times": times, "taken": taken, "now": now.strftime(STAMP)}
 
 
@@ -192,7 +191,7 @@ def register(app, conn, page):
         if handoff:
             user = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (session_user[0],)).fetchone()
         response = page(request, "tci_booking.html", account=user, doctors=doctors(), facility=FACILITY,
-                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), error=None, asked_day=day,
+                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), error=None,
                         picker=slot_picker(conn, user["user_id"], clock.now(), day),
                         form={k: v for k, v in (("day", day), ("time", time), ("doctor", doctor),     # QA BUG-11: a visit the doctor
                                                 ("reason", "Khám lại theo hẹn của bác sĩ" if day else "")) if v})   # asked for

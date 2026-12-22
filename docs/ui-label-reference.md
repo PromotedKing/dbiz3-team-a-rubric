@@ -1537,6 +1537,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Understood 22/12 (proposed D-181) | You told the care team you understood · {time} | Mẹ đã báo đã hiểu · {time} |
 | Understood 22/12 (proposed D-181) | Back to notifications | Về Thông báo |
 | Understood 22/12 (proposed D-181) | Mother understood · {time} | Mẹ đã hiểu · {time} |
+| Home visit card 23/12 (proposed D-181) | Booked visit | Lịch mẹ đã đặt |
+| Appointments 23/12 (proposed D-181) | Book in the TCI app ↗ | Đặt lịch khám trên app TCI ↗ |
+| Appointments 23/12 (proposed D-181) | See and manage your visits in the TCI app ↗ | Xem và quản lý lịch hẹn trong app TCI ↗ |
 | Nurse screens per template 22/12 (proposed D-182) | My work | Việc của tôi |
 | Nurse screens per template 22/12 (proposed D-182) | My shift | Ca trực của tôi |
 | Nurse screens per template 22/12 (proposed D-182) | Sign out | Đăng xuất |

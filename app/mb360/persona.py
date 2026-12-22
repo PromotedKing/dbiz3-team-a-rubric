@@ -219,19 +219,22 @@ def install(conn: sqlite3.Connection, now: datetime, sample_alerts: bool = True)
         conn.execute("""INSERT INTO NOTIFICATION (notification_id, user_id, type, title, subtitle, created_at, read_at, case_id, visit_id, watch_flag_id, appointment_ref)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)""", (_id(f"n/{key}"), USER, kind, title, subtitle, when, read, cid, visit))
 
-    # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread). D-181 (proposed): only
-    # in the tests; the served demo starts with none, so the team sends one live to test the flow
-    if sample_alerts:
-        follow_up = today + timedelta(days=2)
-        submitted_at = at(1, "08:42")
-        # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
-        # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
-        rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
-        cid = case("bp-high", "Metric report", "Escalated to doctor", submitted_at, report_id=rep, doctor=DOCTOR)
-        history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
-        history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
-        respond("bp-high", cid, DOCTOR, "Doctor", BP_RESPONSE.format(follow_up=f"{follow_up:%d/%m/%Y} · 08:00"), at(1, "09:12"))
-        notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
+    # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread) and asked for a visit.
+    # D-181 (proposed): in the served demo the doctor has also closed it, so Home has no red card but keeps the visit
+    # the doctor asked for; the tests keep it open
+    follow_up = today + timedelta(days=2)
+    submitted_at = at(1, "08:42")
+    # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
+    # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
+    rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
+    closed = {} if sample_alerts else {"closed": at(1, "09:12"), "closed_by": DOCTOR}
+    cid = case("bp-high", "Metric report", "Escalated to doctor" if sample_alerts else "Resolved", submitted_at, report_id=rep, doctor=DOCTOR, **closed)
+    history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
+    history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
+    if not sample_alerts:
+        history(cid, "Resolved", at(1, "09:12"), DOCTOR, "Doctor")
+    respond("bp-high", cid, DOCTOR, "Doctor", BP_RESPONSE.format(follow_up=f"{follow_up:%d/%m/%Y} · 08:00"), at(1, "09:12"))
+    notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
     notice("visit", "Visit result", "Khám thai tuần 24: ổn định", "Tiếp tục đo huyết áp, đường huyết và protein niệu tại nhà, báo cáo ở Trang chủ.", at(2, "11:40"), read=at(2, "12:10"), visit=latest_visit)
 
     # Six days ago: fetal movement symptom, closed by the nurse without a doctor

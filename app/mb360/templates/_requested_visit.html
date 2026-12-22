@@ -1,10 +1,9 @@
-{#- QA BUG-11 (D-122 proposed): a visit asked for in a clinical answer and not yet booked in the TCI app (D-88).
-    D-181 (proposed): the same row on Home and Appointments. -#}
-  {% for v in requested_visits %}
-  <div class="req-visit" data-requested-visit="{{ v.day }}">
-    <span class="req-date"><small>{{ v.at.strftime("%m/%Y") }}</small>{{ v.at.strftime("%d") }}</span>
-    <span style="flex:1;min-width:0"><span class="t-body b">{{ _("Your doctor asked you to come in earlier") if v.role == "Doctor" else _("Clinical staff asked you to come in earlier") }}</span>
-      <span class="t-cap">{{ v.at.strftime("%d/%m/%Y · %H:%M") }} · {{ _("Not booked yet") }}</span></span>
-    <a class="req-book" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
-  </div>
-  {% endfor %}
+{#- QA BUG-11 (D-122 proposed): a visit asked for in a clinical answer and not yet booked in the TCI app (D-88) -#}
+{% for v in requested_visits %}
+<section class="card bl" style="padding:14px 16px" data-requested-visit="{{ v.day }}">
+  <p class="t-cap">{{ _("Your doctor asked you to come in earlier") if v.role == "Doctor" else _("Clinical staff asked you to come in earlier") }}</p>
+  <p class="t-body b">{{ v.at.strftime("%d/%m/%Y · %H:%M") }}</p>
+  <p class="t-cap">{{ _("This visit is not booked yet. Book it in the TCI app so it is kept for you.") }}</p>
+  <a class="btn full" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+</section>
+{% endfor %}
