@@ -2246,3 +2246,8 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **User request**: on a computer the pop-up sat off-centre, half outside the one-column app.
 - **Changes**: `app.js` moves the pop-up into `.scr` when it shows; `tci.css` positions it there (absolute instead of fixed).
 - **Checked**: 1280×720 and full suite.
+
+## 22/12/2026: an above-threshold report pops in instead of a Home card (D-166, Hải Anh, with Claude Code)
+
+- **Changes**: `home.html` drops the level-2 card; the notice pop-up carries it (bell with "!", report and status). Test updated.
+- **Checked**: full suite; Mai on 375×812.

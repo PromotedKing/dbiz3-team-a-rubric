@@ -148,8 +148,8 @@ def test_home_d163_countdown_toast_and_one_visit_card(client, db, user_id):
     page = client.get(f"/m/{u}/home").text
     assert "data-countdown" in page and "data-mood-diary" in page
     assert vi("Something feels wrong: report a symptom") not in page
-    if "data-notice-toast" in page:
-        assert "data-flagged-report" not in page
+    if "data-flagged-report" in page:          # revised 22/12: the above-threshold report pops in too, no card
+        assert "data-notice-toast" in page and 'class="card feature-tile"' not in page.split("data-daily-mood")[0]
     form = client.get(f"/m/{u}/report", params={"metric": "Symptom"}).text
     assert "data-urgent-note" in form and form.count('name="symptoms"') == 14 and 'name="note"' in form
     assert form.index(vi("Vaginal bleeding")) < form.index(vi("Palpitations"))
