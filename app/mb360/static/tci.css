@@ -1363,6 +1363,28 @@ body.app[data-mother]{
   background:#006b45;color:white;border:0;border-radius:999px;min-height:48px
 }
 
+.schedule-date{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.schedule-details{display:grid;gap:3px}
+.mother-schedule{display:grid;gap:14px;min-width:0}
+.mother-schedule .schedule-switch{background:#d8ece4;border-radius:18px}
+.mother-schedule .schedule-switch a{border-radius:14px;font-size:16px}
+.mother-schedule .schedule-entry{border:1px solid #d7ebe2;gap:11px}
+.mother-schedule .schedule-entry header{justify-content:space-between;gap:8px 12px}
+.mother-schedule .schedule-date{font-size:18px;font-variant-numeric:tabular-nums}
+.mother-schedule .schedule-date svg{
+  flex:none;width:36px;height:36px;padding:8px;border-radius:12px;background:#e5f5ee;
+}
+.mother-schedule .schedule-status .tag{background:#eef3f1;color:#345749;padding:3px 9px}
+.mother-schedule .tag[data-status="Confirmed"]{background:#dff3e7;color:#135b39}
+.mother-schedule .tag[data-status="Pending"]{background:#fff0dc;color:#794c18}
+.mother-schedule .schedule-entry p{font-size:15px;line-height:1.45}
+.mother-schedule .schedule-doctor{font-weight:600}
+.mother-schedule .schedule-doctor-missing,.mother-schedule .schedule-location{color:#456458;font-weight:400}
+.mother-schedule .schedule-result{
+  display:flex;align-items:center;min-height:44px;border-top:1px solid #e3eee9;font-weight:650;
+}
+.mother-schedule .schedule-actions{gap:4px}
+
 /* Upcoming appointment on the mother's home screen */
 [data-mother] .card.home-visit:has(>.next-visit){padding:0}
 .home-visit:has(>.next-visit) .routine-visit{margin:0 12px 12px}

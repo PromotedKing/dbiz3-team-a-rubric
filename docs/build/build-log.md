@@ -1,5 +1,9 @@
 # Build Log
 
+## 22/12/2026 — Improve appointment readability (Tâm, with Codex)
+
+- On tam/tci-home-ui, refined dates, status and spacing in appointments.html, _appointment_list.html and tci.css. Updated the stylesheet version in base.html. Preserved appointment fields, links, statuses and TCI cancellation behaviour.
+
 ## 22/12/2026 — Widen the Home illustration (Tâm, with Codex)
 
 - S-008. Widened the illustration grid column toward the left in tci.css and updated the stylesheet version in base.html.

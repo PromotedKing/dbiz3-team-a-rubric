@@ -5,17 +5,20 @@
 </nav>
 {% for row in rows %}
 <article class="card schedule-entry" {% if is_tci %}data-appointment-id="{{ row.appointment_id }}"{% endif %} id="appointment-{{ row.appointment_id }}">
-  <header>{{ icon.cal() }}<strong>{{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}</strong>
+  <header>
+    <span class="schedule-date">{{ icon.cal() }}<time datetime="{{ row.appointment_at | replace(' ', 'T') }}">{{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}</time></span>
+    <div class="schedule-status">
+      {% if not is_tci and not history and row.appointment_at[:10] == today %}<span class="tag">Hôm nay</span>{% endif %}
+      <span class="tag" data-status="{{ row.status }}">{{ labels[row.status] }}</span>
+    </div>
   </header>
-  <div class="schedule-status">
-  {% if not is_tci and not history and row.appointment_at[:10] == today %}<span class="tag">Hôm nay</span>{% endif %}
-  <span class="tag">{{ labels[row.status] }}</span>
+  <div class="schedule-details">
+    {% if is_tci and row.reason %}<p><strong>{{ row.reason }}</strong></p>{% endif %}
+    <p class="schedule-doctor{% if not row.doctor %} schedule-doctor-missing{% endif %}">{{ row.doctor or "Chưa ghi nhận bác sĩ" }}</p>
+    <p class="schedule-location">{{ row.specialty }} · {{ row.facility }}</p>
   </div>
-  {% if is_tci and row.reason %}<p><strong>{{ row.reason }}</strong></p>{% endif %}
-  <p>{{ row.doctor or "Chưa ghi nhận bác sĩ" }}</p>
-  <p>{{ row.specialty }} · {{ row.facility }}</p>
   {% if not is_tci and row.status == "Completed" and row.result_day %}
-  <a class="lnk" href="/m/{{ user.user_id }}/timeline/day/{{ row.result_day }}">Xem kết quả ›</a>
+  <a class="lnk schedule-result" href="/m/{{ user.user_id }}/timeline/day/{{ row.result_day }}">Xem kết quả ›</a>
   {% elif history and row.status in ("Pending", "Confirmed") %}
   <p>Đã qua giờ hẹn, chưa ghi nhận lần khám.</p>
   {% elif is_tci and not history and not row.visit_id %}
