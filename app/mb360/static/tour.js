@@ -9,8 +9,6 @@
   if (!steps.length) return;
   var spot = tour.querySelector("[data-tour-spot]"), card = tour.querySelector(".tour-card");
   var next = tour.querySelector("[data-tour-next]"), back = tour.querySelector("[data-tour-back]");
-  var progress = card.querySelector("progress");
-  progress.max = steps.length;
   var at = 0, target = null, opener = document.activeElement;
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -35,16 +33,17 @@
   }
   function show(i) {
     at = i;
-    progress.value = i + 1;
     var s = steps[i];
     target = document.querySelector(s.dataset.target);
     tour.querySelector("[data-tour-count]").textContent = s.dataset.count;
     tour.querySelector("[data-tour-title]").textContent = s.querySelector("b").textContent;
     tour.querySelector("[data-tour-text]").textContent = s.querySelector("span").textContent;
+    tour.querySelector("[data-tour-how]").replaceChildren(s.querySelector(".guide-steps").cloneNode(true));
     back.hidden = i === 0;
     next.textContent = i === steps.length - 1 ? next.dataset.done : next.dataset.next;
     var inBar = target.closest("[data-tabbar]");
-    if (!inBar) target.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    /* at the top, so that the card fits under it on a short screen too */
+    if (!inBar) target.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
     place();
     setTimeout(place, still ? 0 : 380);
     next.focus({ preventScroll: true });

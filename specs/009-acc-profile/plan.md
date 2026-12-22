@@ -57,4 +57,4 @@ Added on 21/12/2026. The plan above is kept as it was approved for the first bui
 |---|---|---|---|
 | D-100, D-121 | Opened again from the signed-in TCI account; the simulated host signs the identity | `acc/entry.py`, `webguard.py` | `test_server_restart.py`, `test_two_devices.py`, `test_qa_report_1217.py` |
 | D-122 – D-123 | Past-due pregnancies accepted; weight checked against the valid range | `acc/setup.py`, `acc/notices.py` | `test_acc_setup.py`, `test_qa_report_group_b.py` |
-| BR-008, D-138 | Onboarding guide in four pages, one per service | `acc/routes.py`, `guide.html` | `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` |
+| BR-008, D-138, D-180 | Onboarding guide in three pages, each beside a real piece of the app | `acc/routes.py`, `guide.html` | `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` |

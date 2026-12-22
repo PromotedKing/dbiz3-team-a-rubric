@@ -10,7 +10,7 @@
 | Mockup image | not drawn yet (`img/S-104.png` to be added) |
 | Status | Draft (14/10/2026 — PRD alignment) |
 
-> **v1.0.0 app (07/11/2026, D-80 – D-85):** 3 pages (ACC Q20).
+> **v1.0.0 app (07/11/2026, D-80 – D-85):** 3 pages (ACC Q20). **Current app: the last section, D-180 (proposed).**
 
 ## 1. Purpose
 
@@ -81,7 +81,7 @@ Not drawn yet. Until the image exists, this element inventory is the reference.
 |---|---|---|---|
 | 1 | Number of pages, their text and images (`spec-ACC.md` §10 Q20). | No | Open |
 | 2 | Is "guide seen" kept only on the device, or stored for the mother? (`spec-ACC.md` §10 Q20) | No | Open |
-| 3 | Can the mother open the guide again later (for example from `S-103`)? | No | Open |
+| 3 | Can the mother open the guide again later (for example from `S-103`)? | No | Proposed 22/12/2026: yes, "Show the app tour again" on `S-103` (D-180) |
 
 ---
 
@@ -103,3 +103,18 @@ spec-ACC BR-008. One page per service: (1) "Mother & Baby 360 is part of your TC
 - Same four pages, texts, wash and glass sheet. No "1 / 4" text (the dots carry it for screen readers) and no logo row.
 - The illustration is larger and floats; two small labels with sample values pop in beside it (page 1 "Blood pressure 118/76", "Fetal heart rate 146"; page 2 "Week 20 check-up", "Reminder the day before"; page 3 "Calm", "Weight 58,2 kg"; page 4 "A nurse sees it", "Call emergency 115"). They are decoration, hidden from screen readers.
 - Swipe left for the next page and right for the previous one. All motion stops with "reduce motion".
+
+## Proposed D-180 — three pages with real pieces of the app (22/12/2026)
+
+Replaces the pages of D-138 and the drawings, floating labels and looping motion of D-162. Wash, glass sheet, dots, Skip, Back, swipe unchanged.
+
+| Page | Title | Beside the text |
+|---|---|---|
+| 1 | "Results and check-ups come to you" | Her latest visit (date, up to 3 values — HEALTH_METRIC_RECORD, VISIT) and her next appointment (TCI app). With neither: "Latest visit results" and "Week 20 check-up", marked "Example" |
+| 2 | "Your diary and your metrics" | Five faces, weight and temperature, marked "Example"; "Only you see your mood, unless you share it in Profile." |
+| 3 | "When something feels wrong" | You report → a nurse sees it → the answer arrives in your notifications, marked "Example"; "Emergency: call 115" (text, not a button) |
+
+- Her own data and an example are never on the same page.
+- The last button is "Enter your due date" when pregnancy setup comes next, otherwise "Get started".
+- Also opened by "Show the app tour again" on `S-103`; the Home tour follows.
+- The cards rise once when the page opens; nothing moves with "reduce motion".
