@@ -43,11 +43,11 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 | Đỗ Thị Hương | `tci-000128` | 09/01/1986 | +84 (0)900 000 1060 | TC-00128 | 9 lần khám, theo dõi huyết áp, 2 ca. Phân công BS. Phạm Quốc Dũng đã hết hạn ngày 27/09/2026. Số điện thoại có định dạng quốc tế. |
 | Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. |
 
-**Tạo một mẹ mới (luồng lần đầu mở app)**: trên `/tci/accounts`, điền mục **Mô phỏng tài khoản TCI khác** (họ tên, ngày sinh, giới tính, số điện thoại; mã hồ sơ khám không bắt buộc) rồi mở app. Mẹ mới sẽ đi qua các bước: Điều khoản → Hướng dẫn → Thiết lập thai kỳ → Trang chủ.
+**Tạo một mẹ mới (luồng lần đầu mở app)**: trên `/tci/accounts`, điền mục **Mô phỏng tài khoản TCI khác** (họ tên, ngày sinh, giới tính, số điện thoại; mã hồ sơ khám không bắt buộc) rồi mở app. Mẹ mới sẽ đi qua các bước ở [mục 3.1](#31-mẹ-mở-app-lần-đầu).
 - Chọn giới tính **Nam** để xem màn báo app chỉ dành cho nữ.
 - Chỉ nhập dữ liệu giả.
 
-**Chạy lại từ đầu (cả An Nhiên, Lan và Mai)**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mở mẹ nào trong 3 mẹ cũng đi lại các bước Điều khoản → Hướng dẫn → Thiết lập (ngày dự sinh điền sẵn từ bệnh viện). Khi web chỉ khởi động lại hoặc deploy, 3 mẹ vào thẳng Trang chủ. Trên bản host, nút này cũng hỏi mật khẩu nhóm, và nó xóa dữ liệu của mọi người đang dùng thử.
+**Chạy lại từ đầu (cả An Nhiên, Lan và Mai)**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mở mẹ nào trong 3 mẹ cũng đi lại các bước Điều khoản → Hướng dẫn → Khai báo thai kỳ (ngày dự sinh điền sẵn từ bệnh viện). Khi web chỉ khởi động lại hoặc deploy, 3 mẹ vào thẳng Trang chủ. Trên bản host, nút này cũng hỏi mật khẩu nhóm, và nó xóa dữ liệu của mọi người đang dùng thử.
 
 ### 2.2 Nhân viên y tế (web nhân viên y tế)
 
@@ -55,22 +55,23 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 
 | Họ tên | Vai trò | Tên đăng nhập (dữ liệu mẫu) | Dùng để xem |
 |---|---|---|---|
-| **Phạm Thị Lan** | Y tá | `yt.lan` | Y tá của kịch bản demo: tiếp nhận ca của mẹ Nguyễn Thị Mai, phản hồi, chuyển bác sĩ. |
+| **Phạm Thị Lan** | Y tá | `yt.lan` | Y tá của kịch bản demo, có ca trực cả ngày lẫn đêm nên demo giờ nào cũng được: nhận ca của mẹ Nguyễn Thị Mai, phản hồi, chuyển bác sĩ. |
 | **Trần Thu Hà** | Bác sĩ | `bs.thuha` | Bác sĩ phụ trách mẹ Nguyễn Thị Mai: nhận ca được chuyển, gửi hướng dẫn, đóng ca. |
 | Nguyễn Văn A | Bác sĩ | `dr.nguyenvana` | Phụ trách Nguyễn Thị Lan và Phạm Ngọc Mai. Trạng thái: Có mặt. |
 | Phạm Quốc Dũng | Bác sĩ | `dr.phamquocdung` | Phụ trách cũ của Đỗ Thị Hương. Trạng thái: Vắng. |
 | Vũ Minh Hải | Bác sĩ | `dr.vuminhhai` | Bác sĩ đang trực: nhận ca khi bác sĩ phụ trách vắng (D-96, D-97). |
-| Hoàng Thị Yến | Y tá | `nurse.hoangthiyen` | Y tá khác, xem cùng hàng chờ. |
-| Lê Thị Hạnh | Y tá | `nurse.lethihanh` | Như trên. |
-| Trần Thị B | Y tá | `nurse.tranthib` | Như trên. |
+| Hoàng Thị Yến | **Điều dưỡng trưởng** | `nurse.hoangthiyen` | Phân công ca, xem ca bị trễ, giao lại ca. Trực 07:00 – 19:00. |
+| Trần Thị B | Y tá | `nurse.tranthib` | Trực 07:00 – 19:00. |
+| Lê Thị Hạnh | Y tá | `nurse.lethihanh` | Trực 19:00 – 07:00. |
 
-- Danh sách được sắp theo vai trò, rồi theo tên.
+- Danh sách ghi ai đang trực, ai ngoài ca. Y tá ngoài ca chỉ xem được, không xử lý ca.
 - Muốn đổi người, bấm **đổi** cạnh tên ở góc trên.
 - Dữ liệu mẫu còn một y tá có tên rất dài, chỉ dùng để kiểm thử độ dài trường; trang đăng nhập ẩn y tá này.
 
 Menu theo vai trò:
-- **Y tá**: Tổng quan · Bảng xử lý · Danh sách ca (kèm số đếm) · Chỉ số.
-- **Bác sĩ**: các mục như trên, cộng chuông Thông báo cho các ca y tá chuyển đến.
+- **Y tá**: Tổng quan · Danh sách ca · Thông báo; **Lịch trực**, **Tạm vắng** và **Kết thúc ca** ở góc trên.
+- **Bác sĩ**: Tổng quan · Danh sách ca · **Các mẹ sau khám** · Thông báo.
+- **Điều dưỡng trưởng**: Phân công ca · Tổng quan · Lịch trực · Danh sách ca · Chỉ số · Thông báo.
 
 ### 2.3 Mật khẩu nhóm trên bản host
 
@@ -83,7 +84,7 @@ Bản host khóa các trang người lạ không được vào bằng **một m�
 
 ### 2.4 Chatbot và API key
 
-- Không có key thì chatbot dùng **câu trả lời mẫu** (bảng demo ghi "Chatbot: câu trả lời mẫu"). Kịch bản demo vẫn chạy đủ.
+- Không có key thì chatbot dùng **câu trả lời có sẵn** (bảng demo ghi "Chatbot: câu trả lời có sẵn"). Kịch bản demo vẫn chạy đủ.
 - Muốn dùng LLM thật: đặt `GROQ_API_KEY` (ưu tiên, D-84) hoặc `GEMINI_API_KEY` (D-83).
   - Trên Render: đặt ở trang **Environment**.
   - Trên máy: đặt trong file `.env` (chép từ `env.example`; file này git-ignored).
@@ -96,32 +97,57 @@ uv run python app/mb360/bot/llm.py
 
 ## 3. Kịch bản demo chính
 
-### 3.1 Mẹ báo chỉ số vượt ngưỡng (tài khoản Nguyễn Thị Mai)
+### 3.1 Mẹ mở app lần đầu
+
+Trên bảng demo bấm **Chạy lại từ lần mở đầu tiên** (xóa dữ liệu thử, xem mục 2.1), hoặc tạo một mẹ mới ở `/tci/accounts`.
+
+1. `/tci` → bấm **Mẹ & Bé 360** → màn đồng ý nói rõ app dùng thông tin nào, để làm gì. Chưa tích ô đồng ý thì không đi tiếp được.
+2. **Hướng dẫn 3 trang**: kết quả khám tự về, nhật ký và chỉ số của mẹ, khi mẹ thấy bất thường. Bấm **Tiếp**, hoặc **Bỏ qua**.
+3. **Khai báo thai kỳ**: nhập ngày dự sinh. Không nhớ thì bấm **Mẹ không biết? Tính từ kỳ kinh cuối**. Chiều cao, cân nặng không bắt buộc. Bấm **Bắt đầu**.
+4. Trang chủ mở ra kèm 3 bước chỉ chỗ: nút báo cáo, Chatbot, Thông báo.
+
+Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
+
+### 3.2 Mẹ báo chỉ số vượt ngưỡng (tài khoản Nguyễn Thị Mai)
 
 1. `/tci` → bấm **Mẹ & Bé 360** → Trang chủ ("Xin chào, Mẹ Mai!").
 2. Bấm **Báo cáo chỉ số / triệu chứng** → chọn **Huyết áp** → nhập `150/95` → gửi.
 3. Màn kết quả báo chỉ số vượt ngưỡng (S-028). Đây là màn duy nhất dùng chữ "Cảnh báo" (ALR BR-010). Ngưỡng lấy từ THRESHOLD_RULE: tâm thu ≥ 140 hoặc tâm trương ≥ 90 mmHg.
-4. Bấm **Xem trạng thái**: ca ở trạng thái "Chưa xem".
+4. Bấm **Xem trạng thái**: ca ở trạng thái "Chưa xem". Ca được giao ngay cho một y tá đang trực.
 5. Thử thêm:
    - Báo một **triệu chứng**: ca luôn vào hàng chờ y tá với trạng thái "Chưa xem", dù chỉ số có vượt ngưỡng hay không (ALR BR-007).
    - Mở **Chatbot**: hỏi một câu chung về thai kỳ, rồi hỏi một câu về sức khỏe của chính mẹ. Câu sau được đề nghị chuyển cho y tá, không được trả lời trực tiếp (BOT BR-001, BR-002).
+   - Ghi **38,5 °C** vào **Viết nhật ký hôm nay**: app gợi ý **Gửi cho y tá**; bấm vào thì báo cáo đã điền sẵn triệu chứng sốt, mẹ chỉ cần kiểm tra và gửi.
    - Mở **Thai kỳ** (dòng thời gian, nhật ký), **Thông báo** và **Hồ sơ**.
 
-### 3.2 Xem chỉ số của con
+### 3.3 Xem chỉ số của con
 
 1. Mở app bằng **Nguyễn Thị Mai** → **Thai kỳ** → chọn tuần có lần khám → bấm vào lần khám (hoặc **Lịch khám › Lịch sử đặt › Xem kết quả**).
 2. Trang ngày khám có ảnh siêu âm và hai nhóm: **Chỉ số của con** (tim thai, cân nặng ước tính, chiều dài thai) và **Chỉ số của mẹ**.
 3. Cân nặng ước tính ghi mức tăng so với phiếu siêu âm trước. App chỉ nêu số, không kết luận con to hay nhỏ.
 
-### 3.3 Y tá và bác sĩ xử lý ca
+### 3.4 Y tá và bác sĩ xử lý ca
 
 1. Mở `/staff` → chọn **Y tá: Phạm Thị Lan** → **Đăng nhập**.
-2. **Tổng quan** → ô **Vượt ngưỡng, chưa xem** → mở ca vừa gửi → bấm **Nhận ca**. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
+2. **Danh sách ca** → mở ca vừa gửi → bấm **Đã nhận ca**. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
-4. Bấm **đổi** → chọn **BS. Trần Thu Hà** → chuông **Thông báo** hoặc **Bảng xử lý** → mở ca.
+4. Bấm **đổi** → chọn **BS. Trần Thu Hà** → **Thông báo** hoặc **Danh sách ca** → mở ca.
 5. Bấm **Gửi hướng dẫn** → **Đóng ca**.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
-7. Mục **Chỉ số** trên web nhân viên y tế (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
+7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
+
+### 3.5 Phân ca và lịch trực
+
+- Ca mới tự giao cho một y tá đang trực: ưu tiên người đang theo dõi mẹ, rồi người ít việc nhất. Y tá không nhận kịp thì hệ thống chuyển ca cho người khác; bác sĩ không trả lời kịp thì ca về điều dưỡng trưởng.
+- Y tá bắt đầu ca trực ngay khi mở trang đầu tiên trong giờ trực. **Tạm vắng** để không nhận ca mới; **Kết thúc ca** thì viết ghi chú bàn giao cho từng ca còn mở.
+- **Lịch trực** cho mọi nhân viên xem ai làm ca nào trong tuần và ai đang làm việc.
+- **Phân công ca** (điều dưỡng trưởng) để giao hoặc giao lại ca. Các mốc thời gian là bản nháp của nhóm, chờ bệnh viện xác nhận.
+
+### 3.6 Bác sĩ xem lại chỉ dẫn sau mỗi lần khám
+
+1. Đăng nhập **BS. Trần Thu Hà** → **Các mẹ sau khám** → chọn một mẹ.
+2. Với mỗi chỉ số đang dặn theo dõi, chọn **Tiếp tục**, **Sửa** hoặc **Ngừng**, hoặc thêm chỉ số mới → **Lưu chỉ dẫn**.
+3. Mẹ nhận một thông báo nếu có thay đổi. Bác sĩ chưa xem lại thì chỉ dẫn cũ vẫn giữ nguyên.
 
 ## 4. Địa chỉ kỹ thuật
 

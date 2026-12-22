@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | MODULE-ID | `MB360` — one integrated model for the 7 modules ACC, HLT, ALR, TML, BOT, APT, CLI (every entity has one owner module, §2) |
-| Source specs | `specs/spec-ACC.md` v1.7.1, `spec-HLT.md` v1.7.3, `spec-ALR.md` v1.7.3, `spec-TML.md` v1.5.4, `spec-BOT.md` v1.7.2, `spec-APT.md` v1.5.1, `spec-CLI.md` v1.6.3 |
+| Source specs | first written from the versions of 30/09/2026; on 22/12/2026 it matches `specs/spec-ACC.md` v1.15.0, `spec-HLT.md` v1.11.2, `spec-ALR.md` v1.10.4, `spec-TML.md` v1.9.1, `spec-BOT.md` v1.25.0, `spec-APT.md` v1.8.2, `spec-CLI.md` v1.20.1 |
 | Schema | `data/schema/schema-MB360.sql` (SQLite 3) |
-| Mockup data | `data/seed/` — 26 CSV files, generator `generate_seed.py`, `README.md`, `seed-report.md` |
+| Mockup data | `data/seed/` — 30 CSV files, generator `generate_seed.py`, `README.md`, `seed-report.md` |
 | Status | Logical model reviewed at gates S1 – S6 (29/09/2026); physical model = **draft** until the freeze decisions in `docs/data-model-freeze-worksheet.md` are taken |
-| Date | 30/09/2026 |
+| Date | 30/09/2026; tables and counts updated 22/12/2026 |
 
 Method: the spec-to-data-model steps S0 – S6 (Session 5): input map (S0), entity dictionary (S1), CRUD matrix (S2), conceptual ERD (S3), logical model (S4), mockup data (S5), review (S6), then the physical model and schema. Every claim cites its source as `{MODULE} §{section} {ID}` (e.g. `ALR §5.1 FR-020`), a decision `D-xx`, a screen `S-{ID} #{element}` or an open question `DM-xx`.
 
@@ -1489,9 +1489,9 @@ Access control (who may read which rows) is not in the schema: the mother reads 
 
 ## 10. Mockup data
 
-`data/seed/` holds 26 CSV files, one per table, named `NN_{TABLE}.csv` in foreign-key order, so they load in filename order. 156 rows in total. Details, the edge-case register and the scenario coverage are in `data/seed/seed-report.md`; how to run is in `data/seed/README.md`.
+`data/seed/` holds 30 CSV files, one per table, named `NN_{TABLE}.csv` in foreign-key order, so they load in filename order. 186 rows in total. Details, the edge-case register and the scenario coverage are in `data/seed/seed-report.md`; how to run is in `data/seed/README.md`.
 
-The four CSV mothers include U01 (Lan), U11 (An Nhiên) and U04 (Phạm Ngọc Mai). U01 supplies the next-day appointment; U11 (new mother) and U04 (with her existing due date) have none (D-145, proposed). The generator also writes `appointment-demo.json`, a simulated TCI host fixture with relative dates, not a stored MB360 entity or an appointment CSV. The demo host resolves it at startup and creates an ordinary `NOTIFICATION` of type `Appointment` only when its switch is on. D-77 / DM-04 and the 26-table schema stay unchanged. Timing and S-010 Q4 assumptions are demo-only; see `docs/build/appointment-part-a.md`.
+The four CSV mothers include U01 (Lan), U11 (An Nhiên) and U04 (Phạm Ngọc Mai). U01 supplies the next-day appointment; U11 (new mother) and U04 (with her existing due date) have none (D-145, proposed). The generator also writes `appointment-demo.json`, a simulated TCI host fixture with relative dates, not a stored MB360 entity or an appointment CSV. The demo host resolves it at startup and creates an ordinary `NOTIFICATION` of type `Appointment` only when its switch is on. D-77 / DM-04 stay unchanged, and no appointment table is added to the schema. Timing and S-010 Q4 assumptions are demo-only; see `docs/build/appointment-part-a.md`.
 
 | Item | Value |
 |---|---|

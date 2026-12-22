@@ -6,7 +6,7 @@ Mockup data for the schema `data/schema/schema-MB360.sql`. The model behind it i
 
 | File | Content |
 |---|---|
-| `NN_{TABLE}.csv` (26 files) | One file per table. `NN` is the foreign-key order, so the files load in filename order. UTF-8, LF, header = column names of the schema, rows sorted by primary key. An empty cell is NULL; BOOLEAN is `1` / `0`; dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM`. |
+| `NN_{TABLE}.csv` (30 files) | One file per table. `NN` is the foreign-key order, so the files load in filename order. UTF-8, LF, header = column names of the schema, rows sorted by primary key. An empty cell is NULL; BOOLEAN is `1` / `0`; dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM`. |
 | `generate_seed.py` | The generator. Every CSV file and `seed-report.md` is written by it — do not edit them by hand. |
 | `seed-report.md` | Written by the generator: load test, row kinds per table, the reason for every non-ordinary row, the edge-case register (every enumerated value, empty states, boundaries, business rules) and the scenario coverage. |
 
@@ -27,7 +27,7 @@ python3 tools/check_data_model.py             # diagram check of the data model 
 
 U01 (`tci-000123`, Nguyễn Thị Lan) has a simulated appointment at 09:00 on startup day + 1. U11 (`tci-000133`, Nguyễn Thị An Nhiên) is a new mother with no appointment, no visit and no diary; U04 (`tci-000126`, Phạm Ngọc Mai) has no appointment either and keeps her stored EDD. All three are in the four CSV mothers. The server adds the Nguyễn Thị Mai persona, for five mothers on a fresh demo. The generator writes the fixture to `appointment-demo.json`; the host resolves relative dates with the Vietnam app clock at first install.
 
-The 26 CSVs contain 156 rows. `seed-report.md` lists each reduced-demo row-kind and ENUM exception and the tests that cover the corresponding behavior where available.
+The 30 CSVs contain 186 rows. `seed-report.md` lists each reduced-demo row-kind and ENUM exception and the tests that cover the corresponding behavior where available.
 
 The demo creates U01's unread `Appointment` notification at startup, and checks due reminders again on Home / S-009 access. This is request-driven demo behavior, not a background production delivery service. Disabled `appointment_reminder` prevents new reminders; received notices remain visible (demo assumption, S-010 Q4 still open). Reopening a database preserves its dates, switches and read state; a fresh Render deploy recreates tomorrow's case. Details, manual steps and limitations: `docs/build/appointment-part-a.md`.
 
