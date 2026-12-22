@@ -246,6 +246,13 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             return RedirectResponse(target, status_code=303)
         return page(request, "notice_detail.html", user=user, d=d, target=target)
 
+    @app.post("/m/{user_id}/notices/{notification_id}/understood")
+    def notice_understood(user_id: str, notification_id: str):
+        """D-181 (proposed): "Understood" on an answer of an open case is recorded for the staff member."""
+        mother(user_id)
+        notices.understood(conn, user_id, notification_id, clock.now())
+        return RedirectResponse(f"/m/{user_id}/notices/{notification_id}", status_code=303)
+
     @app.post("/m/{user_id}/close")
     def close_app(request: Request, user_id: str):
         """S-083 "Close app": FR-019 ends the sub-app session, FR-021 clears its cookie; the TCI account stays signed in."""

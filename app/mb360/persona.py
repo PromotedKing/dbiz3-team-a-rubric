@@ -75,7 +75,55 @@ def _copy_art() -> None:
         (folder / name).write_text(draw(), encoding="utf-8")
 
 
-def install(conn: sqlite3.Connection, now: datetime) -> str:
+def _drop_sample_alert(conn: sqlite3.Connection, report_code: str) -> None:
+    """D-181 (proposed): the served demo starts with no report above the threshold (Lan's seed report 150/95), so the
+    team tests the flow with a report of its own. Only the served app: data/seed/ and the tests keep the row."""
+    rep = conn.execute("SELECT report_id, health_metric_record_id FROM METRIC_REPORT WHERE report_code = ?", (report_code,)).fetchone()
+    if rep is None:
+        return
+    _drop_cases(conn, [r[0] for r in conn.execute("SELECT case_id FROM CARE_CASE WHERE metric_report_id = ?", (rep[0],))])
+    _drop(conn, "METRIC_REPORT", [rep[0]])
+    if rep[1] and not conn.execute("SELECT 1 FROM METRIC_REPORT WHERE health_metric_record_id = ?", (rep[1],)).fetchone():
+        _drop(conn, "HEALTH_METRIC_RECORD", [rep[1]])
+
+
+def _drop(conn: sqlite3.Connection, parent: str, ids: list) -> None:
+    """Every row that points at these ids first (FOREIGN KEY ... REFERENCES parent), then the rows themselves."""
+    key = {"CARE_CASE": "case_id", "METRIC_REPORT": "report_id", "HEALTH_METRIC_RECORD": "record_id"}[parent]
+    for table, in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+        for fk in conn.execute(f"PRAGMA foreign_key_list({table})").fetchall():
+            if fk[2] == parent and table != parent:
+                conn.executemany(f"DELETE FROM {table} WHERE {fk[3]} = ?", [(i,) for i in ids])
+    conn.executemany(f"DELETE FROM {parent} WHERE {key} = ?", [(i,) for i in ids])
+
+
+def _drop_cases(conn: sqlite3.Connection, ids: list) -> None:
+    _drop(conn, "CARE_CASE", ids)
+
+
+def _clear_red_cards(conn: sqlite3.Connection) -> None:
+    """D-181 (proposed): no demo mother opens on a red card (a report outside the threshold, an alarm symptom or a
+    chatbot danger question still open, D-137 / D-139): the team makes one live. Only the served app."""
+    from .alr.my_reports import open_alert
+
+    marks = ", ".join("?" * len(DEMO_MOTHERS))
+    for uid, in conn.execute(f"SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks})", DEMO_MOTHERS).fetchall():
+        for _ in range(50):
+            alert = open_alert(conn, uid)
+            if alert is None:
+                break
+            if alert["report_id"]:
+                code = conn.execute("SELECT report_code FROM METRIC_REPORT WHERE report_id = ?", (alert["report_id"],)).fetchone()[0]
+                _drop_sample_alert(conn, code)
+            else:
+                conv = alert["href"].rsplit("/", 1)[-1]
+                cases = [r[0] for r in conn.execute("""SELECT c.case_id FROM CARE_CASE c JOIN CHAT_MESSAGE m ON m.message_id = c.chat_message_id
+                                                       WHERE c.user_id = ? AND c.case_source = 'Chatbot' AND c.status <> 'Resolved'
+                                                       AND m.conversation_id = ?""", (uid, conv))]
+                _drop_cases(conn, cases)
+
+
+def install(conn: sqlite3.Connection, now: datetime, sample_alerts: bool = True) -> str:
     """Adds the sample mother. No consent and no pregnancy profile yet: she goes through the whole first-opening flow."""
     today = now.date()
     edd = today + timedelta(days=DAYS_LEFT)
@@ -171,17 +219,19 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
         conn.execute("""INSERT INTO NOTIFICATION (notification_id, user_id, type, title, subtitle, created_at, read_at, case_id, visit_id, watch_flag_id, appointment_ref)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)""", (_id(f"n/{key}"), USER, kind, title, subtitle, when, read, cid, visit))
 
-    # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread)
-    follow_up = today + timedelta(days=2)
-    submitted_at = at(1, "08:42")
-    # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
-    # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
-    rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
-    cid = case("bp-high", "Metric report", "Escalated to doctor", submitted_at, report_id=rep, doctor=DOCTOR)
-    history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
-    history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
-    respond("bp-high", cid, DOCTOR, "Doctor", BP_RESPONSE.format(follow_up=f"{follow_up:%d/%m/%Y} · 08:00"), at(1, "09:12"))
-    notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
+    # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread). D-181 (proposed): only
+    # in the tests; the served demo starts with none, so the team sends one live to test the flow
+    if sample_alerts:
+        follow_up = today + timedelta(days=2)
+        submitted_at = at(1, "08:42")
+        # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
+        # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
+        rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
+        cid = case("bp-high", "Metric report", "Escalated to doctor", submitted_at, report_id=rep, doctor=DOCTOR)
+        history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
+        history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
+        respond("bp-high", cid, DOCTOR, "Doctor", BP_RESPONSE.format(follow_up=f"{follow_up:%d/%m/%Y} · 08:00"), at(1, "09:12"))
+        notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
     notice("visit", "Visit result", "Khám thai tuần 24: ổn định", "Tiếp tục đo huyết áp, đường huyết và protein niệu tại nhà, báo cáo ở Trang chủ.", at(2, "11:40"), read=at(2, "12:10"), visit=latest_visit)
 
     # Six days ago: fetal movement symptom, closed by the nurse without a doctor
@@ -223,6 +273,9 @@ def install(conn: sqlite3.Connection, now: datetime) -> str:
 
     conn.execute(f"INSERT INTO {tci_feed.TABLE} (user_id, hospital_edd, next_appointment, appointment_place) VALUES (?, ?, ?, ?)",
                  (USER, edd.isoformat(), f"{today + timedelta(days=10)} 08:30", FACILITY))
+    if not sample_alerts:
+        _drop_sample_alert(conn, "BC-0926-015")
+        _clear_red_cards(conn)
     conn.commit()
     appointment_demo.install(conn, now, fresh_demo=True)
     _copy_art()

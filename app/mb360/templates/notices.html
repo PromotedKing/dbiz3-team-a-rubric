@@ -7,21 +7,16 @@
 {% block content %}
 {% if open_alert and open_alert.level == 2 %}
 {% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
-<a class="card report-pin" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" data-report-pin>
-  <div class="sec">
-    <span class="pin-sent">{{ icon.warn(18, "currentColor") }}{{ _("Sent to clinical staff") }}</span>
-    {{ bits.case_status_tag(open_alert.status) }}
-  </div>
-  <div class="pin-reading">
-    <p class="t-title">{{ what }}</p>
-    <p class="t-cap">{{ _("Outside the threshold. You will get a notification when a nurse responds.") }}</p>
-  </div>
-  <span class="pin-link">{{ _("View status") }} {{ icon.chev() }}</span>
+{#- D-181 (proposed): the open report and "My reports" each take one short row, so the notifications start higher -#}
+<a class="card report-pin" href="/m/{{ user.user_id }}/reports/{{ open_alert.report_id }}" data-report-pin aria-label="{{ _('Sent to clinical staff') }}: {{ what }}. {{ _('View status') }}">
+  <span class="pin-ic">{{ icon.warn(20, "currentColor") }}</span>
+  <span class="pin-text"><b>{{ what }}</b><small>{{ _("Sent to clinical staff") }} · {{ open_alert.status | t }}</small></span>
+  {{ icon.chev() }}
 </a>
 {% endif %}
-<a href="/m/{{ user.user_id }}/my-reports" class="card feature-tile">
-  <div class="ic40">{{ icon.clock() }}</div>
-  <div style="flex:1"><p class="t-body b">{{ _("My reports") }}</p><p class="t-cap">{{ _("See the status of each report") }}</p></div>
+<a href="/m/{{ user.user_id }}/my-reports" class="card my-reports-row">
+  {{ icon.clock() }}
+  <span class="pin-text"><b>{{ _("My reports") }}</b><small>{{ _("See the status of each report") }}</small></span>
   {{ icon.chev() }}
 </a>
 <p class="t-cap">{{ _("Doctors and nurses send these after a visit or after viewing your report.") }}</p>

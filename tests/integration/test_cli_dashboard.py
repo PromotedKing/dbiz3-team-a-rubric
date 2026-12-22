@@ -18,7 +18,7 @@ def test_staff_page_opens_the_dashboard(client, staff_id):
 
 
 def test_dashboard_counts_match_the_cases(client, db, staff_id):
-    nurse = staff_id("Hoàng Thị Yến")                          # D-181 (proposed): a nurse who is not the head nurse has "My work"
+    nurse = staff_id("Hoàng Thị Yến")                          # D-182 (proposed): a nurse who is not the head nurse has "My work"
     page = client.get(f"/staff/{nurse}/dashboard").text
     open_cases = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status <> 'Resolved'").fetchone()[0]
     not_viewed = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]

@@ -1,4 +1,4 @@
-"""D-181 (proposed): the nurse's screens after the team's template of 22/12/2026 — "My work", the Case list, Notifications as
+"""D-182 (proposed): the nurse's screens after the team's template of 22/12/2026 — "My work", the Case list, Notifications as
 sentences, the Roster grid, "Accept 2 cases" and the words of the reminders (spec-CLI v1.21.0 §7.7). They only show what the
 rules already decide: every limit comes from RESPONSE_RULE (BR-017), every move from CASE_ASSIGNMENT (BR-023 – BR-028)."""
 import re

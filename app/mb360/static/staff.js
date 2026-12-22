@@ -10,7 +10,7 @@
       the page title shows how many; a short sound plays when the number grows, only after she switched it on.
    10. CLI FR-047, BR-029 (D-171, proposed): reminders on the open page for the cases she holds and has not handled —
       times from RESPONSE_RULE written by the server; a pop-up for an interrupting level, a small box otherwise.
-      D-181 (proposed): the look of the team's template of 22/12/2026.
+      D-182 (proposed): the look of the team's template of 22/12/2026.
    11. D-171: "Assign to …" waits 5 seconds with "Undo" before it is sent. 12. D-171: the sound prompt of a shift. */
 (function () {
   var SCROLL = "mb360-staff-scroll";
@@ -255,7 +255,7 @@
     });
     return el;
   }
-  /* D-181 (proposed): the look of the team's template of 22/12/2026 — what the mother reported, since when it waits, how
+  /* D-182 (proposed): the look of the team's template of 22/12/2026 — what the mother reported, since when it waits, how
      much of the time is gone as a bar, and what happens at its end; the urgent cases of one mother share a pop-up */
   function show(box, it, k, left, every, key) {
     var urgent = it.dataset.interrupts === "1", L = box.dataset, until = parseInt(it.dataset.until, 10), gone = until - left;

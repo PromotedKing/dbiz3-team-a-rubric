@@ -69,7 +69,7 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 - Dữ liệu mẫu còn một y tá có tên rất dài, chỉ dùng để kiểm thử độ dài trường; trang đăng nhập ẩn y tá này.
 
 Menu theo vai trò:
-- **Y tá**: Việc của tôi · Danh sách ca · Thông báo; bấm vào **thẻ tên** ở cuối menu để mở **Lịch trực**, **Tạm vắng** và **Kết thúc ca** (D-181, đề xuất).
+- **Y tá**: Việc của tôi · Danh sách ca · Thông báo; bấm vào **thẻ tên** ở cuối menu để mở **Lịch trực**, **Tạm vắng** và **Kết thúc ca** (D-182, đề xuất).
 - **Bác sĩ**: Tổng quan · Danh sách ca · **Các mẹ sau khám** · Thông báo.
 - **Điều dưỡng trưởng**: Phân công ca · Tổng quan · Lịch trực · Danh sách ca · Chỉ số · Thông báo.
 

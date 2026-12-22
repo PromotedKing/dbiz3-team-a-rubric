@@ -101,7 +101,7 @@ def test_the_list_states_the_act_limits_of_response_rule(client, db, b, yen):
     limits = {"u": acts["Urgent"], "h": acts["High"], "r": acts["Routine"]}
     assert vi("Handle each case within its limit: Urgent {u} min, High {h} min, Routine {r} min. Past it, the case goes to the head nurse.",
               **limits) in client.get(f"/staff/{yen}/cases").text
-    # D-181 (proposed): the nurse reads it under her table
+    # D-182 (proposed): the nurse reads it under her table
     assert vi("Urgent {u} min · High {h} min · Routine {r} min. Past it, the case goes to the head nurse.",
               **limits) in client.get(f"/staff/{b}/cases").text
 
@@ -161,7 +161,7 @@ def test_the_roster_is_one_column_per_day_with_markers(client, db, yen, b):
     make_away(db, b, since="2026-09-27 09:30")
     page = client.get(f"/staff/{yen}/roster").text
     assert len(re.findall(r'data-roster-day="\d"', page)) == 7
-    assert re.search(r'class="rc head me"[^>]*data-roster-nurse="' + yen, page)          # D-181: the viewer reads "You"
+    assert re.search(r'class="rc head me"[^>]*data-roster-nurse="' + yen, page)          # D-182: the viewer reads "You"
     assert re.search(rf'data-roster-nurse="{b}"[^>]*>.*?data-dot="away"', page, re.S)
 
 

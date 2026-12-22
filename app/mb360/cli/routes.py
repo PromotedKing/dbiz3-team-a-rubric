@@ -46,19 +46,19 @@ TEMPLATES.env.filters["waited"] = waited
 
 
 def ago(minutes) -> str:
-    """D-181 (proposed): how long ago, as "{t} ago" reads it — "under 1 min" instead of "0 min"."""
+    """D-182 (proposed): how long ago, as "{t} ago" reads it — "under 1 min" instead of "0 min"."""
     return ui.t("under 1 min") if minutes is not None and minutes < 1 else waited(minutes)
 
 
 def short_time(text: str | None, day: str = "") -> str:
-    """D-181 (proposed): "20:33" for a time of the day `day` ("YYYY-MM-DD"), else "21/12 · 09:12"."""
+    """D-182 (proposed): "20:33" for a time of the day `day` ("YYYY-MM-DD"), else "21/12 · 09:12"."""
     if not text:
         return ""
     return text[11:16] if text[:10] == day else f"{text[8:10]}/{text[5:7]} · {text[11:16]}"
 
 
 def rich(label: str, plain: tuple = (), **fields) -> Markup:
-    """D-181 (proposed): a label whose fields stand in bold, except those in `plain`; the label and every value are escaped."""
+    """D-182 (proposed): a label whose fields stand in bold, except those in `plain`; the label and every value are escaped."""
     text = escape(ui.t(label, **{k: "{" + k + "}" for k in fields}))
     return text.format(**{k: escape(v) if k in plain else Markup("<b>{}</b>").format(v) for k, v in fields.items()})
 
@@ -111,7 +111,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             ctx.setdefault("now_iso", at.strftime("%Y-%m-%dT%H:%M:%S"))
             if me["role"] == "Nurse":
                 ctx.setdefault("notice_count", notices.new_given(conn, me["staff_id"]))  # FR-047
-                # D-181 (proposed): her urgent cases not acknowledged, one line per mother, for the red frame and the pop-up;
+                # D-182 (proposed): her urgent cases not acknowledged, one line per mother, for the red frame and the pop-up;
                 # the banner of a nurse who is not the head nurse keeps only the cases nobody holds
                 ctx["take_now"] = nurse_view.take_groups(conn, ctx["urgent"]["popup"], at) if ctx.get("urgent") else []
                 if ctx.get("urgent") and not me["is_head_nurse"]:
@@ -132,7 +132,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return out
 
     def plain_nurse(me: dict) -> bool:
-        """D-181 (proposed): the screens of the team's template of 22/12/2026 are the nurse's; the head nurse and the
+        """D-182 (proposed): the screens of the team's template of 22/12/2026 are the nurse's; the head nurse and the
         doctors keep theirs."""
         return me["role"] == "Nurse" and not me["is_head_nurse"]
 
@@ -207,7 +207,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def staff_dashboard(request: Request, staff_id: str, source: str = "", start: str = Query("", alias="from"), end: str = Query("", alias="to")):
         """D-85: overview of the cases, every number opens the cases behind it."""
         me = staff(staff_id)
-        if plain_nurse(me):                # D-181 (proposed): "My work" — what she does now, then what she waits for
+        if plain_nurse(me):                # D-182 (proposed): "My work" — what she does now, then what she waits for
             return page(request, "nurse_work.html", me=me, w=nurse_view.work(conn, staff_id, clock.now()), nav="dashboard",
                         badge=notices.count(conn, staff_id, me["role"]), today=clock.now().strftime("%Y-%m-%d"))
         f = filters(source, start, end)
@@ -232,7 +232,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def staff_notifications(request: Request, staff_id: str, show: str = ""):
         """S-059 inside the clinical web (D-109, ALR-03): read from the cases, nothing stored (DM-32)."""
         me = staff(staff_id)
-        if me["role"] == "Nurse":     # FR-047 (D-171; D-181, proposed): what happened to the cases given to her, as sentences
+        if me["role"] == "Nurse":     # FR-047 (D-171; D-182, proposed): what happened to the cases given to her, as sentences
             at = clock.now()
             found = nurse_view.events(conn, staff_id, at, open_only=show != "all")
             return page(request, "nurse_notices.html", me=me, groups=nurse_view.by_day(found, at), show="all" if show == "all" else "open",
@@ -316,7 +316,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     sorts=sorts, flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
 
     def nurse_cases(request: Request, me: dict, status: str, flag: str, sort: str, source: str, level: str, days: str, done: str):
-        """S-061 for a nurse who is not the head nurse (D-181, proposed; the team's template): every case assigned to her
+        """S-061 for a nurse who is not the head nurse (D-182, proposed; the team's template): every case assigned to her
         (BR-023) as one table — a tab per status with its count, filters by source, level and day, the time left of the
         limit running on each case, and the one action it waits for."""
         at, staff_id = clock.now(), me["staff_id"]
@@ -512,7 +512,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/staff/{staff_id}/acknowledge")
     def acknowledge_cases(staff_id: str, case_id: list[str] = Form(...)):
-        """FR-039 (D-181, proposed): "Accept 2 cases" — the urgent cases of one mother accepted in one tap, each with its own
+        """FR-039 (D-182, proposed): "Accept 2 cases" — the urgent cases of one mother accepted in one tap, each with its own
         assignment and history row. A case that went to someone else meanwhile is left out; she lands on the first one."""
         staff(staff_id)
         accepted = []
@@ -587,7 +587,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         me = staff(staff_id)
         at = clock.now()
         return page(request, "staff_roster.html", me=me, week=rostering.week(conn, at, max(-52, min(52, week))), panel=rostering.now(conn, at),
-                    mine=rostering.mine(conn, staff_id, at) if me["role"] == "Nurse" else None,           # D-181 (proposed)
+                    mine=rostering.mine(conn, staff_id, at) if me["role"] == "Nurse" else None,           # D-182 (proposed)
                     badge=notices.count(conn, staff_id, me["role"]), nav="roster")
 
     def back_to(staff_id: str, back: str) -> str:

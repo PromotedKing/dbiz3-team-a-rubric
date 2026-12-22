@@ -90,7 +90,7 @@
       else "escalate" if "escalate" in can and must_escalate else "close" if "close" in can and responses else "escalate" if "escalate" in can else "" %}
   {% macro act_button(key, path, label, attr="") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/{{ path }}"><button class="btn sm{% if key != first %} outline{% endif %}" {{ attr }}>{{ label }}</button></form>{% endmacro %}
   <div class="actions case-actions" id="case-actions">
-    {#- D-167 (proposed): "Accept case" (FR-039; the word of D-181) for the nurse the case is assigned to; "Take case" only for a case nobody holds -#}
+    {#- D-167 (proposed): "Accept case" (FR-039; the word of D-182) for the nurse the case is assigned to; "Take case" only for a case nobody holds -#}
     {% if "acknowledge" in can %}{{ act_button("acknowledge", "acknowledge", _("Accept case"), "data-acknowledge") }}{% endif %}
     {% if "take" in can %}{{ act_button("take", "take", _("Take case"), "data-take") }}{% endif %}
     {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
@@ -180,7 +180,7 @@
 <section class="card">
   {% if responses %}
   <h2>{{ _("Responses sent") }}</h2>
-  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br><span class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</span></p>{% endfor %}
+  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br><span class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</span>{% if r.understood_at %}<br><span class="tag ok" data-mother-understood>✓ {{ _("Mother understood · {time}", time=r.understood_at | show_time) }}</span>{% endif %}</p>{% endfor %}
   {% endif %}
 
   {% if "guidance" in can %}

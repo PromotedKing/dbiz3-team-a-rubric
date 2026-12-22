@@ -1,7 +1,9 @@
 {#- D-142 (proposed): the next screen is fetched while the finger is still on the link (pointer down, or hover on a
     computer), so the tap opens it without waiting for the server. Only pages of the sub-app and the clinical web;
     never a page that changes something when it opens (a notification is marked read: /m/…/notices/<id>), never a
-    hand-off to the TCI app. Nothing runs on a prefetched page; it is only kept ready for 5 minutes. -#}
+    hand-off to the TCI app. Nothing runs on a prefetched page; it is only kept ready for 5 minutes.
+    D-181 (proposed): only on pointer down (conservative), never at page load (eager) or on hover: a copy fetched
+    minutes before the tap showed a case status or a notification from before the staff member acted. -#}
 <script type="speculationrules">
 {"prefetch": [
   {"where": {"and": [
@@ -9,11 +11,6 @@
      {"not": {"href_matches": "/m/*/notices/*"}},
      {"not": {"selector_matches": "[data-no-prefetch], [target], [download], [aria-current=page]"}}
    ]},
-   "eagerness": "moderate"},
-  {"where": {"and": [
-     {"selector_matches": ".tabs a.tab, .hdr a.ib, .staff-nav a"},
-     {"not": {"selector_matches": "[aria-current=page]"}}
-   ]},
-   "eagerness": "eager"}
+   "eagerness": "conservative"}
 ]}
 </script>

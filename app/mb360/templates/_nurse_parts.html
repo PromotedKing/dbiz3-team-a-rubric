@@ -1,4 +1,4 @@
-{#- D-181 (proposed): the parts shared by the nurse's screens of the team's template of 22/12/2026 — the level, the time
+{#- D-182 (proposed): the parts shared by the nurse's screens of the team's template of 22/12/2026 — the level, the time
     limit in words, what a doctor's or a closed case waits for, and the one button of a row. No rule here: every value
     comes from nurse_view.py (RESPONSE_RULE, CASE_ASSIGNMENT, CASE_STATUS_HISTORY). -#}
 {% macro level(value, case=None) %}<span class="lv-tag lv-{{ value | lower }}" data-level="{{ value }}"{% if case and case.danger %} data-danger title="{{ _('Signs that need medical attention') }}"{% elif case and case.alarm %} data-alarm title="{{ _('Alarm symptoms') }}"{% endif %}>{{ value | t }}</span>{% endmacro %}

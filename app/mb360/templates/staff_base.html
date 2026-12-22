@@ -1,6 +1,6 @@
 {% import "_icons.html" as icon %}
 {% import "_nurse_parts.html" as np %}
-{#- D-181 (proposed): a nurse who is not the head nurse has the screens of the team's template of 22/12/2026 -#}
+{#- D-182 (proposed): a nurse who is not the head nurse has the screens of the team's template of 22/12/2026 -#}
 {% set own = me and me.role == "Nurse" and not me.is_head_nurse %}
 {#- the pages that refresh themselves every minute -#}
 {% set live = me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign'] %}
@@ -30,7 +30,7 @@
     {#- D-171 (proposed): the menu by role, as the design — nurse: Overview, Case list, Notifications; head nurse:
         Coordinate (Assign cases, Overview, Roster), My cases, Follow-up (Measures), System; doctor: Overview, Case list,
         Notifications. The Case board, the Roster and Measures still open at their addresses (FR-043: the Overview links
-        the Roster). D-181 (proposed): the nurse's Overview is "My work" -#}
+        the Roster). D-182 (proposed): the nurse's Overview is "My work" -#}
     {% set head = me.role == "Nurse" and me.is_head_nurse %}
     {% set i_overview = icon.o('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 20) %}
     {% set i_list = icon.o('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', 20) %}
@@ -62,7 +62,7 @@
       {%- elif me.role == "Doctor" and badge is not none %} <span class="badge{% if not badge %} zero{% endif %}">{{ badge }}</span>{% endif %}</span></a>
     </nav>
     {% if own %}
-    {#- D-181 (proposed): as the template, a card with who is signed in and until when, and two buttons. The Roster (FR-043),
+    {#- D-182 (proposed): as the template, a card with who is signed in and until when, and two buttons. The Roster (FR-043),
         "Step away" and "End shift" (FR-041) open from the card itself, so nothing is lost. -#}
     <div class="who">
       <details class="who-menu"><summary title="{{ _('My shift') }}"><span class="avatar">{{ initials(me.full_name | display_name) }}</span>
@@ -93,7 +93,7 @@
     <span class="top-gap"></span>
     {#- FR-041, BR-025 (D-167, proposed): a nurse on shift steps away (keeps her cases, gets no new one) and ends her shift
         with a handover note. D-169 (proposed, R1, R19): no "Start shift" — her first request starts her shift -#}
-    {#- D-181 (proposed): the pages that refresh themselves say so, with the time of the data -#}
+    {#- D-182 (proposed): the pages that refresh themselves say so, with the time of the data -#}
     {% if live and (own or nav == "notifications" and me.role == "Nurse") %}<span class="live-time" data-live-time><i aria-hidden="true"></i>{{ _("Updates by itself · {time}", time=now_iso[11:16]) }}</span>
     <a class="btn sm outline top-refresh" href="">{{ icon.o('<path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M4 13a8 8 0 0 0 14.5 3.5L21 14"/><path d="M3 5v5h5M21 19v-5h-5"/>', 16) }}{{ _("Refresh") }}</a>{% endif %}
     {% if own and me.on_duty and me.presence == "Away" %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/presence"><input type="hidden" name="action" value="back"><input type="hidden" name="back" value="{{ request.url.path }}"><button class="btn sm">{{ _("I'm back") }}</button></form>{% endif %}
@@ -121,7 +121,7 @@
   {% endif %}
   {% if take_now and not (own and nav | default('') in ('dashboard', 'cases')) %}
   {#- FR-039 (D-167, proposed): an Urgent case assigned to her and not acknowledged opens on every page; only "Acknowledge"
-      closes it (staff.js keeps Esc from closing it). D-181 (proposed): not over "My work" and the Case list of a nurse, where
+      closes it (staff.js keeps Esc from closing it). D-182 (proposed): not over "My work" and the Case list of a nurse, where
       the same cases stand first, in red, with the same button; one line per mother, as there -#}
   <dialog class="ack-popup" data-ack-popup open aria-labelledby="ack-popup-title">
     <h2 id="ack-popup-title" tabindex="-1" autofocus>{{ icon.o('<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>', 22) }}{{ _("New urgent case assigned to you") }}</h2>

@@ -1,4 +1,4 @@
-"""The screens of a nurse who is not the head nurse, after the team's template of 22/12/2026 (D-181, proposed; spec-CLI
+"""The screens of a nurse who is not the head nurse, after the team's template of 22/12/2026 (D-182, proposed; spec-CLI
 v1.21.0 §7.7): "My work", "Case list", her Notifications as sentences and the texts of the reminders.
 
 Read only. Every case, limit and move comes from `queue`, `assign` and CASE_STATUS_HISTORY as they stand: this module
@@ -134,7 +134,7 @@ def filtered(rows: list[dict], at: datetime, source: str = "", level: str = "", 
             and (r["submitted_at"][:10] >= first)]
 
 
-# ---------------------------------------------------------------- Notifications (FR-047, D-181 proposed)
+# ---------------------------------------------------------------- Notifications (FR-047, D-182 proposed)
 
 GIVEN, OVERDUE, ANSWERED, CLOSED = "given", "overdue", "answered", "closed"
 

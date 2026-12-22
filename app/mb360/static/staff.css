@@ -1536,7 +1536,7 @@ body.staff .clinical-overview .work-panels > .panel > .next-grid { flex: 0 0 cal
 .case-assignments .handover { margin-top: 4px; padding: 6px 8px; background: #F7F4EF; border-radius: 6px; }
 .end-shift-page textarea { width: 100%; }
 
-/* FR-043 (D-168, proposed): the roster page (its look: D-181, at the end of this file) */
+/* FR-043 (D-168, proposed): the roster page (its look: D-182, at the end of this file) */
 .roster-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .roster-layout .card { margin: 0; }
 .roster-now ul { list-style: none; margin: 0 0 12px; padding: 0; }
@@ -1589,7 +1589,7 @@ body.staff .who-free-doctors p { margin: 4px 0; }
 body.staff i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 body.staff i.dot.away { background: #DC8A00; }
 body.staff i.dot.not-started { background: var(--v8-red); }
-/* the undo box of "Assign to …" (the reminders and the sound prompt: D-181, at the end of this file) */
+/* the undo box of "Assign to …" (the reminders and the sound prompt: D-182, at the end of this file) */
 body.staff .undo-toast { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: 360px; padding: 14px 16px;
   background: #fff; border: 1px solid var(--v8-line); border-left: 5px solid var(--v8-green); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,61,43,.18); }
 body.staff .btn.danger { background: var(--v8-red); border-color: var(--v8-red); }
@@ -1621,7 +1621,7 @@ body.staff .review-item .when-stop { padding: 8px 12px; border-left: 4px solid v
 body.staff .review-item:not(:has([value="Edit"]:checked)) .when-edit, body.staff .review-item:not(:has([value="Stop"]:checked)) .when-stop { display: none; }
 body.staff .review-item textarea { margin-top: 8px; }
 
-/* ---------------------------------------------------------------- D-181 (proposed, 22/12/2026): the nurse's screens after
+/* ---------------------------------------------------------------- D-182 (proposed, 22/12/2026): the nurse's screens after
    the team's template of 22/12/2026 (8 frames): "My work", "Case list", "Roster", "Notifications", the sound switch and the
    two reminders. `body.nurse` is a nurse who is not the head nurse; the roster, the pop-ups and the sound switch are shared. */
 :root { --n-blue: #2F5FA7; --n-blue-soft: #E8EEF8; --n-orange: #B54708; --n-orange-soft: #FDEBD9; --n-gold-soft: #FDF0CC; }

@@ -79,7 +79,7 @@ def lines(conn: sqlite3.Connection, staff_id: str, role: str, now: datetime) -> 
 
 def new_given(conn: sqlite3.Connection, staff_id: str) -> int:
     """The number beside a nurse's Notifications: the open cases given to her that she has not acknowledged yet (the
-    lines marked new in `nurse_view.events`, D-181)."""
+    lines marked new in `nurse_view.events`, D-182)."""
     return conn.execute(
         """SELECT COUNT(*) FROM CARE_CASE c JOIN CASE_ASSIGNMENT a ON a.assignment_id = (
                SELECT x.assignment_id FROM CASE_ASSIGNMENT x WHERE x.case_id = c.case_id ORDER BY x.assigned_at DESC, x.rowid DESC LIMIT 1)

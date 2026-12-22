@@ -130,7 +130,7 @@ def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> l
 def latest_response(conn: sqlite3.Connection, case_id: str | None) -> sqlite3.Row | None:
     if not case_id:
         return None
-    return conn.execute("""SELECT r.custom_text, r.responder_role, r.sent_at, s.full_name, t.content AS template_text
+    return conn.execute("""SELECT r.response_id, r.understood_at, r.custom_text, r.responder_role, r.sent_at, s.full_name, t.content AS template_text
                            FROM STAFF_RESPONSE r JOIN STAFF s ON s.staff_id = r.responder_id
                            LEFT JOIN GUIDANCE_TEMPLATE t ON t.template_id = r.template_id
                            WHERE r.case_id = ? ORDER BY r.sent_at DESC, r.rowid DESC LIMIT 1""", (case_id,)).fetchone()
@@ -190,7 +190,21 @@ def detail(conn: sqlite3.Connection, user_id: str, notification_id: str) -> dict
     resp = latest_response(conn, n["case_id"]) if n else None
     if resp is None:
         return None
-    return {"n": n, "resp": resp, "about": _about(conn, n["case_id"]), "card": card(conn, n), **parse_response(_response_text(resp))}
+    status = conn.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (n["case_id"],)).fetchone()[0]
+    return {"n": n, "resp": resp, "about": _about(conn, n["case_id"]), "card": card(conn, n), "open": status != "Resolved",
+            **parse_response(_response_text(resp))}
+
+
+def understood(conn: sqlite3.Connection, user_id: str, notification_id: str, now: datetime) -> bool:
+    """D-181 (proposed): the mother says she understood the latest answer, while the case is still open, so the staff
+    member sees it before closing it. Once per answer; a closed case or a notice without an answer changes nothing."""
+    d = detail(conn, user_id, notification_id)
+    if d is None or not d["open"] or d["resp"]["understood_at"]:
+        return False
+    conn.execute("UPDATE STAFF_RESPONSE SET understood_at = ? WHERE response_id = ? AND understood_at IS NULL",
+                 (max(now.strftime("%Y-%m-%d %H:%M"), d["resp"]["sent_at"]), d["resp"]["response_id"]))
+    conn.commit()
+    return True
 
 
 def home_notice(conn: sqlite3.Connection, user_id: str) -> tuple | None:

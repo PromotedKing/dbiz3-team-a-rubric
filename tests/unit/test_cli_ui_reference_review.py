@@ -9,7 +9,7 @@ from tests.integration.helpers import vi
 
 
 def test_case_list_has_no_level_week_or_time_column_but_keeps_them_in_the_row(client, staff_id):
-    # D-181 (proposed): the head nurse's list; the other nurses have the table of the template of 22/12/2026
+    # D-182 (proposed): the head nurse's list; the other nurses have the table of the template of 22/12/2026
     page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases", params={"status": "All", "scope": "all"}).text
     for gone in ("Gestational age", "Submitted at", "Level"):
         assert f"<th>{ui.t(gone)}</th>" not in page

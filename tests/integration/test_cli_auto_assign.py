@@ -77,7 +77,7 @@ def test_with_every_nurse_away_the_case_waits_with_nobody(client, db, user_id, b
 
 def test_the_list_and_the_case_page_name_the_nurse(client, db, user_id, b, yen):
     case = new_case(db, user_id("tci-000126"), NOW)
-    mine = client.get(f"/staff/{b}/cases", params={"status": "All"}).text      # D-181: her list holds only the cases given to her
+    mine = client.get(f"/staff/{b}/cases", params={"status": "All"}).text      # D-182: her list holds only the cases given to her
     assert vi("Every case given to you.") in mine and f'data-row-case="{case}" data-owner="{b}"' in mine
     ward = client.get(f"/staff/{yen}/cases", params={"status": "All", "scope": "all"}).text
     assert vi("Assigned to: {name}", name="Trần Thị B") in ward
@@ -116,7 +116,7 @@ def test_the_urgent_pop_up_is_hers_until_she_acknowledges(client, db, user_id, b
     page = client.get(f"/staff/{b}/notifications").text
     assert "data-ack-popup" in page and vi("New urgent case assigned to you") in page
     assert f"/cases/{c9}/acknowledge" in page
-    # D-181 (proposed): on "My work" and the Case list the same cases (both of Lan) stand first with one button, without the pop-up
+    # D-182 (proposed): on "My work" and the Case list the same cases (both of Lan) stand first with one button, without the pop-up
     for path in ("dashboard", "cases"):
         page = client.get(f"/staff/{b}/{path}").text
         assert "data-ack-popup" not in page

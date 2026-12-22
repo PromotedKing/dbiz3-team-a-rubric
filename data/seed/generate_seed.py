@@ -648,7 +648,7 @@ for k, case, kind, note, by, tpl, custom, at in [
     ('SR8', 'C7', 'exceptional', 'default template plus custom text, sent by the nurse after escalation', 'S05', 'G01', 'Please rest and wait for the doctor to call you', dt('2026-09-26 13:20')),
 ]:
     add('STAFF_RESPONSE', kind, note, response_id=uid('resp-' + k), case_id=C[case], responder_id=S[by], responder_role=STAFF_ROLE[S[by]],
-        template_id=G[tpl] if tpl else None, custom_text=custom, sent_at=at)
+        template_id=G[tpl] if tpl else None, custom_text=custom, sent_at=at, understood_at=None)
 
 # ---- NOTIFICATION_PREFERENCE
 for u, kind, note, a, b, c, d, upd in [

@@ -15,7 +15,7 @@ PRESENT, AWAY, NOT_STARTED, ENDED = "Present", "Away", "Not started", "Ended"
 
 
 def week(conn: sqlite3.Connection, now: datetime, offset: int = 0) -> dict:
-    """The grid of the week (Monday – Sunday) that holds `now`, or `offset` weeks later (D-181, proposed: "Previous week",
+    """The grid of the week (Monday – Sunday) that holds `now`, or `offset` weeks later (D-182, proposed: "Previous week",
     "Next week"; STAFF_SHIFT repeats every week): one row per shift (start and end time) of the nurses'
     STAFF_SHIFT rows, ordered by start time; in each cell the nurses who work that shift that weekday (the head nurse
     marked). A night shift sits under the weekday it starts on (BR-019)."""
@@ -42,7 +42,7 @@ def week(conn: sqlite3.Connection, now: datetime, offset: int = 0) -> dict:
 
 
 def short_names(people: dict[str, tuple[str, int]]) -> dict[str, str]:
-    """D-181 (proposed, look only): the names on the small chips of the grid — the head nurse's given name ("Yến"), the
+    """D-182 (proposed, look only): the names on the small chips of the grid — the head nurse's given name ("Yến"), the
     others with the initial of the middle name ("T. Lan"), a one-letter name with the family name ("Trần B"). Two nurses
     who would read the same keep their full names; the chip's title always holds the full name."""
     out = {}
@@ -58,7 +58,7 @@ def short_names(people: dict[str, tuple[str, int]]) -> dict[str, str]:
 
 
 def mine(conn: sqlite3.Connection, staff_id: str, at: datetime) -> dict | None:
-    """D-181 (proposed): the viewer's own shift for the strip above the grid — the STAFF_SHIFT row that covers `at` (its
+    """D-182 (proposed): the viewer's own shift for the strip above the grid — the STAFF_SHIFT row that covers `at` (its
     start and end, day or night), and the start of her next one. None when she has no shift at all."""
     rows = duty.shifts(conn, staff_id)
     if not rows:

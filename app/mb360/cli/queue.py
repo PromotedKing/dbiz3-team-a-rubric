@@ -109,7 +109,7 @@ def with_limits(conn: sqlite3.Connection, rows: list[dict], at: datetime) -> lis
     for r in rows:
         found = assign.limit(conn, r["case_id"], at)
         r["due"] = r["left"] = r["reminded"] = None
-        r["limit_kind"] = found["kind"] if found is not None else None      # D-181: "take", "act" or "doctor"
+        r["limit_kind"] = found["kind"] if found is not None else None      # D-182: "take", "act" or "doctor"
         r["bar"], r["pct"] = None, 0
         if found is not None:
             left = int((found["due"] - at).total_seconds() // 60)
@@ -204,7 +204,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             # BR-025: her shift ended while nobody was present to take her case over
             "left_by": row["last_nurse"] if not held and row["last_reason"] == "Shift end" and row["status"] in ("Not viewed", "Viewed") else None,
             "last_reason": row["last_reason"],                                # D-169: a doctor step names the doctor
-            # D-181 (proposed): the nurse's list shows the record code, and the symptoms sent with a measured value
+            # D-182 (proposed): the nurse's list shows the record code, and the symptoms sent with a measured value
             "record_code": row["record_code"],
             "with_symptoms": "" if value is None else ", ".join(SYMPTOM_LABELS.get(s, s) for s in sorted(signs["symptoms"] - {"No symptoms"})),
         })
@@ -425,7 +425,7 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
 
 
 def only_free(summary: dict) -> dict:
-    """D-181 (proposed): the banner of a nurse who is not the head nurse keeps only the cases nobody holds (BR-016, D-179);
+    """D-182 (proposed): the banner of a nurse who is not the head nurse keeps only the cases nobody holds (BR-016, D-179);
     her own urgent cases stand in the red frame of `nurse_view.take_groups`. The title count (`interrupt`) stays whole."""
     out = dict(summary)
     for k in ("urgent", "high"):
