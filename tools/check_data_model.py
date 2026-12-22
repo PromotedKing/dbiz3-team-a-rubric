@@ -14,7 +14,7 @@ Checks, and exits with code 1 on any failure:
   6. every seed file loads (schema in memory, filename order, foreign keys on) — gate G3.
 Standard library only.
 """
-import csv, glob, io, os, re, sqlite3, sys
+import csv, glob, os, re, sqlite3, sys
 
 ROOT = os.getcwd()
 DOC = os.path.join(ROOT, 'data', 'data-model-MB360.md')

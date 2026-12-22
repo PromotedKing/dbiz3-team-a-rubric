@@ -4,7 +4,7 @@
 |---|---|
 | Module ID | `APT` |
 | Module name | Appointment Booking & Visit Management (TCI booking portal in a WebView — Could, D-77) |
-| Spec version | v1.8.1 (22/12/2026: BR-005 skips contacts already had and words the first contact "as early as possible, by week 12" — D-160 proposed) — v1.8.0 (18/12/2026: BR-004 obstetric booking from the sub-app, BR-005 routine visits by week and the weekly check — D-126, D-129 proposed, lecturer review 09/12/2026) — v1.7.1 (17/12/2026: requested visit and booking slots — D-122 proposed) — v1.7.0 (11/11/2026: owner confirms D-80 navigation; no Home booking CTA, FR-001 host-only) — v1.6.1 (07/11/2026: v1.0.0 app differences §7.3) — v1.6.0 (14/10/2026: PRD C1 — priority Could, WebView, Q1 and Q11 answered, D-77) — v1.5.1 (review 29/09/2026: APT-01 – APT-04, X-05, X-07 / DM-25 data types) |
+| Spec version | v1.8.2 (22/12/2026: the empty appointment card is D-177; it was numbered D-108, which belongs to another decision; no rule changed) — v1.8.1 (22/12/2026: BR-005 skips contacts already had and words the first contact "as early as possible, by week 12" — D-160 proposed) — v1.8.0 (18/12/2026: BR-004 obstetric booking from the sub-app, BR-005 routine visits by week and the weekly check — D-126, D-129 proposed, lecturer review 09/12/2026) — v1.7.1 (17/12/2026: requested visit and booking slots — D-122 proposed) — v1.7.0 (11/11/2026: owner confirms D-80 navigation; no Home booking CTA, FR-001 host-only) — v1.6.1 (07/11/2026: v1.0.0 app differences §7.3) — v1.6.0 (14/10/2026: PRD C1 — priority Could, WebView, Q1 and Q11 answered, D-77) — v1.5.1 (review 29/09/2026: APT-01 – APT-04, X-05, X-07 / DM-25 data types) |
 | Author (team member) | Hải Anh (drafted 15/09/2026) — diagrams checked node by node by Chi, 16/09/2026 (verifier ≠ converter) |
 | Date | 11/11/2026 |
 | Status | Draft |
@@ -164,7 +164,7 @@ sequenceDiagram
 | FR-002 | — | — | — | — | — | **Won't / N/A (TCI app)** |
 | FR-003 | — | — | — | — | — | **Won't / N/A (TCI app)** |
 | FR-004 | — | — | — | — | — | **Won't / N/A (TCI app)** |
-| FR-005 | User ID | UUID | Yes | Upcoming Appointments (read from the TCI app) | LIST of OBJECT (appointment_ref, visit_name, appointment_at, facility, doctor_name) | External integration fields retained; the current demo renders day, date/time and days left from its simulated host feed (D-81). Read-only card on S-008; empty → calendar card with existing TCI handoff and S-106 link (proposed D-108). How the card is refreshed after booking: §10 Q9 |
+| FR-005 | User ID | UUID | Yes | Upcoming Appointments (read from the TCI app) | LIST of OBJECT (appointment_ref, visit_name, appointment_at, facility, doctor_name) | External integration fields retained; the current demo renders day, date/time and days left from its simulated host feed (D-81). Read-only card on S-008; empty → calendar card with existing TCI handoff and S-106 link (proposed D-177). How the card is refreshed after booking: §10 Q9 |
 | FR-006 | — | — | — | — | — | **Won't / N/A (TCI app)** |
 | FR-007 | — | — | — | — | — | **Won't / N/A (TCI app)** |
 | FR-008 | — | — | — | — | — | **Won't / N/A (TCI app)** |
@@ -175,9 +175,9 @@ sequenceDiagram
 
 | Rule ID | Rule | Why it exists |
 |---|---|---|
-| BR-001 | This module MUST NOT create or manage a native appointment system. Booking and its entry point belong to the TCI host app; Under proposed D-108, S-008 offers the existing host handoff only when no upcoming appointment exists. Opening an Appointment notice on S-009 marks it read and opens S-106 (D-88 proposed). | D-77 (host-owned records), D-80 / D-86 (current navigation); DM-04. |
+| BR-001 | This module MUST NOT create or manage a native appointment system. Booking and its entry point belong to the TCI host app; Under proposed D-177, S-008 offers the existing host handoff only when no upcoming appointment exists. Opening an Appointment notice on S-009 marks it read and opens S-106 (D-88 proposed). | D-77 (host-owned records), D-80 / D-86 (current navigation); DM-04. |
 | BR-002 | Any appointment record created through the host app's flow is the authoritative record; this module must not maintain a conflicting, duplicate schedule of its own. The "Upcoming appointments" card on S-008 only reads from this record. | Direct consequence of BR-001, stated explicitly here since neither DBIZ2 nor MVP v8 draws what happens if the two disagree — see the open question in §10. |
-| BR-003 | The sub-app's five root tabs MUST be Home · Timeline · Chatbot · From doctor · Profile. It MUST NOT show an Appointments root tab. Under proposed D-108 a Home booking handoff is shown only in the empty appointment state. Child screens retain their back navigation without a root tab bar. | D-80, confirmed by the APT owner on 11/11/2026 (D-86); `app/mb360/ui.py`, `templates/base.html`. |
+| BR-003 | The sub-app's five root tabs MUST be Home · Timeline · Chatbot · From doctor · Profile. It MUST NOT show an Appointments root tab. Under proposed D-177 a Home booking handoff is shown only in the empty appointment state. Child screens retain their back navigation without a root tab bar. | D-80, confirmed by the APT owner on 11/11/2026 (D-86); `app/mb360/ui.py`, `templates/base.html`. |
 | BR-004 | **Booking from Mẹ & Bé is obstetric (D-126, proposed — lecturer review 09/12/2026).** When the TCI booking screen is opened from the sub-app, the place and the specialty are fixed and shown, not chosen (Obstetrics); the mother picks an obstetrician or "any obstetrician" (the first free one in the demo). The "by doctor / by specialty" step is removed. The confirmation screen has one large reminder switch and two stacked actions ("Confirm booking", "Edit details"). | D-126 (proposed) |
 | BR-005 | **Routine visits come from the pregnancy (D-129, proposed).** Home names the next routine antenatal visit of her gestational week — eight contacts (first by week 12, then 20, 26, 30, 34, 36, 38, 40; WHO 2016 antenatal care model), shown with its source — and offers the booking hand-off, unless an appointment already reaches that week. *(D-160, proposed:)* a contact she already had (a visit within one week of it; the first contact: any visit by week 13) is skipped, and the first contact reads "as early as possible, by week 12", never a countdown to week 12. Home offers a daily mood choice (TML FR-009) and a link to report a symptom. The editable choice only prefills the diary for that day in the current tab. Selecting it creates neither an entry nor a case. | D-129, D-160 (proposed); Pending SME §10 Q12 |
 
@@ -292,7 +292,7 @@ DBIZ2 has native-booking screens S-012 – S-022 (5 with a mockup). MVP v8 does 
 - **FR-015 (Proposed D-88).** When Home or S-009 checks the host after the mother books or cancels an interactive TCI appointment, the sub-app shall show one Appointment notice for each recorded event. Booking shows time and clinician; cancellation identifies the slot. Both reference S-106. This extends the Appointment type beyond FR-009 reminders. The overall reminder switch does not gate confirmations. Seed fixtures generate no booking or cancellation notices. There is no push or background scheduling.
 
 
-## Proposed D-108 — Home empty appointments
+## Proposed D-177 — Home empty appointments
 
 This proposal supersedes earlier descriptions in this source that omit the empty card or prohibit its Home handoff. D-88 remains the historical decision for the list and notices. S-010 Q3/Q4 and ACC Q10 remain open.
 

@@ -35,9 +35,26 @@
     "ối rỉ", "ối bị rỉ", "ối rò", "ối bị rò", "ối rò rỉ", "rò ối", "rò nước ối", "ối chảy", "ối bị chảy", "ối ra nhiều", "ối ra ít", "ối ra liên tục",
     "đau quặn từng cơn", "đau bụng quặn từng cơn", "đau bụng từng cơn", "bụng đau từng cơn", "bụng đau dữ dội", "bụng đau quằn quại",
     "bụng đau liên tục", "bụng đau không dứt",
-    "reduced movement*", "moving less", "weak kicks", "leaking fluid", "waters leaking"
+    "reduced movement*", "moving less", "weak kicks", "leaking fluid", "waters leaking",
+    "want to die", "wanna die", "wish i was dead", "wish i were dead", "better off dead", "don't want to live",
+    "thấy máu", "máu dính", "ra ít máu", "ra tí máu", "ra chút máu", "không cử động", "bé im lặng", "con im lặng", "thai im lặng",
+    "nhức đầu dữ dội", "đau đầu không đỡ", "nhức đầu không đỡ", "severe headache", "xỉu", "đau ngực", "tức ngực",
+    "mặt em sưng", "mặt mình sưng", "mặt tôi sưng", "mặt sưng", "mặt bị sưng", "tay sưng", "tay em sưng", "tay mình sưng", "tay bị sưng",
+    "swollen face", "swollen hands", "face is swollen", "hands are swollen",
+    "đau thượng vị", "đau vùng thượng vị", "đau dưới sườn", "đau dưới xương sườn", "đau hạ sườn", "pain under my ribs", "pain under the ribs",
+    "ngã cầu thang", "bị ngã", "vừa ngã", "té ngã", "trượt ngã", "fell down"
   ],
-  "danger_phrases_note": "D-172 (proposed, 22/12/2026, Pending SME): weaker or fewer movements, leaking waters and pain that comes in waves, in the word orders testers use. D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2). D-149 (proposed, companion probe 21/12/2026): the last 5 lines add wishes to die or to disappear said in everyday words (self-harm is a danger sign, D-93) and spotting of any colour; Pending SME (§10 Q2, Q20). D-155 (BOT owner 21/12/2026, from the CDC 'Urgent Maternal Warning Signs' list and NHS pages read 21/12/2026): the last 7 lines add the signs the list missed — a headache that will not go away, flashing lights, fever from 38 °C, chest pain or a racing heart, vomiting that will not stop, belly pain that does not go away, one leg swollen, red or painful, thoughts of harming the baby and hearing voices, clots or heavy bleeding after birth, a blow to the belly or an accident, and loss of feeling in the legs. Hospital to confirm (§10 Q2).",
+  "symptom_exceptions": ["thai nhi tim đập nhanh", "tim thai đập nhanh", "tim thai nhi đập nhanh", "tim bé đập nhanh", "tim em bé đập nhanh"],
+  "danger_exceptions": ["căng tức ngực", "đau ngực khi cho con bú"],
+  "danger_phrases_note": "D-178 (proposed, review 22/12/2026, Pending SME): the last 7 lines — every urgent symptom of the report form (S-025A) in everyday words, English wishes to die, and a fall; danger_exceptions are read out first, so ordinary breast fullness is not marked. D-172 (proposed, 22/12/2026, Pending SME): weaker or fewer movements, leaking waters and pain that comes in waves, in the word orders testers use. D-121 (proposed, QA report 17/12/2026 BUG-05): the last 8 lines widen D-47 on the safe side — vaginal bleeding of any colour, regular or hard contractions, fluid leaking, blurred vision and sudden face swelling, fewer movements, high fever and breathlessness. Pending SME with the rest (§10 Q2). D-149 (proposed, companion probe 21/12/2026): the last 5 lines add wishes to die or to disappear said in everyday words (self-harm is a danger sign, D-93) and spotting of any colour; Pending SME (§10 Q2, Q20). D-155 (BOT owner 21/12/2026, from the CDC 'Urgent Maternal Warning Signs' list and NHS pages read 21/12/2026): the last 7 lines add the signs the list missed — a headache that will not go away, flashing lights, fever from 38 °C, chest pain or a racing heart, vomiting that will not stop, belly pain that does not go away, one leg swollen, red or painful, thoughts of harming the baby and hearing voices, clots or heavy bleeding after birth, a blow to the belly or an accident, and loss of feeling in the legs. Hospital to confirm (§10 Q2).",
+  "own_readings": {
+    "status": "PROVISIONAL — D-178 proposed (review 22/12/2026), SME to confirm (spec-BOT §10 Q12). A measured value of the mother herself (a metric's name with a number, or nnn/nn) gets the nurse offer and never goes to the LLM (BR-002). A number followed by a 'units_not_reading' word is a time, a count or a dose. A question of knowledge ('general') stays general unless an 'own' word says the value is hers. Matching: bot/classify.py own_reading.",
+    "metrics": ["huyết áp", "ha", "đường huyết", "đường máu", "protein niệu", "đạm niệu", "protein trong nước tiểu", "nhịp tim", "tim thai", "thân nhiệt", "nhiệt độ cơ thể", "nhiệt độ của em", "nhiệt độ của mình", "nhiệt độ của tôi", "nhiệt độ em", "nhiệt độ mình", "blood pressure", "bp", "blood sugar", "blood glucose", "urine protein", "heart rate", "pulse", "fetal heartbeat", "body temperature", "my temperature"],
+    "own": ["em", "mình", "tôi", "e", "con", "bé", "vừa đo", "mới đo", "hôm nay", "sáng nay", "tối nay", "hôm qua", "my", "mine", "i", "today"],
+    "general": ["mẹ bầu", "bà bầu", "thai phụ", "phụ nữ mang thai", "khi mang thai", "bình thường là", "mức bình thường", "chỉ số bình thường", "ngưỡng", "trên", "dưới", "từ bao nhiêu", "normal", "above", "below", "over", "under", "in pregnancy", "during pregnancy"],
+    "units_not_reading": ["giờ", "tiếng", "phút", "ngày", "tuần", "tháng", "lần", "buổi", "năm", "tuổi", "g", "gam", "gram", "gio", "tieng", "phut", "ngay", "tuan", "thang", "lan", "hour", "hours", "minute", "minutes", "day", "days", "week", "weeks", "month", "months", "times"],
+    "before_not_reading": ["tuần", "tháng", "lần", "ngày", "thứ", "week", "month", "day", "tuan", "thang", "lan", "ngay"]
+  },
   "personal_health_markers": [
     "i have", "i've had", "i feel", "i am feeling", "i'm feeling", "my baby is", "my blood", "my result", "is that normal",
     "is it normal", "is that okay", "should i worry", "do i need to see",
@@ -65,7 +82,8 @@
     "đau họng", "viêm họng", "rát họng", "khàn tiếng", "tiêu chảy", "đi ngoài", "ngộ độc", "ớn lạnh", "nhức mỏi",
     "mẩn ngứa", "nổi mẩn", "phát ban", "nổi mề đay", "dị ứng", "viêm", "nhiễm trùng", "nhiễm khuẩn", "covid",
     "runny nose", "stuffy nose", "sore throat", "a cold", "common cold", "have the flu", "got the flu", "caught the flu", "have flu", "diarrhea", "diarrhoea", "rash", "allergy", "infection",
-    "ngứa lòng bàn tay", "ngứa lòng bàn chân", "tiểu buốt", "tiểu rát", "đau khi đi tiểu", "itchy palms"
+    "ngứa lòng bàn tay", "ngứa lòng bàn chân", "tiểu buốt", "tiểu rát", "đau khi đi tiểu", "itchy palms",
+    "căng tức ngực", "tim đập nhanh"
   ],
   "medicine_words": [
    "paracetamol", "panadol", "efferalgan", "hapacol", "ibuprofen", "aspirin", "kháng sinh", "thuốc bổ", "thuốc nam", "thuốc bắc", "đông y", "thực phẩm chức năng", "viên uống", "viên sắt", "sắt", "canxi", "vitamin*", "dha", "axit folic", "acid folic", "men vi sinh", "siro", "antibiotic*", "supplement*", "painkiller*", "tylenol", "iron", "calcium", "folic"

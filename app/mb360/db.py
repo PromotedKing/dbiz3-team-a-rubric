@@ -42,15 +42,6 @@ def columns(conn: sqlite3.Connection) -> set[tuple[str, str]]:
     return {(t, c[1]) for t in tables for c in conn.execute(f'PRAGMA table_info("{t}")')}
 
 
-def schema_columns() -> set[tuple[str, str]]:
-    """Every (table, column) the schema creates — a new column (e.g. D-153 CONSENT_RECORD.mood_sharing) is a schema change too."""
-    probe = sqlite3.connect(":memory:")
-    probe.executescript(SCHEMA.read_text(encoding="utf-8"))
-    found = columns(probe)
-    probe.close()
-    return found
-
-
 def open_file(path: str) -> sqlite3.Connection:
     """An existing database file of mb360.server."""
     conn = sqlite3.connect(path, check_same_thread=False)

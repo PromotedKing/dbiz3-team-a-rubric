@@ -2,6 +2,7 @@
 sub-app page, data kept in a local file between restarts. mb360.main stays the plain app that the tests build.
 On the hosting platform (render.yaml, RENDER is set there): see docs/build/adr-hosting.md."""
 import os
+from contextlib import nullcontext
 from pathlib import Path
 
 from fastapi import Request
@@ -59,7 +60,9 @@ async def tci_session(request: Request, call_next):
     if parts[1] == "media" and not _her_file(request, "/".join(parts[2:])):       # D-173 (proposed): photos too
         return Response(status_code=404)
     if len(parts) > 2 and parts[1] == "m" and not entry.valid_session(conn, request.cookies.get(entry.COOKIE), parts[2], clock.now()):
-        reopened = _reopen(request, parts[2])
+        # a chat question runs outside public_internet's lock (serial.py), and reopening the session writes and commits
+        async with serial.LOCK if serial.locks_itself(request.method, request.url.path) else nullcontext():
+            reopened = _reopen(request, parts[2])
         if reopened:
             return reopened
         if len(parts) > 3 and parts[3] == "appointments":

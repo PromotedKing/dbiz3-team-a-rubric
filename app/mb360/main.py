@@ -1,4 +1,5 @@
 """Mother & Baby 360 — routes of specs/001-alr-core/contracts/http-routes.md (ALR US-1)."""
+import mimetypes
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -36,6 +37,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
     errors.install(app, TEMPLATES)                  # no raw JSON / plain-text error page (15/11/2026)
     webguard.install(app)                           # QA BUG-20 (D-121 proposed): cross-site forms refused, security headers
     observe.install(app, conn, lambda: kpi.gauges(conn, clock.now()))   # D-113: request id, JSON log, /metrics, /livez, /readyz
+    mimetypes.add_type("image/webp", ".webp")       # Python 3.11 does not know it, and webguard sends nosniff
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")   # TCI theme (D-79, D-80)
     ui.use_connection(conn)
 
@@ -96,9 +98,12 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
                 "measured_at": clock.now().strftime(validation.FORM_TIME)}
         if fever and metric == "Symptom":        # D-176: opened from the fever hint. The reading is looked up, never put in the address
             hot = next((r for r in dashboard.load(conn, user_id, clock.now())["self_tracked"] if r.get("advice", {}).get("fever")), None)
+            if hot and hot["advice"]["sent"]:
+                return RedirectResponse(f"/m/{user_id}/reports/{hot['advice']['sent']}", status_code=303)
             if hot:
-                form |= {"symptoms": ["Fever of 38 °C or higher"],
-                         "note": ui.t("Temperature {value}, measured at {time}", value=ui.t_known(hot["value"]), time=ui.show_time(hot["at"]))}
+                said = ui.t("Temperature {value}, measured at {time}", value=ui.t_known(hot["value"]), time=ui.show_time(hot["at"]))
+                # D-179: the limit is a THRESHOLD_RULE row; were it set lower, the form must not claim the 38 °C she did not have
+                form |= {"symptoms": [validation.FEVER], "note": said} if hot["advice"]["from_38"] else {"symptoms": ["Other"], "other_symptom_text": said}
         return report_form(request, mother(user_id), metric, form, {})
 
     @app.post("/m/{user_id}/report")

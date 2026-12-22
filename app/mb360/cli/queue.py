@@ -84,10 +84,6 @@ def level_of(row: dict) -> str:
     return HIGH if row["label"] in thresholds.FLAGGED else ROUTINE
 
 
-def is_priority(row: dict) -> bool:
-    return priority_rank(row) < 2
-
-
 def sort_cases(rows: list[dict], order: str) -> list[dict]:
     """"Newest": by submission time, newest first. "Priority": alarm symptoms and chatbot danger flags first, then
     above-threshold cases not yet viewed, then every other case; within each group the longest wait first;

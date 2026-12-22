@@ -84,7 +84,7 @@ def cases(conn: sqlite3.Connection, now: datetime, source: str | None = None, st
     return out
 
 
-def summary(rows: list[dict], me_id: str | None = None, mine: list[dict] | None = None) -> dict:
+def summary(rows: list[dict], mine: list[dict] | None = None) -> dict:
     open_rows = [r for r in rows if r["status"] != "Resolved"]
     not_viewed = [r for r in rows if r["status"] == "Not viewed"]
     oldest = max((r["waited"]["total"] for r in not_viewed), default=None)

@@ -36,7 +36,7 @@ The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `
 | `color-primary-soft` | `#CCF6D2` | round background under feature icons | [measured] |
 | `color-hero-gradient` | `#D3EDD2` → `#C3EAD5` | hero card (member card at the top of Profile; gestational-week card) | [measured] |
 | `color-accent` | `#C2410C` (was `#F66A0B`, 3.01:1) | floating call / hotline button and urgent CTAs only — never for general use | [measured]; darkened to 5.18:1 — D-122 proposed, QA BUG-24 |
-| `color-avatar` | `#009788` | initials avatar background | [measured] |
+| `color-avatar` | `#007A6E` *(D-179: was `#009788`, white text needs 4.5 : 1)* | initials avatar background | [measured] |
 | `color-bg` | `#F5F5F5` | screen background behind cards | [measured] |
 | `color-surface` | `#FFFFFF` | cards, header, tab bar | [measured] |
 
@@ -53,15 +53,15 @@ The tagline under the logo ("Lifelong health care for you!") is Body 15/400 in `
 
 | Token | Background / text | Used for |
 |---|---|---|
-| `color-status-normal` | `#E6F6EC` / `#00873F` | threshold label "Normal" |
-| `color-status-alert` | `#FEEDE1` / `#C4520A` | threshold label "Above threshold"; the Alert on S-028 (same family as `color-accent`) |
-| `color-status-unrated` | `#EEEEEE` / `#6F6F6F` | threshold label "Not assessed" |
+| `color-status-normal` | `#E6F6EC` / `#00733A` *(D-179: was `#00873F`)* | threshold label "Normal" |
+| `color-status-alert` | `#FEEDE1` / `#A3440A` *(D-179: was `#C4520A`)* | threshold label "Above threshold"; the Alert on S-028 (same family as `color-accent`) |
+| `color-status-unrated` | `#EEEEEE` / `#666666` *(D-179: was `#6F6F6F`)* | threshold label "Not assessed" |
 | `color-error` | `#D64545` | network error, input error |
 | `color-info` | `#3B7DD8` | neutral information |
 | `color-status-urgent` | `#FDECEC` / `#B3261E` (strip `#D32F2F`) | clinical web only (23/11 review): "Above threshold" and alarm symptoms on the overview, board, list and case page — a case that needs a look first |
 | `color-stage-nurse` | `#FFF4DB` / `#8A5300` (strip `#E3A008`) | clinical web only: case waiting for the nurse ("Not viewed", "Viewed") |
 | `color-stage-doctor` | `#E7F0FB` / `#1F5FBF` (strip `#3B7DD8`) | clinical web only: case waiting for the doctor ("Escalated to doctor") |
-| `color-stage-done` | `#E6F6EC` / `#00873F` (strip `#00A651`) | clinical web only: case done ("Resolved") |
+| `color-stage-done` | `#E6F6EC` / `#00733A` *(D-179: was `#00873F`)* (strip `#00A651`) | clinical web only: case done ("Resolved") |
 
 Do not use `color-accent` as a solid background for "Above threshold", so that it is not confused with the hotline / promotion buttons. Colour only supplements the text of a label, never replaces it.
 
@@ -1518,6 +1518,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Fever hint 22/12 (proposed D-176) | Send to a nurse | Gửi cho y tá |
 | Fever hint 22/12 (proposed D-176) | Send it to a nurse: the form is already filled in, you only check it and send. | Mẹ gửi cho y tá nhé: phiếu đã điền sẵn, mẹ chỉ cần xem lại rồi gửi. |
 | Fever hint 22/12 (proposed D-176) | Temperature {value}, measured at {time} | Nhiệt độ {value}, đo lúc {time} |
+| Fever hint 22/12 (proposed D-179) | You already sent this reading to a nurse. | Mẹ đã gửi lần đo này cho y tá rồi. |
 
 ## Proposed S-106 labels
 
