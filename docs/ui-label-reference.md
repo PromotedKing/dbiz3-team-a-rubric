@@ -1534,6 +1534,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Onboarding 22/12 (proposed D-180) | The red number counts what you have not read. | Số màu đỏ là số thông báo mẹ chưa đọc. |
 | Onboarding 22/12 (proposed D-180) | To see this guide again, open Profile. | Muốn xem lại hướng dẫn này, mẹ mở Hồ sơ. |
 | Onboarding 22/12 (proposed D-180) | Example | Ví dụ |
+| Understood 22/12 (proposed D-181) | You told the care team you understood · {time} | Mẹ đã báo đã hiểu · {time} |
+| Understood 22/12 (proposed D-181) | Back to notifications | Về Thông báo |
+| Understood 22/12 (proposed D-181) | Mother understood · {time} | Mẹ đã hiểu · {time} |
 
 ## Proposed S-106 labels
 

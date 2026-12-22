@@ -28,6 +28,37 @@ DDL = f"""CREATE TABLE IF NOT EXISTS {TABLE} (
 )"""
 
 
+WEEKDAYS = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+
+
+def slot_picker(conn, user_id, now, chosen_day=""):
+    """D-181 (proposed): the booking screen offers the next 14 days and the 30-minute slots as chips (the reference
+    doctor-app layout), with the ones already taken by the mother or by each doctor, so the page can strike them out.
+    The server still checks the slot on confirm (409); the chosen day from a doctor's request is always in the list."""
+    days = [now.date() + timedelta(days=n) for n in range(15)]
+    try:
+        asked = datetime.strptime(chosen_day, "%Y-%m-%d").date()
+        if asked not in days and asked >= now.date():    # kept even out of range, so its error shows on it
+            days.append(asked)
+    except ValueError:
+        pass
+    times = []
+    t = datetime.combine(now.date(), START)
+    while t.time() <= END:
+        times.append(t.strftime("%H:%M"))
+        t += timedelta(minutes=SLOT_MIN)
+    conn.execute(DDL)
+    taken = {"mine": [], "doctors": {}}
+    for row in conn.execute(f"SELECT user_id, doctor_id, appointment_at FROM {TABLE} WHERE status IN ('Pending','Confirmed') AND appointment_at > ?",
+                            (now.strftime(STAMP),)):
+        if row["user_id"] == user_id:
+            taken["mine"].append(row["appointment_at"])
+        if row["doctor_id"]:
+            taken["doctors"].setdefault(row["doctor_id"], []).append(row["appointment_at"])
+    return {"days": [{"iso": d.isoformat(), "dow": WEEKDAYS[d.weekday()], "day": d.strftime("%d/%m")} for d in days],
+            "times": times, "taken": taken, "now": now.strftime(STAMP)}
+
+
 def same_day_slot(now):
     """Keep the 16:00 example in the morning and the appointment in hours."""
     preferred = now.replace(hour=16, minute=0, second=0, microsecond=0)
@@ -161,7 +192,8 @@ def register(app, conn, page):
         if handoff:
             user = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (session_user[0],)).fetchone()
         response = page(request, "tci_booking.html", account=user, doctors=doctors(), facility=FACILITY,
-                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), error=None,
+                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), error=None, asked_day=day,
+                        picker=slot_picker(conn, user["user_id"], clock.now(), day),
                         form={k: v for k, v in (("day", day), ("time", time), ("doctor", doctor),     # QA BUG-11: a visit the doctor
                                                 ("reason", "Khám lại theo hẹn của bác sĩ" if day else "")) if v})   # asked for
         if handoff:
@@ -178,7 +210,8 @@ def register(app, conn, page):
             when, reason, doctor = validate(data, clock.now())
         except FieldError as e:                     # QA BUG-26 (D-121): the message at its field, what she typed kept
             return page(request, "tci_booking.html", 422, account=user, doctors=doctors(), facility=FACILITY,
-                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form=data, error=e)
+                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form=data, error=e,
+                        picker=slot_picker(conn, user["user_id"], clock.now(), str(data.get("day", ""))))
         payload = json.dumps({"form": data, "user": user["user_id"], "id": str(uuid.uuid4())})
         return page(request, "tci_booking_confirm.html", account=user, payload=payload, signature=signed(payload),
                     when=when, doctor=doctor, reason=reason, facility=FACILITY, specialty=SPECIALTY, fee=FEE,

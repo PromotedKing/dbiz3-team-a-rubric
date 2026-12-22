@@ -5,7 +5,7 @@
 {% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã xác nhận", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
 {% block content %}
 <div class="mother-schedule">
-{% if not history %}{% include "_requested_visit.html" %}{% endif %}
+{% if not history and requested_visits %}<section class="card home-visit">{% include "_requested_visit.html" %}</section>{% endif %}
 {% set is_tci = false %}
 {% include "_appointment_list.html" %}
 <div class="schedule-actions">
