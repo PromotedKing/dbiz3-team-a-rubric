@@ -1,0 +1,55 @@
+{#- S-0xx "My work" (D-182, proposed): the Overview of a nurse who is not the head nurse, as frame "Việc của tôi" of the
+    team's template of 22/12/2026 — what waits for her now, what a doctor has, what is done today. Screen ID and mockup
+    pending (spec-CLI §10 Q37). The red frame above is `_nurse_urgent.html`. -#}
+{% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_nurse_parts.html" as np %}
+{% block content %}
+{% set base = "/staff/" ~ me.staff_id ~ "/cases" %}
+<div class="nurse-page work-page">
+<div class="nhead"><h1>{{ _("My work") }}</h1><a class="link work-roster" href="/staff/{{ me.staff_id }}/roster" data-roster-link>{{ _("Roster") }} ›</a></div>
+<div class="nks" data-summary>
+  <a class="nk now{% if not w.now %} none{% endif %}" href="{{ base }}?level=Urgent" data-work-now="{{ w.now | length }}"><b class="nk-n">{{ w.now | length }}</b><span class="nk-t">{{ _("Do now") }}</span><span class="ns">{{ _("Urgent cases waiting for you to accept") if w.now else _("No urgent case is waiting") }}</span></a>
+  <a class="nk todo" href="{{ base }}" data-work-todo="{{ w.todo | length }}"><b class="nk-n">{{ w.todo | length }}</b><span class="nk-t">{{ _("Yours to handle") }}</span><span class="ns">{{ _("High and Routine cases, not finished") }}{% if w.urgent_taken %} · <b class="nd-red">{{ _("{n} urgent cases accepted", n=w.urgent_taken) }}</b>{% endif %}</span></a>
+  <a class="nk doc" href="{{ base }}?status=Escalated%20to%20doctor" data-work-doctor="{{ w.doctor | length }}"><b class="nk-n">{{ w.doctor | length }}</b><span class="nk-t">{{ _("With the doctor") }}</span><span class="ns">{{ _("You passed them on") }}{% if w.doctor_late %} · <b class="nd-red">{{ _("{n} cases overdue", n=w.doctor_late) }}</b>{% endif %}</span></a>
+</div>
+
+<section class="card nl" data-work-list="todo">
+  <div class="nl-head"><h2>{{ _("Yours to handle") }} · {{ _("{n} cases", n=w.todo | length) }}</h2><span class="ns">{{ _("Urgent cases first, then the newest.") if w.urgent_taken else _("Newest case first.") }}</span>
+    <a class="link" href="{{ base }}">{{ _("Open the case list") }} ›</a></div>
+  {% for line in w.todo[:w.limit] %}
+  <div class="nl-row lv-{{ line.level | lower }}">
+    <div class="nl-who"><b>{{ line.mother }}</b><span class="ns">{{ np.week(line) }}</span></div>
+    <div class="nl-what">{{ np.level(line.level) }}{{ np.problems(me, line) }}</div>
+    <div class="nl-due">{{ np.due(line, me, today, _("sent {t} ago", t=line.sent_min | ago)) }}</div>
+    {{ np.action(me, line) }}
+  </div>
+  {% else %}<p class="nl-none">{{ _("Nothing left to handle.") }}</p>{% endfor %}
+  {% if w.todo | length > w.limit %}<a class="nl-more link" href="{{ base }}">{{ _("See {n} more cases", n=w.todo | length - w.limit) }} ›</a>{% endif %}
+</section>
+
+{% if w.doctor %}
+<section class="card nl doc" data-work-list="doctor">
+  <div class="nl-head"><h2>{{ _("With the doctor") }} · {{ _("{n} cases", n=w.doctor | length) }}</h2><span class="ns">{{ _("You have passed these on. Overdue cases first.") }}</span></div>
+  {% for line in w.doctor[:w.limit] %}
+  <div class="nl-row">
+    <div class="nl-who"><b>{{ line.mother }}</b><span class="ns">{{ np.week(line) }}</span></div>
+    <div class="nl-what">{{ np.problems(me, line) }}</div>
+    <div class="nl-due">{{ np.due(line, me, today, "") }}</div>
+    {{ np.action(me, line) }}
+  </div>
+  {% endfor %}
+  {% if w.doctor | length > w.limit %}<a class="nl-more link" href="{{ base }}?status=Escalated%20to%20doctor">{{ _("See {n} more cases", n=w.doctor | length - w.limit) }} ›</a>{% endif %}
+</section>
+{% endif %}
+
+<section class="card nl-done" data-work-done="{{ w.done | length }}">
+  {{ icon.o('<path d="m7 12.5 3.2 3.2L17 9"/>', 22, "#fff", 2.6) }}
+  <b>{{ _("Done today") }} · {{ _("{n} cases", n=w.done | length) }}</b>
+  {% if w.done %}{% set last = w.done[0] %}
+  <span class="ns">{{ _("Latest: {name}", name=last.mother) }}, {% if last.closed_role == "Doctor" %}{{ _("closed by the doctor at {time}", time=last.closed_at[11:16]) }}{% elif last.closed_by == me.staff_id %}{{ _("closed by you at {time}", time=last.closed_at[11:16]) }}{% else %}{{ _("closed by a nurse at {time}", time=last.closed_at[11:16]) }}{% endif %}</span>
+  <a class="link" href="{{ base }}?done=today">{{ _("See {n} cases", n=w.done | length) }} ›</a>
+  {% else %}<span class="ns">{{ _("No case closed yet today.") }}</span>{% endif %}
+</section>
+</div>
+{% endblock %}

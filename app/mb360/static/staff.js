@@ -10,6 +10,7 @@
       the page title shows how many; a short sound plays when the number grows, only after she switched it on.
    10. CLI FR-047, BR-029 (D-171, proposed): reminders on the open page for the cases she holds and has not handled —
       times from RESPONSE_RULE written by the server; a pop-up for an interrupting level, a small box otherwise.
+      D-182 (proposed): the look of the team's template of 22/12/2026.
    11. D-171: "Assign to …" waits 5 seconds with "Undo" before it is sent. 12. D-171: the sound prompt of a shift. */
 (function () {
   var SCROLL = "mb360-staff-scroll";
@@ -117,9 +118,9 @@
     button.dataset.ready = "1";
     var paint = function () {
       var on = store && store.getItem("mb360-sound") === "on";
-      button.textContent = on ? button.dataset.on : button.dataset.off;
+      button.querySelector(".sl").textContent = on ? button.dataset.on : button.dataset.off;
       /* D-171: while off, the switch says so and offers "Turn on" */
-      if (!on && button.dataset.turnOn) { var b = document.createElement("b"); b.textContent = button.dataset.turnOn; button.appendChild(b); }
+      button.querySelector(".sp").textContent = on ? "" : button.dataset.turnOn;
       button.setAttribute("aria-pressed", on ? "true" : "false");
       /* D-159: off is red, so a muted shift is seen at once; on is quiet green */
       button.classList.toggle("is-off", !on);
@@ -231,7 +232,8 @@
     var server = Date.parse(box.dataset.now);
     if (isNaN(server)) return;
     if (skew === null || box.dataset.now !== box.dataset.seenNow) { skew = server - Date.now(); box.dataset.seenNow = box.dataset.now; }
-    var now = Date.now() + skew, items = box.querySelectorAll("[data-remind-case]");
+    var now = Date.now() + skew, items = Array.prototype.slice.call(box.querySelectorAll("[data-remind-case]"));
+    items.sort(function (a, b) { return b.dataset.interrupts - a.dataset.interrupts; });      /* an urgent one before the small box */
     for (var i = 0; i < items.length; i++) {
       var it = items[i], start = Date.parse(it.dataset.start), every = parseInt(it.dataset.every, 10), until = parseInt(it.dataset.until, 10);
       if (isNaN(start) || !every || !until) continue;
@@ -243,31 +245,82 @@
       return;
     }
   }
+  function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  /* a sentence whose {time} and {t} stand in bold */
+  function fill(el, text, values) {
+    text.split(/(\{\w+\})/).forEach(function (part) {
+      var name = /^\{(\w+)\}$/.exec(part);
+      if (name && values[name[1]] !== undefined) el.appendChild(make("b", "", String(values[name[1]])));
+      else if (part) el.appendChild(document.createTextNode(part));
+    });
+    return el;
+  }
+  /* D-182 (proposed): the look of the team's template of 22/12/2026 — what the mother reported, since when it waits, how
+     much of the time is gone as a bar, and what happens at its end; the urgent cases of one mother share a pop-up */
   function show(box, it, k, left, every, key) {
-    var urgent = it.dataset.interrupts === "1", L = box.dataset;
-    var minutes = L.labelMin.replace("{m}", left);
-    var el = document.createElement(urgent ? "dialog" : "div");
-    el.className = urgent ? "remind-pop" : "remind-toast";
+    var urgent = it.dataset.interrupts === "1", L = box.dataset, until = parseInt(it.dataset.until, 10), gone = until - left;
+    var minutes = function (n) { return L.labelMin.replace("{m}", n); };
+    var all = box.querySelectorAll("[data-remind-case]"), group = [it], next = null, keys = [key];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] === it) continue;
+      if (urgent && all[i].dataset.interrupts === "1" && all[i].dataset.user === it.dataset.user) {
+        group.push(all[i]);
+        keys.push("mb360-remind-" + all[i].dataset.remindCase + "-" + all[i].dataset.start + "-" + k);
+      } else if (!urgent && all[i].dataset.interrupts !== "1") {
+        var rest = Math.ceil(parseInt(all[i].dataset.until, 10) - (Date.now() + skew - Date.parse(all[i].dataset.start)) / 60000);
+        if (rest > 0 && (!next || rest < next.rest)) next = { it: all[i], rest: rest };
+      }
+    }
+    var el = make(urgent ? "dialog" : "div", urgent ? "remind-pop" : "remind-toast");
     el.setAttribute("role", urgent ? "alertdialog" : "status");
     el.setAttribute("data-reminder", it.dataset.remindCase);
-    var head = document.createElement("p"); head.className = "rh";
-    var title = document.createElement("b"); title.textContent = urgent ? L.labelUrgent : L.labelOther;
-    var step = document.createElement("small"); step.textContent = L.labelStep.replace("{k}", k) + " · " + L.labelLeft.replace("{t}", minutes);
-    head.appendChild(title); head.appendChild(step);
-    var who = document.createElement("p"); who.className = "rw";
-    var name = document.createElement("strong"); name.textContent = it.dataset.mother;
-    who.appendChild(name); who.appendChild(document.createTextNode(" · " + it.dataset.level));
-    var acts = document.createElement("p"); acts.className = "ra";
-    var go = document.createElement("a"); go.className = "btn sm go"; go.href = it.dataset.href; go.textContent = L.labelOpen;
-    var ok = document.createElement("button"); ok.type = "button"; ok.className = "btn sm outline"; ok.textContent = L.labelSeen;
-    acts.appendChild(go); acts.appendChild(ok);
-    el.appendChild(head); el.appendChild(who); el.appendChild(acts);
-    if (urgent) { var note = document.createElement("p"); note.className = "caption"; note.textContent = L.labelAgain.replace("{n}", every); el.appendChild(note); }
-    document.body.appendChild(el);
-    showing = el;
-    var close = function () { set(key, "1"); el.remove(); showing = null; remind(); };
-    ok.addEventListener("click", close);
-    go.addEventListener("click", function () { set(key, "1"); });
+    var step = L.labelStep.replace("{k}", k), head = make("div", "rh"), words = make("div");
+    if (urgent) {
+      words.appendChild(make("b", "", L.labelUrgent));
+      words.appendChild(make("small", "", step + " · " + it.dataset.after.replace("{n}", k * every)));
+    } else {
+      words.appendChild(make("b", "", step + " · " + L.labelOther));
+      var past = gone - k * every;
+      words.appendChild(make("small", "", past < 1 ? L.labelNow : L.labelAgo.replace("{t}", minutes(past))));
+    }
+    head.appendChild(make("i", "ri")); head.appendChild(words); el.appendChild(head);
+    var body = make("div", "rb"), who = make("p", "rw");
+    who.appendChild(make("strong", "", it.dataset.mother));
+    if (it.dataset.week) who.appendChild(document.createTextNode(" · " + it.dataset.week));
+    if (urgent) who.appendChild(document.createTextNode(" · " + it.dataset.level));
+    else who.appendChild(make("span", "lv-tag lv-" + it.dataset.tone, it.dataset.level));
+    body.appendChild(who);
+    var what = make("p", "rq");
+    if (group.length > 1) what.textContent = L.labelMany.replace("{n}", group.length).replace("{list}", group.map(function (g) { return g.dataset.problem; }).join(" · "));
+    else { what.appendChild(make("b", "", it.dataset.source)); what.appendChild(document.createTextNode(" · " + it.dataset.problem)); }
+    body.appendChild(what);
+    body.appendChild(fill(make("p", "rs"), it.dataset.body, { time: it.dataset.start.slice(11, 16), t: minutes(gone) }));
+    var bar = make("i", "rbar"), full = make("u"); full.style.width = Math.min(100, Math.round(gone * 100 / until)) + "%"; bar.appendChild(full); body.appendChild(bar);
+    var ends = make("p", "rt");
+    [it.dataset.began, L.labelLeft.replace("{t}", minutes(left)), (urgent ? L.labelNext : L.labelNextShort).replace("{n}", until)].forEach(function (t) { ends.appendChild(make("span", "", t)); });
+    body.appendChild(ends);
+    var acts = make("p", "ra"), go = make("a", "btn go", urgent ? L.labelOpen : L.labelOpenOther), ok = make("button", "btn outline", L.labelSeen);
+    go.href = it.dataset.href; ok.type = "button";
+    acts.appendChild(go); acts.appendChild(ok); body.appendChild(acts);
+    if (urgent) body.appendChild(make("p", "rn", L.labelAgain.replace("{n}", every)));
+    el.appendChild(body);
+    var host = el;
+    if (!urgent) {                    /* the small box, and under it the next case that runs out of time */
+      host = make("div", "remind-stack"); host.appendChild(el);
+      if (next) {
+        var line = make("p", "remind-next");
+        line.appendChild(make("span", "lv-tag lv-" + next.it.dataset.tone, next.it.dataset.level));
+        var text = make("span"); text.appendChild(make("b", "", next.it.dataset.mother));
+        text.appendChild(document.createTextNode(" · " + L.labelShort.replace("{t}", minutes(next.rest)))); line.appendChild(text);
+        var list = make("a", "link", L.labelList + " ›"); list.href = L.list; line.appendChild(list);
+        host.appendChild(line);
+      }
+    }
+    document.body.appendChild(host);
+    showing = host;
+    var seen = function () { keys.forEach(function (x) { set(x, "1"); }); };
+    ok.addEventListener("click", function () { seen(); host.remove(); showing = null; remind(); });
+    go.addEventListener("click", seen);
     if (urgent) {
       el.addEventListener("cancel", function (e) { e.preventDefault(); });
       if (el.showModal) { try { el.showModal(); } catch (e) { el.setAttribute("open", ""); } } else el.setAttribute("open", "");
@@ -318,16 +371,70 @@
       last = Date.now();
       var doc = new DOMParser().parseFromString(html, "text/html");
       var y = window.scrollY;
-      swap(doc, ".staff-side .who");
+      if (!document.querySelector(".who-menu[open]")) swap(doc, ".staff-side .who");
+      swap(doc, "[data-live-time]");
       swap(doc, ".staff-nav");
       if (swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
       swap(doc, "[data-reminders]");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
-      if (swap(doc, "main")) dates(document.querySelector("main"));
+      var wide = document.querySelector(".rt-wrap"), x = wide ? wide.scrollLeft : 0;
+      if (swap(doc, "main")) {
+        dates(document.querySelector("main"));
+        if (x) document.querySelector(".rt-wrap").scrollLeft = x;
+        document.dispatchEvent(new CustomEvent("mb360:refreshed"));
+      }
       window.scrollTo(0, y);
       if (changed) urgent();
     }, function () { running = false; });
   }
   setInterval(function () { if (Date.now() - last >= every) refresh(); }, 5000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - last >= every) refresh(); });
+})();
+
+/* Roster (D-182, proposed; frame 9b): a tap on a shift opens its details beside it; a second tap, Esc or a tap elsewhere
+   closes it. The words come with the page (data-*); without JavaScript they are the cell's title. */
+(function () {
+  var open = "";                                            // the key of the open cell, so that a refresh keeps it
+  var wrap = document.querySelector(".rt-wrap"), today = wrap && wrap.querySelector("th.today");
+  if (today && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = today.offsetLeft - wrap.querySelector("th").offsetWidth;
+  function pop() { return document.querySelector("[data-shift-pop]"); }
+  function cell(key) {
+    return Array.prototype.find.call(document.querySelectorAll("[data-shift-cell]"), function (c) { return c.dataset.shiftCell === key; });
+  }
+  function close(focus) {
+    var c = open && cell(open);
+    if (c) { c.removeAttribute("aria-expanded"); if (focus) c.focus(); }
+    if (pop()) pop().hidden = true;
+    open = "";
+  }
+  function show(c) {
+    close();
+    var box = pop(), page;
+    open = c.dataset.shiftCell;
+    c.setAttribute("aria-expanded", "true");
+    box.querySelectorAll("[data-f]").forEach(function (f) {
+      var text = c.dataset[f.dataset.f] || "";
+      f.textContent = text;
+      f.hidden = !text;
+      if (f.tagName === "DD") f.previousElementSibling.hidden = !text;
+    });
+    box.hidden = false;
+    page = box.offsetParent.getBoundingClientRect();
+    var at = c.getBoundingClientRect(), left = at.right - page.left + 8;
+    if (left + box.offsetWidth > page.width) left = at.left - page.left - box.offsetWidth - 8;
+    if (left < 0) left = Math.max(0, Math.min(at.left - page.left, page.width - box.offsetWidth));
+    var beside = left >= at.right - page.left || left + box.offsetWidth <= at.left - page.left;
+    var top = beside ? at.top - page.top : at.bottom - page.top + 6;
+    if (at.top + box.offsetHeight > window.innerHeight) top = (beside ? at.bottom : at.top - 6) - page.top - box.offsetHeight;
+    box.style.left = left + "px";
+    box.style.top = Math.max(0, top) + "px";
+  }
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest && e.target.closest("[data-shift-cell]");
+    if (c) { if (c.dataset.shiftCell === open) close(); else show(c); }
+    else if (open && !(e.target.closest && e.target.closest("[data-shift-pop]"))) close();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) close(true); });
+  document.addEventListener("mb360:refreshed", function () { var c = open && cell(open); if (c) show(c); else open = ""; });
+  document.addEventListener("scroll", function (e) { if (open && e.target.classList && e.target.classList.contains("rt-wrap")) close(); }, true);
 })();

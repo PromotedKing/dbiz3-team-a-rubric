@@ -9,7 +9,8 @@ from tests.integration.helpers import vi
 
 
 def test_case_list_has_no_level_week_or_time_column_but_keeps_them_in_the_row(client, staff_id):
-    page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases", params={"status": "All", "scope": "all"}).text
+    # D-182 (proposed): the head nurse's list; the other nurses have the table of the template of 22/12/2026
+    page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases", params={"status": "All", "scope": "all"}).text
     for gone in ("Gestational age", "Submitted at", "Level"):
         assert f"<th>{ui.t(gone)}</th>" not in page
     assert page.count("<th>") == 8                                         # nurse: 8 columns (doctor: 7)
@@ -34,7 +35,7 @@ def test_an_assigned_case_reads_assigned_until_its_nurse_acknowledges_it(client,
     client.post(f"/staff/{head}/cases/{boundary_case}/assign", data={"nurse_id": nurse})
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
     assert 'data-acknowledged="0"' in page and vi("Assigned to you") in page
-    assert vi("Acknowledge") in page and vi("Taken by a nurse") not in page
+    assert vi("Accept case") in page and vi("Taken by a nurse") not in page
     other = client.get(f"/staff/{head}/cases/{boundary_case}").text
     assert vi("Assigned to: {name}", name="Trần Thị B") in other
     client.post(f"/staff/{nurse}/cases/{boundary_case}/acknowledge")

@@ -70,4 +70,4 @@ def test_the_history_names_the_backup_doctor(client, db, escalated, yen):
 
 def test_the_roster_page_names_the_backup_doctor(client, yen):
     page = client.get(f"/staff/{yen}/roster").text
-    assert "data-backup-doctor" in page and vi("Backup doctor on duty") in page and "Nguyễn Văn A" in page
+    assert "data-backup-doctor" in page and vi("backup: Dr. {name}", name="Nguyễn Văn A") in page

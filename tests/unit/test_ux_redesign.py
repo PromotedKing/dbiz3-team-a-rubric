@@ -18,7 +18,7 @@ def test_a_doctor_lands_on_his_cases_and_a_nurse_on_her_overview(client, staff_i
 def test_list_and_board_are_two_views_with_a_level_strip(client, staff_id):
     """D-144 put a List / Columns switch on both; D-171 (proposed) takes the board out of the menu and the switch off the
     list (the status chips do its work); the board still opens at its address, with its switch back to the list."""
-    nurse = staff_id("Trần Thị B")
+    nurse = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
     assert "view-toggle" not in page and f'href="/staff/{nurse}/board"' not in page
     strip = page[page.index("data-summary"):page.index("</div>\n</div>", page.index("data-summary"))]
@@ -110,7 +110,7 @@ def test_an_empty_status_filter_says_where_the_open_cases_of_the_tab_are(client,
 def test_past_the_limit_counts_the_response_rule_limits_like_the_banner(client, staff_id, db):
     from mb360 import clock
     from mb360.cli import duty, queue
-    nurse = staff_id("Trần Thị B")
+    nurse = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
     strip = page[page.index('class="qs-late"'):]
     shown = int(strip[strip.index("<b>") + 3:strip.index("</b>")])
@@ -178,7 +178,7 @@ def test_the_english_follow_up_line_is_read_like_the_vietnamese_one():
 def test_the_level_counts_follow_the_language_of_each_request(client, staff_id):
     """The counts were written "Urgent" | t: Jinja folds a filter on a constant once, so the first page's language stuck."""
     from mb360 import ui
-    nurse = staff_id("Trần Thị B")
+    nurse = staff_id("Hoàng Thị Yến")
     client.get(f"/staff/{nurse}/cases")                                    # Vietnamese first
     client.cookies.set(ui.LANGUAGE_COOKIE, "en")
     page = client.get(f"/staff/{nurse}/cases").text

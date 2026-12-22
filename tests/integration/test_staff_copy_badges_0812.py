@@ -48,7 +48,7 @@ def test_doctor_guidance_form_copy(client, db, staff_id):
 
 def test_case_list_source_tags_and_one_flag_per_case(client, db, staff_id, user_id):
     _danger_case(db, user_id)
-    nurse = staff_id("Trần Thị B")
+    nurse = staff_id("Hoàng Thị Yến")
     rows = _rows(client.get(f"/staff/{nurse}/cases?status=All&scope=all").text)   # whole ward (D-125)
     assert rows and all('<td class="source-cell">' in r for r in rows)
     danger = [r for r in rows if "data-danger" in r]
@@ -69,7 +69,7 @@ def test_alarm_flag_follows_the_alarm_list_for_every_case_source(client, db, sta
 
 
 def test_case_list_role_views(client, staff_id):
-    nurse_page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases?status=All").text
+    nurse_page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases?status=All").text
     doctor_page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases?status=All").text
     assert 'class="role-nurse"' in nurse_page and 'class="role-doctor"' in doctor_page
     rows = _rows(doctor_page)

@@ -1,5 +1,23 @@
 # Build Log
 
+## 22/12/2026 — The Roster after frames 9a and 9b (D-182 proposed, with Claude Code)
+
+- **User request**: the nurse's screens are fine; add the look of the Roster from two more frames.
+- **Built**: `roster.board` (one row per nurse, grouped by shift, a kind per cell; read only), `staff_roster.html` and its CSS written again, a details box on a tap in `staff.js`, `?shift=night|day` beside `?week=n`, the red frame as one line on this page, a link "Roster" on "My work". The page now refreshes itself every minute.
+- **Left out**: the "Working now" panel and the short names on chips; the same facts stand in today's cells, the first column and the details box.
+- **Kept**: STAFF_SHIFT and STAFF_PRESENCE as they are; no rule, schema or seed change. In the sample data every nurse works all seven days, so the real page looks fuller than the frame.
+- **Tests**: 4 new in `test_cli_roster.py`, 3 new in `test_nurse_template_2212.py`, 3 older ones adapted.
+- **Checked**: full test suite; the page in a browser at 1440, 820 and 390 px as nurse, head nurse and doctor.
+
+## 22/12/2026 — The nurse's screens after the team's template (D-182 proposed, with Claude Code)
+
+- **User request**: read the 8 attached frames and change the nurse's screens; show the result first, commit after the OK.
+- **Built**: `cli/nurse_view.py` (what "My work", the Case list, Notifications and the reminders say; read only), `nurse_work.html`, `nurse_cases.html`, `nurse_notices.html`, `_nurse_parts.html`, `_nurse_urgent.html`, the Roster as a grid with other weeks, the sound switch and the two reminders in `staff.js`, one block at the end of `staff.css`. New route `POST /staff/{id}/acknowledge` accepts several cases, each with its own row.
+- **Kept**: every rule and limit (RESPONSE_RULE, CASE_ASSIGNMENT); no schema or seed change; the head nurse's and the doctor's Overview and Case list.
+- **Tests**: `test_nurse_template_2212.py` is new. Older tests that read the nurse's old Overview, list or roster now read the new page, or the head nurse's page where the old one stays. A new test found that `?days=²` broke the list; fixed.
+- **Checked**: full test suite; the pages in a browser at 1440, 1024, 768 and 390 px with invented cases; head nurse and doctor pages.
+- **To confirm**: the four points of D-182; the Screen ID of "My work" (CLI Q37); no mockup in `screens/` yet (Chi).
+
 ## 22/12/2026 — Stage 1 hand-in documents brought up to date (Sang, with Claude Code)
 
 - **User request**: prepare everything of the Stage 1 list in the repository; the AI usage log from the commits and this build log, the test report as the agent judges fit.

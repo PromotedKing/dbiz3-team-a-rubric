@@ -107,5 +107,58 @@ def test_no_doctor_on_duty(db):
 def test_the_roster_writes_nothing(db):
     before = written(db)
     roster.week(db, NOW)
-    roster.now(db, NOW)
+    roster.board(db, NOW, roster.now(db, NOW), S06)
     assert written(db) == before
+
+
+# ---------------------------------------------------------------- one row per nurse (D-182, proposed: frames 9a and 9b)
+
+def board(db, when, me=S06, **more):
+    return roster.board(db, when, roster.now(db, when), me, **more)
+
+
+def row(group, staff):
+    return next(p for p in group["people"] if p["staff_id"] == staff)
+
+
+def kinds(person):
+    return [c and c["kind"] for c in person["cells"]]
+
+
+def test_the_running_shift_comes_first_and_today_shows_who_works(db, b, yen, hanh):
+    day, night = board(db, NOW, me=b)["groups"]
+    assert (day["running"], night["running"], day["counts"], night["counts"]) == (True, False, [3] * 7, [1] * 7)
+    assert [p["staff_id"] for p in day["people"]] == [b, yen, S06]                 # the viewer, the head nurse, then the others
+    assert kinds(row(day, b)) == ["past"] * 6 + ["present"] and kinds(row(day, S06))[-1] == "away"
+    assert kinds(row(night, hanh)) == ["past"] * 6 + ["next"] and row(night, hanh)["live"] is None
+    assert (row(day, b)["live"]["open"], row(day, b)["shifts"]) == (2, 7)
+
+
+def test_a_night_shift_stays_under_the_day_it_began(db, b, hanh):
+    early = at("2026-09-27 02:00")                                                 # Sunday; the shift began on Saturday
+    night, day = board(db, early)["groups"]
+    assert night["running"] and kinds(row(night, hanh))[5:] == ["present", "next"]
+    assert row(night, hanh)["cells"][5]["since"] == at("2026-09-26 19:05")
+    db.execute("DELETE FROM STAFF_PRESENCE WHERE staff_id = ?", (hanh,))           # the same night, never started (BR-027)
+    absent = row(board(db, early)["groups"][0], hanh)
+    assert kinds(absent)[5] == "absent" and absent["cells"][5]["late_min"] == 7 * 60
+    assert kinds(row(day, b))[5:] == ["past", "next"]
+    late = board(db, at("2026-09-27 20:00"))["groups"]
+    assert late[0]["night"] and kinds(row(late[1], b))[-1] == "done"               # over, but still today
+
+
+def test_not_started_within_the_grace_then_ended(db):
+    nurse = add_nurse(db, (("7", "07:00", "19:00"),))
+    assert kinds(row(board(db, at("2026-09-27 07:05"))["groups"][0], nurse)) == [None] * 6 + ["waiting"]
+    start_shift(db, nurse, at("2026-09-27 07:05"))
+    assign.end_shift(db, nurse, at("2026-09-27 09:00"), {})
+    found = row(board(db, NOW)["groups"][0], nurse)
+    assert kinds(found)[-1] == "ended" and found["cells"][-1]["since"] == at("2026-09-27 09:00")
+
+
+def test_another_week_and_one_shift_only(db, b, hanh):
+    after = board(db, NOW, offset=1)
+    assert {k for g in after["groups"] for p in g["people"] for k in kinds(p)} == {"next"}
+    assert all(p["live"] is None for g in after["groups"] for p in g["people"])
+    assert [g["night"] for g in board(db, NOW, shift="night")["groups"]] == [True]
+    assert [g["night"] for g in board(db, NOW, shift="day")["groups"]] == [False]

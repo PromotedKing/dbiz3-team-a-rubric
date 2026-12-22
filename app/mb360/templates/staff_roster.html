@@ -1,49 +1,74 @@
 {% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
 {% block content %}
-{#- FR-043, US-6 (D-168, proposed): the roster — who works which shift this week (STAFF_SHIFT) and who is working now
-    (BR-025, BR-027). Every staff member; read only; no mother's data. Screen ID and mockup pending (spec-CLI §10 Q37). -#}
+{#- FR-043, US-6 (D-168; the look of D-182, proposed — frames 9a and 9b of the team's template): the viewer's own shift, the
+    head nurse and the doctor on duty in one line, then the week (STAFF_SHIFT) as one row per nurse, grouped by shift; the
+    cell of the shift that runs now says who is working (BR-025, BR-027). A tap on a cell opens its details (staff.js; the
+    same words are its title). Every staff member; read only; no mother's data. Screen ID and mockup pending (spec-CLI §10
+    Q37). -#}
 {% set DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}
-<div class="clinical-overview roster-page">
-<h1>{{ _("Roster") }}</h1>
-<p class="caption">{{ _("Who works which shift this week, and who is working now. Read only.") }}</p>
-<div class="roster-layout">
-<section class="roster-week" data-roster-week aria-label="{{ _('Week {from} – {to}', **{'from': week['from'] | dmy, 'to': week['to'] | dmy}) }}">
-  <h2>{{ _("Week {from} – {to}", **{"from": week["from"] | dmy, "to": week["to"] | dmy}) }}</h2>
-  {#- D-171 (proposed): as the team's design "ĐDT v2 — Lịch trực": one card per day, each shift with its nurses; the head
-      nurse in a yellow border; on today's card an orange dot for a nurse Away, a red dot for one who has not started -#}
-  {% set states = {} %}{% for n in panel.nurses %}{% set ignored = states.update({n.staff_id: n.state}) %}{% endfor %}
-  <p class="roster-key caption"><span class="rchip head">{{ _("Head nurse") }}</span> <span><i class="dot away"></i> {{ _("Away") }}</span> <span><i class="dot not-started"></i> {{ _("Not started") }}</span></p>
-  <div class="roster-days">
-  {% for d in week.days %}{% set i = loop.index0 %}
-  <article class="roster-day{% if d.today %} today{% endif %}" data-roster-day="{{ d.weekday }}"{% if d.today %} aria-current="date"{% endif %}>
-    <h3>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d/%m") }}{% if d.today %} <span class="tag status">{{ _("Today") }}</span>{% endif %}</h3>
-    {% for r in week.rows %}
-    <div class="rd-shift" data-shift-row="{{ r.start }}-{{ r.end }}"><span class="caption">{{ r.start }} – {{ r.end }}</span>
-      <div class="rd-names">{% for n in r.cells[i] %}<span class="rchip{% if n.is_head_nurse %} head{% endif %}" data-roster-nurse="{{ n.staff_id }}">{{ n.full_name | display_name }}
-        {%- if d.today and states.get(n.staff_id) == "Away" %} <i class="dot away" data-dot="away" title="{{ _('Away') }}"></i>
-        {%- elif d.today and states.get(n.staff_id) == "Not started" %} <i class="dot not-started" data-dot="not-started" title="{{ _('Not started') }}"></i>{% endif %}</span>
-      {%- else %}<span class="caption">{{ _("No nurse on this shift") }}</span>{% endfor %}</div></div>
-    {% endfor %}
-  </article>
+{% macro url(week=0, shift="") %}/staff/{{ me.staff_id }}/roster{% if week or shift %}?{% if week %}week={{ week }}{% if shift %}&amp;{% endif %}{% endif %}{% if shift %}shift={{ shift }}{% endif %}{% endif %}{% endmacro %}
+{% set this_week = not board.offset %}
+<div class="nurse-page roster-page">
+<div class="rt-top">
+  {% if not (me.role == "Nurse" and me.is_head_nurse) %}<a class="link rt-back" href="/staff/{{ me.staff_id }}/dashboard">‹ {{ _("My work") if me.role == "Nurse" else _("Overview") }}</a>{% endif %}
+  <h1>{{ _("Roster") }}</h1>
+  <nav class="rt-week" aria-label="{{ _('Week {from} – {to}', **{'from': board['from'] | dmy, 'to': board['to'] | dmy}) }}">
+    <a href="{{ url(board.offset - 1, board.shift) }}" data-week-prev title="{{ _('Previous week') }}" aria-label="{{ _('Previous week') }}">‹</a>
+    <span>{{ icon.o('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 15) }}{{ board["from"].strftime("%d/%m") }} – {{ board["to"] | dmy }}</span>
+    <a href="{{ url(board.offset + 1, board.shift) }}" data-week-next title="{{ _('Next week') }}" aria-label="{{ _('Next week') }}">›</a></nav>
+  {% if not this_week %}<a class="link rt-now" href="{{ url(0, board.shift) }}" data-week-now>{{ _("Back to this week") }}</a>{% endif %}
+  <nav class="rt-seg" aria-label="{{ _('Show') }}">{% for key, text in (("", _("Both shifts")), ("night", _("Night shift")), ("day", _("Day shift"))) %}<a href="{{ url(board.offset, key) }}" data-shift-filter="{{ key or 'both' }}"{% if board.shift == key %} class="on" aria-current="true"{% endif %}>{{ text }}</a>{% endfor %}</nav>
+</div>
+
+{% set self = panel.nurses | selectattr("staff_id", "equalto", me.staff_id) | first %}
+<dl class="rt-line">
+  {% if mine %}
+  <div data-my-shift="{{ 1 if mine.current else 0 }}">
+    {% if mine.current %}<dt>{{ _("You are on the night shift") if mine.night else _("You are on the day shift") }}</dt><dd>{{ _("{t} to go", t=mine.left | waited) }}{% if self and self.state == "Away" %}<small> · {{ _("Away since {time}", time=self.since.strftime("%H:%M")) }}</small>{% elif self and self.state == "Ended" %}<small> · {{ _("Ended the shift") }}</small>{% endif %}</dd>
+    {% else %}<dt>{{ _("You are not on shift now") }}</dt><dd>{{ me.shift }}</dd>{% endif %}</div>
+  {% if mine.next %}<div data-next-shift><dt>{{ _("Your next shift") }}</dt><dd>{{ _(DAYS[mine.next.isoweekday() - 1]) }} {{ mine.next.strftime("%d/%m, %H:%M") }}</dd></div>{% endif %}
+  {% endif %}
+  {% if panel.heads %}<div data-head-nurse><dt>{{ _("Head nurse") }}</dt><dd>{% for name in panel.heads %}{{ name | display_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if not panel.nurses | selectattr("is_head_nurse") | list %}<small> · {{ _("Off shift") | lower }}</small>{% endif %}</dd></div>{% endif %}
+  <div data-doctor-on-duty><dt>{{ _("Doctor on duty") }}{% if panel.backup %}<span data-backup-doctor> · {{ _("backup: Dr. {name}", name=panel.backup.full_name | display_name) }}</span>{% endif %}</dt><dd>{% if panel.doctor %}{{ _("Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</dd></div>
+</dl>
+
+<section class="card rt-wrap" data-roster-week tabindex="0" aria-label="{{ _('Roster') }}">
+<table class="rt">
+  <thead><tr><th scope="col">{{ _("Staff") }}</th>{% for d in board.days %}<th scope="col" data-roster-day="{{ d.weekday }}" class="{% if d.today %}today{% elif d.weekday > 5 %}we{% endif %}"{% if d.today %} aria-current="date"{% endif %}>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d") }}{% if d.today %}<small>{{ _("Today") }}</small>{% endif %}</th>{% endfor %}</tr></thead>
+  {% for g in board.groups %}
+  {% set hours = g.start ~ " – " ~ g.end %}
+  {% set shift_name = _("Night shift") if g.night else _("Day shift") %}
+  <tbody data-shift-row="{{ g.start }}-{{ g.end }}">
+  <tr class="rt-group"><th scope="rowgroup"><b>{{ shift_name }}</b> {{ hours }}</th>{% for n in g.counts %}<td{% if not n %} class="none" title="{{ _('No nurse on this shift') }}"{% endif %}>{{ _("{n} people", n=n) }}</td>{% endfor %}</tr>
+  {% for p in g.people %}
+  {% set who = p.full_name | display_name %}
+  {% set own_row = p.staff_id == me.staff_id %}
+  <tr{% if own_row %} class="me"{% endif %} data-roster-nurse="{{ p.staff_id }}"{% if p.live %} data-state="{{ p.live.state }}" data-open="{{ p.live.open }}" data-load="{{ p.live.load }}"{% endif %}>
+    <th scope="row"><span class="rt-who"><span class="rn-av" aria-hidden="true">{{ initials(p.full_name) }}</span><span><b>{{ who }}{% if own_row %} ({{ _("you") }}){% endif %}</b>
+      <small>{% if p.is_head_nurse %}{{ _("Head nurse") }}{% elif p.live %}{{ _("Holding {n} cases", n=p.live.open) }}{% elif this_week %}{{ _("{n} shifts this week", n=p.shifts) }}{% else %}{{ _("{n} shifts in the week", n=p.shifts) }}{% endif %}</small></span></span></th>
+    {% for c in p.cells %}{% set d = board.days[loop.index0] %}<td{% if d.weekday > 5 %} class="we"{% endif %}>{% if c %}
+      {%- set state = _("Started {t} late", t=c.late_min | waited) if c.kind == "present" and c.late_min is not none else _("Started on time") if c.kind == "present" else _("Away since {time}", time=c.since.strftime("%H:%M")) if c.kind == "away" else _("Ended the shift") if c.kind == "ended" else _("Not started, {n} min late", n=c.late_min) if c.kind == "absent" else _("Not started") if c.kind == "waiting" else "" %}
+      {%- set load = _("{n} cases", n=p.live.open) ~ " · " ~ _("{n}/{max} points", n=p.live.load, max=p.live.cap) if state and p.live else "" %}
+      {%- set day = _(DAYS[d.weekday - 1]) ~ " " ~ (d.date | dmy) %}
+      <button type="button" class="sc sc-{{ c.kind }}{% if g.night %} night{% endif %}" data-shift-cell="{{ p.staff_id }} {{ d.date }} {{ g.start }}" data-kind="{{ c.kind }}" title="{{ who }} · {{ day }}, {{ hours }}{% if state %} · {{ state }}{% endif %}{% if load %} · {{ load }}{% endif %}"
+        data-who="{{ who }}" data-role="{{ _('Head nurse') if p.is_head_nurse else _('Nurse') }}" data-shift="{{ _('Night') if g.night else _('Day') }}, {{ hours }}" data-day="{{ day }}" data-week="{% for w in p.weekdays %}{{ _(DAYS[w - 1]) }}{% if not loop.last %}, {% endif %}{% endfor %}"{% if state %} data-status="{{ state }}"{% endif %}{% if load %} data-holding="{{ load }}"{% endif %}>
+        {%- if c.kind == "present" %}<b>{{ _("On shift") }}</b><span>{{ _("since {time}", time=c.since.strftime("%H:%M")) }}</span>
+        {%- elif c.kind == "away" %}<b>{{ _("Stepped away") }}</b><span>{{ _("from {time}", time=c.since.strftime("%H:%M")) }}</span>
+        {%- elif c.kind == "absent" %}<b>{{ _("Not on shift yet") }}</b><span>{{ _("{n} min late", n=c.late_min) }}</span>
+        {%- elif c.kind == "waiting" %}<b>{{ _("Not on shift yet") }}</b><span>{{ hours }}</span>
+        {%- elif c.kind == "ended" %}<b>{{ _("Shift over") }}</b><span>{{ _("from {time}", time=c.since.strftime("%H:%M")) }}</span>
+        {%- elif c.kind == "done" %}<b>{{ _("Shift over") }}</b><span>{{ hours }}</span>
+        {%- else %}<b>{{ shift_name }}</b><span>{{ hours }}</span>{% endif %}</button>{% endif %}</td>{% endfor %}</tr>
   {% endfor %}
-  </div>
+  </tbody>
+  {% else %}<tbody><tr><td colspan="8" class="rt-none">{{ _("No nurse on this shift") }}</td></tr></tbody>{% endfor %}
+</table>
 </section>
-<section class="card roster-now" data-roster-now>
-  <h2>{{ _("Working now") }}</h2>
-  <ul>{% for n in panel.nurses %}
-    <li data-now="{{ n.staff_id }}" data-state="{{ n.state }}"><strong>{{ n.full_name | display_name }}</strong>{% if n.is_head_nurse %} <span class="caption">· {{ _("Head nurse") }}</span>{% endif %}<br>
-      <span class="state state-{{ n.state | lower | replace(' ', '-') }}">
-      {%- if n.state == "Present" and n.late_min is not none %}{{ _("Present, {n} min late", n=n.late_min) }}
-      {%- elif n.state == "Present" %}{{ _("Present") }}
-      {%- elif n.state == "Away" %}{{ _("Away since {time}", time=n.since.strftime("%H:%M")) }}
-      {%- elif n.state == "Ended" %}{{ _("Ended the shift") }}
-      {%- elif n.late_min is not none %}{{ _("Not started, {n} min late", n=n.late_min) }}
-      {%- else %}{{ _("Not started") }}{% endif %}</span>
-      · <span data-open="{{ n.open }}" data-load="{{ n.load }}">{{ _("{n}/{max} points", n=n.load, max=n.cap) }}</span></li>
-  {% else %}<li class="caption">{{ _("No nurse is on shift.") }}</li>{% endfor %}</ul>
-  <p data-doctor-on-duty>{% if panel.doctor %}{{ _("Doctor on duty: Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</p>
-  {% if panel.backup %}<p data-backup-doctor>{{ _("Backup doctor on duty") }}: {{ panel.backup.full_name | display_name }}</p>{% endif %}
-</section>
+<div class="shift-pop" data-shift-pop hidden role="dialog" aria-label="{{ _('Shift') }}">
+  <b data-f="who"></b><span class="ns" data-f="role"></span>
+  <dl><dt>{{ _("Shift") }}</dt><dd data-f="shift"></dd><dt>{{ _("Day") }}</dt><dd data-f="day"></dd><dt>{{ _("Days this week") if this_week else _("In the week") }}</dt><dd data-f="week"></dd>
+    <dt>{{ _("Status") }}</dt><dd data-f="status"></dd><dt>{{ _("Holding") }}</dt><dd data-f="holding"></dd></dl>
 </div>
 </div>
 {% endblock %}

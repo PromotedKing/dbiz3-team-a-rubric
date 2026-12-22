@@ -77,35 +77,9 @@ def lines(conn: sqlite3.Connection, staff_id: str, role: str, now: datetime) -> 
     return rows
 
 
-def given(conn: sqlite3.Connection, staff_id: str) -> list[dict]:
-    """FR-047 (D-171, proposed; changes D-105): a nurse's Notifications — the open cases given to her, newest first, one
-    line per case: who gave it (the head nurse, or the system when `by` is empty), why (the CASE_ASSIGNMENT reason), when,
-    `new` while it is still hers and not acknowledged, `moved` once it went on to someone else. Read only."""
-    rows = conn.execute(
-        """SELECT a.case_id, a.reason, a.assigned_at, a.acknowledged_at, b.full_name AS by_name, c.claimed_by,
-                  (SELECT x.assignment_id FROM CASE_ASSIGNMENT x WHERE x.case_id = a.case_id
-                   ORDER BY x.assigned_at DESC, x.rowid DESC LIMIT 1) AS last_id, a.assignment_id
-           FROM CASE_ASSIGNMENT a JOIN CARE_CASE c ON c.case_id = a.case_id LEFT JOIN STAFF b ON b.staff_id = a.assigned_by
-           WHERE a.staff_id = ? AND c.status IN (?, 'Viewed') ORDER BY a.assigned_at DESC, a.rowid DESC""",
-        (staff_id, NOT_VIEWED)).fetchall()
-    out, seen = [], set()
-    cards = {c["case_id"]: c for c in dashboard.cases(conn, clock.now())} if rows else {}
-    for r in rows:
-        if r["case_id"] in seen:
-            continue
-        seen.add(r["case_id"])
-        case = cards.get(r["case_id"])
-        if case is None:
-            continue
-        mine = r["claimed_by"] == staff_id and r["last_id"] == r["assignment_id"]
-        out.append(dict(case, reason=r["reason"], at=r["assigned_at"], by=r["by_name"],
-                        new=mine and r["acknowledged_at"] is None, moved=r["claimed_by"] != staff_id))
-    return out
-
-
 def new_given(conn: sqlite3.Connection, staff_id: str) -> int:
     """The number beside a nurse's Notifications: the open cases given to her that she has not acknowledged yet (the
-    "New" lines of `given`)."""
+    lines marked new in `nurse_view.events`, D-182)."""
     return conn.execute(
         """SELECT COUNT(*) FROM CARE_CASE c JOIN CASE_ASSIGNMENT a ON a.assignment_id = (
                SELECT x.assignment_id FROM CASE_ASSIGNMENT x WHERE x.case_id = c.case_id ORDER BY x.assigned_at DESC, x.rowid DESC LIMIT 1)
