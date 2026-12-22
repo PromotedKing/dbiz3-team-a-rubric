@@ -12,7 +12,7 @@ from . import appointment_demo, audit, clock, errors, kpi, observe, ui, webguard
 from . import db as dbmod
 from .alr import cases, my_reports, reports, routing, status, thresholds, validation
 from .alr import status as status_mod
-from .hlt import history
+from .hlt import dashboard, history
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 GLUCOSE_LABELS = {"fasting": "Fasting", "post_1h": "1 h after meal", "post_2h": "2 h after meal"}
@@ -89,11 +89,16 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         return page(request, "instructions.html", user=mother(user_id), flags=history.instruction_cards(conn, user_id), submitted=submitted)
 
     @app.get("/m/{user_id}/report", response_class=HTMLResponse)
-    def new_report(request: Request, user_id: str, metric: str = "Symptom", glucose_context: str = ""):
+    def new_report(request: Request, user_id: str, metric: str = "Symptom", glucose_context: str = "", fever: int = 0):
         if not has_profile(user_id):
             return RedirectResponse(f"/m/{user_id}/setup", status_code=303)
         form = {"metric": metric, "glucose_context": glucose_context, "symptoms": [],
                 "measured_at": clock.now().strftime(validation.FORM_TIME)}
+        if fever and metric == "Symptom":        # D-176: opened from the fever hint. The reading is looked up, never put in the address
+            hot = next((r for r in dashboard.load(conn, user_id, clock.now())["self_tracked"] if r.get("advice", {}).get("fever")), None)
+            if hot:
+                form |= {"symptoms": ["Fever of 38 °C or higher"],
+                         "note": ui.t("Temperature {value}, measured at {time}", value=ui.t_known(hot["value"]), time=ui.show_time(hot["at"]))}
         return report_form(request, mother(user_id), metric, form, {})
 
     @app.post("/m/{user_id}/report")
