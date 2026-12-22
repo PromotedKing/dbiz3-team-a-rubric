@@ -22,7 +22,13 @@ duty, then the responsible doctor, then every doctor; load is counted in points 
 STAFF.max_load; a case moves once to a backup after `take_within_min`, back to the head nurse when it is not handled
 `act_within_min` after its anchor (its creation or the latest restart row), and from a head nurse who does nothing
 within `take_within_min` the system gives it on ("Reassigned") itself; End shift is refused while nobody can take
-over her cases."""
+over her cases.
+
+D-142 (proposed; spec-CLI v1.16.0 BR-028, FR-046; feature specs/016-cli-doctor-overdue, research R1 – R9): an escalated
+case its doctor has not handled (a doctor's response, or closing) `act_within_min` after it reached him goes to the head
+nurse present ("Doctor overdue"), who gives it to another doctor — the doctor on duty, the backup doctor on duty, the
+responsible doctor, else every doctor; the system does it when she does not within `take_within_min`, or at once with no
+head nurse present."""
 import sqlite3
 import uuid
 from datetime import datetime, timedelta
@@ -37,6 +43,9 @@ DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS = "Doctor on duty", "Responsible
 DOCTOR_STEPS = (DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS)
 RESTART = (HEAD_NURSE, REASSIGNED, SHIFT_END, ABSENT, TAKEN)   # R3: start the clock again (and a later "New case" row)
 URGENT = "Urgent"
+ESCALATED = "Escalated to doctor"
+DOCTOR_OVERDUE, BACKUP_DOCTOR = "Doctor overdue", "Backup doctor"          # BR-028 (D-142, proposed)
+GIVE_TO = (DOCTOR_ON_DUTY, BACKUP_DOCTOR, RESPONSIBLE_DOCTOR, ALL_DOCTORS)  # BR-028: who an escalated case goes on to
 NOBODY_TAKES = "Nobody can take over your cases now. Tell the head nurse."   # BR-025 as amended by D-141 (R11)
 OPEN = ("Not viewed", "Viewed")           # R8: a nurse's open cases; escalated cases are the doctor's (D-122)
 NOTE_MAX = 500                            # spec-CLI §6 Case Assignment: VARCHAR(500) each
@@ -205,13 +214,19 @@ def choose(conn: sqlite3.Connection, user_id: str, when, exclude=(), skip_head: 
 def record(conn: sqlite3.Connection, case_id: str, staff_id: str | None, at, reason: str, by: str | None = None,
            note: tuple | None = None, acknowledged=None) -> None:
     """One CASE_ASSIGNMENT row, and CARE_CASE.claimed_by / claimed_at set to its nurse and time (both empty when
-    nobody). The caller commits."""
+    nobody). D-142 (proposed, R3): for an escalated case the nurse stays; a doctor row sets `assigned_doctor_id`
+    instead (empty for every doctor), and "Doctor overdue" changes neither. The caller commits."""
+    escalated = conn.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()[0] == ESCALATED
     at = _text(at)
     status, done, nxt = note if note else (None, None, None)
     conn.execute("""INSERT INTO CASE_ASSIGNMENT (assignment_id, case_id, staff_id, assigned_at, reason, assigned_by,
                         acknowledged_at, handover_status, handover_done, handover_next) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                  (str(uuid.uuid4()), case_id, staff_id, at, reason, by, _text(acknowledged) if acknowledged else None,
                   status, done, nxt))
+    if escalated and reason in GIVE_TO + (DOCTOR_OVERDUE,):
+        if reason in GIVE_TO:
+            conn.execute("UPDATE CARE_CASE SET assigned_doctor_id = ? WHERE case_id = ?", (staff_id, case_id))
+        return
     conn.execute("UPDATE CARE_CASE SET claimed_by = ?, claimed_at = ? WHERE case_id = ?",
                  (staff_id, at if staff_id else None, case_id))
 
@@ -385,8 +400,102 @@ def _to_head_nurse(conn, case, found: list, at: datetime, urgent: bool):
     return _system(conn, case, found, at, urgent)
 
 
+# ---------------------------------------------------------------- a case a doctor does not answer in time (BR-028, D-142)
+
+def _escalated_at(conn, case_id: str) -> datetime | None:
+    row = conn.execute("SELECT MAX(changed_at) FROM CASE_STATUS_HISTORY WHERE case_id = ? AND status = ?",
+                       (case_id, ESCALATED)).fetchone()
+    return _time(row[0]) if row and row[0] else None
+
+
+def doctor_window(conn: sqlite3.Connection, case) -> tuple[str, datetime, str | None] | None:
+    """R2, R3: ("doctor", anchor, reason) while a doctor has the escalated case — the anchor is the escalation (or his
+    take-over), or the latest move to a doctor after it; ("head", since, None) while it waits for the head nurse after
+    "Doctor overdue". None for a case that is not escalated."""
+    if case["status"] != ESCALATED:
+        return None
+    esc = _escalated_at(conn, case["case_id"])
+    if esc is None:
+        return None
+    last = None
+    for r in rows(conn, case["case_id"]):
+        if r["reason"] in GIVE_TO + (DOCTOR_OVERDUE,) and _time(r["assigned_at"]) >= esc:
+            last = r
+    if last is not None and last["reason"] == DOCTOR_OVERDUE:
+        return "head", _time(last["assigned_at"]), None
+    return "doctor", (_time(last["assigned_at"]) if last is not None else esc), (last["reason"] if last is not None else None)
+
+
+def _doctor_handled(conn, case_id: str, since: datetime) -> bool:
+    """R1: a doctor's response to the mother sent at or after `since` (closing ends the doctor's part anyway)."""
+    return conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ? AND responder_role = 'Doctor' AND sent_at >= ?",
+                        (case_id, _text(since))).fetchone() is not None
+
+
+def other_doctor(conn: sqlite3.Connection, case, late: str | None, at: datetime) -> tuple[str | None, str]:
+    """R4: who an escalated case its doctor `late` did not answer in time goes to — the doctor on duty, else the backup
+    doctor on duty, else the mother's responsible doctor (each Available and not `late`), else every doctor."""
+    doctor = duty.doctor_on_duty(conn)
+    if doctor is not None and doctor["staff_id"] != late:
+        return doctor["staff_id"], DOCTOR_ON_DUTY
+    backup = conn.execute("SELECT staff_id FROM STAFF WHERE role = 'Doctor' AND backup_on_duty = 1 AND availability = 'Available' "
+                          "AND staff_id IS NOT ? ORDER BY full_name", (late,)).fetchone()
+    if backup is not None:
+        return backup["staff_id"], BACKUP_DOCTOR
+    from . import actions          # local import: actions imports this module
+    resp = actions.responsible_doctor(conn, case["user_id"], at.date())
+    row = conn.execute("SELECT availability FROM STAFF WHERE staff_id = ?", (resp,)).fetchone() if resp else None
+    if row is not None and resp != late and row["availability"] == "Available":
+        return resp, RESPONSIBLE_DOCTOR
+    return None, ALL_DOCTORS
+
+
+def _doctor_due(conn, case, now: datetime):
+    """BR-028: the next move of an escalated case, or None. Not handled `act_within_min` after the anchor → the head
+    nurse present ("Doctor overdue"), else the system gives it on; the head nurse who does not give it on within
+    `take_within_min` → the system gives it on (R6). At "All doctors" it stays (R5)."""
+    window = doctor_window(conn, case)
+    rule = duty.rules(conn).get(_level(conn, case["case_id"]) or "")
+    if window is None or rule is None:
+        return None
+    kind, since, reason = window
+    if _doctor_handled(conn, case["case_id"], since):
+        return None
+    if kind == "head":
+        at = since + timedelta(minutes=rule["take_within_min"])
+        return (at, *other_doctor(conn, case, case["assigned_doctor_id"], at), None) if at <= now else None
+    if reason == ALL_DOCTORS:
+        return None
+    at = since + timedelta(minutes=rule["act_within_min"])
+    if at > now:
+        return None
+    head = head_nurse_present(conn, at)
+    if head is not None:
+        return at, head["staff_id"], DOCTOR_OVERDUE, None
+    return (at, *other_doctor(conn, case, case["assigned_doctor_id"], at), None)
+
+
+def waiting_for_head(conn: sqlite3.Connection, case) -> bool:
+    """FR-046: the escalated case waits for the head nurse to give it to another doctor."""
+    window = doctor_window(conn, case)
+    return window is not None and window[0] == "head" and not _doctor_handled(conn, case["case_id"], window[1])
+
+
+def left_to_give(conn: sqlite3.Connection, case, now: datetime) -> int | None:
+    """R6: minutes left before the system gives on a case waiting for the head nurse; None when it is not waiting."""
+    if not waiting_for_head(conn, case):
+        return None
+    rule = duty.rules(conn).get(_level(conn, case["case_id"]) or "")
+    if rule is None:
+        return None
+    due = doctor_window(conn, case)[1] + timedelta(minutes=rule["take_within_min"])
+    return max(0, int((due - now).total_seconds() // 60))
+
+
 def _due(conn, case, now: datetime):
     """The next move of this case that fell due at or before `now`: (at, staff, reason, note), or None."""
+    if case["status"] == ESCALATED:
+        return _doctor_due(conn, case, now)
     if case["status"] not in OPEN:
         return None
     found = rows(conn, case["case_id"])
@@ -482,7 +591,8 @@ def settle(conn: sqlite3.Connection, case_id: str, now: datetime) -> int:
 
 
 def settle_all(conn: sqlite3.Connection, now: datetime) -> int:
-    ids = [r[0] for r in conn.execute("SELECT case_id FROM CARE_CASE WHERE status IN (?, ?) ORDER BY created_at, case_id", OPEN)]
+    ids = [r[0] for r in conn.execute("SELECT case_id FROM CARE_CASE WHERE status IN (?, ?, ?) ORDER BY created_at, case_id",
+                                       OPEN + (ESCALATED,))]
     return sum(settle(conn, case_id, now) for case_id in ids)
 
 

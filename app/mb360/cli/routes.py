@@ -40,7 +40,7 @@ TAKEOVER = "takeover"     # D-134 (proposed): the doctor on duty's tab of urgent
 
 DONE = {"view": "Case taken.", "take": "Case taken.", "acknowledge": "Case taken.",
         "hand_back": "Case handed back: other nurses can take it now.",
-        "take_over": "You took over this case.", "pass_on": "Passed to another doctor",
+        "take_over": "You took over this case.", "pass_on": "Passed to another doctor", "give_doctor": "Given to another doctor",
         "escalate": "Case escalated to the doctor.", "close": "Case closed.",
         "assign": "Case assigned.", "guidance": "Guidance sent to the mother."}
 FILTERS = ["Not viewed", "Viewed", "Escalated to doctor", "Resolved", "All"]
@@ -209,6 +209,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     acknowledged=assigning.acknowledged(conn, actions._case(conn, case_id)),       # BR-024 (D-139)
                     moves_in=assigning.left_to_backup(conn, actions._case(conn, case_id), clock.now()),   # BR-024 (a)
                     reassign_in=assigning.left_to_system(conn, actions._case(conn, case_id), clock.now()),  # D-141 R16
+                    give_in=assigning.left_to_give(conn, actions._case(conn, case_id), clock.now()),        # D-142 R6
                     assignments=assigning.rows(conn, case_id),                                     # FR-042 (D-139)
                     blocked=actions.nurse_blocked(conn, actions._case(conn, case_id), me) if me["role"] == "Nurse" else None,
                     nurses=queue.workload(conn, queue.find(conn, case_id)) if me["role"] == "Nurse" and me["is_head_nurse"] else [],   # BR-015, FR-036
@@ -284,6 +285,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def pass_on(staff_id: str, case_id: str):
         """FR-045 (D-141, proposed): the doctor a case is given to by name passes it to the next doctor step."""
         return act(staff_id, case_id, actions.pass_on, done="pass_on")
+
+    @app.post("/staff/{staff_id}/cases/{case_id}/give-doctor")
+    def give_doctor(staff_id: str, case_id: str):
+        """FR-046 (D-142, proposed): the head nurse gives on an escalated case its doctor did not answer in time."""
+        return act(staff_id, case_id, actions.give_doctor, done="give_doctor")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/assign")
     def assign(staff_id: str, case_id: str, nurse_id: str = Form(...), back: str = Form("")):

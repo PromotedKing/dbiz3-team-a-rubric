@@ -270,7 +270,7 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
     rows = [r for r in list_cases(conn, None, viewer=me["staff_id"], order=PRIORITY) if r["status"] != "Resolved"]
     loud = {level for level, rule in rules.items() if rule["interrupts"]}
     out = {"role": me["role"], "urgent": [], "high": [], "unowned_late": [], "stalled": [], "takeover": [], "popup": [], "over_cap": [],
-           "absent": [], "given": []}
+           "absent": [], "given": [], "doctor_late": []}
     lead = (me["role"] == "Nurse" and me["is_head_nurse"] and assign.present(conn, me["staff_id"], at)) or (
         me["role"] == "Doctor" and me["on_duty"] and assign.head_nurse_present(conn, at) is None)
     if lead:
@@ -303,9 +303,12 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
     # to the head nurse present only
     if me["role"] == "Nurse" and me["is_head_nurse"] and assign.present(conn, me["staff_id"], at):
         out["absent"] = assign.absent_nurses(conn, at)
+        # BR-028, FR-046 (D-142, proposed): escalated cases a doctor did not answer in time, waiting for her
+        out["doctor_late"] = [r for r in rows if r["status"] == assign.ESCALATED
+                              and assign.waiting_for_head(conn, actions._case(conn, r["case_id"]))]
     out["interrupt"] = len({r["case_id"] for r in out["urgent"] + out["high"] + out["takeover"] if r["level"] in loud})
     out["rules"] = rules
-    if not any(out.get(k) for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "over_cap", "absent")):
+    if not any(out.get(k) for k in ("urgent", "high", "unowned_late", "stalled", "takeover", "over_cap", "absent", "doctor_late")):
         return None
     # 19/12/2026 (UI): the page of a case does not push that same case again; the title count stays whole, so the
     # sound does not play again when she goes back to the list

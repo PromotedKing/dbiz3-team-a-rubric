@@ -35,6 +35,7 @@
       · <span data-open="{{ n.open }}" data-load="{{ n.load }}">{{ _("{n}/{max} points", n=n.load, max=n.cap) }}</span></li>
   {% else %}<li class="caption">{{ _("No nurse is on shift.") }}</li>{% endfor %}</ul>
   <p data-doctor-on-duty>{% if panel.doctor %}{{ _("Doctor on duty: Dr. {name}", name=panel.doctor.full_name | display_name) }}{% else %}{{ _("No doctor on duty") }}{% endif %}</p>
+  {% if panel.backup %}<p data-backup-doctor>{{ _("Backup doctor on duty") }}: {{ panel.backup.full_name | display_name }}</p>{% endif %}
 </section>
 </div>
 </div>

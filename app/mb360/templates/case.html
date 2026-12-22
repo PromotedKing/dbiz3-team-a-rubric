@@ -95,6 +95,8 @@
     {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
     {#- FR-045 (D-141, proposed): the doctor a case is given to by name may pass it to the next doctor step -#}
     {% if "pass_on" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/pass-on"><button class="btn sm outline" data-pass-on>{{ _("Pass to another doctor") }}</button></form>{% endif %}
+    {#- FR-046 (D-142, proposed): the head nurse gives on an escalated case its doctor did not answer in time -#}
+    {% if "give_doctor" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/give-doctor"><button class="btn sm" data-give-doctor>{{ _("Give to another doctor") }}</button></form>{% if give_in is not none %} <span class="caption" data-give-in="{{ give_in }}">{{ _("{t} left before the system gives it to another doctor", t=give_in | waited) }}</span>{% endif %}{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
     {% if "close" in can %}{{ act_button("close", "close", _("Close case")) }}{% endif %}
     {% if "hand_back" in can %}{{ act_button("hand_back", "hand-back", _("Hand back"), "data-hand-back") }}{% endif %}
@@ -174,7 +176,8 @@
 {% if assignments %}
 {% set reasons = {"New case": "New case", "Late": "Late", "Handed back": "Handed back", "Shift end": "Shift end",
                   "Head nurse": "By the head nurse", "Taken": "Taken", "Absent": "Absent", "Reassigned": "Reassigned",
-                  "Doctor on duty": "Doctor on duty", "Responsible doctor": "Responsible doctor", "All doctors": "All doctors"} %}
+                  "Doctor on duty": "Doctor on duty", "Responsible doctor": "Responsible doctor", "All doctors": "All doctors",
+                  "Doctor overdue": "Doctor did not answer in time", "Backup doctor": "Backup doctor on duty"} %}
 <section class="card case-assignments" data-case-assignments>
   <h2>{{ _("Assignment history") }}</h2>
   <ol>{% for a in assignments %}<li data-reason="{{ a.reason }}"><span class="what">{{ _(reasons[a.reason]) }}</span> · {% if a.name %}{{ a.name | display_name }}{% elif a.reason == "All doctors" %}<span data-all-doctors>{{ _("All doctors") }}</span>{% else %}<span data-nobody>{{ _("Nobody assigned") }}</span>{% endif %}{% if a.by_name %} ({{ a.by_name | display_name }}){% endif %}<br>

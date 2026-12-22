@@ -63,4 +63,6 @@ def now(conn: sqlite3.Connection, at: datetime) -> dict:
                        "since": datetime.strptime(since, assign.DB_TIME) if since else None, "late_min": late,
                        "open": assign.open_cases(conn, sid), "load": assign.load(conn, sid), "cap": cap})
     doctor = duty.doctor_on_duty(conn)
-    return {"nurses": nurses, "doctor": dict(doctor) if doctor else None}
+    backup = conn.execute("SELECT staff_id, full_name FROM STAFF WHERE role = 'Doctor' AND backup_on_duty = 1 "
+                          "AND availability = 'Available' ORDER BY full_name").fetchone()   # BR-028 (D-142, proposed)
+    return {"nurses": nurses, "doctor": dict(doctor) if doctor else None, "backup": dict(backup) if backup else None}

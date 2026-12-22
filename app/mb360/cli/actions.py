@@ -224,8 +224,9 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
     """What this staff member may do with this case now (spec-CLI §5.2; BR-012 narrows the nurse)."""
     me, case = staff_info(conn, staff_id), _case(conn, case_id)
     role = me["role"]
+    give = {"give_doctor"} if role == "Nurse" and me["is_head_nurse"] and assign_mod.waiting_for_head(conn, case) else set()
     if role == "Nurse" and nurse_blocked(conn, case, me):                     # BR-014 (D-125): view only
-        return set()
+        return give                                                           # FR-046 (D-142): she may still give it on
     can = _by_status(role, case["status"])
     if role == "Nurse" and case["status"] in assign_mod.OPEN:
         mine = holder(conn, case)
@@ -244,7 +245,7 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
         can = can - {"close"}
     if "close" in can and not answered(conn, case_id):                       # D-123: never closed without a reply to her
         can = can - {"close"}
-    return can
+    return can | give
 
 
 def _hand_back_to(conn, case, staff_id: str, now: datetime) -> str | None:
@@ -417,6 +418,24 @@ def pass_on(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime
     _run(conn, lambda: assign_mod.record(conn, case_id, to, now, why, by=staff_id))
 
 
+def give_doctor(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> str | None:
+    """FR-046 (D-142, proposed): the head nurse gives to another doctor an escalated case that went to her because its
+    doctor did not answer in time (BR-028) — the doctor on duty, else the backup doctor on duty, else the responsible
+    doctor, else every doctor (research R4) — with her name as `assigned_by`. Returns the doctor, or None for every
+    doctor. 403 when she is not a head nurse; 409 when the case is no longer escalated or no longer waiting for her."""
+    _case(conn, case_id)
+    assign_mod.check_in(conn, staff_id, now)
+    assign_mod.settle(conn, case_id, now)
+    me, case = staff_info(conn, staff_id), _case(conn, case_id)
+    if me["role"] != "Nurse" or not me["is_head_nurse"]:
+        raise ActionError(403, "Only the head nurse can give a case to another doctor")
+    if case["status"] != ESCALATED or not assign_mod.waiting_for_head(conn, case):
+        raise ActionError(409, "This case is not waiting for the head nurse")
+    to, why = assign_mod.other_doctor(conn, case, case["assigned_doctor_id"], now)
+    _run(conn, lambda: assign_mod.record(conn, case_id, to, now, why, by=staff_id))
+    return to
+
+
 def assign(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime, nurse_id: str) -> None:
     """BR-015 (D-125; D-139 proposed): the head nurse gives an open case to a nurse present (herself included), or moves
     it from one nurse to another ("Head nurse" row with her name). D-141 (proposed, R3, R15): the move starts the clock
@@ -530,6 +549,9 @@ def receivers(conn: sqlite3.Connection, case_id: str, now: datetime) -> set[str]
         return set()
     cover = on_duty_doctor(conn)
     doctor = case["assigned_doctor_id"]
+    last = assign_mod.latest(conn, case_id)
+    if doctor is None and last is not None and last["reason"] == assign_mod.ALL_DOCTORS:
+        return None                       # BR-028 (D-142, R5): given on to every doctor
     away = doctor is not None and conn.execute("SELECT availability FROM STAFF WHERE staff_id = ?",
                                                (doctor,)).fetchone()[0] == "Away"
     if doctor is None or away:

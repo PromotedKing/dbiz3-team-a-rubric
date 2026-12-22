@@ -55,7 +55,7 @@
       <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/acknowledge"><button class="btn sm" data-acknowledge>{{ _("Acknowledge") }}</button></form></li>{% endfor %}</ul>
   </dialog>
   {% endif %}
-  {% if urgent and (urgent.listed or urgent.over_cap or urgent.absent) %}
+  {% if urgent and (urgent.listed or urgent.over_cap or urgent.absent or urgent.doctor_late) %}
   {#- BR-016 – BR-021 (D-125, D-130, D-131 proposed): urgent cases are pushed, by level, on every page — the nurse does not
       have to look for them; time limits come from RESPONSE_RULE (BR-017); only an interrupting level counts in the title (BR-021).
       19/12/2026 (UI): one line per mother, how each stands against its limit; the open case is not pushed again on its own page -#}
@@ -77,6 +77,8 @@
     {#- BR-026 (D-139, proposed): every nurse present was at her cap, so a case went over it -#}
     {% for n in urgent.over_cap %}<span data-over-cap="{{ n.staff_id }}">{{ n.full_name | display_name }} · {{ _("{n}/{max} points", n=n.load, max=n.cap) }} · {{ _("over the cap") }}</span>{% endfor %}
     {#- BR-027 (D-140, proposed): the head nurse learns who has not started her shift past the grace (R9) -#}
+    {#- BR-028, FR-046 (D-142, proposed): an escalated case a doctor did not answer in time, for the head nurse -#}
+    {% for r in urgent.doctor_late %}<span data-doctor-late="{{ r.case_id }}"><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}">{{ r.mother }}</a> · {{ _("A doctor did not answer this case in time: give it to another doctor") }}</span>{% endfor %}
     {% for n in urgent.absent %}<span data-absent="{{ n.staff_id }}">{{ _("{name} has not started the shift ({n} min late)", name=n.full_name | display_name, n=n.late_min) }}</span>{% endfor %}
     </div>
     <ul>{% for r in urgent.listed[:3] %}<li><a class="link" href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}" data-line-cases="{{ r.n }}">{{ r.mother }}{% if r.n > 1 %} · {{ _("{n} cases", n=r.n) }}{% endif %} · {{ r.level | t }} · {{ _("waiting {t}", t=r.waiting | waited) }}</a>
