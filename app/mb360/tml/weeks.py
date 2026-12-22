@@ -24,6 +24,17 @@ def current_week(edd: date, today: date) -> int:
     return (PREGNANCY_DAYS - (edd - today).days) // 7
 
 
+def rebase(conn: sqlite3.Connection, user_id: str, edd: date) -> None:
+    """D-161 (proposed): when the mother changes her due date, her diary entries and the metrics she entered herself move
+    to the week their date now falls in, so the Timeline still shows them. Hospital visit data is not touched. No commit."""
+    clamp = lambda d: min(max(current_week(edd, d), FIRST_WEEK), LAST_WEEK)
+    for diary_id, day in conn.execute("SELECT diary_id, entry_date FROM DIARY_ENTRY WHERE user_id = ?", (user_id,)).fetchall():
+        conn.execute("UPDATE DIARY_ENTRY SET gestational_week = ? WHERE diary_id = ?", (clamp(date.fromisoformat(day)), diary_id))
+    for record_id, at in conn.execute("SELECT record_id, measured_at FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND visit_id IS NULL",
+                                      (user_id,)).fetchall():
+        conn.execute("UPDATE HEALTH_METRIC_RECORD SET gestational_week = ? WHERE record_id = ?", (clamp(date.fromisoformat(at[:10])), record_id))
+
+
 def week_range(edd: date, n: int) -> tuple[date, date]:
     start = edd - timedelta(days=PREGNANCY_DAYS) + timedelta(days=7 * n)
     return start, start + timedelta(days=6)

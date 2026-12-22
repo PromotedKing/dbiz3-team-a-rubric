@@ -80,7 +80,11 @@
   {% if routine %}
   <div class="routine-visit" data-routine-visit="{{ routine.week }}">
     <p class="t-cap">{{ _("Routine pregnancy check-up") }}</p>
+    {% if routine.first %}
+    <p class="t-body b" data-first-visit>{{ _("First check-up: as early as possible, by week {n}", n=routine.week) }}</p>
+    {% else %}
     <p class="t-body b">{{ _("Week {n} check-up", n=routine.week) }} · {{ _("this week") if routine.weeks_left == 0 else _("in {n} weeks", n=routine.weeks_left) }}</p>
+    {% endif %}
     <p class="t-cap">{{ _("Suggested from the {source}; your doctor may set another date.", source=_(routine.source)) }}</p>
   </div>
   {% endif %}

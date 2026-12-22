@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
-from ..tml.weeks import day_of_week
+from ..tml.weeks import day_of_week, rebase
 from .. import moods, numbers
 from . import setup
 
@@ -74,6 +74,7 @@ def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> N
         conn.execute("UPDATE PREGNANCY_PROFILE SET height_cm = ? WHERE user_id = ?", (float(height) if height else None, user_id))
         if edd != current["edd"]:       # the old LMP no longer belongs to the new due date
             conn.execute("UPDATE PREGNANCY_PROFILE SET edd = ?, lmp = NULL WHERE user_id = ?", (edd, user_id))
+            rebase(conn, user_id, date.fromisoformat(edd))      # D-161
         conn.commit()
     except Exception:
         conn.rollback()

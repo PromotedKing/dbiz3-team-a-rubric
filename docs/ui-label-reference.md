@@ -1114,6 +1114,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-129) | Week {n} check-up | Khám thai tuần {n} |
 | Lecturer review 09/12 (proposed D-129) | this week | ngay tuần này |
 | Lecturer review 09/12 (proposed D-129) | in {n} weeks | còn {n} tuần |
+| Lecturer review 09/12 (proposed D-160) | First check-up: as early as possible, by week {n} | Khám thai lần đầu: nên đi sớm, muộn nhất tuần {n} |
 | Lecturer review 09/12 (proposed D-129) | Suggested from the {source}; your doctor may set another date. | Gợi ý theo {source}; bác sĩ có thể hẹn mẹ ngày khác. |
 | Lecturer review 09/12 (proposed D-129) | WHO 2016 antenatal care model | khuyến nghị khám thai của WHO (2016) |
 | Lecturer review 09/12 (proposed D-129) | Book this check-up | Đặt lịch khám mốc này |

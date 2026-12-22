@@ -2183,3 +2183,17 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Changes**: ACC FR-030 (spec v1.13.0, function list row 29); the setup step sets a short-lived cookie, Home shows `_tour.html` + `static/tour.js` once and clears it; `GET /m/{id}/tour` and "Show the app tour again" on S-103; 11 labels in group "Home tour (proposed D-158)"; tour styles in `tci.css` (mother's app look unchanged otherwise).
 - **Video**: recorded from the local demo (scratch database, sample mother after "Chạy lại từ lần mở đầu tiên") with Playwright driving Microsoft Edge, 1920×1080, 1 min 40 s, Vietnamese captions beside a phone frame; Playwright and ffmpeg were installed in a scratch folder, not added to the project.
 - **Checks**: new `tests/integration/test_home_tour.py` (4 tests); full suite passed; tour stepped through in the browser at 390×844 (all 6 steps, Back, Got it); video frames checked against the captions.
+
+## 22/12/2026: first routine visit wording and visits already had (D-160 proposed, Hải Anh, with Claude Code)
+
+- **User request**: An Nhiên at week 3 saw "Khám thai tuần 12 · còn 9 tuần"; why not an early visit, is the schedule fixed, check every mother. Hải Anh chose "fix it within the WHO model".
+- **Changes**: `visit_plan.next_routine_visit()` takes the weeks of her past visits and skips a contact already had, and marks the first contact; `visit_plan.visit_weeks()`; Home passes them (`acc/routes.py`) and shows "First check-up: as early as possible, by week {n}" (`home.html`, one label); spec-APT BR-005 v1.8.1, S-008, D-160.
+- **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; the three demo mothers computed on live-like data (Mai and Lan keep their booked appointment, An Nhiên shows the first-visit line).
+- **Not changed**: the weeks themselves (WHO placeholder, spec-APT §10 Q12 still open); no warning for a missed contact.
+
+## 22/12/2026: diary and own metrics follow a changed due date (D-161 proposed, Hải Anh, with Claude Code)
+
+- **User request**: "if I change a mother's due date, do the suggestions, diary and metrics follow, or are they fixed? Testers will call it a bug."
+- **Found**: Home, the week card and the routine visit are worked out from the due date each time; diary entries and self-entered metrics kept the week they were saved in, so after a change the Timeline no longer showed today's diary. Mai and Lan are linked to a hospital record and cannot change their due date (ACC BR-003); only An Nhiên can.
+- **Changes**: `tml/weeks.rebase()`; called by `acc/profile.save()` when the due date changes and by `acc/setup.save()`; spec-TML BR-005 v1.7.2, D-161.
+- **Checks**: new test in `tests/integration/test_lecturer_review_1209.py`; full suite; An Nhiên on live-like data, due date moved to week 20 then 30: Home, the routine visit and the Timeline week with today's diary all follow.

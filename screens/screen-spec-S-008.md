@@ -156,7 +156,7 @@ Hải Anh selected preserving the populated card height and allowing a taller em
 ## Proposed D-129 — routine visit and weekly check (18/12/2026)
 
 Lecturer review of 09/12/2026; spec-APT BR-005.
-- Card **"Routine pregnancy check-up"**: "Week {n} check-up · in {n} weeks", its source (WHO 2016 model, placeholder until the hospital's schedule), "Book this check-up". Hidden when the next appointment already reaches that week or after the due date.
+- Card **"Routine pregnancy check-up"**: "Week {n} check-up · in {n} weeks", its source (WHO 2016 model, placeholder until the hospital's schedule), "Book this check-up". Hidden when the next appointment already reaches that week or after the due date. *(D-160, proposed:)* a contact she already had is skipped; before her first visit the card reads "First check-up: as early as possible, by week 12".
 - **How are you feeling today?** offers the five diary moods. The selection prefills S-051 for this mother and day in the same tab. She can change or clear it before saving. “Something feels wrong: report a symptom” opens the symptom form.
 
 ## Proposed D-135 – D-137 — mother feedback (19/12/2026)
