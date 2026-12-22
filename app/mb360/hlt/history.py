@@ -114,13 +114,17 @@ def load(conn: sqlite3.Connection, user_id: str, metric: str, start: date | None
     metric = metric if metric in METRICS or metric in ULTRASOUND else METRICS[0]
     context = context if metric == "Blood glucose" and context in CONTEXTS else None
     end = end or now.date()
-    if metric in ULTRASOUND and start is None:
-        field, _ = ULTRASOUND[metric]
-        latest = conn.execute(f"""SELECT MAX(ultrasound_report_date) FROM VISIT
-            WHERE user_id = ? AND {field} IS NOT NULL AND ultrasound_report_date <= ?""",
-            (user_id, end.isoformat())).fetchone()[0]
-        if latest:
-            start = min(end - timedelta(days=DEFAULT_DAYS), date.fromisoformat(latest))
+    if metric in BABY and start is None:      # measured at visits about once a month: from the first one, not 30 days (22/12/2026)
+        if metric in ULTRASOUND:
+            field, _ = ULTRASOUND[metric]
+            first = conn.execute(f"""SELECT MIN(ultrasound_report_date) FROM VISIT
+                WHERE user_id = ? AND {field} IS NOT NULL AND ultrasound_report_date <= ?""",
+                (user_id, end.isoformat())).fetchone()[0]
+        else:
+            first = conn.execute("""SELECT MIN(substr(measured_at, 1, 10)) FROM HEALTH_METRIC_RECORD
+                WHERE user_id = ? AND metric = ? AND measured_at <= ?""", (user_id, metric, end.isoformat() + " 23:59")).fetchone()[0]
+        if first:
+            start = min(end - timedelta(days=DEFAULT_DAYS), date.fromisoformat(first))
     start = start or end - timedelta(days=DEFAULT_DAYS)
     out = {"metric": metric, "context": context, "start": start, "end": end, "error": None, "rows": [], "stats": None,
            "chart": None, "lines": [], "line_text": None}

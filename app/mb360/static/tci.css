@@ -1545,3 +1545,7 @@ details.when[open] summary{margin-bottom:10px}
 @keyframes mom-breathe{50%{transform:scale(1.05)}}
 @keyframes mom-heart{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.1)}}
 .scr>.notice-toast{position:absolute}
+.alert-card{display:grid;gap:6px;padding:16px;border-radius:16px;background:#C62828;color:#fff;text-decoration:none;box-shadow:0 10px 24px -14px #8e1b1b}
+.alert-card .t-cap{color:#fff}
+.alert-card .em-tag{display:flex;gap:6px;align-items:center;font-weight:700}
+.alert-card .em-title{font-size:22px;line-height:28px;font-weight:700}

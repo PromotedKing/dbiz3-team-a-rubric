@@ -2251,3 +2251,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 
 - **Changes**: `home.html` drops the level-2 card; the notice pop-up carries it (bell with "!", report and status). Test updated.
 - **Checked**: full suite; Mai on 375×812.
+
+## 22/12/2026: above threshold is red on Home; the baby's history shows every visit (Hải Anh, with Claude Code)
+
+- **User request**: an above-threshold report must be red on Home, only reminders and other notices pop in; the fetal heart rate history showed one visit only.
+- **Changes**: `home.html` + `tci.css` red `.alert-card` for a level-2 report (D-166 revised); `hlt/history.py` opens a baby metric (fetal heart rate, ultrasound) from its first measurement instead of the last 30 days. Tests updated and one added.
+- **Checked**: full suite; Mai on 375×812 (red card, fetal heart rate 28/08 – 22/12 with 5 visits).

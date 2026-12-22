@@ -56,14 +56,19 @@
 {{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true) }}
 <a class="lnk" href="{{ open_alert.href }}" style="align-self:center">{{ _("View status") }} ›</a>
 {% endif %}
-{#- D-163, revised 22/12/2026 (Hải Anh): only the red emergency card stays on Home; every other notice, an above-threshold report included, pops in once and then lives on the bell -#}
-{% if latest_notice or flagged %}
-<a href="/m/{{ user.user_id }}/notices{% if not flagged and unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="notice-toast" role="status"
-   data-notice-toast="{{ ('alert-' ~ open_alert.report_id ~ '-' ~ open_alert.status) if flagged else latest_notice[0].notification_id }}">
-  <span class="ic40 notice-bell">{{ icon.bell() }}{% if flagged %}<span class="notice-bang" aria-hidden="true">!</span>{% endif %}</span>
-  <span style="flex:1;min-width:0"><span class="t-body b">{% if latest_notice %}{{ _("You have {n} new notices", n=unread_count) }}{% else %}{{ _("Notifications") }}{% endif %}</span>
-    {% if flagged %}<span class="t-cap" data-flagged-report>{{ _("Report") }} {{ open_alert.label | default("Above threshold") | t | lower }} · {{ open_alert.status | t }}</span>
-    {% elif latest_notice[0].subtitle %}<span class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</span>{% endif %}</span>
+{#- D-166 (Hải Anh, 22/12/2026): any above-threshold report keeps a red card on Home until it is resolved; reminders and
+    other notices only pop in once and then live on the bell -#}
+{% if flagged %}
+<a href="{{ open_alert.href }}" class="alert-card" data-flagged-report>
+  <span class="t-cap em-tag">{{ icon.warn(16, "currentColor") }}{{ _("Report") }} {{ open_alert.label | default("Above threshold") | t | lower }}</span>
+  <span class="em-title">{{ open_alert.metric | t }}{% if open_alert.value %} {{ open_alert.value | t_known }}{% endif %}</span>
+  <span class="t-cap">{{ open_alert.status | t }} · {{ _("View status") }} ›</span>
+</a>
+{% elif latest_notice %}
+<a href="/m/{{ user.user_id }}/notices{% if unread_count == 1 %}/{{ latest_notice[0].notification_id }}{% endif %}" class="notice-toast" role="status" data-notice-toast="{{ latest_notice[0].notification_id }}">
+  <span class="ic40 notice-bell">{{ icon.bell() }}</span>
+  <span style="flex:1;min-width:0"><span class="t-body b">{{ _("You have {n} new notices", n=unread_count) }}</span>
+    {% if latest_notice[0].subtitle %}<span class="t-cap">{{ latest_notice[0].subtitle | t_parts }}</span>{% endif %}</span>
 </a>
 {% endif %}
 
