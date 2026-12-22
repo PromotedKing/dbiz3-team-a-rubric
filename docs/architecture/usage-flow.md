@@ -274,11 +274,12 @@ flowchart TD
     F -- "Cancel" --> P
 ```
 
-**Proposed D-175 (not built)** — review the instructions after each visit, `spec-CLI.md` FR-048, BR-030:
+**D-175** — review the instructions after each visit, `spec-CLI.md` FR-048, BR-030:
 
 ```mermaid
 flowchart TD
-    S(["Mother has a new visit"]) --> L["Mothers after a visit (doctor, no case needed): 'Instructions to review'"] --> R{"Doctor's choice for each active instruction"}
+    S(["Mother has a new visit"]) --> L["Mothers after a visit (S-107; doctor, no case needed): 'Instructions to review'"] --> R{"Doctor's choice for each active instruction"}
+    W(["A routine check-up passed, no new visit"]) --> L
     R -- "Continue / Edit / Add" --> N["New Watch-Flag row for the latest visit; the earlier row of that metric becomes inactive"] --> C{"Anything changed?"}
     R -- "Stop" --> X["Instruction inactive; reported values are kept"] --> C
     R -- "No choice" --> K["Earlier instructions stay active"] --> E(["End"])

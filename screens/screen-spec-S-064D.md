@@ -48,7 +48,7 @@ Rows marked "as `S-064` #n" are the same read-only blocks as in the Nurse screen
 | 14 | "Symptoms: …" + "Mother's note" (hidden for a chatbot case) | Text | as `S-064` #14 | No | — |
 | 15 | "Send guidance to the mother": "Choose a guidance template ▾" + "Or write / edit the text…" + "Send guidance" button + the sentence "The mother sees the guidance on S-026. "Close case" moves the status to "Resolved"." | Dropdown + Textarea + Button | Staff Response {template_id, custom_text} (`spec-CLI.md` FR-024; `spec-ALR.md` §6). Templates, including medicine guidance, are authored by doctors only; the list is empty in the MVP (D-99, D-106, proposed) | — | at least one of template / custom text; custom text ≤ **1000 characters** (D-46) |
 | 16 | "Close case" button | Button | Case → "Resolved" (FR-016, FR-021) | No | doctor: **only cases "Escalated to doctor"** — hidden / disabled with a tooltip on other cases: "Only the doctor who received an escalated case can close it" `[NEEDS CLARIFICATION: wording]` (CLI-02) |
-| 17 | "Metric history" + metric selector + chart with the threshold line | Chart | as `S-064` #19 — only "From visit" and "Doctor-assigned" data (CLI-01); *(D-175, proposed; not built)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden | No | — |
+| 17 | "Metric history" + metric selector + chart with the threshold line | Chart | as `S-064` #19 — only "From visit" and "Doctor-assigned" data (CLI-01); *(D-175)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden | No | — |
 | 18 | "Visit dd/mm/yyyy" card + label "From visit" | Card | as `S-064` #20 (FR-010) | No | — |
 | 19 | "Visit history" list | List | as `S-064` #22 (FR-010) | No | — |
 
@@ -98,10 +98,10 @@ No "Mark as viewed" and no "Escalate to doctor" on this screen (D-43 as revised)
 | FR-003, FR-014, FR-015 (`spec-CLI.md`) | The case's Report block |
 | FR-005, FR-016, FR-021 | Status change, Close case |
 | FR-007 | Profile card + Medical history |
-| FR-008 | Metric history ("From visit" and "Doctor-assigned" data only, CLI-01); *(D-175, proposed; not built)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden |
+| FR-008 | Metric history ("From visit" and "Doctor-assigned" data only, CLI-01); *(D-175)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden |
 | FR-010 | Visit, Visit history |
 | FR-024 | Send guidance to the mother |
-| FR-025 | Add / edit Doctor's instructions; *(D-175, proposed; not built)* continue / stop |
+| FR-025 | Add / edit Doctor's instructions; *(D-175)* continue / stop |
 | FR-027 | Responsible doctor and availability |
 | FR-009 (`spec-ALR.md`) | Case routed to the doctor |
 
@@ -130,12 +130,13 @@ No "Mark as viewed" and no "Escalate to doctor" on this screen (D-43 as revised)
 - [x] Every navigation target is a Screen ID that exists in the Screen List, or is new (`S-061D`, `S-064D` must be added to the Screen List).
 - [x] Every element that displays data names the field it displays, matching the module spec.
 
-## Proposed D-175 — instructions follow each visit (22/12/2026, not built)
+## D-175 — instructions follow each visit (built 22/12/2026)
 
-- Each active instruction shows its visit and date, the mother's newest value and its threshold label, and three choices: **Continue**, **Edit**, **Stop**; "Add / edit instruction" stays for another Group 2 metric.
-- When an instruction is from before her latest visit, the card shows "Instructions to review".
+- The "Doctor's instructions" card links to the review ("Continue, edit or stop"), a page of its own that also opens without a case. There, each active instruction shows its visit and date, the mother's newest value and its threshold label, and three choices: **Continue**, **Edit**, **Stop**; "Add another metric" is for another Group 2 metric. The form "Add / edit instruction" stays on S-064D and follows the same rule.
+- Stop asks for no written reason. When the newest value is outside the threshold, the doctor must tick a confirmation first; without it nothing is saved and what was typed stays on the page.
+- When an instruction is from before her latest visit, the card shows "Instructions to review"; when a routine check-up passed without a new visit, "Past the week N check-up, no new visit" (`spec-CLI.md` BR-030).
 - Continue, Edit and Add belong to her latest visit, set by the system. With no choice nothing changes (`spec-CLI.md` BR-030).
-- The same review opens from "Mothers after a visit" (S-061D menu) for a mother with no case.
-- Proposed wireframe (Chi to review): `img/S-064D-review-proposed.png`. Nothing is chosen in advance; one "Save instruction" saves every choice. `img/S-064D.png` stays the approved image.
+- The review is state 2 of `S-107`; it also opens from "Mothers after a visit" (S-061D menu) for a mother with no case.
+- Wireframe (Chi to review): `img/S-064D-review-proposed.png`. Nothing is chosen in advance; one "Save instruction" saves every choice. `img/S-064D.png` stays the approved image.
 
 ![S-064D, proposed review](img/S-064D-review-proposed.png)

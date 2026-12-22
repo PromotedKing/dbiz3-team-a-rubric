@@ -120,7 +120,7 @@ Computed from the data as it stands by `app/mb360/kpi.py`, shown on the clinical
 | Offline sample answers | answers from LocalAnswers ÷ LLM answers | BOT D-83 / D-84 | 0% on the hosted app with a key | Sang |
 | Set up after agreeing | mothers with a pregnancy profile ÷ mothers who agreed | ACC SC-001 | ≥ 90% | Chi |
 | Active mothers | mothers who sent a report / asked the chatbot / wrote in the diary in the window | HLT, ALR, BOT, TML | watch the trend | module owners |
-| Reported what the doctor asked to watch (adherence) | mothers with an active WATCH_FLAG who reported that metric in the window ÷ mothers with an active WATCH_FLAG; *(D-175, proposed; not built)* a metric the doctor stopped no longer counts | HLT, ALR FR (watch-flags) | watch; compare with §7 R1, R2 | Ánh (HLT), Tâm (ALR) |
+| Reported what the doctor asked to watch (adherence) | mothers with an active WATCH_FLAG who reported that metric in the window ÷ mothers with an active WATCH_FLAG; *(D-175)* a metric the doctor stopped no longer counts | HLT, ALR FR (watch-flags) | watch; compare with §7 R1, R2 | Ánh (HLT), Tâm (ALR) |
 | Metric reports above threshold | metric reports above THRESHOLD_RULE ÷ metric reports | ALR BR-002 | none — a clinical signal, not a goal; a jump means more sick mothers or a rule change | Tâm |
 
 Not counted by the computer, because the app stores nothing that shows it: whether a chatbot answer was *useful* (BOT SC-001 — a thumbs up/down would be a new BOT FR and column, open question Q-M2), how often a mother opened the visit results (HLT SC-001 — page views are not stored, by design).

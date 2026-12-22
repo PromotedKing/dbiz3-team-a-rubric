@@ -35,7 +35,7 @@
 | 2 | Title "Report a metric" | Header | static | No | — |
 | 3 | ✕ button | Button | closes the sub-app (D-01) | Yes | — |
 | 4 | Name of the metric being reported ("Blood pressure") | Header (section) | Metric Report — Indicator (`spec-ALR.md` §6) | Yes | — |
-| 5 | "Change metric ▾" | Dropdown | list of reportable metrics: **the three Group 2 metrics** + symptom mode for every mother (ALR-02 revised, D-164 proposed); `spec-ALR.md` `FR-011`/`FR-012`. *(D-175, proposed; not built)* Assigned metrics first, the rest under "Other metrics" | No | select one item |
+| 5 | "Change metric ▾" | Dropdown | list of reportable metrics: **the three Group 2 metrics** + symptom mode for every mother (ALR-02 revised, D-164 proposed); `spec-ALR.md` `FR-011`/`FR-012`. *(D-175)* Assigned metrics first, the rest under "Other metrics" | No | select one item |
 | 6 | "Doctor's instructions" box — "[How to measure, measurement frequency]" | Text (card) | Watch-Flag — note written by the doctor on `S-064` (`spec-HLT.md` §6; D-24, D-29). **Shown when the selected metric is assigned**; hidden for another metric (D-164) and **hidden in symptom mode**, where no metric is selected (screen-spec fix #2) | No | — |
 | 7 | "Systolic" field — "—" — "mmHg" | Input | Metric Report — Value (systolic blood pressure), `unit` = mmHg | Yes (when reporting blood pressure) | integer; valid range `[NEEDS CLARIFICATION: D-16]` |
 | 8 | "Diastolic" field — "—" — "mmHg" | Input | Metric Report — Value (diastolic), `unit` = mmHg | Yes (when reporting blood pressure) | integer; valid range `[NEEDS CLARIFICATION: D-16]` |
@@ -109,7 +109,7 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 | FR-020 (`spec-ALR.md`, new — X-01) | Stores the submitted report (Metric Report + Report Symptom + Health Metric Record) |
 | FR-021 (`spec-ALR.md`, new — X-01) | Creates the case "Not viewed" when above threshold or with symptoms |
 | FR-002 / FR-003 (`spec-ALR.md`) | Submitted reports appear in the mother's report list (`S-029` "My reports") |
-| FR-007 (`spec-HLT.md`, cross-ref) | Stores the reported value (source "Doctor-assigned" — D-10, D-33 as revised; *(D-175, proposed; not built)* "Self-entered" when the metric has no active instruction) |
+| FR-007 (`spec-HLT.md`, cross-ref) | Stores the reported value (source "Doctor-assigned" — D-10, D-33 as revised; *(D-175)* "Self-entered" when the metric has no active instruction) |
 
 ## 8. Responsive and accessibility notes
 

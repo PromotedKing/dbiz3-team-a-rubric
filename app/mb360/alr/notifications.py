@@ -68,6 +68,21 @@ def notify(conn: sqlite3.Connection, case_id: str, event: str, now: datetime, st
     return notification_id
 
 
+def notify_instructions(conn: sqlite3.Connection, flag_id: str, doctor_id: str, now: datetime) -> str:
+    """ALR FR-022 (D-175): one notice when a doctor added, edited or stopped an instruction; `flag_id` is one of them.
+    It tells her about a change, so it does not depend on the reminder switch (ACC §10 Q25). The caller commits."""
+    user_id = conn.execute("SELECT user_id FROM WATCH_FLAG WHERE flag_id = ?", (flag_id,)).fetchone()[0]
+    name = conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (doctor_id,)).fetchone()[0]
+    notification_id = str(uuid.uuid4())
+    conn.execute(
+        """INSERT INTO NOTIFICATION (notification_id, user_id, type, title, subtitle, created_at, read_at,
+               case_id, visit_id, watch_flag_id, appointment_ref)
+           VALUES (?, ?, 'Instruction reminder', 'Your doctor changed the metrics to watch', ?, ?, NULL, NULL, NULL, ?, NULL)""",
+        (notification_id, user_id, f"Dr. {ui.display_name(name)}"[:200], now.strftime(DB_TIME), flag_id),
+    )
+    return notification_id
+
+
 def notify_visit_result(conn: sqlite3.Connection, visit_id: str, now: datetime) -> str | None:
     """ALR FR-019 / BR-003: "Visit result" notification (S-009 #9); no threshold label, never an "Alert".
     Called by the path that adds a Visit record — none exists in the MVP (D-59); the caller commits."""

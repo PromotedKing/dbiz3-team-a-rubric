@@ -9,10 +9,10 @@ import sqlite3
 from datetime import datetime, timedelta
 
 TABLE = "ACCESS_LOG"
-LIST, CASE = "list", "case"
+LIST, CASE, MOTHER = "list", "case", "mother"
 REPEAT_MIN = 10          # the pages refresh themselves every minute: the same view again within this time is not repeated
 STAMP = "%Y-%m-%d %H:%M"
-PAGES = {"staff_dashboard.html", "staff_board.html", "cases.html", "staff_assign.html", "staff_notices.html", "staff_end_shift.html"}
+PAGES = {"staff_dashboard.html", "staff_board.html", "cases.html", "staff_assign.html", "staff_notices.html", "staff_end_shift.html", "staff_mothers.html"}
 DDL = f"""
 CREATE TABLE IF NOT EXISTS {TABLE} (
     at TEXT NOT NULL, staff_id TEXT NOT NULL, action TEXT NOT NULL, case_id TEXT, user_id TEXT);
@@ -35,14 +35,20 @@ def _add(conn, staff_id: str, action: str, case, now: datetime) -> None:
 
 
 def viewed(conn: sqlite3.Connection, staff_id: str, now: datetime, case=None) -> None:
-    """A page that shows mothers' names (LIST), or the page of one case (CASE)."""
-    action = CASE if case else LIST
+    """A page that shows mothers' names (LIST), the page of one case (CASE), or of one mother without a case (MOTHER, D-175:
+    `case` is then {"case_id": None, "user_id": ...})."""
+    action = LIST if case is None else CASE if case["case_id"] else MOTHER
     since = (now - timedelta(minutes=REPEAT_MIN)).strftime(STAMP)
-    if conn.execute(f"SELECT 1 FROM {TABLE} WHERE staff_id = ? AND action = ? AND at > ? AND case_id IS ?",
-                    (staff_id, action, since, case["case_id"] if case else None)).fetchone() is None:
+    if conn.execute(f"SELECT 1 FROM {TABLE} WHERE staff_id = ? AND action = ? AND at > ? AND case_id IS ? AND user_id IS ?",
+                    (staff_id, action, since, case["case_id"] if case else None, case["user_id"] if case else None)).fetchone() is None:
         _add(conn, staff_id, action, case, now)
 
 
 def acted(conn: sqlite3.Connection, staff_id: str, action: str, case_id: str, now: datetime) -> None:
     """An action on a case that was carried out."""
     _add(conn, staff_id, action, conn.execute("SELECT case_id, user_id FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone(), now)
+
+
+def reviewed(conn: sqlite3.Connection, staff_id: str, user_id: str, now: datetime) -> None:
+    """D-175: a doctor reviewed a mother's instructions, with or without a case."""
+    _add(conn, staff_id, "instruction", {"case_id": None, "user_id": user_id}, now)

@@ -1,4 +1,4 @@
-<!-- DBIZ3-SNAPSHOT source=specs/spec-TML.md sha256=e61dad09f8ce80ae790549dbba290a255ecac791272604117f37896327cb35ca taken=2026-12-22T12:38Z -->
+<!-- DBIZ3-SNAPSHOT source=specs/spec-TML.md sha256=e61dad09f8ce80ae790549dbba290a255ecac791272604117f37896327cb35ca taken=2026-12-22T13:00Z -->
 <!-- Read-only copy for Spec Kit. Do not edit here. Edit specs/spec-TML.md, then run:
      uv run tools/start_feature.py --refresh -->
 

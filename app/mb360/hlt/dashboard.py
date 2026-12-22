@@ -44,7 +44,7 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
                     row["reference"] = ref
             visit_rows.append(row)
 
-    instructions = [r[0] for r in conn.execute("SELECT metric FROM WATCH_FLAG WHERE user_id = ? AND active = 1 ORDER BY metric", (user_id,))]
+    assigned = dict(conn.execute("SELECT metric, flagged_at FROM WATCH_FLAG WHERE user_id = ? AND active = 1 ORDER BY metric", (user_id,)).fetchall())
     open_cases = conn.execute("SELECT status FROM CARE_CASE WHERE user_id = ? AND status <> 'Resolved' ORDER BY created_at DESC", (user_id,)).fetchall()
 
     self_tracked = []
@@ -65,21 +65,21 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
                 self_tracked[-1]["changes"] = weight_changes(conn, user_id, r)
 
 
-    # QA BUG-04 (D-122 proposed): a value the mother reported after the visit (Doctor-assigned, ALR) is newer than the
+    # QA BUG-04 (D-122 proposed): a value the mother reported after the visit (assigned or not, D-175) is newer than the
     # visit's; Home shows it first, with its own THRESHOLD_RULE label, time and source, and the visit's value under it.
     # A metric that visit did not measure has no newer value, so her last report counts whatever its date (D-145).
     for row in visit_rows:
         if row["metric"] not in GROUP2:
             continue
         since = visit["visit_date"] if visit and row["value"] else None
-        r = conn.execute("""SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND source = 'Doctor-assigned'
+        r = conn.execute("""SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND source <> 'From visit'
                             AND (? IS NULL OR measured_at > ?) ORDER BY measured_at DESC, created_at DESC LIMIT 1""",
                          (user_id, row["metric"], since, since)).fetchone()
         if r:
             row["reported"] = {"value": _with_unit(r["value"], r["unit"]), "at": r["measured_at"], "source": r["source"],
                                "label": thresholds.evaluate(conn, r["metric"], r["value"], r["glucose_context"])}
 
-    return {"visit_date": visit["visit_date"] if visit else None, "visit_rows": visit_rows, "instructions": instructions,
+    return {"visit_date": visit["visit_date"] if visit else None, "visit_rows": visit_rows, "instructions": list(assigned), "assigned": assigned,
             "handling": len(open_cases), "latest_status": open_cases[0]["status"] if open_cases else None,
             "self_tracked": self_tracked}
 

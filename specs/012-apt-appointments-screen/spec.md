@@ -1,4 +1,4 @@
-<!-- DBIZ3-SNAPSHOT source=specs/spec-APT.md sha256=53729d5c6e286cf024869008f146963402e793aad6ae8e5e13e16a0794d82555 taken=2026-12-22T12:38Z -->
+<!-- DBIZ3-SNAPSHOT source=specs/spec-APT.md sha256=53729d5c6e286cf024869008f146963402e793aad6ae8e5e13e16a0794d82555 taken=2026-12-22T13:01Z -->
 <!-- Read-only copy for Spec Kit. Do not edit here. Edit specs/spec-APT.md, then run:
      uv run tools/start_feature.py --refresh -->
 

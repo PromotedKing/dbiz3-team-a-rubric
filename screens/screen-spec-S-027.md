@@ -119,7 +119,7 @@ No open questions.
 
 User requested removing the bottom "Báo cáo của tôi ›" link from Doctor’s instructions. Metric history/report actions, symptom report action and header back remain unchanged. Implementation: `app/mb360/templates/instructions.html`; no data or clinical-rule changes.
 
-## Proposed D-175 — instructions follow each visit (22/12/2026, not built)
+## D-175 — instructions follow each visit (built 22/12/2026)
 
 - Only active instructions are listed. A metric the doctor stopped is no longer listed; when he stops all of them, the empty state is shown.
 - After a new visit the earlier instructions stay until the doctor reviews them; the assignment date tells the mother how old each one is (`spec-HLT.md` BR-010).

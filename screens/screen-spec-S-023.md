@@ -143,7 +143,7 @@ spec-HLT BR-009.
 - Watched metrics: value first, then a thin line with the threshold value and only the latest point marked; one reading has no chart; urine protein lists up to three earlier results.
 - 21/12/2026 (D-148, proposed): the fetal heart rate (#8) is shown with the estimated weight and length in a "Baby's measurements" card above "Latest visit results"; the link to the visit day of the newest ultrasound is in that card.
 
-## Proposed D-175 — instructions follow each visit (22/12/2026, not built)
+## D-175 — instructions follow each visit (built 22/12/2026)
 
 - "Metrics your doctor asked you to watch" shows only the active instructions, each with "Assigned {date}". A metric the doctor stopped leaves the section; its values stay in the metric history. A new visit alone changes nothing (`spec-HLT.md` BR-010).
 - A newer value the mother reported is shown whatever its source label.

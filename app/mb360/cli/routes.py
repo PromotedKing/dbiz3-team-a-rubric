@@ -80,8 +80,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             ctx.setdefault("shift_notice", shift_notice(ctx["me"]))
         if ctx.get("me") is not None:
             me, at = ctx["me"], clock.now()
-            if name == "case.html" or name in audit.PAGES:                             # D-174 (proposed)
-                audit.viewed(conn, me["staff_id"], at, ctx["case"] if name == "case.html" else None)
+            if name in ("case.html", "staff_mother.html") or name in audit.PAGES:      # D-174 (proposed), D-175
+                audit.viewed(conn, me["staff_id"], at, ctx["case"] if name == "case.html" else
+                             {"case_id": None, "user_id": ctx["r"]["user_id"]} if name == "staff_mother.html" else None)
             ctx.setdefault("reminders", reminders(me["staff_id"], at))                 # FR-047, BR-029 (D-171)
             ctx.setdefault("now_iso", at.strftime("%Y-%m-%dT%H:%M:%S"))
             if me["role"] == "Nurse":
@@ -272,6 +273,66 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     count=len(counted_rows), badge=badge, order=order, scope=scope,
                     sorts=sorts, flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
 
+    def guidance_templates(used: set) -> list:
+        """The templates a doctor can pick. As T-06: the 100-character boundary template (seed tpl-G07) stays for the tests,
+        not in the demo picker, unless an instruction already uses it."""
+        rows = conn.execute("SELECT template_id, title FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
+        return [t for t in rows if not ui.SHOWCASE or BOUNDARY_FILLER not in t["title"] or t["template_id"] in used]
+
+    @app.get("/staff/{staff_id}/mothers", response_class=HTMLResponse)
+    def mothers_page(request: Request, staff_id: str):
+        """CLI FR-048 (D-175): the mothers in the doctor's care by their latest visit; no case is needed."""
+        me = staff(staff_id)
+        try:
+            rows = instructions.mothers(conn, staff_id, clock.now().date())
+        except actions.ActionError as e:
+            raise HTTPException(e.status, e.message)
+        return page(request, "staff_mothers.html", me=me, rows=rows, badge=notices.count(conn, staff_id, me["role"]), nav="mothers")
+
+    def reviewer(staff_id: str, user_id: str) -> dict:
+        """BR-030: the doctor, when he may review this mother's instructions."""
+        me = staff(staff_id)
+        if me["role"] != "Doctor":
+            raise HTTPException(403, instructions.DOCTOR_ONLY)
+        if conn.execute("SELECT 1 FROM USER_ACCOUNT WHERE user_id = ?", (user_id,)).fetchone() is None:
+            raise HTTPException(404, "Unknown mother")
+        if not instructions.may_review(conn, staff_id, user_id, clock.now().date()):
+            raise HTTPException(403, "This mother is not in your care (spec-CLI BR-010)")
+        return me
+
+    def review_page(request: Request, staff_id: str, user_id: str, form=None, error: str = "", status: int = 200, saved: int = 0):
+        me = reviewer(staff_id, user_id)
+        r = instructions.review(conn, user_id, clock.now().date())
+        values = conn.execute("SELECT * FROM HEALTH_METRIC_RECORD WHERE visit_id = ? ORDER BY metric",
+                              (r["visit"]["visit_id"],)).fetchall() if r["visit"] else []
+        return page(request, "staff_mother.html", me=me, r=r, values=values, form=form or {}, error=error, saved=saved,
+                    templates=guidance_templates({i["template_id"] for i in r["items"]}),
+                    badge=notices.count(conn, staff_id, me["role"]), nav="mothers", status_code=status)
+
+    @app.get("/staff/{staff_id}/mothers/{user_id}", response_class=HTMLResponse)
+    def mother_page(request: Request, staff_id: str, user_id: str, saved: int = 0):
+        return review_page(request, staff_id, user_id, saved=saved)
+
+    @app.post("/staff/{staff_id}/mothers/{user_id}")
+    async def save_review(request: Request, staff_id: str, user_id: str):
+        """CLI FR-025, BR-030 (D-175): every choice of the page is saved together; an instruction without a choice stays."""
+        form = await request.form()
+        reviewer(staff_id, user_id)
+        choices = [{"action": form[key], "flag_id": flag, "note": form.get(f"note_{flag}"), "template_id": form.get(f"template_{flag}"),
+                    "custom_text": form.get(f"text_{flag}"), "confirmed": form.get(f"confirm_{flag}") == "1"}
+                   for key in form if key.startswith("action_") for flag in [key.removeprefix("action_")]]
+        if form.get("add_metric"):
+            choices.append({"action": instructions.ADD, "metric": form["add_metric"], "note": form.get("add_note"),
+                            "template_id": form.get("add_template"), "custom_text": form.get("add_text")})
+        if not choices:
+            return RedirectResponse(f"/staff/{staff_id}/mothers/{user_id}", status_code=303)
+        try:
+            instructions.save_review(conn, user_id, staff_id, clock.now(), choices)
+        except actions.ActionError as e:
+            return review_page(request, staff_id, user_id, form, e.message, e.status)      # what he typed stays on the page
+        audit.reviewed(conn, staff_id, user_id, clock.now())
+        return RedirectResponse(f"/staff/{staff_id}/mothers/{user_id}?saved=1", status_code=303)
+
     @app.get("/staff/{staff_id}/cases/{case_id}", response_class=HTMLResponse)
     def case_page(request: Request, staff_id: str, case_id: str, error: str = "", edit: str = "", updated: int = 0, done: str = ""):
         me = staff(staff_id)
@@ -286,11 +347,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 raise
             return page(request, "staff_given.html", me=me, given=given, badge=notices.count(conn, staff_id, me["role"]),
                         nav="cases", status_code=403)
-        templates = conn.execute("SELECT template_id, title FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
         editing = next((f for f in data["flags"] if f["flag_id"] == edit), None) if me["role"] == "Doctor" else None
-        if ui.SHOWCASE:     # as T-06: the 100-character boundary template (seed tpl-G07) stays for the tests, not in the demo picker
-            templates = [t for t in templates if BOUNDARY_FILLER not in t["title"] or (editing and editing["template_id"] == t["template_id"])]
-        return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id), templates=templates,
+        return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id),
+                    templates=guidance_templates({editing["template_id"]} if editing else set()),
+                    to_review=me["role"] == "Doctor" and instructions.may_review(conn, staff_id, case_row["user_id"], clock.now().date())
+                    and instructions.review(conn, case_row["user_id"], clock.now().date()),                  # BR-030 (D-175)
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
                     done=done, done_labels={k: ui.t(v) for k, v in DONE.items()},          # 19/12/2026 (UI): what the action did
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012

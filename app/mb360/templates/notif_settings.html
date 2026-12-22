@@ -13,7 +13,7 @@
                               ("watch_flag_reminder", "Doctor's-instruction reminders", "Reminders to report the metrics your doctor assigned")] %}
   <form class="row" method="post" action="/m/{{ user.user_id }}/settings/notifications">
     <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="value" value="{{ 0 if prefs[key] else 1 }}">
-    <div class="grow"><p class="t-body">{{ _(title) }}</p><p class="t-cap">{{ _(hint) }}</p></div>
+    <div class="grow"><p class="t-body">{{ _(title) }}</p><p class="t-cap">{{ _(hint) }}</p>{% if key == "watch_flag_reminder" %}<p class="t-cap">{{ _("You are always told when your doctor changes the metrics to watch.") }}</p>{% endif %}</div>
     <button class="sw{% if prefs[key] %} on{% endif %}" role="switch" aria-checked="{{ 'true' if prefs[key] else 'false' }}" aria-label="{{ _(title) }}"></button>
   </form>
   {% endfor %}
