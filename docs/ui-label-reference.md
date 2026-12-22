@@ -624,7 +624,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | CLI screens (D-79) | Note for the mother (how to measure, frequency) | Ghi chú cho mẹ (cách đo, tần suất) |
 | CLI screens (D-79) | Enter a note… | Nhập ghi chú… |
 | CLI screens (D-79) | Above-threshold guidance (shown on S-028 when a report is above threshold) | Hướng dẫn khi vượt ngưỡng (hiện trên S-028 khi báo cáo vượt ngưỡng) |
-| CLI screens (D-79) | Choose a guidance template ▾ | Chọn mẫu hướng dẫn ▾ |
+| CLI screens (D-79) | Choose a guidance template | Chọn mẫu hướng dẫn |
 | CLI screens (D-79) | Add custom text for this mother (optional)… | Thêm nội dung riêng cho mẹ này (không bắt buộc)… |
 | CLI screens (D-79) | You can choose only a template, only custom text, or both. If there is nothing, S-028 uses the hospital's default template. | Có thể chọn chỉ mẫu, chỉ nội dung riêng, hoặc cả hai. Nếu không có gì, S-028 dùng mẫu mặc định của bệnh viện. |
 | CLI screens (D-79) | Report {code} | Báo cáo {code} |

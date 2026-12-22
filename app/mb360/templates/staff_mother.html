@@ -5,7 +5,7 @@
   <label for="note_{{ key }}">{{ _("Note for the mother (how to measure, frequency)") }}</label>
   <textarea id="note_{{ key }}" name="{{ 'add_note' if key == 'add' else 'note_' ~ key }}" rows="2" placeholder="{{ _('Enter a note…') }}">{{ note or "" }}</textarea>
   <label for="template_{{ key }}">{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
-  <select id="template_{{ key }}" name="{{ 'add_template' if key == 'add' else 'template_' ~ key }}"><option value="">{{ _("Choose a guidance template ▾") }}</option>
+  <select id="template_{{ key }}" name="{{ 'add_template' if key == 'add' else 'template_' ~ key }}"><option value="">{{ _("Choose a guidance template") }}</option>
     {% for tpl in templates %}<option value="{{ tpl.template_id }}"{% if template_id == tpl.template_id %} selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
   <textarea name="{{ 'add_text' if key == 'add' else 'text_' ~ key }}" maxlength="1000" rows="2" aria-label="{{ _('Add custom text for this mother (optional)…') }}" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ text or "" }}</textarea>
 {% endmacro %}

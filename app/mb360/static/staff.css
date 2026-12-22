@@ -283,8 +283,14 @@ tr.above-row td:first-child { box-shadow: inset 3px 0 0 var(--status-alert-fg); 
 .msg.marked { background: var(--status-alert-bg); }
 form.inline { display: inline; }
 .staff textarea, .staff select { max-width: 720px; }
+/* One dropdown arrow for every select: the browser's own arrow sits on the right border and cannot be moved (22/12/2026). */
+body.staff select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; text-overflow: ellipsis; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364716B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px;
+}
 /* Sign-in of the clinical web (D-107): one screen for both roles, the staff member picked leads to her own view. */
-.signin { max-width: 420px; margin: 32px auto; }
+.signin { max-width: 480px; margin: 32px auto; }
 .signin h1 { margin-bottom: 4px; }
 .signin form.card { display: grid; gap: 16px; margin-top: 16px; }
 .signin label { display: grid; gap: 6px; font-weight: 600; }
@@ -368,7 +374,6 @@ form.inline { display: inline; }
 .clinical-overview .filters{gap:12px;padding:14px 16px;background:#fff}
 .clinical-overview .filters select,.clinical-overview .filters input{height:40px;border-radius:8px;font-size:14px;min-width:140px}
 .clinical-overview .filters .btn{height:40px;border-radius:8px}
-.clinical-overview .filters select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364716B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 10px center}
 .clinical-overview .kpis{gap:12px;margin:12px 0 24px}
 .clinical-overview .kpi{padding:16px;gap:8px;min-height:144px}
 .clinical-overview .kpi-mark{display:none}
@@ -417,7 +422,7 @@ form.inline { display: inline; }
 .clinical-overview .filters{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(210px,1fr) minmax(200px,1fr) auto auto;gap:16px;align-items:end;margin-bottom:16px}
 .clinical-overview .filters .inline-label{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:18px}
 .clinical-overview .filters input,.clinical-overview .filters select{width:100%;min-width:0;min-height:42px;height:42px;padding:10px 12px}
-.clinical-overview .filters select{padding-right:34px}
+.clinical-overview .filters select{padding-right:40px}
 .clinical-overview .filters .btn{height:42px;white-space:nowrap}
 .clinical-overview .kpis{margin:16px 0 24px;gap:16px}
 .clinical-overview .kpi{min-height:144px;padding:20px;gap:8px}
@@ -461,7 +466,7 @@ form.inline { display: inline; }
 .cases-page .chip{height:36px;border-radius:8px;font-size:13px;border-color:#DCE3DF}
 .cases-page .chip.on{color:#24704B;background:#E6F1EA;border-color:#A9C7B5}
 .cases-page .chips>.caption,.cases-page .chips>form[data-sort]{margin-left:auto}
-.cases-page .chips>form[data-sort] select{height:36px;margin:0;padding:0 32px 0 12px;font-size:13px;border-radius:8px;border-color:#DCE3DF;width:auto}
+.cases-page .chips>form[data-sort] select{height:36px;margin:0;padding:0 40px 0 12px;font-size:13px;border-radius:8px;border-color:#DCE3DF;width:auto}
 .cases-page .table-wrap{padding:0!important;border-radius:12px;overflow-x:auto}
 .cases-page table{table-layout:fixed;min-width:1180px;width:100%;font-size:13px;line-height:20px}
 .cases-page th{padding:14px 16px;background:#F5F8F6;color:#58665E;font-size:13px;line-height:18px}
