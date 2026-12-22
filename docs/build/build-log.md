@@ -1,5 +1,37 @@
 # Build Log
 
+## 22/12/2026 — Widen the Home illustration (Tâm, with Codex)
+
+- S-008. Widened the illustration grid column toward the left in tci.css and updated the stylesheet version in base.html.
+
+## 22/12/2026 — Align the greeting with the week card (Tâm, with Codex)
+
+- S-008. Removed the duplicate greeting inset from the shared edge rule in tci.css and updated the stylesheet version in base.html.
+
+## 22/12/2026 — Bring the illustration flush with the week card (Tâm, with Codex)
+
+- S-008. Calculated the illustration offset from the SVG clear space and responsive card margins in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Enlarge the Home illustration (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Increased the illustration width and aligned its base with the week card in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Seat the Home illustration near the week card (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Aligned the illustration to the bottom of its grid cell and offset the SVG’s lower clear space in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Balance the Home header (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Refined hero proportions and spacing in tci.css. Kept the Home illustration, fetal heart icon and decorative ECG static. Updated home.html and the stylesheet version in base.html. No data changes.
+
+## 22/12/2026 — Align Home and refresh illustration (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Updated home.html, base.html and tci.css. Shared the content edge across greeting, countdown and cards. Replaced the decorative Home illustration with an original mint silhouette based on the reference. No data changes.
+
+## 22/12/2026 — Home spacing (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Updated tci.css and the stylesheet version in base.html. Restored edge-to-edge corner placement, refined greeting and countdown spacing, and sized the existing illustration for narrow screens. No data or workflow changes.
+
 ## 22/12/2026 — Fever hint: "Send to a nurse" (D-176 proposed, Sang, with Claude Code)
 
 - **User request**: a mother who logs a fever and ignores the hint is seen by nobody; make sending it easy.
