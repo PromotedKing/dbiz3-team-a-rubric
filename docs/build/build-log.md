@@ -2257,3 +2257,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **User request**: an above-threshold report must be red on Home, only reminders and other notices pop in; the fetal heart rate history showed one visit only.
 - **Changes**: `home.html` + `tci.css` red `.alert-card` for a level-2 report (D-166 revised); `hlt/history.py` opens a baby metric (fetal heart rate, ultrasound) from its first measurement instead of the last 30 days. Tests updated and one added.
 - **Checked**: full suite; Mai on 375×812 (red card, fetal heart rate 28/08 – 22/12 with 5 visits).
+
+## 22/12/2026: the notice pop-up shows each time Home opens (Hải Anh, with Claude Code)
+
+- **User request**: mẹ Lan has a reminder for tomorrow but no pop-up showed.
+- **Cause**: the pop-up showed once per browser session, so a second look never saw it.
+- **Changes**: `app.js` shows it every time Home opens while the notice is unread. Render was also still on the previous build when checked.
+- **Checked**: full suite; Lan opened twice locally.
