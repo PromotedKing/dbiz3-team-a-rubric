@@ -8,7 +8,7 @@ Nurse: the cases waiting for a first look ("Not viewed" — the badge of S-061 #
 above threshold (THRESHOLD_RULE, never a number written here) or carry an alarm symptom (PRD M3 list,
 D-73) on top. Doctor: the cases a nurse escalated to him (ALR FR-009; responsible doctor = active
 PATIENT_ASSIGNMENT, D-68), the one escalated longest ago and still without his answer on top. The doctor on
-duty also gets the cases he may take over (BR-020 as amended by D-160, proposed: "shows in his banner and his
+duty also gets the cases he may take over (BR-020 as amended by D-167, proposed: "shows in his banner and his
 Notifications list") — the same cases as his take-over tab, first, since nobody acts on them.
 """
 import sqlite3
@@ -23,7 +23,7 @@ NOT_VIEWED, ESCALATED = "Not viewed", "Escalated to doctor"
 
 def count(conn: sqlite3.Connection, staff_id: str, role: str) -> int:
     """The number on the bell (S-061 #4): cases waiting for a first look, or escalated to this doctor; for the doctor
-    on duty, also the cases he may take over (BR-020, D-160 proposed) — the same lines as `lines()`. D-164 (proposed):
+    on duty, also the cases he may take over (BR-020, D-167 proposed) — the same lines as `lines()`. D-171 (proposed):
     for a nurse who is not the head nurse, the open cases assigned to her (her Case list holds only hers)."""
     if role == "Nurse":
         head = conn.execute("SELECT is_head_nurse FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
@@ -35,8 +35,8 @@ def count(conn: sqlite3.Connection, staff_id: str, role: str) -> int:
 
 
 def takeover(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[str]:
-    """BR-020 (D-131; D-160, D-162 proposed): the cases this doctor may take over, as his take-over tab lists them (same
-    visibility, same rule) — those given to him (D-162, R5) and, for the doctor on duty, the late Urgent ones."""
+    """BR-020 (D-131; D-167, D-169 proposed): the cases this doctor may take over, as his take-over tab lists them (same
+    visibility, same rule) — those given to him (D-169, R5) and, for the doctor on duty, the late Urgent ones."""
     me = conn.execute("SELECT staff_id, role, on_duty, availability FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
     if not me or me["role"] != "Doctor":
         return []
@@ -78,7 +78,7 @@ def lines(conn: sqlite3.Connection, staff_id: str, role: str, now: datetime) -> 
 
 
 def given(conn: sqlite3.Connection, staff_id: str) -> list[dict]:
-    """FR-047 (D-164, proposed; changes D-105): a nurse's Notifications — the open cases given to her, newest first, one
+    """FR-047 (D-171, proposed; changes D-105): a nurse's Notifications — the open cases given to her, newest first, one
     line per case: who gave it (the head nurse, or the system when `by` is empty), why (the CASE_ASSIGNMENT reason), when,
     `new` while it is still hers and not acknowledged, `moved` once it went on to someone else. Read only."""
     rows = conn.execute(

@@ -1,4 +1,4 @@
-# Implementation Plan: CLI — a case a doctor does not answer in time (D-163, part A)
+# Implementation Plan: CLI — a case a doctor does not answer in time (D-170, part A)
 
 **Branch**: `trung/auto-assign` | **Date**: 2026-12-21 | **Spec**: [spec.md](spec.md) (snapshot of `specs/spec-CLI.md` v1.16.0)
 
@@ -12,7 +12,7 @@ An escalated case that the doctor holding it has not handled `act_within_min` af
 nurse present ("Doctor overdue"); she gives it to another doctor with one button (FR-046) — the doctor on duty, the
 backup doctor on duty when the doctor on duty is the late doctor, the responsible doctor, else every doctor — and the
 system does it when she does not within `take_within_min` or no head nurse is present. Technical approach: the same lazy,
-idempotent steps as D-160 – D-162 — a new branch of `assign._due` for escalated cases, worked out by `assign.settle` when a
+idempotent steps as D-167 – D-169 — a new branch of `assign._due` for escalated cases, worked out by `assign.settle` when a
 page reads the case (no background job — part B); one head-nurse action in `cli/actions.py`; one route, one button, one
 banner line. No new package, table or service; one column and two reasons (phase 2 of this change).
 

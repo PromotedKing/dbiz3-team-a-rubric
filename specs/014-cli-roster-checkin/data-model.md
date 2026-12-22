@@ -1,4 +1,4 @@
-# Data model: CLI roster page and start of shift (D-161)
+# Data model: CLI roster page and start of shift (D-168)
 
 No table or column is added in this slice. The physical model is `data/data-model-MB360.md` §6 (STAFF_SHIFT,
 STAFF_PRESENCE, CASE_ASSIGNMENT as amended in phase 2) and `data/schema/schema-MB360.sql`.
@@ -41,5 +41,5 @@ off shift ────────────────▶ Not started ──
 | Event | Row |
 |---|---|
 | "Start shift" at `t` | STAFF_PRESENCE (status On, since `t`, until = end of her time on shift, empty for the demo nurse) |
-| "End shift" at `t` | On row `until` = `t` (≥ since + 1 min); STAFF_PRESENCE Off (since `t`, until = end of her time on shift); one CASE_ASSIGNMENT "Shift end" per open case (unchanged, D-160) |
+| "End shift" at `t` | On row `until` = `t` (≥ since + 1 min); STAFF_PRESENCE Off (since `t`, until = end of her time on shift); one CASE_ASSIGNMENT "Shift end" per open case (unchanged, D-167) |
 | A case of an absent nurse read at `now` | one CASE_ASSIGNMENT "Absent" at `t = max(assigned_at, start + grace)` to a nurse present at `t`, or to nobody; CARE_CASE `claimed_by` / `claimed_at` copy it |

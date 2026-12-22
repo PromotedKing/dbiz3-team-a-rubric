@@ -21,7 +21,7 @@
 {% endif %}
 <div class="case-page">
 <p><a class="link" href="/staff/{{ me.staff_id }}/cases">← {{ _("Cases to handle") }}</a></p>
-{#- 19/12/2026 (UI): every action says what it did. D-164 (proposed, FR-033 amended): no "Hand back", so "Take case"
+{#- 19/12/2026 (UI): every action says what it did. D-171 (proposed, FR-033 amended): no "Hand back", so "Take case"
     has no undo — End shift or the head nurse gives a case on -#}
 {% if done in done_labels %}<div class="case-toast" role="status" data-done="{{ done }}"><span>{{ done_labels[done] }}</span>
   {%- if done == "hand_back" and "take" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>{% endif %}</div>{% endif %}
@@ -31,7 +31,7 @@
 {% endif %}
 
 {#- D-141 (proposed, UI): the head stays at the top while the page scrolls — who she is, how urgent, where the case
-    stands and who holds it (R6 of docs/build/cli-flow-ui-handover.md). BR-014, BR-023 (D-125, D-160 proposed): the nurse
+    stands and who holds it (R6 of docs/build/cli-flow-ui-handover.md). BR-014, BR-023 (D-125, D-167 proposed): the nurse
     the case is assigned to; while she has not acknowledged it, how long before it moves to a backup (BR-024 (a), RESPONSE_RULE) -#}
 <header class="case-head" data-sticky-head>
   <div class="case-title"><span class="avatar case-av" aria-hidden="true">{{ initials(mother.full_name) }}</span><h1>{{ mother.full_name }}</h1>
@@ -44,7 +44,7 @@
     {%- if owner and case.claimed_by == me.staff_id and not acknowledged and moves_in is not none %} · <span data-moves-in="{{ moves_in }}">{{ _("{t} left before it moves to a backup", t=moves_in | waited) }}</span>{% endif %}
     {%- if owner and case.claimed_by == me.staff_id and reassign_in is not none %} · <span data-reassign-in="{{ reassign_in }}">{{ _("{t} left before the system reassigns it", t=reassign_in | waited) }}</span>{% endif %}</span>
   {% endif %}
-  {#- BR-028 (D-163; screen D-164, proposed): the doctor who has the escalated case now, or that it waits for the head nurse -#}
+  {#- BR-028 (D-170; screen D-171, proposed): the doctor who has the escalated case now, or that it waits for the head nurse -#}
   {% if case.status == "Escalated to doctor" %}<span class="owner-chip doctor" data-doctor-now>{% if now_row.waits_head %}{{ _("Waiting for the head nurse") }}{% elif now_row.doctor_name %}{{ _("Doctor: {name}", name=now_row.doctor_name | display_name) }}{% else %}{{ _("All doctors") }}{% endif %}</span>{% endif %}
   {% if can %}<a class="link jump" href="#case-actions">{{ _("Go to actions") }} ↓</a>{% endif %}</div>
   <p class="caption">{{ mother.record_code or "—" }}{% if week is not none %} · {{ _("Week {n}", n=week) }} · {{ _("Due date") }} {{ profile.edd | show_date }}{% endif %}
@@ -90,13 +90,13 @@
       else "escalate" if "escalate" in can and must_escalate else "close" if "close" in can and responses else "escalate" if "escalate" in can else "" %}
   {% macro act_button(key, path, label, attr="") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/{{ path }}"><button class="btn sm{% if key != first %} outline{% endif %}" {{ attr }}>{{ label }}</button></form>{% endmacro %}
   <div class="actions case-actions" id="case-actions">
-    {#- D-160 (proposed): "Acknowledge" for the nurse the case is assigned to; "Take case" only for a case nobody holds -#}
+    {#- D-167 (proposed): "Acknowledge" for the nurse the case is assigned to; "Take case" only for a case nobody holds -#}
     {% if "acknowledge" in can %}{{ act_button("acknowledge", "acknowledge", _("Acknowledge"), "data-acknowledge") }}{% endif %}
     {% if "take" in can %}{{ act_button("take", "take", _("Take case"), "data-take") }}{% endif %}
     {% if "take_over" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take-over" data-confirm="{{ _('Take over this case? It moves to you as escalated to doctor, and no nurse needs to take it.') }}"><button class="btn sm{% if first != 'take_over' %} outline{% endif %}" data-take-over>{{ _("Take over this case") }}</button></form>{% endif %}
-    {#- FR-045 (D-162, proposed): the doctor a case is given to by name may pass it to the next doctor step -#}
+    {#- FR-045 (D-169, proposed): the doctor a case is given to by name may pass it to the next doctor step -#}
     {% if "pass_on" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/pass-on"><button class="btn sm outline" data-pass-on>{{ _("Pass to another doctor") }}</button></form>{% endif %}
-    {#- FR-046 (D-163, proposed): the head nurse gives on an escalated case its doctor did not answer in time -#}
+    {#- FR-046 (D-170, proposed): the head nurse gives on an escalated case its doctor did not answer in time -#}
     {% if "give_doctor" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/give-doctor"><button class="btn sm" data-give-doctor>{{ _("Give to another doctor") }}</button></form>{% if give_in is not none %} <span class="caption" data-give-in="{{ give_in }}">{{ _("{t} left before the system gives it to another doctor", t=give_in | waited) }}</span>{% endif %}{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
     {% if "close" in can %}{{ act_button("close", "close", _("Close case")) }}{% endif %}
@@ -227,7 +227,7 @@
   {% if mood is not none and sees_mood %}<p class="caption">{{ _("Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result.") }}</p>{% endif %}
 </section>
 
-{#- FR-042 (D-160, proposed): every assignment of the case — to whom, when, why, when she acknowledged it, and the
+{#- FR-042 (D-167, proposed): every assignment of the case — to whom, when, why, when she acknowledged it, and the
     handover note of a shift end (or that there was none) -#}
 {% if assignments %}
 {% set reasons = assign_reasons %}

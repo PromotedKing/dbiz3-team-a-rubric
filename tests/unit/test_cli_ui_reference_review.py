@@ -1,7 +1,7 @@
 """D-141 (proposed, 19/12/2026): clinical-web UI after the reference review (docs/build/cli-flow-ui-handover.md).
 
 Look only — the list fits without a sideways scroll (week and level with the mother, time with the content), the case
-head carries the level and the status; since the merge with D-160 (22/12/2026) every case is assigned and reads
+head carries the level and the status; since the merge with D-167 (22/12/2026) every case is assigned and reads
 "Assigned to …" with "Acknowledge" until its nurse acknowledges it. Seed clock: Sunday 27/09/2026 10:00 (tests/cli_helpers.NOW)."""
 from mb360 import ui
 from tests.cli_helpers import case_row
@@ -27,7 +27,7 @@ def test_case_head_shows_level_status_and_a_jump_to_the_actions(client, staff_id
 
 
 def test_an_assigned_case_reads_assigned_until_its_nurse_acknowledges_it(client, db, staff_id, boundary_case):
-    """D-141 (4) as replaced by D-160 (proposed, merge of 22/12/2026): every case is assigned, so the head reads
+    """D-141 (4) as replaced by D-167 (proposed, merge of 22/12/2026): every case is assigned, so the head reads
     "Assigned to you" / "Assigned to: …" with "Acknowledge" until its nurse acknowledges it (BR-024, FR-039)."""
     head, nurse = staff_id("Hoàng Thị Yến"), staff_id("Trần Thị B")
     assert case_row(db, boundary_case)["status"] == "Not viewed"
@@ -43,7 +43,7 @@ def test_an_assigned_case_reads_assigned_until_its_nurse_acknowledges_it(client,
 
 
 def test_a_case_she_replied_to_while_not_viewed_keeps_acknowledge(client, db, staff_id, boundary_case):
-    """BR-008: guidance keeps the status; her own case still offers "Acknowledge", never "Take case" (D-160)."""
+    """BR-008: guidance keeps the status; her own case still offers "Acknowledge", never "Take case" (D-167)."""
     nurse = staff_id("Trần Thị B")
     client.post(f"/staff/{staff_id('Hoàng Thị Yến')}/cases/{boundary_case}/assign", data={"nurse_id": nurse})
     tpl = db.execute("SELECT template_id FROM GUIDANCE_TEMPLATE ORDER BY title").fetchone()[0]

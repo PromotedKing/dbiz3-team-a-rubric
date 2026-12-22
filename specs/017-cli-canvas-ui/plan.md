@@ -1,4 +1,4 @@
-# Implementation Plan: CLI — the rest of the design canvas and the screens of D-163 (D-164)
+# Implementation Plan: CLI — the rest of the design canvas and the screens of D-170 (D-171)
 
 **Branch**: `trung/main-merge` (to `main`, allowed by the members for this change) | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md) (snapshot of `specs/spec-CLI.md` v1.17.0)
 
@@ -9,7 +9,7 @@ background job.
 ## Summary
 
 Screens only: the menu by role, the nurse's list of her own cases with "Due soonest" order and a time-left bar, in-page
-reminders from RESPONSE_RULE (BR-029), the head nurse's Assign cases page and Overview line, the roster by day, the D-163
+reminders from RESPONSE_RULE (BR-029), the head nurse's Assign cases page and Overview line, the roster by day, the D-170
 screens (the doctor who has an escalated case, the page for a case given to another doctor), the nurse's Notifications,
 the sound prompt, no "Hand back" button, and the demo replay fix. Technical approach: the reminder schedule and the time
 left are worked out on the server from RESPONSE_RULE and CASE_ASSIGNMENT and written into the page as data attributes;

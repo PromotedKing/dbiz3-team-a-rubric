@@ -1,4 +1,4 @@
-# Quickstart: CLI automatic case assignment (D-160)
+# Quickstart: CLI automatic case assignment (D-167)
 
 Same install as `specs/001-alr-core/quickstart.md`: `git clone …`, `uv sync`, then:
 

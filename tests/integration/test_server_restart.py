@@ -200,7 +200,7 @@ def test_testers_see_when_the_demo_data_was_reset(start):
 
 
 def test_a_file_built_before_a_column_was_added_is_built_again(start, tmp_path):
-    """D-161 (proposed), research R15: STAFF_SHIFT gained `checkin_grace_min` with no new table; a file kept from before
+    """D-168 (proposed), research R15: STAFF_SHIFT gained `checkin_grace_min` with no new table; a file kept from before
     must not be reused (the first "Start shift" would fail on it), so it is set aside and the server starts afresh."""
     import sqlite3
 
@@ -226,7 +226,7 @@ def test_a_file_with_the_current_schema_is_kept(start, tmp_path):
 
 
 def test_the_demo_nurse_starts_her_shift_on_the_live_demo(start):
-    """D-161 (proposed), research R13: no code starts a shift for anybody at start-up. D-162 (proposed, R1): on the live
+    """D-168 (proposed), research R13: no code starts a shift for anybody at start-up. D-169 (proposed, R1): on the live
     demo the demo nurse's first page starts it. Her shifts never end within a week, so her start has no end and she is
     never absent (BR-027)."""
     from mb360.cli import assign

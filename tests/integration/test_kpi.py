@@ -62,7 +62,7 @@ def test_windows_leave_out_older_rows(db):
 
 
 def test_measures_page(client, staff_id):
-    nurse = staff_id("Hoàng Thị Yến")       # D-164 (proposed): "Measures" sits in the head nurse's menu, under "Follow-up"
+    nurse = staff_id("Hoàng Thị Yến")       # D-171 (proposed): "Measures" sits in the head nurse's menu, under "Follow-up"
     page = client.get(f"/staff/{nurse}/metrics").text
     assert 'href="/staff/' + nurse + '/metrics" class="on"' in page
     for key in ("above-within-target", "overdue", "handoff", "set-up"):

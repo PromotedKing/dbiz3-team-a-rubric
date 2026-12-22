@@ -1,8 +1,8 @@
 ---
-description: "Tasks: CLI case assignment rules after the flow review (D-162, part A)"
+description: "Tasks: CLI case assignment rules after the flow review (D-169, part A)"
 ---
 
-# Tasks: CLI case assignment rules after the flow review (D-162, part A)
+# Tasks: CLI case assignment rules after the flow review (D-169, part A)
 
 **Input**: `specs/015-cli-assign-rules/` — plan.md, spec.md (v1.15.0: FR-044 amended, FR-045, BR-023 – BR-027 notes),
 research.md (R1 – R20), data-model.md, contracts/http-routes.md, quickstart.md

@@ -139,7 +139,7 @@ def trend(conn: sqlite3.Connection, metric: str, history, record) -> dict | None
 
 def timeline(conn: sqlite3.Connection, case_id: str) -> list[dict]:
     """D-134 (proposed): what happened to the case, oldest first — opened, viewed, taken, guidance sent, escalated, closed —
-    with who did it. Read from CARE_CASE, CASE_STATUS_HISTORY, STAFF_RESPONSE and (D-160, proposed) CASE_ASSIGNMENT:
+    with who did it. Read from CARE_CASE, CASE_STATUS_HISTORY, STAFF_RESPONSE and (D-167, proposed) CASE_ASSIGNMENT:
     "taken" is when a nurse acknowledged it; who it was assigned to, and why, is the "Assignment history" (FR-042)."""
     case = conn.execute("SELECT created_at, claimed_by, claimed_at FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
     if case is None:
@@ -152,11 +152,11 @@ def timeline(conn: sqlite3.Connection, case_id: str) -> list[dict]:
             events.append({"at": h["changed_at"], "what": words[h["status"]], "who": names.get(h["changed_by"]), "role": h["role"]})
     taken = conn.execute("SELECT staff_id, acknowledged_at FROM CASE_ASSIGNMENT WHERE case_id = ? AND acknowledged_at IS NOT NULL",
                          (case_id,)).fetchall()
-    if taken:            # D-160 (proposed): each nurse who acknowledged it (claimed_at is the assignment time, FR-042)
+    if taken:            # D-167 (proposed): each nurse who acknowledged it (claimed_at is the assignment time, FR-042)
         for a in taken:
             events.append({"at": a["acknowledged_at"], "what": "Taken by a nurse", "who": names.get(a["staff_id"]), "role": "Nurse"})
     elif case["claimed_by"] and case["claimed_at"] and not conn.execute(
-            "SELECT 1 FROM CASE_ASSIGNMENT WHERE case_id = ?", (case_id,)).fetchone():     # a case from before D-160
+            "SELECT 1 FROM CASE_ASSIGNMENT WHERE case_id = ?", (case_id,)).fetchone():     # a case from before D-167
         events.append({"at": case["claimed_at"], "what": "Taken by a nurse", "who": names.get(case["claimed_by"]), "role": "Nurse"})
     for r in conn.execute("SELECT sent_at, responder_id, responder_role FROM STAFF_RESPONSE WHERE case_id = ?", (case_id,)):
         events.append({"at": r["sent_at"], "what": "Guidance sent", "who": names.get(r["responder_id"]), "role": r["responder_role"]})

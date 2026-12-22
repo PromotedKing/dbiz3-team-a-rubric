@@ -184,7 +184,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         responses = status.responses(conn, cid) if cid else []
         # D-134 (proposed): who is looking after her report now — the nurse who holds it; a case handed back or moved
         # only reads "waiting for a nurse" (no back-and-forth shown). No promised time (RESPONSE_RULE is Pending SME).
-        # An Urgent case always says what to do if she feels worse. D-160 (proposed): a case is assigned at once, but the
+        # An Urgent case always says what to do if she feels worse. D-167 (proposed): a case is assigned at once, but the
         # mother is told a nurse looks after it only once that nurse acknowledged it (BR-024).
         from .cli import actions as cli_actions, assign as cli_assign, queue as cli_queue
         nurse, waiting_nurse, urgent_level = None, False, False

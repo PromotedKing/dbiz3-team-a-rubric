@@ -1,4 +1,4 @@
-"""Automatic case assignment — spec-CLI v1.13.0 BR-023 – BR-026, FR-038 – FR-041 (D-160, proposed); feature
+"""Automatic case assignment — spec-CLI v1.13.0 BR-023 – BR-026, FR-038 – FR-041 (D-167, proposed); feature
 specs/013-cli-auto-assign, research R1 – R8 (R6 – R8 confirmed by the user on 19/12/2026).
 
 Every new case is given to one nurse who is present (BR-023, BR-026). A case nobody acknowledges moves by itself:
@@ -10,12 +10,12 @@ more (FR-040). Time limits come from RESPONSE_RULE only (BR-017), the cap from S
 is written here. Every assignment is one CASE_ASSIGNMENT row, and CARE_CASE.claimed_by / claimed_at always name the
 nurse and the time of the latest row (data model N8).
 
-D-161 (proposed; spec-CLI v1.14.0 FR-044, BR-025 as amended, BR-027; feature specs/014-cli-roster-checkin, research
+D-168 (proposed; spec-CLI v1.14.0 FR-044, BR-025 as amended, BR-027; feature specs/014-cli-roster-checkin, research
 R1 – R10): a nurse is present only once she has started her shift ("Start shift", a STAFF_PRESENCE On row); a nurse
 on shift who has not started it `checkin_grace_min` minutes after it began (read from STAFF_SHIFT only) is absent, and
 each open case she holds moves, worked out lazily like the moves above (reason "Absent").
 
-D-162 (proposed; spec-CLI v1.15.0 FR-044 as amended, FR-045, BR-020, BR-023 – BR-026 notes; feature
+D-169 (proposed; spec-CLI v1.15.0 FR-044 as amended, FR-045, BR-020, BR-023 – BR-026 notes; feature
 specs/015-cli-assign-rules, research R1 – R20): her shift starts at her first request (`check_in`), never by a click;
 with no nurse present a non-Urgent case goes to a nurse on the roster within the grace, an Urgent case to the doctor on
 duty, then the responsible doctor, then every doctor; load is counted in points (RESPONSE_RULE.load_weight) against
@@ -24,7 +24,7 @@ STAFF.max_load; a case moves once to a backup after `take_within_min`, back to t
 within `take_within_min` the system gives it on ("Reassigned") itself; End shift is refused while nobody can take
 over her cases.
 
-D-163 (proposed; spec-CLI v1.16.0 BR-028, FR-046; feature specs/016-cli-doctor-overdue, research R1 – R9): an escalated
+D-170 (proposed; spec-CLI v1.16.0 BR-028, FR-046; feature specs/016-cli-doctor-overdue, research R1 – R9): an escalated
 case its doctor has not handled (a doctor's response, or closing) `act_within_min` after it reached him goes to the head
 nurse present ("Doctor overdue"), who gives it to another doctor — the doctor on duty, the backup doctor on duty, the
 responsible doctor, else every doctor; the system does it when she does not within `take_within_min`, or at once with no
@@ -37,16 +37,16 @@ from . import duty
 
 DB_TIME = "%Y-%m-%d %H:%M"
 NEW_CASE, LATE, HANDED_BACK, SHIFT_END, HEAD_NURSE, TAKEN = "New case", "Late", "Handed back", "Shift end", "Head nurse", "Taken"
-ABSENT = "Absent"                         # BR-027 (D-161, proposed)
-REASSIGNED = "Reassigned"                 # D-162 (proposed): the system, when no head nurse gives it on (R17)
-DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS = "Doctor on duty", "Responsible doctor", "All doctors"   # D-162, R5
+ABSENT = "Absent"                         # BR-027 (D-168, proposed)
+REASSIGNED = "Reassigned"                 # D-169 (proposed): the system, when no head nurse gives it on (R17)
+DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS = "Doctor on duty", "Responsible doctor", "All doctors"   # D-169, R5
 DOCTOR_STEPS = (DOCTOR_ON_DUTY, RESPONSIBLE_DOCTOR, ALL_DOCTORS)
 RESTART = (HEAD_NURSE, REASSIGNED, SHIFT_END, ABSENT, TAKEN)   # R3: start the clock again (and a later "New case" row)
 URGENT = "Urgent"
 ESCALATED = "Escalated to doctor"
-DOCTOR_OVERDUE, BACKUP_DOCTOR = "Doctor overdue", "Backup doctor"          # BR-028 (D-163, proposed)
+DOCTOR_OVERDUE, BACKUP_DOCTOR = "Doctor overdue", "Backup doctor"          # BR-028 (D-170, proposed)
 GIVE_TO = (DOCTOR_ON_DUTY, BACKUP_DOCTOR, RESPONSIBLE_DOCTOR, ALL_DOCTORS)  # BR-028: who an escalated case goes on to
-NOBODY_TAKES = "Nobody can take over your cases now. Tell the head nurse."   # BR-025 as amended by D-162 (R11)
+NOBODY_TAKES = "Nobody can take over your cases now. Tell the head nurse."   # BR-025 as amended by D-169 (R11)
 OPEN = ("Not viewed", "Viewed")           # R8: a nurse's open cases; escalated cases are the doctor's (D-122)
 NOTE_MAX = 500                            # spec-CLI §6 Case Assignment: VARCHAR(500) each
 NOTE_MISSING = "Write a handover note for each open case before you end your shift"
@@ -81,12 +81,12 @@ def presence(conn: sqlite3.Connection, staff_id: str, when) -> sqlite3.Row | Non
 
 
 def started(conn: sqlite3.Connection, staff_id: str, when) -> sqlite3.Row | None:
-    """D-161 (proposed, FR-044): her On row covering `when` — she started her shift and has not ended it."""
+    """D-168 (proposed, FR-044): her On row covering `when` — she started her shift and has not ended it."""
     return _covering(conn, staff_id, when, ("On",))
 
 
 def present(conn: sqlite3.Connection, staff_id: str, when) -> bool:
-    """BR-025 as amended by D-161 (proposed): a nurse on shift (STAFF_SHIFT, BR-019) who started her shift (an On row
+    """BR-025 as amended by D-168 (proposed): a nurse on shift (STAFF_SHIFT, BR-019) who started her shift (an On row
     covers the time) and is neither Away nor Off. A doctor is never present in this sense: cases go to nurses only."""
     row = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
     if row is None or row["role"] != "Nurse" or not duty.on_shift(conn, staff_id, when):
@@ -95,7 +95,7 @@ def present(conn: sqlite3.Connection, staff_id: str, when) -> bool:
 
 
 def minutes_late(conn: sqlite3.Connection, staff_id: str, when: datetime) -> int | None:
-    """BR-027 (D-161, proposed): minutes since the start of her time on shift, for a nurse on shift who has neither
+    """BR-027 (D-168, proposed): minutes since the start of her time on shift, for a nurse on shift who has neither
     started nor ended it `checkin_grace_min` minutes after it began (the grace is read from STAFF_SHIFT only); None
     otherwise — also for a nurse whose shifts never begin within a week (the demo nurse)."""
     began = duty.shift_start(conn, staff_id, when)
@@ -108,7 +108,7 @@ def minutes_late(conn: sqlite3.Connection, staff_id: str, when: datetime) -> int
 
 
 def absent_nurses(conn: sqlite3.Connection, when: datetime) -> list[dict]:
-    """BR-027 (D-161, proposed; research R10): each nurse on shift who has not started it past the grace, with how many
+    """BR-027 (D-168, proposed; research R10): each nurse on shift who has not started it past the grace, with how many
     minutes since her time on shift began — the head nurse's banner line and the roster page."""
     out = []
     for n in duty.nurses_on_shift(conn, when):
@@ -125,7 +125,7 @@ def nurses_present(conn: sqlite3.Connection, when) -> list[sqlite3.Row]:
 
 
 def on_roster(conn: sqlite3.Connection, staff_id: str, when) -> bool:
-    """D-162 (proposed, research R14): a nurse on shift who has not started this time on shift, is not Away or Off, and is
+    """D-169 (proposed, research R14): a nurse on shift who has not started this time on shift, is not Away or Off, and is
     not yet past `checkin_grace_min` (read from STAFF_SHIFT only). False when her shifts never begin within a week."""
     row = conn.execute("SELECT role FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
     if row is None or row["role"] != "Nurse" or not duty.on_shift(conn, staff_id, when):
@@ -159,7 +159,7 @@ def open_case_ids(conn: sqlite3.Connection, staff_id: str) -> list[str]:
 
 
 def load(conn: sqlite3.Connection, staff_id: str, but: str | None = None) -> int:
-    """BR-026 as amended by D-162 (proposed, research R9): her load in points — the RESPONSE_RULE `load_weight` of the
+    """BR-026 as amended by D-169 (proposed, research R9): her load in points — the RESPONSE_RULE `load_weight` of the
     level of each open case she holds (Not viewed and Viewed); `but` leaves one case out. No weight is written here."""
     weights = {level: rule["load_weight"] for level, rule in duty.rules(conn).items()}
     held = conn.execute("SELECT case_id FROM CARE_CASE WHERE claimed_by = ? AND status IN (?, ?) AND case_id IS NOT ?",
@@ -168,7 +168,7 @@ def load(conn: sqlite3.Connection, staff_id: str, but: str | None = None) -> int
 
 
 def over_cap(conn: sqlite3.Connection, when) -> list[dict]:
-    """BR-026: the nurses present whose load is above their cap (only when every nurse was at it), in points (D-162)."""
+    """BR-026: the nurses present whose load is above their cap (only when every nurse was at it), in points (D-169)."""
     out = []
     for n in nurses_present(conn, when):
         points = load(conn, n["staff_id"])
@@ -182,8 +182,8 @@ def over_cap(conn: sqlite3.Connection, when) -> list[dict]:
 def choose(conn: sqlite3.Connection, user_id: str, when, exclude=(), skip_head: bool = False,
            case_id: str | None = None, roster: bool = False) -> tuple[str | None, bool]:
     """(nurse, over_cap): among the nurses present, (1) the nurse who holds an open case of this mother, (2) else the
-    lowest load in points (D-162, R9) — on a tie the nurse who most recently held a case of this mother, then by name.
-    With `roster` and nobody present, the same order among the nurses on the roster (D-162, R14). The head nurse only
+    lowest load in points (D-169, R9) — on a tie the nurse who most recently held a case of this mother, then by name.
+    With `roster` and nobody present, the same order among the nurses on the roster (D-169, R14). The head nurse only
     when she is the only one (never with `skip_head`). A nurse at her cap is skipped unless all are at it; then the
     least loaded is chosen and `over_cap` is True. (None, False) when nobody is found."""
     cands = [n for n in nurses_present(conn, when) if n["staff_id"] not in exclude]
@@ -214,7 +214,7 @@ def choose(conn: sqlite3.Connection, user_id: str, when, exclude=(), skip_head: 
 def record(conn: sqlite3.Connection, case_id: str, staff_id: str | None, at, reason: str, by: str | None = None,
            note: tuple | None = None, acknowledged=None) -> None:
     """One CASE_ASSIGNMENT row, and CARE_CASE.claimed_by / claimed_at set to its nurse and time (both empty when
-    nobody). D-163 (proposed, R3): for an escalated case the nurse stays; a doctor row sets `assigned_doctor_id`
+    nobody). D-170 (proposed, R3): for an escalated case the nurse stays; a doctor row sets `assigned_doctor_id`
     instead (empty for every doctor), and "Doctor overdue" changes neither. The caller commits."""
     escalated = conn.execute("SELECT status FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()[0] == ESCALATED
     at = _text(at)
@@ -245,7 +245,7 @@ def latest(conn: sqlite3.Connection, case_id: str) -> sqlite3.Row | None:
 
 
 def acknowledged(conn: sqlite3.Connection, case) -> bool:
-    """The current assignment is acknowledged. A case from before D-160 (no row) counts as acknowledged once viewed."""
+    """The current assignment is acknowledged. A case from before D-167 (no row) counts as acknowledged once viewed."""
     last = latest(conn, case["case_id"])
     return last["acknowledged_at"] is not None if last else case["status"] != "Not viewed"
 
@@ -261,7 +261,7 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, at) -> bo
 
 
 def assign_new(conn: sqlite3.Connection, case_id: str, now: datetime) -> str | None:
-    """FR-038: the new case goes to one nurse present (BR-023); inside the caller's transaction. D-162 (proposed): with
+    """FR-038: the new case goes to one nurse present (BR-023); inside the caller's transaction. D-169 (proposed): with
     no nurse present, an Urgent case goes to the doctor on duty, else to every doctor (R5); a case that is not Urgent to a
     nurse on the roster (R14), else to nobody."""
     user = conn.execute("SELECT user_id FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()[0]
@@ -276,7 +276,7 @@ def assign_new(conn: sqlite3.Connection, case_id: str, now: datetime) -> str | N
     return nurse
 
 
-# ---------------------------------------------------------------- lazy moves (BR-024, BR-025, FR-040; D-162 R2 – R18)
+# ---------------------------------------------------------------- lazy moves (BR-024, BR-025, FR-040; D-169 R2 – R18)
 
 def _level(conn, case_id: str) -> str | None:
     from . import queue            # local import: queue imports actions, which imports this module
@@ -292,7 +292,7 @@ def _left_shift(conn, staff_id: str, since: datetime) -> datetime:
 
 
 def _absent_at(conn, staff_id: str, since: datetime) -> datetime | None:
-    """BR-027 (D-161, proposed; research R7): when the nurse who got the case at `since` is absent in that time on
+    """BR-027 (D-168, proposed; research R7): when the nurse who got the case at `since` is absent in that time on
     shift — `checkin_grace_min` after it began, or `since` itself when later — if she has neither started nor ended it
     by then; None when that never happens in this time on shift (her shifts never begin within a week: the demo nurse)."""
     if not duty.on_shift(conn, staff_id, since):
@@ -400,7 +400,7 @@ def _to_head_nurse(conn, case, found: list, at: datetime, urgent: bool):
     return _system(conn, case, found, at, urgent)
 
 
-# ---------------------------------------------------------------- a case a doctor does not answer in time (BR-028, D-163)
+# ---------------------------------------------------------------- a case a doctor does not answer in time (BR-028, D-170)
 
 def _escalated_at(conn, case_id: str) -> datetime | None:
     row = conn.execute("SELECT MAX(changed_at) FROM CASE_STATUS_HISTORY WHERE case_id = ? AND status = ?",
@@ -534,7 +534,7 @@ def _due(conn, case, now: datetime):
     left = _left_shift(conn, holder, since)          # BR-025: her shift ended without "End shift"
     if left <= now:
         events.append((left, 0, "left"))
-    gone = _absent_at(conn, holder, since)           # BR-027 (D-161): she has not started her shift past the grace
+    gone = _absent_at(conn, holder, since)           # BR-027 (D-168): she has not started her shift past the grace
     if gone is not None and gone <= now:
         events.append((gone, 1, "absent"))
     if rule:
@@ -575,7 +575,7 @@ def _due(conn, case, now: datetime):
 
 def settle(conn: sqlite3.Connection, case_id: str, now: datetime) -> int:
     """Writes every move of the case that fell due by `now`, each at its own time; returns how many. Commits when it
-    wrote something; a second call writes nothing. D-164 (proposed, research R8): nothing while the demo build replays past
+    wrote something; a second call writes nothing. D-171 (proposed, research R8): nothing while the demo build replays past
     staff events — the first request afterwards writes what fell due by then."""
     from . import actions          # local import: actions imports this module
     if actions._REPLAY:
@@ -633,7 +633,7 @@ def left_to_system(conn: sqlite3.Connection, case, now: datetime) -> int | None:
     return window[1] if window and window[0] == "system" else None
 
 
-# ---------------------------------------------------------------- limits and reminders on the page (D-164, proposed)
+# ---------------------------------------------------------------- limits and reminders on the page (D-171, proposed)
 
 def limit(conn: sqlite3.Connection, case_id: str, now: datetime) -> dict | None:
     """Research R4 of specs/017-cli-canvas-ui: the limit running on a case now, or None when none runs (handled, resolved,
@@ -693,7 +693,7 @@ def _reminder(found: dict, now: datetime) -> dict:
 
 
 def reminders(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[dict]:
-    """FR-047, BR-029 (D-164, proposed): the cases this staff member holds and has not handled — the nurse after she
+    """FR-047, BR-029 (D-171, proposed): the cases this staff member holds and has not handled — the nurse after she
     acknowledged it, the doctor of an escalated case — each with its reminder times. Nothing is written."""
     ids = [r[0] for r in conn.execute(
         """SELECT case_id FROM CARE_CASE WHERE (claimed_by = ? AND status IN (?, ?)) OR (assigned_doctor_id = ? AND status = ?)
@@ -709,7 +709,7 @@ def reminders(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[di
 # ---------------------------------------------------------------- the start of shift, Away, I'm back, End shift
 
 def check_in(conn: sqlite3.Connection, staff_id: str, now: datetime) -> bool:
-    """FR-044 as amended by D-162 (proposed, research R1): the first request of a nurse on shift who has neither started
+    """FR-044 as amended by D-169 (proposed, research R1): the first request of a nurse on shift who has neither started
     nor ended this time on shift starts it — the moves due before her start are written first, then her On row (until
     the end of her time on shift; empty when her shifts never end within a week), then the moves her arrival makes due
     (a waiting case reaches her). Nothing for a doctor, off shift, after End shift or while the demo build replays past
@@ -772,7 +772,7 @@ def _someone_takes_over(conn, staff_id: str, now: datetime, end: datetime) -> bo
 
 
 def end_shift(conn: sqlite3.Connection, staff_id: str, now: datetime, notes: dict) -> list[str]:
-    """"End shift": refused (409, nothing written) when she holds an open case and nobody can take it over (D-162, R11);
+    """"End shift": refused (409, nothing written) when she holds an open case and nobody can take it over (D-169, R11);
     refused (422) while an open case she holds has no complete handover note (current status, what was done, what is
     next; at most 500 characters each). Then she is Off until the end of her shift, and each open case goes by BR-023 to
     a nurse present, else (not Urgent) to a nurse on the roster (reason "Shift end") with her note — or to nobody: the

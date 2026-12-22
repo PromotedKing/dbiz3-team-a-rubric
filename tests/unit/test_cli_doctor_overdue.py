@@ -1,4 +1,4 @@
-"""A case a doctor does not answer in time — spec-CLI v1.16.0 BR-028, FR-046 (D-163, proposed); feature
+"""A case a doctor does not answer in time — spec-CLI v1.16.0 BR-028, FR-046 (D-170, proposed); feature
 specs/016-cli-doctor-overdue, research R1 – R9.
 
 Seed: at NOW (Sunday 27/09/2026 10:00) Trần Thị B and the head nurse Hoàng Thị Yến are present; Vũ Minh Hải is the doctor

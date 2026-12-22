@@ -7,7 +7,7 @@ from tests.integration.helpers import vi
 
 
 def test_nurse_has_notifications_and_the_count_of_her_cases_on_the_case_list(client, db, staff_id):
-    """D-105 dropped the nurse's bell; D-164 (proposed, FR-047) brings Notifications back for the cases given to her. The
+    """D-105 dropped the nurse's bell; D-171 (proposed, FR-047) brings Notifications back for the cases given to her. The
     number next to the case list counts the cases still hers to handle (Not viewed and Viewed, BR-023)."""
     nurse = staff_id("Trần Thị B")
     waiting = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')",
@@ -25,7 +25,7 @@ def test_doctor_bell_opens_the_notifications_page(client, db, staff_id):
 
 
 def test_nurse_notifications_list_the_cases_given_to_her(client, db, staff_id):
-    """D-164 (proposed, FR-047; was D-105's redirect to her case list): the page lists the open cases given to her."""
+    """D-171 (proposed, FR-047; was D-105's redirect to her case list): the page lists the open cases given to her."""
     nurse = staff_id("Trần Thị B")
     r = client.get(f"/staff/{nurse}/notifications", follow_redirects=False)
     assert r.status_code == 200
@@ -61,7 +61,7 @@ def test_every_label_of_the_page_is_in_the_reference_table(client, db, staff_id,
 
 
 def test_doctor_on_duty_page_lists_the_urgent_cases_nobody_acknowledged(client, staff_id):
-    """BR-020 (D-160, proposed): the seed C9 / C10 (Urgent, not acknowledged past `doctor_after_min`) are in the
+    """BR-020 (D-167, proposed): the seed C9 / C10 (Urgent, not acknowledged past `doctor_after_min`) are in the
     Notifications list of the doctor on duty, marked like his take-over tab, and counted on his bell."""
     doctor = staff_id("Vũ Minh Hải")
     page = client.get(f"/staff/{doctor}/notifications").text

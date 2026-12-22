@@ -1,13 +1,13 @@
-"""Start of shift — spec-CLI v1.14.0 FR-044, BR-025 as amended, BR-027, notes of FR-034, FR-040, FR-041 (D-161, proposed).
+"""Start of shift — spec-CLI v1.14.0 FR-044, BR-025 as amended, BR-027, notes of FR-034, FR-040, FR-041 (D-168, proposed).
 Feature specs/014-cli-roster-checkin, research R1 – R10 (R9 confirmed by the user on 20/12/2026: the absent nurse's
 banner line goes to the head nurse present only).
 
 Seed at NOW (Sunday 27/09/2026 10:00): Trần Thị B, the head nurse Hoàng Thị Yến and the boundary nurse S06 started the
 day shift at 07:00 (STAFF_PRESENCE On until 19:00); S06 is Away from 07:00. Lê Thị Hạnh works 19:00 – 07:00: she started
 at 19:05 on 26/09 and ended her shift at 06:50. The grace `checkin_grace_min` is 10 in every STAFF_SHIFT row (team draft,
-D-162, Pending SME) and is read from there only.
+D-169, Pending SME) and is read from there only.
 
-D-162 (proposed; feature specs/015-cli-assign-rules, research R1, R19, R20): there is no "Start shift" button any more —
+D-169 (proposed; feature specs/015-cli-assign-rules, research R1, R19, R20): there is no "Start shift" button any more —
 the first request of a nurse on shift starts it (`assign.check_in`), so she is never refused for not having started. The
 tests of the button and of the refusals are rewritten to that rule; the header notice and its test are gone (R19). A
 case given to a nurse by a move starts her clock again (R3), so the moves below are read just after they fall due."""
@@ -136,7 +136,7 @@ def test_away_or_off_after_a_start_is_not_present(db):
     assert assign.presence(db, other, NOW)["status"] == "Off"
 
 
-# ---------------------------------------------------------------- the start of shift (FR-044 as amended by D-162, R1)
+# ---------------------------------------------------------------- the start of shift (FR-044 as amended by D-169, R1)
 
 def refused(fn, *args):
     with pytest.raises(actions.ActionError) as e:
@@ -185,7 +185,7 @@ def test_a_case_nobody_holds_reaches_the_first_nurse_who_starts(db, mai, hanh):
     assign.check_in(db, hanh, at("2026-09-28 02:00"))
     last = assignments(db, case)[-1]
     assert (last["reason"], last["staff_id"], last["assigned_at"]) == ("New case", hanh, "2026-09-28 02:00")
-    assert assign.settle(db, case, at("2026-09-28 02:05")) == 0             # D-162 (R15): within her take limit
+    assert assign.settle(db, case, at("2026-09-28 02:05")) == 0             # D-169 (R15): within her take limit
 
 
 # ---------------------------------------------------------------- before the start she only looks (R4; US-7 scenarios 1, 5)
@@ -194,7 +194,7 @@ EARLY = at("2026-09-27 07:05")           # within the grace: nothing has moved y
 
 
 def held_by(db, nurse, yen, user, when=at("2026-09-27 07:01")):
-    """A case the head nurse gave her before she started (as data written before D-161)."""
+    """A case the head nurse gave her before she started (as data written before D-168)."""
     set_now(when)
     case = new_case(db, user, when)
     assign.record(db, case, nurse, when, assign.HEAD_NURSE, by=yen)
@@ -211,7 +211,7 @@ def test_a_nurse_who_has_not_started_gets_no_new_case_and_is_no_backup(db, mai, 
 
 
 def test_her_first_action_starts_her_shift_and_goes_through(db, mai, yen, staff_id):
-    """D-162 (R1, A1): no action is refused for a missing start — the action starts her shift first."""
+    """D-169 (R1, A1): no action is refused for a missing start — the action starts her shift first."""
     nurse = add_nurse(db)
     case = held_by(db, nurse, yen, mai)
     set_now(EARLY)
@@ -251,7 +251,7 @@ def test_how_late_a_nurse_who_has_not_started_is(db, b, yen):
     assert "started" not in actions.staff_info(db, nurse)                    # R19: no header button or notice
 
 
-# ---------------------------------------------------------------- Away and End shift start the shift first (D-162, R1)
+# ---------------------------------------------------------------- Away and End shift start the shift first (D-169, R1)
 
 def test_away_and_end_shift_before_the_start_start_it_first(db):
     nurse = add_nurse(db)
@@ -287,7 +287,7 @@ def test_end_shift_right_after_the_start_keeps_the_on_row_one_minute_long(db):
 # ---------------------------------------------------------------- absent past the grace (BR-027, R7, R10; US-7 scenario 4)
 
 def hers(db, nurse, user, when=EARLY):
-    """An open case she holds and acknowledged, written before she started (as data written before D-161): BR-024
+    """An open case she holds and acknowledged, written before she started (as data written before D-168): BR-024
     would never move it."""
     set_now(when)
     case = new_case(db, user, when)
@@ -332,7 +332,7 @@ def test_a_nurse_who_started_within_the_grace_keeps_her_cases(db, mai):
     nurse = add_nurse(db)
     case = hers(db, nurse, mai)
     start_shift(db, nurse, at("2026-09-27 07:08"))
-    assert assign.settle(db, case, at("2026-09-27 07:30")) == 0               # D-162: before her act limit (R15)
+    assert assign.settle(db, case, at("2026-09-27 07:30")) == 0               # D-169: before her act limit (R15)
     assert case_row(db, case)["claimed_by"] == nurse
 
 
@@ -343,7 +343,7 @@ def test_a_late_start_gets_nothing_back(db, mai, b):
     assign.acknowledge(db, case, b, at("2026-09-27 07:15"))                 # B accepts it within her take limit
     db.commit()
     start_shift(db, nurse, at("2026-09-27 07:30"))
-    assert assign.settle(db, case, at("2026-09-27 07:39")) == 0             # D-162: until her act limit (R15)
+    assert assign.settle(db, case, at("2026-09-27 07:39")) == 0             # D-169: until her act limit (R15)
     assert case_row(db, case)["claimed_by"] == b
 
 

@@ -1,4 +1,4 @@
-"""Rules behind the D-164 screens — spec-CLI v1.17.0 BR-029 (reminders from RESPONSE_RULE), FR-047, research R2, R4,
+"""Rules behind the D-171 screens — spec-CLI v1.17.0 BR-029 (reminders from RESPONSE_RULE), FR-047, research R2, R4,
 R5, R8 of specs/017-cli-canvas-ui.
 
 NOW = Sunday 27/09/2026 10:00. A Routine case of Lan (her nurse is Trần Thị B, BR-022) created at 09:45; RESPONSE_RULE

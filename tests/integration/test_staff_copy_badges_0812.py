@@ -62,7 +62,7 @@ def test_case_list_source_tags_and_one_flag_per_case(client, db, staff_id, user_
 
 def test_alarm_flag_follows_the_alarm_list_for_every_case_source(client, db, staff_id):
     """A row shows "Alarm symptoms" exactly when the queue marks an alarm symptom, whatever the source (team choice a)."""
-    nurse = staff_id("Hoàng Thị Yến")                    # D-164: the whole ward is the head nurse's list
+    nurse = staff_id("Hoàng Thị Yến")                    # D-171: the whole ward is the head nurse's list
     expected = sum(1 for r in queue.list_cases(db) if r["alarm"] and not r["danger"])
     rows = _rows(client.get(f"/staff/{nurse}/cases?status=All&scope=all").text)   # whole ward (D-125)
     assert sum("data-alarm" in r for r in rows) == expected

@@ -8,9 +8,9 @@
    7. D-159 (proposed): the menu folds to its icons. 8. D-159: the case page's right column is three tabs.
    4. CLI BR-021 (D-130, proposed): only an interrupting level (RESPONSE_RULE.interrupts, today Urgent) interrupts —
       the page title shows how many; a short sound plays when the number grows, only after she switched it on.
-   10. CLI FR-047, BR-029 (D-164, proposed): reminders on the open page for the cases she holds and has not handled —
+   10. CLI FR-047, BR-029 (D-171, proposed): reminders on the open page for the cases she holds and has not handled —
       times from RESPONSE_RULE written by the server; a pop-up for an interrupting level, a small box otherwise.
-   11. D-164: "Assign to …" waits 5 seconds with "Undo" before it is sent. 12. D-164: the sound prompt of a shift. */
+   11. D-171: "Assign to …" waits 5 seconds with "Undo" before it is sent. 12. D-171: the sound prompt of a shift. */
 (function () {
   var SCROLL = "mb360-staff-scroll";
   function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
@@ -27,7 +27,7 @@
     }
   } catch (e) {}
 
-  /* 11. D-164 (proposed, research R6): an assignment waits a few seconds with "Undo"; Undo sends nothing */
+  /* 11. D-171 (proposed, research R6): an assignment waits a few seconds with "Undo"; Undo sends nothing */
   document.addEventListener("submit", function (e) {
     var form = e.target, delay = parseInt(form.dataset.undoDelay || "0", 10);
     if (!delay || form.dataset.undoGo) return;
@@ -118,7 +118,7 @@
     var paint = function () {
       var on = store && store.getItem("mb360-sound") === "on";
       button.textContent = on ? button.dataset.on : button.dataset.off;
-      /* D-164: while off, the switch says so and offers "Turn on" */
+      /* D-171: while off, the switch says so and offers "Turn on" */
       if (!on && button.dataset.turnOn) { var b = document.createElement("b"); b.textContent = button.dataset.turnOn; button.appendChild(b); }
       button.setAttribute("aria-pressed", on ? "true" : "false");
       /* D-159: off is red, so a muted shift is seen at once; on is quiet green */
@@ -134,7 +134,7 @@
       var p = document.querySelector("[data-sound-prompt]");
       if (p) p.hidden = true;
     });
-    /* 12. D-164 (proposed): once per shift, while the sound is off, a box beside the switch asks to turn it on */
+    /* 12. D-171 (proposed): once per shift, while the sound is off, a box beside the switch asks to turn it on */
     var prompt = document.querySelector("[data-sound-prompt]");
     if (prompt && store && store.getItem("mb360-sound") !== "on") {
       var key = "mb360-sound-asked-" + prompt.dataset.shiftKey;
@@ -208,7 +208,7 @@
       show(next.dataset.tab); set(KEY, next.dataset.tab); next.focus(); e.preventDefault();
     });
   }
-  /* 9. FR-039 (D-160, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
+  /* 9. FR-039 (D-167, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
         "Acknowledge" closes — Esc does not; without JavaScript it shows open at the top of the page */
   function popup() {
     var d = document.querySelector("dialog[data-ack-popup]");
@@ -219,14 +219,14 @@
   }
   popup();
 
-  /* 10. FR-047, BR-029 (D-164, proposed): reminders on the open page. The server writes, for each case she holds and has
+  /* 10. FR-047, BR-029 (D-171, proposed): reminders on the open page. The server writes, for each case she holds and has
      not handled, when its limit started, every how many minutes it reminds and when the case moves on (RESPONSE_RULE),
      and its own time; reminder k falls at start + k × every while before start + until. "Seen" keeps reminder k closed
      in this tab (sessionStorage), so a reload or the minute refresh does not show it again. Nothing is sent or stored. */
   var skew = null, showing = null;
   function remind() {
     var box = document.querySelector("[data-reminders]");
-    /* the pop-up of a case given to her (D-160) comes first: a reminder waits until it is closed */
+    /* the pop-up of a case given to her (D-167) comes first: a reminder waits until it is closed */
     if (!box || showing || document.querySelector("dialog[open]")) return;
     var server = Date.parse(box.dataset.now);
     if (isNaN(server)) return;

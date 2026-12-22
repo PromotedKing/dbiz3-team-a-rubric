@@ -15,7 +15,7 @@ def case_order(page: str, staff: str) -> list[str]:
 # ---------------------------------------------------------------- S-061 nurse: Priority, Waiting, Home (n)
 
 def test_nurse_list_opens_sorted_by_priority(client, db, staff_id, boundary_case):
-    """D-104 / SR-006: the above-threshold case not yet viewed comes first, although it is the newest. D-164 opens the
+    """D-104 / SR-006: the above-threshold case not yet viewed comes first, although it is the newest. D-171 opens the
     list on "Due soonest"; "Priority" stays one choice away."""
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases", params={"status": "Not viewed", "sort": "Priority"}).text
@@ -66,7 +66,7 @@ def test_waiting_minutes_is_not_stored_and_has_no_limit():
 
 
 def test_nurse_has_the_to_handle_count_on_her_chip_and_next_to_the_case_list(client, db, staff_id):
-    """D-104 counted "Not viewed"; D-164 (proposed) counts "To handle", her cases not yet escalated or closed."""
+    """D-104 counted "Not viewed"; D-171 (proposed) counts "To handle", her cases not yet escalated or closed."""
     nurse = staff_id("Trần Thị B")
     n = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)).fetchone()[0]
     page = client.get(f"/staff/{nurse}/cases").text
@@ -82,7 +82,7 @@ def test_nurse_list_has_no_responsible_doctor_column(client, staff_id):
 # ---------------------------------------------------------------- S-061D doctor
 
 def test_doctor_keeps_the_bell_and_sorts_by_due_or_newest(client, staff_id):
-    """D-105 gave the doctor "Newest" only; D-164 (proposed) adds "Due soonest", the default. "Priority" stays the nurse's."""
+    """D-105 gave the doctor "Newest" only; D-171 (proposed) adds "Due soonest", the default. "Priority" stays the nurse's."""
     doctor = staff_id("Nguyễn Văn A")
     page = client.get(f"/staff/{doctor}/cases", params={"sort": "Priority"}).text
     assert 'class="bell' in page and f'href="/staff/{doctor}/notifications"' in page

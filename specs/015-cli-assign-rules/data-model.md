@@ -1,4 +1,4 @@
-# Data model: CLI case assignment rules (D-162, part A)
+# Data model: CLI case assignment rules (D-169, part A)
 
 No table or column is added by this slice: phase 2 (commit `72457fe`) changed `data/schema/schema-MB360.sql`,
 `data/seed/generate_seed.py` and the seed. Source: `data/data-model-MB360.md` §6 (STAFF, STAFF_SHIFT, STAFF_PRESENCE,

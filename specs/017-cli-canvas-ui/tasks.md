@@ -1,8 +1,8 @@
 ---
-description: "Tasks: the rest of the design canvas and the screens of D-163 (D-164)"
+description: "Tasks: the rest of the design canvas and the screens of D-170 (D-171)"
 ---
 
-# Tasks: the rest of the design canvas and the screens of D-163 (D-164)
+# Tasks: the rest of the design canvas and the screens of D-170 (D-171)
 
 **Input**: `specs/017-cli-canvas-ui/` — plan.md, spec.md (v1.17.0), research.md (R1 – R9), data-model.md,
 contracts/http-routes.md, quickstart.md. **Tests**: required, each before its code.
@@ -10,7 +10,7 @@ contracts/http-routes.md, quickstart.md. **Tests**: required, each before its co
 ## Phase 1: Setup
 
 - [X] T001 Run `start_feature.py --check`, `generate_seed.py --check`, `check_data_model.py` and the full suite before and after
-- [X] T002 Add the D-164 labels to `docs/ui-label-reference.md`
+- [X] T002 Add the D-171 labels to `docs/ui-label-reference.md`
 
 ## Phase 2: Rules (tests first)
 

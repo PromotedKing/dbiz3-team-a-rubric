@@ -1,4 +1,4 @@
-# Research: CLI case assignment rules after the flow review (D-162, part A)
+# Research: CLI case assignment rules after the flow review (D-169, part A)
 
 Decisions A1 – A9 are Trung's (20/12/2026, `docs/build/prompt-assign-rules.md`) and are not reopened here. Each reading
 below says how a rule is built where the spec leaves a choice; R1 – R13 come from the prompt (refined where marked),
@@ -8,7 +8,7 @@ R14 – R20 are new. Trung reviews them all at the end of the run.
 
 - **Decision**: `assign.check_in(conn, staff_id, now)` writes the STAFF_PRESENCE On row of a nurse who is on shift and has
   neither started nor ended this time on shift (no On or Off row covering now), from now to the end of her time on shift
-  (empty `until` for the demo nurse, as in D-161). It first writes every move that fell due before her start
+  (empty `until` for the demo nurse, as in D-168). It first writes every move that fell due before her start
   (`settle_all`), then the On row, then the moves her arrival makes due (a waiting case reaches her). It is called by the
   `staff()` helper of the routes (every clinical-web page and action, the sign-in POST), by the roster page, and at the
   start of every nurse action in `actions.py` and `assign.py` (so a direct call behaves as a request). It does nothing
@@ -49,7 +49,7 @@ R14 – R20 are new. Trung reviews them all at the end of the run.
 - **Refinement**: the prompt names the Urgent take limit; the build reads the take limit of the case's level — the same
   for an Urgent case, and a case that is not Urgent reaches a doctor only as a lone nurse's backup (R8) or when the system
   finds no nurse (R17).
-- **Kept**: the doctor on duty's take-over of D-131 / D-160 (an Urgent case not acknowledged `doctor_after_min` after
+- **Kept**: the doctor on duty's take-over of D-131 / D-167 (an Urgent case not acknowledged `doctor_after_min` after
   creation, or while no nurse is present) still applies.
 
 ## R6 — "Pass to another doctor" (FR-045, prompt R6)
@@ -72,7 +72,7 @@ R14 – R20 are new. Trung reviews them all at the end of the run.
 ## R9 — Load in points and the cap (A4, prompt R9)
 
 - **Decision**: load = the sum of RESPONSE_RULE.`load_weight` of the levels of her open cases (Not viewed and Viewed, as
-  D-160 R8). A nurse whose load is at or above STAFF.`max_load` is skipped; "over the cap" (banner, assign form) when it
+  D-167 R8). A nurse whose load is at or above STAFF.`max_load` is skipped; "over the cap" (banner, assign form) when it
   is above. The level is the one every list shows (`queue.level_of`).
 
 ## R10 — Lateness on the roster page (L4, prompt R10)
@@ -126,7 +126,7 @@ R14 – R20 are new. Trung reviews them all at the end of the run.
   window passes, the system decides: an Urgent case goes to the doctor on duty ("Doctor on duty"), else to every doctor
   ("All doctors"); a case that is not Urgent is reassigned by R7 ("Reassigned"), else goes to the doctor on duty, else to
   every doctor.
-- **Replaces**: `assign.doctor_answers` of D-160 (the doctor on duty answered without a row); `accountable` now names the
+- **Replaces**: `assign.doctor_answers` of D-167 (the doctor on duty answered without a row); `accountable` now names the
   holder, a doctor included.
 
 ## R18 — A nurse who comes while a doctor has the case (A3)
@@ -139,11 +139,11 @@ R14 – R20 are new. Trung reviews them all at the end of the run.
 ## R19 — What goes
 
 - **Decision**: `actions.START_FIRST`, the "not started" block, POST `/presence` `action=start`, the header button and its
-  notice, and `assign.doctor_answers`. The D-161 labels stay in the label reference (owner Chi) unused, with a build-log
+  notice, and `assign.doctor_answers`. The D-168 labels stay in the label reference (owner Chi) unused, with a build-log
   note.
 
 ## R20 — Existing tests
 
-- **Decision**: tests of D-160 / D-161 that encode the old limits (Urgent 10, High 15 / 30, Routine 30 / 120), the click,
+- **Decision**: tests of D-167 / D-168 that encode the old limits (Urgent 10, High 15 / 30, Routine 30 / 120), the click,
   the cap of 8 open cases, the old seed history of C9 / C10 or `doctor_answers` are rewritten to the new rules, with the
   rule they test kept; each is listed in the build log.

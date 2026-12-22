@@ -1,4 +1,4 @@
-# HTTP routes: CLI automatic case assignment (D-160)
+# HTTP routes: CLI automatic case assignment (D-167)
 
 `{staff_id}` = the staff member chosen on `/staff` (shared password, D-82, D-107). Every clinical-web request first works
 out the due moves of the open cases (`assign.settle_all`, BR-024, BR-025); a second request writes nothing more.

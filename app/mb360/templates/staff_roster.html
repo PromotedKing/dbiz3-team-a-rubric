@@ -1,6 +1,6 @@
 {% extends "staff_base.html" %}
 {% block content %}
-{#- FR-043, US-6 (D-161, proposed): the roster — who works which shift this week (STAFF_SHIFT) and who is working now
+{#- FR-043, US-6 (D-168, proposed): the roster — who works which shift this week (STAFF_SHIFT) and who is working now
     (BR-025, BR-027). Every staff member; read only; no mother's data. Screen ID and mockup pending (spec-CLI §10 Q37). -#}
 {% set DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}
 <div class="clinical-overview roster-page">
@@ -9,7 +9,7 @@
 <div class="roster-layout">
 <section class="roster-week" data-roster-week aria-label="{{ _('Week {from} – {to}', **{'from': week['from'] | dmy, 'to': week['to'] | dmy}) }}">
   <h2>{{ _("Week {from} – {to}", **{"from": week["from"] | dmy, "to": week["to"] | dmy}) }}</h2>
-  {#- D-164 (proposed): as the team's design "ĐDT v2 — Lịch trực": one card per day, each shift with its nurses; the head
+  {#- D-171 (proposed): as the team's design "ĐDT v2 — Lịch trực": one card per day, each shift with its nurses; the head
       nurse in a yellow border; on today's card an orange dot for a nurse Away, a red dot for one who has not started -#}
   {% set states = {} %}{% for n in panel.nurses %}{% set ignored = states.update({n.staff_id: n.state}) %}{% endfor %}
   <p class="roster-key caption"><span class="rchip head">{{ _("Head nurse") }}</span> <span><i class="dot away"></i> {{ _("Away") }}</span> <span><i class="dot not-started"></i> {{ _("Not started") }}</span></p>

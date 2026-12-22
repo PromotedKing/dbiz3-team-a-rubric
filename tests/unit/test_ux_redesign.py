@@ -16,7 +16,7 @@ def test_a_doctor_lands_on_his_cases_and_a_nurse_on_her_overview(client, staff_i
 
 
 def test_list_and_board_are_two_views_with_a_level_strip(client, staff_id):
-    """D-144 put a List / Columns switch on both; D-164 (proposed) takes the board out of the menu and the switch off the
+    """D-144 put a List / Columns switch on both; D-171 (proposed) takes the board out of the menu and the switch off the
     list (the status chips do its work); the board still opens at its address, with its switch back to the list."""
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
@@ -39,9 +39,9 @@ def test_the_case_page_keeps_the_queue_beside_it_with_the_open_case_marked(clien
 
 def test_the_head_nurse_assigns_the_suggested_nurse_in_one_tap(client, db, staff_id, boundary_case):
     head = staff_id("Hoàng Thị Yến")
-    # D-160, D-162 (proposed, merged 22/12/2026): every case is assigned at once. B goes Away without acknowledging the
+    # D-167, D-169 (proposed, merged 22/12/2026): every case is assigned at once. B goes Away without acknowledging the
     # case she was given at 09:55, so it comes back to the head nurse (the only nurse present) and waits on this page;
-    # then a third nurse starts her shift and the page suggests her (D-164: as the design). The page is read without
+    # then a third nurse starts her shift and the page suggests her (D-171: as the design). The page is read without
     # the lazy moves (actions.replaying), as it stands the moment she starts.
     from tests.cli_helpers import NOW, add_nurse, make_away, set_now, start_shift
     from datetime import timedelta
@@ -229,13 +229,13 @@ def test_take_it_sits_beside_view_report_not_over_the_waiting_time(client, db, s
     instead of a button laid over the waiting time; the case page shows the queue beside it only from 1600 px."""
     import pathlib
     nurse = staff_id("Trần Thị B")
-    # D-160 (proposed, merged 22/12/2026): every new case is assigned at once to a nurse present, so a case is free
+    # D-167 (proposed, merged 22/12/2026): every new case is assigned at once to a nurse present, so a case is free
     # only while no nurse is present — here nobody has started her shift yet
     db.execute("DELETE FROM STAFF_PRESENCE")
     db.execute("UPDATE CARE_CASE SET claimed_by = NULL, claimed_at = NULL WHERE case_id = ?", (boundary_case,))
     db.commit()
     from mb360.cli import actions
-    head = staff_id("Hoàng Thị Yến")   # D-164: a free case shows on the head nurse's list (a nurse's holds hers only)
+    head = staff_id("Hoàng Thị Yến")   # D-171: a free case shows on the head nurse's list (a nurse's holds hers only)
     with actions.replaying():          # read the list without her first request starting her shift (FR-044)
         page = client.get(f"/staff/{head}/cases", params={"scope": "all"}).text
     rows = [r for r in page.split("<tr class=")[1:] if "data-row-take" in r]

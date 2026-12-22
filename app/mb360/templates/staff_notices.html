@@ -8,7 +8,7 @@
   <div class="caption" style="text-align:right">{{ _("Updated {time}", time=updated.strftime("%d/%m/%Y · %H:%M")) }}<br><a class="link" href="">{{ _("Refresh") }} ↻</a></div>
 </div>
 {% if given is not none %}
-{#- FR-047 (D-164, proposed; changes D-105): the nurse's notifications — the open cases given to her, newest first: by whom
+{#- FR-047 (D-171, proposed; changes D-105): the nurse's notifications — the open cases given to her, newest first: by whom
     (the head nurse, or the system), why, when; "New" until she acknowledges it. Read from CASE_ASSIGNMENT, nothing stored -#}
 <p class="caption">{{ _("{n} new", n=given | selectattr("new") | list | length) }} · {{ _("Shown while the case is open · nothing is marked as read") }}</p>
 {% if given %}

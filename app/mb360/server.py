@@ -24,7 +24,7 @@ def _open():
         if dbmod.matches_schema(conn):
             return conn
         conn.close()                       # built before a schema change (a table, e.g. D-130 RESPONSE_RULE, or a column,
-                                           # e.g. D-161 STAFF_SHIFT.checkin_grace_min — R15, or D-153 CONSENT_RECORD.mood_sharing): keep it aside, start again
+                                           # e.g. D-168 STAFF_SHIFT.checkin_grace_min — R15, or D-153 CONSENT_RECORD.mood_sharing): keep it aside, start again
         DB_FILE.replace(DB_FILE.with_name(DB_FILE.name + ".old"))
     conn = dbmod.build(str(DB_FILE))
     ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began

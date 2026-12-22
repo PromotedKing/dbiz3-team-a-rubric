@@ -1,8 +1,8 @@
 ---
-description: "Tasks: CLI automatic case assignment (D-160)"
+description: "Tasks: CLI automatic case assignment (D-167)"
 ---
 
-# Tasks: CLI automatic case assignment (D-160)
+# Tasks: CLI automatic case assignment (D-167)
 
 **Input**: `specs/013-cli-auto-assign/` — plan.md, spec.md (US-5), research.md (R1 – R12), data-model.md,
 contracts/http-routes.md, quickstart.md
@@ -77,7 +77,7 @@ tests/integration/test_cli_auto_assign.py green.
 - [X] T018 [P] [US5] Write failing integration tests in tests/integration/test_cli_auto_assign.py: the list and the case page show "Assigned to: {name}" / "Assigned to you" / "Nobody assigned"; another nurse sees the case read-only (no action buttons, POST → 409 / 403); "Acknowledge" posts and redirects; the Urgent pop-up shows only to the assigned nurse and only for an Urgent case not acknowledged; "Take case" only on a case nobody holds; "Assignment history" lists every row with reason labels and "no handover note"; the doctor's board still has only "Escalated to doctor" and "Resolved" (D-114)
 - [X] T019 [P] [US5] Write failing integration tests in tests/integration/test_cli_auto_assign.py for `/presence` and `/end-shift` (GET form, POST 422 with a missing note and nothing written, POST 303 with the notes and the next nurse sees the note on the case) and for "over the cap" in the head nurse's banner (BR-026)
 - [X] T020 [US5] In app/mb360/cli/routes.py call `assign.settle_all(conn, clock.now())` in `staff()`; add `POST /cases/{case_id}/acknowledge`, `POST /presence`, `GET` and `POST /end-shift`; pass the assignment, the history and "over the cap" to the templates; replace the D-134 end-of-shift reminder link by "End shift"
-- [X] T021 [US5] Templates: header buttons and Urgent `<dialog>` in app/mb360/templates/staff_base.html (opened by app/mb360/static/staff-urgent.js); "Assigned to", Acknowledge, "{t} left before it moves to a backup", Take / Hand back conditions and "Assignment history" in app/mb360/templates/case.html; names in app/mb360/templates/cases.html and app/mb360/templates/staff_assign.html; new app/mb360/templates/staff_end_shift.html; every text through the 23 labels of `docs/ui-label-reference.md` group "Automatic assignment 19/12 (proposed D-160)"; make T018 – T019 pass
+- [X] T021 [US5] Templates: header buttons and Urgent `<dialog>` in app/mb360/templates/staff_base.html (opened by app/mb360/static/staff-urgent.js); "Assigned to", Acknowledge, "{t} left before it moves to a backup", Take / Hand back conditions and "Assignment history" in app/mb360/templates/case.html; names in app/mb360/templates/cases.html and app/mb360/templates/staff_assign.html; new app/mb360/templates/staff_end_shift.html; every text through the 23 labels of `docs/ui-label-reference.md` group "Automatic assignment 19/12 (proposed D-167)"; make T018 – T019 pass
 - [X] T022 [US5] Show the assignment rows in the case timeline in app/mb360/cli/case_detail.py (FR-042: to whom, when, why, acknowledged at, handover note)
 
 **Checkpoint**: tests/unit/test_cli_assign.py and tests/integration/test_cli_auto_assign.py green; quickstart.md
@@ -87,13 +87,13 @@ scenarios 1 – 9 by hand.
 
 ## Phase 4: Polish and cross-cutting
 
-- [X] T023 [P] Update the existing tests that assumed C9 / C10 free so that they state the D-160 behaviour (use a case created with every nurse Away, or the seed assignment): tests/unit/test_cli_claim.py (3 tests), tests/unit/test_cli_duty.py (6 tests), tests/integration/test_display_name_s06.py (S06 acts on a case the head nurse assigns to her); keep each test's purpose, change only its set-up and expected holder
+- [X] T023 [P] Update the existing tests that assumed C9 / C10 free so that they state the D-167 behaviour (use a case created with every nurse Away, or the seed assignment): tests/unit/test_cli_claim.py (3 tests), tests/unit/test_cli_duty.py (6 tests), tests/integration/test_display_name_s06.py (S06 acts on a case the head nurse assigns to her); keep each test's purpose, change only its set-up and expected holder
 - [X] T024 [P] Write a failing test, then change "time to take" in app/mb360/kpi.py to the first acknowledgement or "Viewed" (research R12); tests in tests/unit/test_cli_duty.py
 - [X] T025 [P] Demo data: write a "Taken" CASE_ASSIGNMENT row through `assign.record` wherever app/mb360/persona.py sets `claimed_by`; check app/mb360/demo_clinical.py replays still pass (`tests/integration/test_server_restart.py`, `test_app_v1.py`, `test_demo_diaries.py`)
 - [X] T026 Check the mother side still reads the holder correctly in app/mb360/main.py (`cli_actions.holder`, line ~191) with the settled holder
 - [X] T027 Run the full suite, `generate_seed.py --check`, `check_data_model.py`, `start_feature.py --check`; compare with the T001 baseline (only `test_profile_page` may still fail)
 - [X] T028 Add the build-log entry "Automatic case assignment, phase 4 — implementation" to docs/build/build-log.md (files, tests, R6 – R8 as confirmed, what was not built)
-- [X] T029 [US5] *(added in phase 5, found by the walk-through)* Write failing tests in tests/unit/test_cli_notices.py and tests/integration/test_cli_notices_page.py, then list the cases the doctor on duty may take over in his Notifications list (S-059) and count them on his bell, in app/mb360/cli/notices.py and app/mb360/templates/staff_notices.html — BR-020 as amended by D-160 ("shows in his banner and his Notifications list"); same cases and visibility as his take-over tab; label "Urgent, no nurse took it" (D-134)
+- [X] T029 [US5] *(added in phase 5, found by the walk-through)* Write failing tests in tests/unit/test_cli_notices.py and tests/integration/test_cli_notices_page.py, then list the cases the doctor on duty may take over in his Notifications list (S-059) and count them on his bell, in app/mb360/cli/notices.py and app/mb360/templates/staff_notices.html — BR-020 as amended by D-167 ("shows in his banner and his Notifications list"); same cases and visibility as his take-over tab; label "Urgent, no nurse took it" (D-134)
 
 ## Dependencies
 

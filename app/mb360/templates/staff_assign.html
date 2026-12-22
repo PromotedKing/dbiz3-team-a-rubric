@@ -1,6 +1,6 @@
 {% extends "staff_base.html" %}
 {% block content %}
-{#- D-134 (proposed): the head nurse's "Assign cases" page. D-164 (proposed): as the team's design "ĐDT v2" — one card per
+{#- D-134 (proposed): the head nurse's "Assign cases" page. D-171 (proposed): as the team's design "ĐDT v2" — one card per
     case that waits for her, urgent first, why it is here, one button to the nurse the system suggests (FR-036: her nurse,
     else the least loaded; never the nurse it came from), "Someone else" and "Handle it myself", and 5 seconds to undo
     before it is sent (staff.js; without it the form is sent at once). Escalated cases a doctor did not answer in time
@@ -32,7 +32,7 @@
     </div>
     <div class="assign-acts">
     {% if r.why == "doctor_late" %}
-      {#- FR-046 (D-163): the doctor is chosen by BR-028 -#}
+      {#- FR-046 (D-170): the doctor is chosen by BR-028 -#}
       <form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/give-doctor"><button class="btn go" data-give-doctor>{{ _("Give to another doctor") }}</button></form>
     {% elif r.nurses %}
       {% if r.pick %}

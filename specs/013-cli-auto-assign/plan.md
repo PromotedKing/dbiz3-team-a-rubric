@@ -1,4 +1,4 @@
-# Implementation Plan: CLI automatic case assignment (D-160)
+# Implementation Plan: CLI automatic case assignment (D-167)
 
 **Branch**: `trung/auto-assign` | **Date**: 2026-12-19 | **Spec**: [spec.md](spec.md) (snapshot of `specs/spec-CLI.md` v1.13.0)
 
@@ -111,7 +111,7 @@ CASE_ASSIGNMENT row (data model N8).
 
 | Item | Why it matters | What the plan does until it is answered |
 |---|---|---|
-| R6 — "Hand back" when no other nurse is present | BR-019 (D-160) says hand back assigns "to another nurse present"; the schema allows a row with no nurse only for New case and Shift end | **Confirmed 19/12/2026:** "Hand back" is shown and accepted only when another nurse is present; otherwise 409 "No other nurse is present to take this case" and she keeps it |
+| R6 — "Hand back" when no other nurse is present | BR-019 (D-167) says hand back assigns "to another nurse present"; the schema allows a row with no nurse only for New case and Shift end | **Confirmed 19/12/2026:** "Hand back" is shown and accepted only when another nurse is present; otherwise 409 "No other nurse is present to take this case" and she keeps it |
 | R7 — which assignments step (b) of BR-024 applies to | Read literally, a case reassigned at a shift end long after its creation would move to the head nurse at once | **Confirmed 19/12/2026:** step (a) once per case; step (b) only while no assignment of the case was ever acknowledged |
 | R8 — "open cases" of a nurse | BR-023 (fewest), BR-026 (cap) and BR-025 (End shift) count "open cases" | **Confirmed 19/12/2026:** Not viewed and Viewed only — escalated cases are the doctor's (D-122, the existing `queue.late`), as the end-of-shift reminder of D-134 already counts |
 | §10 Q28 – Q35 (G1 – G7) | Working assumptions, not answers from nurses | Built as the spec states them; every limit read from RESPONSE_RULE (Pending SME) |

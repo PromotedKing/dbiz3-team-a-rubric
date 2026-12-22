@@ -15,7 +15,7 @@ SAMPLE_MARKER = "sample text"
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 def _any_nurse_case(db, client):
-    """A Not-viewed case (from seed) given to S06, so she can mark it as viewed. D-160 (proposed): every case is
+    """A Not-viewed case (from seed) given to S06, so she can mark it as viewed. D-167 (proposed): every case is
     assigned to one nurse (BR-023) and only she acts on it (BR-014); the seed keeps S06 Away, so she comes back and
     the head nurse gives her the case (BR-015)."""
     from tests.cli_helpers import make_present

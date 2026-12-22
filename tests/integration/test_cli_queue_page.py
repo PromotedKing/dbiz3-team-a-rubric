@@ -32,7 +32,7 @@ def test_case_page_hides_the_boundary_template_on_the_demo_build(client, monkeyp
 
 
 def test_nurse_queue_header_and_default_filter(client, db, staff_id):
-    """D-102 opened the nurse's list on "Not viewed"; D-164 (proposed) on "To handle", the cases still hers (Not viewed
+    """D-102 opened the nurse's list on "Not viewed"; D-171 (proposed) on "To handle", the cases still hers (Not viewed
     and Viewed); "All" is one click away. Only the head nurse sees the whole ward (D-125, BR-023)."""
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases").text
@@ -43,7 +43,7 @@ def test_nurse_queue_header_and_default_filter(client, db, staff_id):
     head = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text      # D-125: "Whole ward"
     assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
-    # BR-014 (D-125), D-164: a nurse's list holds the cases assigned to her, whatever "scope" the address asks for
+    # BR-014 (D-125), D-171: a nurse's list holds the cases assigned to her, whatever "scope" the address asks for
     page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text
     assert page.count(vi("View report") + " ›") == db.execute(
         "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ?", (nurse,)).fetchone()[0]

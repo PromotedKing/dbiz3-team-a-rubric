@@ -1,4 +1,4 @@
-"""Screens of D-164 — spec-CLI v1.17.0 §7.6, FR-033 (amended), FR-047, BR-029; specs/017-cli-canvas-ui/contracts/
+"""Screens of D-171 — spec-CLI v1.17.0 §7.6, FR-033 (amended), FR-047, BR-029; specs/017-cli-canvas-ui/contracts/
 http-routes.md.
 
 NOW = Sunday 27/09/2026 10:00. Present: nurse Trần Thị B and the head nurse Hoàng Thị Yến; Vũ Minh Hải is the doctor on
@@ -162,7 +162,7 @@ def test_the_roster_is_one_card_per_day_with_markers(client, db, yen, b):
     assert re.search(rf'data-roster-nurse="{b}"[^>]*>.*?data-dot="away"', page, re.S)
 
 
-# (9) the screens of D-163 ------------------------------------------------------------------------------------------
+# (9) the screens of D-170 ------------------------------------------------------------------------------------------
 
 @pytest.fixture
 def escalated(db, routine):

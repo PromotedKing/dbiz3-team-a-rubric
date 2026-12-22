@@ -1,4 +1,4 @@
-# Quickstart: D-164
+# Quickstart: D-171
 
 ```bash
 uv run python -m pytest tests/unit/test_cli_canvas_ui.py tests/integration/test_cli_canvas_ui.py -q

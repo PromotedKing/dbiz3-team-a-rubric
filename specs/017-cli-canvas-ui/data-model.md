@@ -1,4 +1,4 @@
-# Data model: D-164
+# Data model: D-171
 
 No change: 30 tables, 213 columns, 46 foreign keys, 186 seed rows. Read only: RESPONSE_RULE (`take_within_min`,
 `act_within_min`, `interrupts`, `load_weight`), CASE_ASSIGNMENT (reason, `assigned_by`, `assigned_at`,

@@ -1,4 +1,4 @@
-# HTTP routes: CLI roster page and start of shift (D-161)
+# HTTP routes: CLI roster page and start of shift (D-168)
 
 `{staff_id}` = the staff member chosen on `/staff` (shared password, D-82, D-107): an `{staff_id}` that is not the
 session's is refused as on every `/staff/{id}/…` page. Every clinical-web request except the roster page first works out
@@ -11,8 +11,8 @@ nothing more.
 |---|---|---|---|
 | GET | every clinical-web page | header, for a nurse on shift who has not started: "Start shift" and "Your shift began at {time}. Start your shift to receive cases."; "Step away" / "I'm back" and "End shift" only once she started; nav item "Roster" for every staff member; banner of the head nurse present: "{name} has not started the shift ({n} min late)" per absent nurse | FR-044, BR-025, BR-027 |
 | POST | `/staff/{staff_id}/presence` | new `action=start`: STAFF_PRESENCE On from now until the end of her time on shift; then every case nobody holds is worked out (it may reach her); redirect 303 to `back` | FR-044 |
-| POST | `/staff/{staff_id}/presence` | `action=away` before she started → 409 "Start your shift first" | FR-041 (D-161 note) |
-| POST | `/staff/{staff_id}/end-shift` | before she started → 409 "Start your shift first"; on success also sets her On row's `until` to now | FR-041 (D-161 note) |
+| POST | `/staff/{staff_id}/presence` | `action=away` before she started → 409 "Start your shift first" | FR-041 (D-168 note) |
+| POST | `/staff/{staff_id}/end-shift` | before she started → 409 "Start your shift first"; on success also sets her On row's `until` to now | FR-041 (D-168 note) |
 | GET | `/staff/{staff_id}/end-shift` | before she started → 409 "Start your shift first" | FR-041 |
 | POST | `/staff/{staff_id}/cases/{case_id}/take`, `/acknowledge`, `/view`, `/guidance`, `/escalate`, `/close`, `/hand-back` | by a nurse on shift who has not started → 403 "Start your shift first" (nothing written) | BR-025, BR-014 |
 | POST | `/staff/{staff_id}/cases/{case_id}/assign` | a target nurse who has not started is not present → 422 "Choose a nurse who is present" (unchanged message) | BR-015, BR-025 |

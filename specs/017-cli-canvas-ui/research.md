@@ -1,4 +1,4 @@
-# Research: D-164
+# Research: D-171
 
 **R1 — Reminder interval.** The canvas reminds Urgent every 5 min and hands on at 15, High and Routine every 10 min and
 hands on at 30. These are RESPONSE_RULE `take_within_min` and `act_within_min` of each level (team draft, Pending SME).
@@ -6,7 +6,7 @@ Decision: interval = `take_within_min`, last moment = `act_within_min`; no new c
 column (a data change for a value the table already holds).
 
 **R2 — Start of the reminder clock.** BR-024 counts the act limit from the case's creation, or from the latest restart
-row (R15 of D-162); BR-028 from the escalation or the latest move to a doctor. Decision: reminders count from the same
+row (R15 of D-169); BR-028 from the escalation or the latest move to a doctor. Decision: reminders count from the same
 start, so the last reminder comes one interval before the case moves on. The canvas text "5 minutes after you took it"
 is shown as "reminder {k}" with the time left, which stays true whatever the start.
 

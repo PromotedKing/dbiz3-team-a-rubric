@@ -194,7 +194,7 @@ def test_the_case_page_shows_her_mood_of_14_days(client, db, user_id, staff_id):
     head = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases/{case}").text      # the head nurse
     assert "data-mood" in head and head.count('<li class="md-') == 14 and 'class="md-worried"' in head
     assert vi("Chosen by the mother on Home, in her diary or in the chatbot. Not a screening result.") in head
-    # D-160 (proposed): the new case is assigned at once to a nurse present (here Trần Thị B), who answers for it
+    # D-167 (proposed): the new case is assigned at once to a nurse present (here Trần Thị B), who answers for it
     assert db.execute("SELECT claimed_by FROM CARE_CASE WHERE case_id = ?", (case,)).fetchone()[0] == staff_id("Trần Thị B")
     assert 'class="md-worried"' in client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{case}").text   # her nurse
     doctor = db.execute("SELECT doctor_id FROM PATIENT_ASSIGNMENT WHERE user_id = ? AND valid_to IS NULL", (uid,)).fetchone()

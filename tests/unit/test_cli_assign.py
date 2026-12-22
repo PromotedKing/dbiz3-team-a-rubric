@@ -1,11 +1,11 @@
 """Automatic case assignment — spec-CLI v1.13.0 BR-023 – BR-026, FR-038 – FR-041, amended BR-014, BR-015, BR-019,
-BR-020 (D-160, proposed). Feature specs/013-cli-auto-assign; readings R6 – R8 of research.md confirmed 19/12/2026.
+BR-020 (D-167, proposed). Feature specs/013-cli-auto-assign; readings R6 – R8 of research.md confirmed 19/12/2026.
 
 Seed at NOW (Sunday 27/09/2026 10:00): Trần Thị B and the head nurse Hoàng Thị Yến are present on the day shift;
 the boundary nurse S06 is on the day shift but Away; Lê Thị Hạnh works nights and ended early on 27/09 (Off 06:50 –
 07:00). Lan's Urgent cases C9 / C10 were given back to B by the head nurse at 09:56 / 09:57. Limits come from
-RESPONSE_RULE (team draft as of D-162, proposed: Urgent 5 / 15, High 10 / 30, Routine 10 / 30 min). D-162 (research R20):
-the tests below that encoded the D-160 limits or rules are rewritten to the new ones, each keeping the rule it tests;
+RESPONSE_RULE (team draft as of D-169, proposed: Urgent 5 / 15, High 10 / 30, Routine 10 / 30 min). D-169 (research R20):
+the tests below that encoded the D-167 limits or rules are rewritten to the new ones, each keeping the rule it tests;
 the new rules themselves are tested in test_cli_assign_rules.py."""
 from datetime import datetime
 
@@ -65,7 +65,7 @@ def test_present_means_on_shift_and_not_away_or_off(db, b, yen, hanh, staff_id):
 
 
 def test_a_night_shift_crossing_midnight_ends_at_seven(db, hanh):
-    start_shift(db, hanh, at("2026-09-28 19:00"))                            # D-161: present once she started
+    start_shift(db, hanh, at("2026-09-28 19:00"))                            # D-168: present once she started
     assert assign.present(db, hanh, at("2026-09-28 23:30"))
     assert assign.present(db, hanh, at("2026-09-29 06:59"))
     assert not assign.present(db, hanh, at("2026-09-29 07:00"))
@@ -139,7 +139,7 @@ def test_a_new_case_is_assigned_when_it_is_created(db, mai, b):
 def test_with_nobody_present_the_case_has_no_holder_then_goes_to_the_first_nurse(db, mai, b):
     case = new_case(db, mai, at("2026-09-27 06:55"))
     assert [(r["reason"], r["staff_id"]) for r in assignments(db, case)] == [("New case", None)]
-    set_now(at("2026-09-27 07:05"))                     # D-162 (R15): she has `take_within_min` to acknowledge it
+    set_now(at("2026-09-27 07:05"))                     # D-169 (R15): she has `take_within_min` to acknowledge it
     assign.settle(db, case, at("2026-09-27 07:05"))
     rows = assignments(db, case)
     assert [(r["reason"], r["staff_id"], r["assigned_at"]) for r in rows][-1] == ("New case", b, "2026-09-27 07:00")
@@ -203,7 +203,7 @@ def test_the_limits_come_from_response_rule(db, mai, b):
 
 
 def test_a_case_handled_in_time_does_not_move(db, mai, b):
-    """D-162 (proposed, 4b): acknowledging alone no longer stops the clock — a response to the mother does (R4)."""
+    """D-169 (proposed, 4b): acknowledging alone no longer stops the clock — a response to the mother does (R4)."""
     case = new_case(db, mai, at("2026-09-27 09:30"), ALARM)
     set_now(at("2026-09-27 09:32"))
     actions.send_guidance(db, case, b, at("2026-09-27 09:32"), custom_text="Mẹ nghỉ ngơi.")
@@ -212,7 +212,7 @@ def test_a_case_handled_in_time_does_not_move(db, mai, b):
 
 
 def test_the_seed_cases_given_by_the_head_nurse_do_not_move_at_now(db):
-    """Seed C9 / C10: given back to B by the head nurse at 09:56 / 09:57, not acknowledged — D-162 (R3): the move
+    """Seed C9 / C10: given back to B by the head nurse at 09:56 / 09:57, not acknowledged — D-169 (R3): the move
     started the clock again, so at NOW they are still inside her 5 minutes (test_cli_assign_rules.py: they move at
     10:01 / 10:02)."""
     open_ids = [r[0] for r in db.execute("SELECT case_id FROM CARE_CASE WHERE status = 'Not viewed'")]
@@ -221,7 +221,7 @@ def test_the_seed_cases_given_by_the_head_nurse_do_not_move_at_now(db):
 
 
 def test_at_night_the_doctor_on_duty_is_the_lone_nurses_backup(db, mai, hanh, staff_id):
-    """D-162 (proposed, R8): the night nurse is alone, so step (a) gives the case to the doctor on duty with a row of its
+    """D-169 (proposed, R8): the night nurse is alone, so step (a) gives the case to the doctor on duty with a row of its
     own; he answers for it and may take it over (R5)."""
     night = at("2026-09-26 22:30")
     set_now(at("2026-09-26 22:35"))
@@ -236,11 +236,11 @@ def test_at_night_the_doctor_on_duty_is_the_lone_nurses_backup(db, mai, hanh, st
 
 
 def test_a_shift_that_ends_without_end_shift_moves_her_cases_without_a_note(db, mai, b, hanh):
-    start_shift(db, hanh, at("2026-09-27 19:00"))                            # D-161: the night nurse starts on time
+    start_shift(db, hanh, at("2026-09-27 19:00"))                            # D-168: the night nurse starts on time
     case = new_case(db, mai, at("2026-09-27 18:30"))
     set_now(at("2026-09-27 18:35"))
     actions.acknowledge(db, case, b, at("2026-09-27 18:35"))
-    set_now(at("2026-09-27 19:05"))                     # D-162 (R15): the night nurse then has 10 min to acknowledge
+    set_now(at("2026-09-27 19:05"))                     # D-169 (R15): the night nurse then has 10 min to acknowledge
     assert assign.settle(db, case, at("2026-09-27 19:05")) == 1
     last = assignments(db, case)[-1]
     assert (last["reason"], last["staff_id"], last["assigned_at"], last["handover_status"]) == ("Shift end", hanh, "2026-09-27 19:00", None)
