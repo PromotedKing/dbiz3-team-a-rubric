@@ -1,0 +1,207 @@
+diff --git a/app/mb360/static/staff.css b/app/mb360/static/staff.css
+index 746d76b..c7b2b18 100644
+--- a/app/mb360/static/staff.css
++++ b/app/mb360/static/staff.css
+@@ -283,8 +283,14 @@ tr.above-row td:first-child { box-shadow: inset 3px 0 0 var(--status-alert-fg);
+ .msg.marked { background: var(--status-alert-bg); }
+ form.inline { display: inline; }
+ .staff textarea, .staff select { max-width: 720px; }
++/* One dropdown arrow for every select: the browser's own arrow sits on the right border and cannot be moved (22/12/2026). */
++body.staff select {
++  appearance: none; -webkit-appearance: none; padding-right: 40px; text-overflow: ellipsis; cursor: pointer;
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364716B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
++  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px;
++}
+ /* Sign-in of the clinical web (D-107): one screen for both roles, the staff member picked leads to her own view. */
+-.signin { max-width: 420px; margin: 32px auto; }
++.signin { max-width: 480px; margin: 32px auto; }
+ .signin h1 { margin-bottom: 4px; }
+ .signin form.card { display: grid; gap: 16px; margin-top: 16px; }
+ .signin label { display: grid; gap: 6px; font-weight: 600; }
+@@ -368,7 +374,6 @@ form.inline { display: inline; }
+ .clinical-overview .filters{gap:12px;padding:14px 16px;background:#fff}
+ .clinical-overview .filters select,.clinical-overview .filters input{height:40px;border-radius:8px;font-size:14px;min-width:140px}
+ .clinical-overview .filters .btn{height:40px;border-radius:8px}
+-.clinical-overview .filters select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364716B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 10px center}
+ .clinical-overview .kpis{gap:12px;margin:12px 0 24px}
+ .clinical-overview .kpi{padding:16px;gap:8px;min-height:144px}
+ .clinical-overview .kpi-mark{display:none}
+@@ -417,7 +422,7 @@ form.inline { display: inline; }
+ .clinical-overview .filters{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(210px,1fr) minmax(200px,1fr) auto auto;gap:16px;align-items:end;margin-bottom:16px}
+ .clinical-overview .filters .inline-label{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:18px}
+ .clinical-overview .filters input,.clinical-overview .filters select{width:100%;min-width:0;min-height:42px;height:42px;padding:10px 12px}
+-.clinical-overview .filters select{padding-right:34px}
++.clinical-overview .filters select{padding-right:40px}
+ .clinical-overview .filters .btn{height:42px;white-space:nowrap}
+ .clinical-overview .kpis{margin:16px 0 24px;gap:16px}
+ .clinical-overview .kpi{min-height:144px;padding:20px;gap:8px}
+@@ -461,7 +466,7 @@ form.inline { display: inline; }
+ .cases-page .chip{height:36px;border-radius:8px;font-size:13px;border-color:#DCE3DF}
+ .cases-page .chip.on{color:#24704B;background:#E6F1EA;border-color:#A9C7B5}
+ .cases-page .chips>.caption,.cases-page .chips>form[data-sort]{margin-left:auto}
+-.cases-page .chips>form[data-sort] select{height:36px;margin:0;padding:0 32px 0 12px;font-size:13px;border-radius:8px;border-color:#DCE3DF;width:auto}
++.cases-page .chips>form[data-sort] select{height:36px;margin:0;padding:0 40px 0 12px;font-size:13px;border-radius:8px;border-color:#DCE3DF;width:auto}
+ .cases-page .table-wrap{padding:0!important;border-radius:12px;overflow-x:auto}
+ .cases-page table{table-layout:fixed;min-width:1180px;width:100%;font-size:13px;line-height:20px}
+ .cases-page th{padding:14px 16px;background:#F5F8F6;color:#58665E;font-size:13px;line-height:18px}
+diff --git a/app/mb360/static/tci.css b/app/mb360/static/tci.css
+index 6703ae8..a28ce6a 100644
+--- a/app/mb360/static/tci.css
++++ b/app/mb360/static/tci.css
+@@ -165,7 +165,7 @@ body.app{background:#E9E9E9;display:flex;justify-content:center}
+ .fw{flex:1;min-height:0;display:flex;flex-direction:column}
+ .tile .val{font-size:19px;line-height:24px}
+ .card .list-end:last-child{border-bottom:0}
+-input[type=date].inp,input[type=datetime-local].inp,select.inp{appearance:auto}
++input[type=date].inp,input[type=datetime-local].inp{appearance:auto}
+ input[type=file].inp{height:auto;padding:12px}
+ .body>*{flex:none}
+ /* radio / checkbox shown as segments and chips */
+@@ -523,7 +523,7 @@ a.notice-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+ .notice-toolbar{gap:12px}
+ .notice-toolbar .notice-filter-form{flex:0 1 48%;max-width:48%}
+ .notice-toolbar .notice-select,.report-select{width:100%;height:40px;min-height:40px;padding:0 36px 0 12px;line-height:normal;background-color:var(--sf)}
+-.booking-title ~ form select.inp,[data-mother] select.inp,.notice-toolbar .notice-select,.report-select{
++select.inp,.booking-title ~ form select.inp,[data-mother] select.inp,.notice-toolbar .notice-select,.report-select{
+   appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F6F6F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+   background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;
+diff --git a/app/mb360/templates/album.html b/app/mb360/templates/album.html
+index dedc026..0e7ffda 100644
+--- a/app/mb360/templates/album.html
++++ b/app/mb360/templates/album.html
+@@ -5,7 +5,7 @@
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>{{ _("My journey") }} · {{ j.stage | t }} · {{ user.full_name }}</title>
+-  <link rel="stylesheet" href="/static/tci.css?v=20261222onboarding">
++  <link rel="stylesheet" href="/static/tci.css?v=20261222select">
+   <style>
+     body { background: #fff; }
+     .album { max-width: 640px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; }
+diff --git a/app/mb360/templates/base.html b/app/mb360/templates/base.html
+index b15597d..d9c898d 100644
+--- a/app/mb360/templates/base.html
++++ b/app/mb360/templates/base.html
+@@ -18,7 +18,7 @@
+   <link rel="manifest" href="/static/manifest.webmanifest">
+   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+   <link rel="apple-touch-icon" href="/static/icon.svg">
+-  <link rel="stylesheet" href="/static/tci.css?v=20261222onboarding">
++  <link rel="stylesheet" href="/static/tci.css?v=20261222select">
+   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
+   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
+   <script src="/static/app.js?v=20261222d" defer></script>
+diff --git a/app/mb360/templates/case.html b/app/mb360/templates/case.html
+index 5d51c78..aa8577e 100644
+--- a/app/mb360/templates/case.html
++++ b/app/mb360/templates/case.html
+@@ -163,7 +163,7 @@
+     <label>{{ _("Note for the mother (how to measure, frequency)") }}</label>
+     <textarea name="note" rows="2" placeholder="{{ _('Enter a note…') }}">{{ editing.note or "" if editing else "" }}</textarea>
+     <label>{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
+-    <select name="template_id"><option value="">{{ _("Choose a guidance template ▾") }}</option>
++    <select name="template_id"><option value="">{{ _("Choose a guidance template") }}</option>
+       {% for tpl in templates %}<option value="{{ tpl.template_id }}" {% if editing and editing.template_id == tpl.template_id %}selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
+     <textarea name="custom_text" maxlength="1000" rows="2" style="margin-top:8px" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ editing.custom_text or "" if editing else "" }}</textarea>
+     <div class="actions" style="justify-content:flex-start">
+diff --git a/app/mb360/templates/staff_base.html b/app/mb360/templates/staff_base.html
+index 8cd7e32..df24a1e 100644
+--- a/app/mb360/templates/staff_base.html
++++ b/app/mb360/templates/staff_base.html
+@@ -9,7 +9,7 @@
+       Source Serif 4 for page titles and big numbers; without the font service the page falls back to the system font -#}
+   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+-  <link rel="stylesheet" href="/static/staff.css?v=20261222e">
++  <link rel="stylesheet" href="/static/staff.css?v=20261222f">
+   <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
+       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
+diff --git a/app/mb360/templates/staff_mother.html b/app/mb360/templates/staff_mother.html
+index 3fd8bc6..38a803d 100644
+--- a/app/mb360/templates/staff_mother.html
++++ b/app/mb360/templates/staff_mother.html
+@@ -5,7 +5,7 @@
+   <label for="note_{{ key }}">{{ _("Note for the mother (how to measure, frequency)") }}</label>
+   <textarea id="note_{{ key }}" name="{{ 'add_note' if key == 'add' else 'note_' ~ key }}" rows="2" placeholder="{{ _('Enter a note…') }}">{{ note or "" }}</textarea>
+   <label for="template_{{ key }}">{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
+-  <select id="template_{{ key }}" name="{{ 'add_template' if key == 'add' else 'template_' ~ key }}"><option value="">{{ _("Choose a guidance template ▾") }}</option>
++  <select id="template_{{ key }}" name="{{ 'add_template' if key == 'add' else 'template_' ~ key }}"><option value="">{{ _("Choose a guidance template") }}</option>
+     {% for tpl in templates %}<option value="{{ tpl.template_id }}"{% if template_id == tpl.template_id %} selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
+   <textarea name="{{ 'add_text' if key == 'add' else 'text_' ~ key }}" maxlength="1000" rows="2" aria-label="{{ _('Add custom text for this mother (optional)…') }}" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ text or "" }}</textarea>
+ {% endmacro %}
+diff --git a/app/mb360/templates/tci_base.html b/app/mb360/templates/tci_base.html
+index a25eb84..6bc1c83 100644
+--- a/app/mb360/templates/tci_base.html
++++ b/app/mb360/templates/tci_base.html
+@@ -12,7 +12,7 @@
+   <link rel="manifest" href="/static/manifest.webmanifest">
+   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+   <link rel="apple-touch-icon" href="/static/icon.svg">
+-  <link rel="stylesheet" href="/static/tci.css?v=20261222onboarding">
++  <link rel="stylesheet" href="/static/tci.css?v=20261222select">
+   <script src="/static/app.js?v=20261222d" defer></script>
+   <title>{{ _("TCI app (simulated host)") }}</title>
+ </head>
+diff --git a/docs/build/build-log.md b/docs/build/build-log.md
+index 235eb22..5807ded 100644
+--- a/docs/build/build-log.md
++++ b/docs/build/build-log.md
+@@ -2604,3 +2604,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
+ 
+ - **Why**: while D-171 was built, `main` took D-160 – D-166 for Hải Anh's decisions (PR #88 – #94). This branch's numbers moved up in their own commit before the merge, in every file that names them: D-160 → **D-167** (automatic assignment), D-161 → **D-168** (roster, start of shift), D-162 → **D-169** (assignment rules), D-163 → **D-170** (doctor overdue), D-164 → **D-171** (design canvas screens). The entries above that say "D-139 – D-142 became D-160 – D-163" now read D-167 – D-170 after this second move. The seed CSV and `seed-report.md` were rewritten by the seed command.
+ - **Conflicts resolved** (3 files, both sides kept): `docs/decisions.md` (main's D-160 – D-166, then D-167 – D-171), `docs/build/build-log.md` (main's entries, then this branch's), `specs/spec-ALR.md` version line (v1.10.0 of main, then v1.9.2 of this branch).
++
++## 22/12/2026: One dropdown arrow on every select (Chi, with Claude Code)
++
++- **User request**: the arrow of the "Staff member" dropdown on the clinical sign-in sits on the right border; fix the same fault on every screen. Plan shown and confirmed before the change.
++- **Cause**: these selects used the browser's own arrow, which ignores the padding of the field.
++- **Code** (look only, no flow or data change): `static/staff.css` — one rule for every select of the clinical web (arrow 14 px from the border, room kept for it, long text ends in "…"), sign-in card 420 → 480 px; `static/tci.css` — every `select.inp` takes the arrow the mother's screens already had (fixes "Sex" on the TCI demo accounts page); the `?v=` of both files moved up.
++- **Label**: "Choose a guidance template ▾" → "Choose a guidance template" (the field showed two arrows), in `case.html`, `staff_mother.html`, `docs/ui-label-reference.md`, `screens/screen-spec-S-064.md` and `screens/screen-spec-S-064D.md`.
++- **Checks**: full suite 1612 passed, 1 xfailed; every dropdown measured in Chrome at 1366 px and 390 px. The nurse list on "Assign cases" was checked with its markup placed in the page, as the sample data had no case to assign.
+diff --git a/docs/ui-label-reference.md b/docs/ui-label-reference.md
+index a5efa41..a659dee 100644
+--- a/docs/ui-label-reference.md
++++ b/docs/ui-label-reference.md
+@@ -624,7 +624,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
+ | CLI screens (D-79) | Note for the mother (how to measure, frequency) | Ghi chú cho mẹ (cách đo, tần suất) |
+ | CLI screens (D-79) | Enter a note… | Nhập ghi chú… |
+ | CLI screens (D-79) | Above-threshold guidance (shown on S-028 when a report is above threshold) | Hướng dẫn khi vượt ngưỡng (hiện trên S-028 khi báo cáo vượt ngưỡng) |
+-| CLI screens (D-79) | Choose a guidance template ▾ | Chọn mẫu hướng dẫn ▾ |
++| CLI screens (D-79) | Choose a guidance template | Chọn mẫu hướng dẫn |
+ | CLI screens (D-79) | Add custom text for this mother (optional)… | Thêm nội dung riêng cho mẹ này (không bắt buộc)… |
+ | CLI screens (D-79) | You can choose only a template, only custom text, or both. If there is nothing, S-028 uses the hospital's default template. | Có thể chọn chỉ mẫu, chỉ nội dung riêng, hoặc cả hai. Nếu không có gì, S-028 dùng mẫu mặc định của bệnh viện. |
+ | CLI screens (D-79) | Report {code} | Báo cáo {code} |
+diff --git a/screens/screen-spec-S-064.md b/screens/screen-spec-S-064.md
+index a061c2e..962dd7a 100644
+--- a/screens/screen-spec-S-064.md
++++ b/screens/screen-spec-S-064.md
+@@ -47,7 +47,7 @@ Quick profile of one mother together with the handling block for the open case:
+ | 16 | "Escalate to doctor" button | Button | Case → "Escalated to doctor" + high-priority notification (`spec-CLI.md` FR-019; `spec-ALR.md` FR-009) | No | nurse only; not shown to doctors |
+ | 16A | Line under "Escalate to doctor": "Will be sent to: Dr. [name] · Available / Away". Fail-safe warnings: (a) availability unknown: "Availability of the responsible doctor is not known — the case goes to him."; (b) no doctor can take it: "No doctor is available — the case will be visible to every doctor." | Text + Label | the receiving doctor resolved by BR-011 (`spec-CLI.md` FR-026, FR-027); Staff — name, availability, on_duty | No | warning wording `[NEEDS CLARIFICATION: confirm with the team]`; the nurse does not choose the doctor |
+ | 17 | "Close case" button | Button | Case → "Resolved" (FR-016) | No | nurse: only cases that are **not escalated** and **not must-escalate** (BR-012). Hidden when the case is "Escalated to doctor" (D-37); **disabled with a tooltip** when the case is "Above threshold" or a chatbot case flagged danger: "This case must be escalated to a doctor" (D-98, proposed) |
+-| 18 | "Send guidance to the mother": "Choose a guidance template ▾" + "Or write / edit the text…" + "Send guidance" button + the sentence "The mother sees the guidance on S-026. "Close case" moves the status to "Resolved"." | Dropdown + Textarea + Button | Staff Response {template_id, custom_text} (`spec-CLI.md` FR-024; `spec-ALR.md` §6) | — | at least one of template / custom text; custom text ≤ **1000 characters** (D-46) |
++| 18 | "Send guidance to the mother": "Choose a guidance template" + "Or write / edit the text…" + "Send guidance" button + the sentence "The mother sees the guidance on S-026. "Close case" moves the status to "Resolved"." | Dropdown + Textarea + Button | Staff Response {template_id, custom_text} (`spec-CLI.md` FR-024; `spec-ALR.md` §6) | — | at least one of template / custom text; custom text ≤ **1000 characters** (D-46) |
+ | 18A | Hint under the guidance field: "Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor." | Text | BR-013 (D-99, proposed): the nurse only restates what a doctor wrote in the system; safe template: "Your question has been passed to your doctor. Please do not start, stop or change any medicine, vitamin or herbal product until the doctor replies." The template list is empty in the MVP (only seed examples marked illustrative) | — | — |
+ | 19 | "Metric history" + "Blood pressure ▾" + chart with a "Threshold 140/90 mmHg" line (on-screen text; means systolic ≥ 140 or diastolic ≥ 90 mmHg — D-14), axis 01/09/2026 – 26/09/2026 + the sentence "Includes From visit and Doctor-assigned data, distinguished by source label." | Chart | Health Metric Record per metric — **only "From visit" and "Doctor-assigned" data** (no Self-entered data, CLI-01); *(D-175)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden; Threshold Rule (FR-008, D-52) | No | — |
+ | 20 | "Visit 15/09/2026" + label "From visit": Blood pressure 132/84 mmHg; Fetal heart rate 145 bpm; Weight 56.5 kg; Blood glucose — | Card | Visit + Health Metric Record with source "From visit" (FR-010) | No | — |
+diff --git a/screens/screen-spec-S-064D.md b/screens/screen-spec-S-064D.md
+index e9ebdcd..d3fdbfd 100644
+--- a/screens/screen-spec-S-064D.md
++++ b/screens/screen-spec-S-064D.md
+@@ -41,12 +41,12 @@ Rows marked "as `S-064` #n" are the same read-only blocks as in the Nurse screen
+ | 7 | Instruction rows "Blood pressure — Assigned 15/09/2026 · Dr. Nguyễn Văn A" + "Edit" | List item + Link | Watch-Flag — metric, flagged_at, flagged_by | No | "Edit" shown only to doctors (D-29) |
+ | 8 | "Add / edit instruction" form (label "Doctor only"): "Metric to monitor" (Blood pressure ▾) | Dropdown | Watch-Flag — metric (group 2 only) (`spec-CLI.md` FR-025) | Yes (on save) | select 1 group-2 metric |
+ | 9 | "Note for the mother (how to measure, frequency)" — "Enter a note…" | Textarea | Watch-Flag — note | No | maximum length `[NEEDS CLARIFICATION]` |
+-| 10 | "Above-threshold guidance (shown on S-028 Metric alert)": "Choose a guidance template ▾" + "Add custom text for this mother (optional)…" | Dropdown + Textarea | Watch-Flag — over_threshold_guidance {template_id, custom_text} (D-24) | No | custom text ≤ **1000 characters** (D-46) |
++| 10 | "Above-threshold guidance (shown on S-028 Metric alert)": "Choose a guidance template" + "Add custom text for this mother (optional)…" | Dropdown + Textarea | Watch-Flag — over_threshold_guidance {template_id, custom_text} (D-24) | No | custom text ≤ **1000 characters** (D-46) |
+ | 11 | "Cancel" / "Save instruction" + the sentence "You can choose only a template, only custom text, or both. If there is nothing → S-028 uses the hospital's default template." | Button pair + Text | FR-025; D-24 | — | — |
+ | 12 | "Report BC-…" block + status label | Card header + Label | Metric Report — report_code; Case — status. Chatbot case: code per `spec-ALR.md` Q16 | No | — |
+ | 13 | Value line, "Measured at …", "Source — …"; **chatbot case:** "Question: …" + "Sent `dd/mm/yyyy · HH:mm`" + source "Chatbot" | Text + Label | as `S-064` #13 | No | — |
+ | 14 | "Symptoms: …" + "Mother's note" (hidden for a chatbot case) | Text | as `S-064` #14 | No | — |
+-| 15 | "Send guidance to the mother": "Choose a guidance template ▾" + "Or write / edit the text…" + "Send guidance" button + the sentence "The mother sees the guidance on S-026. "Close case" moves the status to "Resolved"." | Dropdown + Textarea + Button | Staff Response {template_id, custom_text} (`spec-CLI.md` FR-024; `spec-ALR.md` §6). Templates, including medicine guidance, are authored by doctors only; the list is empty in the MVP (D-99, D-106, proposed) | — | at least one of template / custom text; custom text ≤ **1000 characters** (D-46) |
++| 15 | "Send guidance to the mother": "Choose a guidance template" + "Or write / edit the text…" + "Send guidance" button + the sentence "The mother sees the guidance on S-026. "Close case" moves the status to "Resolved"." | Dropdown + Textarea + Button | Staff Response {template_id, custom_text} (`spec-CLI.md` FR-024; `spec-ALR.md` §6). Templates, including medicine guidance, are authored by doctors only; the list is empty in the MVP (D-99, D-106, proposed) | — | at least one of template / custom text; custom text ≤ **1000 characters** (D-46) |
+ | 16 | "Close case" button | Button | Case → "Resolved" (FR-016, FR-021) | No | doctor: **only cases "Escalated to doctor"** — hidden / disabled with a tooltip on other cases: "Only the doctor who received an escalated case can close it" `[NEEDS CLARIFICATION: wording]` (CLI-02) |
+ | 17 | "Metric history" + metric selector + chart with the threshold line | Chart | as `S-064` #19 — only "From visit" and "Doctor-assigned" data (CLI-01); *(D-175)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden | No | — |
+ | 18 | "Visit dd/mm/yyyy" card + label "From visit" | Card | as `S-064` #20 (FR-010) | No | — |
