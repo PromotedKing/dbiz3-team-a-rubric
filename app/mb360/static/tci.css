@@ -1487,13 +1487,14 @@ body.app[data-mother]{
 @keyframes tab-pop{40%{transform:translateY(-3px) scale(1.12)}}
 
 /* D-163 (proposed): Home and the symptom report made easier to read (Hải Anh, 22/12/2026) */
-.home-countdown{margin:-6px 0 14px;font-size:17px;line-height:1.4;color:#38564c}
+.home-countdown{margin:-6px 0 14px;padding:0 20px;font-size:17px;line-height:1.4;color:#38564c}
 .notice-toast{position:fixed;z-index:40;top:12px;left:50%;width:min(560px,calc(100% - 24px));translate:-50% 0;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 18px 36px -14px #0b3d2a77}
 .notice-toast>span{display:grid}
 .req-visit{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #edf2ef}
 .req-visit>span{display:grid}
 .req-date{width:66px;flex:none;border-radius:14px;background:var(--al-bg);color:var(--al);text-align:center;font-weight:700;font-size:22px;line-height:1;padding:7px 0}
 .req-date small{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.home-visit:has(>.next-visit) .req-visit{margin:14px 14px 0}
 .req-book{flex:1 0 100%;text-align:center;padding:11px 14px;border-radius:99px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 [data-mood-diary]{gap:8px}
 .ecg{display:block;height:22px;overflow:hidden;margin:4px 0 2px;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
@@ -1520,5 +1521,9 @@ details.when[open] summary{margin-bottom:10px}
 @keyframes ecg-run{to{transform:translateX(-50%)}}
 @keyframes badge-ring{50%{transform:scale(1.3)}}
 /* D-02 rejected (22/12/2026): the week's size comparison under the illustration */
-.size-of{justify-self:center;margin-top:-6px;padding:6px 14px;border-radius:99px;background:#ffffffc8;backdrop-filter:blur(8px);font-size:15px;font-weight:600;color:#103e30;box-shadow:0 8px 18px -14px #0b3d2a88}
+.size-of{justify-self:center;display:flex;align-items:center;gap:12px;margin-top:-10px;padding:7px 20px 7px 7px;border-radius:99px;background:#ffffffe0;color:#103e30;box-shadow:0 10px 22px -14px #0b3d2a99}
+.size-of i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#fff4e2,#ffe2c4);font-style:normal;font-size:28px;line-height:1}
+.size-of span{display:grid;font-size:14px;line-height:18px;color:#46645a}
+.size-of b{font-size:18px;line-height:23px;color:#103e30}
+.size-of b::first-letter{text-transform:uppercase}
 @media(prefers-reduced-motion:no-preference){html:not(.same) .size-of{animation:pop-in .45s .3s cubic-bezier(.2,.9,.3,1.4) both}}
