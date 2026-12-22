@@ -322,7 +322,7 @@ LEVEL_ORDER = {URGENT: 0, HIGH: 1, ROUTINE: 2}
 
 def needs_head(conn: sqlite3.Connection, viewer: str, at: datetime, nurses: bool = True) -> list[dict]:
     """FR-030, FR-046 (D-134, D-170; D-171 proposed): the cases that wait for the head nurse to give them on — free ones,
-    those not moving in time (BR-017), those the system moved to her (reason "Head nurse", not by her, not acknowledged)
+    those not moving in time (BR-017), those the system moved to her (reason "Late", BR-024 (b); not acknowledged)
     and escalated cases a doctor did not answer in time (BR-028); urgent first. `why` says why each is here; `previous`
     is the nurse or doctor it came from; with `nurses`, the nurses present (FR-036) and the one-tap suggestion."""
     rules = duty.rules(conn)
@@ -343,7 +343,7 @@ def needs_head(conn: sqlite3.Connection, viewer: str, at: datetime, nurses: bool
         mark = late(conn, r, at, rules)
         found = assign.rows(conn, r["case_id"])
         last = found[-1] if found else None
-        back = (last is not None and last["reason"] == assign.HEAD_NURSE and last["is_head_nurse"]
+        back = (last is not None and last["reason"] == assign.LATE and last["is_head_nurse"]      # D-183: was "Head nurse", which always has assigned_by
                 and last["assigned_by"] is None and last["acknowledged_at"] is None)
         if not (r["claimed_by"] is None or mark == "stalled" or back):
             continue

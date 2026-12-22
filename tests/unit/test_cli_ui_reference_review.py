@@ -9,12 +9,11 @@ from tests.integration.helpers import vi
 
 
 def test_case_list_has_no_level_week_or_time_column_but_keeps_them_in_the_row(client, staff_id):
-    # D-182 (proposed): the head nurse's list; the other nurses have the table of the template of 22/12/2026
+    # D-182, D-183 (proposed): the nurses' tables have a level column; the week and the record code stay with the mother
     page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases", params={"status": "All", "scope": "all"}).text
-    for gone in ("Gestational age", "Submitted at", "Level"):
+    for gone in ("Gestational age", "Submitted at"):
         assert f"<th>{ui.t(gone)}</th>" not in page
-    assert page.count("<th>") == 8                                         # nurse: 8 columns (doctor: 7)
-    assert 'class="tag level level-' in page and 'class="content-cell"' in page and " lv-" in page
+    assert page.count("<th>") == 7 and 'class="c-what"' in page and " lv-" in page
     doctor = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases", params={"status": "All"}).text
     assert doctor.count("<th>") == 7
 
@@ -55,6 +54,7 @@ def test_a_case_she_replied_to_while_not_viewed_keeps_acknowledge(client, db, st
     assert vi("Assigned to you") in page and "data-take" not in page.split('id="case-actions"', 1)[1].split("</div>", 1)[0]
 
 
-def test_assign_wording_is_phan_cong_not_giao_ca(client, staff_id):
+def test_assign_wording_is_that_of_the_canvas(client, staff_id):
+    """D-134 wrote "Phân công ca"; the team's canvas of 22/12/2026 names the page "Giao ca" (D-183, proposed)."""
     page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/assign").text
-    assert ui.t("Assign cases") == "Phân công ca" and "Giao ca" not in page
+    assert ui.t("Give cases") == "Giao ca" and "Giao ca" in page and "Phân công ca" not in page

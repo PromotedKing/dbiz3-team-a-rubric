@@ -42,7 +42,7 @@ def test_nurse_queue_header_and_default_filter(client, db, staff_id):
         "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)).fetchone()[0]
     head = staff_id("Hoàng Thị Yến")
     page = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text      # D-125: "Whole ward"
-    assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
+    assert page.count("data-row-case=") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
     # BR-014 (D-125), D-171: a nurse's list holds the cases assigned to her, whatever "scope" the address asks for
     page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text
     assert page.count("data-row-case=") == db.execute(

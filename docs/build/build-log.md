@@ -2645,3 +2645,13 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Labels**: "Booked visit", "Book in the TCI app ↗", "See and manage your visits in the TCI app ↗".
 - **Tests**: `test_mother_understood.py` (Mai keeps a requested visit, no red card), `test_server_restart.py` counts (22, 286, 108, 25, 19).
 - **Checked** in Chromium at 375 × 812: Mai Home and Appointments (both tabs), Lan Home, TCI booking.
+
+## 23/12/2026: The head nurse's screens after her canvas (D-183 proposed, Chi, with Claude Code)
+
+- **User request**: "không sửa luồng và giữ đúng bản UI này để sửa UI", with the team's canvas "Ref UI Điều dưỡng trưởng (bản ghép)" (12 frames). The plan was shown and confirmed first; the buttons "Nhắc lại" / "Nhắc Lụa" were left out (option A) and the pop-up has "Đã nhận" and "Giao người khác" only.
+- **Code**: new read-only `cli/head_view.py`; `head_overview.html`, `head_cases.html`, `head_notices.html`, `head_measures.html`, `_head_parts.html`, `_head_urgent.html`; `staff_assign.html` rewritten; small changes to `staff_base.html`, `staff_roster.html`, `routes.py`, `staff.css`, `staff.js`; `kpi.care` and `kpi.chatbot` take `until` for the period before; `audit.PAGES` lists the new pages (D-174).
+- **Fixed on the way**: `queue.needs_head` looked for the reason "Head nurse" for a case the system moved to the head nurse; the reason written is "Late", so the case was missing from her page. Trung to review.
+- **Labels**: group "Head nurse screens per canvas 22/12 (proposed D-183)" of `docs/ui-label-reference.md`.
+- **Tests**: new `tests/integration/test_head_nurse_canvas_2212.py`; 21 earlier tests that read the head nurse's old markup now read the new one (or the doctor's page, which keeps the old one).
+- **Readings for the reviewer**: (1) an overdue case is already the head nurse's, so the text says who let it run late, not who holds it; (2) "Done today … in time" = first response, escalation or closing within `act_within_min`; (3) the case list opens on every day, not on today, so an older open case is never hidden.
+- **Checks**: full suite 1658 passed, 1 xfailed; every page in Chrome at 1440 and 390 px; giving a case, Undo and "Đã nhận" clicked through.

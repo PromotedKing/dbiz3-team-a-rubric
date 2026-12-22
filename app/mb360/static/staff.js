@@ -35,7 +35,10 @@
     e.preventDefault(); e.stopImmediatePropagation();
     if (form.dataset.waiting) return;
     var box = document.querySelector("[data-reminders]") || document.body;
-    var name = form.dataset.undoName, sel = form.querySelector("select[name=nurse_id]");
+    var name = form.dataset.undoName, sel = form.querySelector("select[name=nurse_id]"), one = form.querySelector("input[name=nurse_id]:checked");
+    if (one) name = one.dataset.name;
+    var box1 = form.closest("dialog[data-pick]");                 /* D-183: the box closes, "Undo" opens it again */
+    if (box1 && box1.close) box1.close();
     if (sel && sel.selectedOptions && sel.selectedOptions[0]) name = sel.selectedOptions[0].dataset.name || sel.selectedOptions[0].textContent;
     var toast = document.createElement("div"), left = delay;
     toast.className = "undo-toast"; toast.setAttribute("role", "status");
@@ -48,7 +51,7 @@
       left -= 1; paint();
       if (left <= 0) { clearInterval(timer); form.dataset.undoGo = "1"; toast.remove(); form.submit(); }
     }, 1000);
-    undo.addEventListener("click", function () { clearInterval(timer); delete form.dataset.waiting; toast.remove(); });
+    undo.addEventListener("click", function () { clearInterval(timer); delete form.dataset.waiting; toast.remove(); if (box1 && box1.showModal) box1.showModal(); });
   }, true);
 
   /* 2. One click, one send */
@@ -220,6 +223,17 @@
   }
   popup();
 
+  /* 13. D-183 (proposed): the box "Who gets this case?" — the button names the nurse who is chosen; Esc and a tap beside the box cancel */
+  (function () {
+    var d = document.querySelector("dialog[data-pick]");
+    if (!d) return;
+    var cancel = d.querySelector(".hcancel"), go = d.querySelector("[data-go]");
+    if (d.showModal) { try { d.close(); d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
+    d.addEventListener("cancel", function (e) { e.preventDefault(); location.href = cancel.href; });
+    d.addEventListener("click", function (e) { if (e.target === d) location.href = cancel.href; });
+    d.addEventListener("change", function (e) { if (go && e.target.name === "nurse_id") go.textContent = go.dataset.go.replace("{name}", e.target.dataset.name); });
+  })();
+
   /* 10. FR-047, BR-029 (D-171, proposed): reminders on the open page. The server writes, for each case she holds and has
      not handled, when its limit started, every how many minutes it reminds and when the case moves on (RESPONSE_RULE),
      and its own time; reminder k falls at start + k × every while before start + until. "Seen" keeps reminder k closed
@@ -338,7 +352,7 @@
   function dirty() {
     var a = document.activeElement;
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
-    if (document.querySelector("form[data-sent], dialog[open]")) return true;
+    if (document.querySelector("form[data-sent], form[data-waiting], dialog[open]")) return true;
     var fields = document.querySelectorAll("main input, main textarea, main select");
     for (var i = 0; i < fields.length; i++) {
       var f = fields[i];

@@ -22,6 +22,9 @@
 </div>
 
 {% set self = panel.nurses | selectattr("staff_id", "equalto", me.staff_id) | first %}
+{#- D-183 (proposed), frame 5: who has not started past the grace (BR-027), for the head nurse -#}
+{% if this_week and me.role == "Nurse" and me.is_head_nurse %}{% for n in panel.nurses if n.state == "Not started" and n.late_min is not none %}
+<p class="rt-absent" role="status" data-absent="{{ n.staff_id }}">{{ rich("{name} has not started this shift, {n} min late.", plain=("n",), name=n.full_name | display_name, n=n.late_min) }}</p>{% endfor %}{% endif %}
 <dl class="rt-line">
   {% if mine %}
   <div data-my-shift="{{ 1 if mine.current else 0 }}">

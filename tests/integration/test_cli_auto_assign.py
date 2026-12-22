@@ -3,6 +3,7 @@
 
 NOW = Sunday 27/09/2026 10:00: Trần Thị B and the head nurse Hoàng Thị Yến are present; the boundary nurse is Away;
 Lê Thị Hạnh works nights. Lan (tci-000123) has two Urgent cases B holds (seed C9 / C10, not acknowledged)."""
+import re
 import pytest
 
 from mb360.cli import assign
@@ -80,7 +81,7 @@ def test_the_list_and_the_case_page_name_the_nurse(client, db, user_id, b, yen):
     mine = client.get(f"/staff/{b}/cases", params={"status": "All"}).text      # D-182: her list holds only the cases given to her
     assert vi("Every case given to you.") in mine and f'data-row-case="{case}" data-owner="{b}"' in mine
     ward = client.get(f"/staff/{yen}/cases", params={"status": "All", "scope": "all"}).text
-    assert vi("Assigned to: {name}", name="Trần Thị B") in ward
+    assert re.search(rf'data-row-case="{case}".*?data-owner="{b}"[^>]*>Trần Thị B', ward, re.S)
     page = client.get(f"/staff/{yen}/cases/{case}").text
     assert vi("Assigned to: {name}", name="Trần Thị B") in page and 'data-blocked="taken"' in page
     assert f"/cases/{case}/acknowledge" not in page and f"/cases/{case}/take\"" not in page

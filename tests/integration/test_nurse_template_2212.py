@@ -67,8 +67,7 @@ def test_only_a_nurse_who_is_not_the_head_nurse_has_the_new_screens(client, b, y
     for who in (yen, hai):
         page = client.get(f"/staff/{who}/dashboard").text
         assert "data-work-now" not in page and "body class=\"staff has-side nurse" not in page
-    for who in (b, yen):                                       # Notifications: every nurse; a doctor keeps his page
-        assert vi("What is new on your cases, newest first.") in client.get(f"/staff/{who}/notifications").text
+    assert vi("What is new on your cases, newest first.") in client.get(f"/staff/{b}/notifications").text   # D-183: the head nurse has hers
     assert vi("Cases a nurse escalated to you.") in client.get(f"/staff/{hai}/notifications").text
 
 

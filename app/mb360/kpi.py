@@ -39,10 +39,11 @@ def _since(now: datetime, days: int) -> str | None:
     return (now - timedelta(days=days)).strftime(DB_TIME) if days else None
 
 
-def care(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
-    """ALR SC-001, CLI SC-003: how fast and how fully the care team answers the mothers' cases."""
+def care(conn: sqlite3.Connection, now: datetime, days: int = 30, until: str | None = None) -> dict:
+    """ALR SC-001, CLI SC-003: how fast and how fully the care team answers the mothers' cases. `until` (D-183, proposed): only
+    the cases created before it, for the comparison with the period before."""
     since = _since(now, days)
-    rows = [r for r in dashboard.cases(conn, now) if since is None or r["created_at"] >= since]
+    rows = [r for r in dashboard.cases(conn, now) if (since is None or r["created_at"] >= since) and (until is None or r["created_at"] < until)]
     first = dict(conn.execute("SELECT case_id, MIN(sent_at) FROM STAFF_RESPONSE GROUP BY case_id").fetchall())
     viewed = dict(conn.execute("SELECT case_id, MIN(changed_at) FROM CASE_STATUS_HISTORY WHERE status <> 'Not viewed' AND role <> 'System' "
                                "GROUP BY case_id").fetchall())
@@ -101,12 +102,12 @@ def care(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
     }
 
 
-def chatbot(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
+def chatbot(conn: sqlite3.Connection, now: datetime, days: int = 30, until: str | None = None) -> dict:
     """BOT SC-001, SC-002: what mothers ask, how often the chatbot answers, hands over or declines, and how often the
     output check holds an answer back. AI_RESPONSE_LOG has no time column, so the last two count every stored answer."""
     since = _since(now, days)
-    rows = conn.execute("SELECT parsed_intent, is_risk, handoff_choice FROM CHAT_MESSAGE WHERE sender = 'Mother' AND (? IS NULL OR sent_at >= ?)",
-                        (since, since)).fetchall()
+    rows = conn.execute("SELECT parsed_intent, is_risk, handoff_choice FROM CHAT_MESSAGE WHERE sender = 'Mother' AND (? IS NULL OR sent_at >= ?) "
+                        "AND (? IS NULL OR sent_at < ?)", (since, since, until, until)).fetchall()
     intents = {}
     for r in rows:
         intent = (json.loads(r["parsed_intent"]) or {}).get("intent") if r["parsed_intent"] else None
@@ -130,6 +131,7 @@ def chatbot(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
         "handoff_connected": connect,
         "handoff_connected_pct": share(connect, offered),
         "ai_answers": len(logs),
+        "held": held,
         "held_pct": share(held, len(logs)),
         "local_answers_pct": share(local, len(logs)),
     }

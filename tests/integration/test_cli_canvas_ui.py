@@ -83,8 +83,9 @@ def test_a_nurse_sees_only_her_cases_with_no_shared_tabs(client, db, b, yen, use
     assert client.get(f"/staff/{b}/cases?scope=all").text.count('data-owner="') == page.count('data-owner="')
 
 
-def test_the_head_nurse_keeps_the_tabs(client, yen):
-    assert 'class="case-tabs"' in client.get(f"/staff/{yen}/cases").text
+def test_the_head_nurse_sees_the_whole_ward_by_scope(client, yen):
+    page = client.get(f"/staff/{yen}/cases").text                                   # D-183: the tabs became a filter
+    assert 'data-scope="all"' in page and vi("Scope: {x}", x=vi("Whole ward")) in page
 
 
 def test_due_soonest_is_the_default_order_and_rows_show_the_time_left(client, db, b, user_id, routine):
@@ -99,9 +100,9 @@ def test_due_soonest_is_the_default_order_and_rows_show_the_time_left(client, db
 def test_the_list_states_the_act_limits_of_response_rule(client, db, b, yen):
     acts = dict(db.execute("SELECT level, act_within_min FROM RESPONSE_RULE").fetchall())
     limits = {"u": acts["Urgent"], "h": acts["High"], "r": acts["Routine"]}
-    assert vi("Handle each case within its limit: Urgent {u} min, High {h} min, Routine {r} min. Past it, the case goes to the head nurse.",
+    # D-182, D-183 (proposed): the nurse and the head nurse read it under the table
+    assert vi("Urgent {u} min · High {h} min · Routine {r} min. Past it, the case goes to the head nurse.",
               **limits) in client.get(f"/staff/{yen}/cases").text
-    # D-182 (proposed): the nurse reads it under her table
     assert vi("Urgent {u} min · High {h} min · Routine {r} min. Past it, the case goes to the head nurse.",
               **limits) in client.get(f"/staff/{b}/cases").text
 
@@ -139,12 +140,13 @@ def test_the_assign_page_follows_the_design(client, db, yen, b, routine):
     page = client.get(f"/staff/{yen}/assign").text
     assert re.search(r'data-need-count="(\d+)"', page)
     n = int(re.search(r'data-need-count="(\d+)"', page).group(1))
-    assert vi("{n} cases need you to assign them", n=n) in page
-    assert vi("Someone else") in page and vi("Handle it myself") in page
+    assert vi("{n} cases are overdue", n=n) in page                                  # D-183: the words of the canvas
+    assert "data-give" in page and ("data-self" in page or "data-row-take" in page)     # give it on, or take it herself
+    page = client.get(f"/staff/{yen}/assign?case={routine}").text                   # the box where she chooses
     assert 'data-undo-delay="5"' in page and vi("Undo") in page
     assert vi("Who is free") in page and vi("Cannot be given now") in page
     assert re.search(rf'data-cannot="{b}"', page)
-    assert vi("Doctor on duty: Dr. {name}", name="Vũ Minh Hải") in page
+    assert re.search(rf'data-doctor-on-duty>{vi("Dr. {name}", name="Vũ Minh Hải")}', page)
 
 
 def test_the_head_nurse_overview_says_how_many_cases_wait_for_her(client, db, yen, b, routine):
@@ -175,7 +177,7 @@ def escalated(db, routine):
 
 def test_an_escalated_case_names_its_doctor(client, db, yen, escalated):
     page = client.get(f"/staff/{yen}/cases?status=All").text
-    assert vi("Doctor: {name}", name="Nguyễn Văn A") in page
+    assert f'data-doctor-now>{vi("Dr. {name}", name="Nguyễn Văn A")}' in page
     assert vi("Doctor: {name}", name="Nguyễn Văn A") in client.get(f"/staff/{yen}/cases/{escalated}").text
 
 

@@ -1,0 +1,38 @@
+{#- D-85, D-171; D-183 (proposed), frame 2 of the head nurse's design canvas: four numbers that open the cases behind them, who
+    holds how many cases, and the cases close to their limit. The doctors keep staff_dashboard.html. -#}
+{% extends "staff_base.html" %}
+{% import "_head_parts.html" as hp %}
+{% block content %}
+{% set base = "/staff/" ~ me.staff_id %}
+<div class="nurse-page head-page overview">
+<div class="hh"><h1>{{ _("Ward overview") }}</h1><p class="ns">{% if mine and mine.current %}{{ _("Night shift") if mine.night else _("Day shift") }} {{ mine.current.start_time }} – {{ mine.current.end_time }} · {% endif %}{{ _("{n} open cases", n=o.open) }}</p></div>
+<div class="h4">
+  <a class="hk r" href="{{ base }}/assign" data-need-count="{{ need_count }}" data-kpi="overdue"><b>{{ o.late }}</b><strong>{{ _("Overdue") }}</strong><span>{% if o.late %}{% if o.late_urgent %}{{ _("{n} urgent", n=o.late_urgent) }} · {% endif %}{{ _("tap to handle") }} ›{% elif o.free %}{{ _("{n} cases have no nurse", n=o.free) }} ›{% else %}{{ _("Every case is within its limit") }}{% endif %}</span></a>
+  <a class="hk a" href="{{ base }}/cases?status=Due%20soon" data-kpi="soon"><b>{{ o.soon | length }}</b><strong>{{ _("Due soon") }}</strong><span>{% if o.soon %}{{ _("the nearest in {t}", t=o.soon[0].left | waited) }}{% else %}{{ _("None") }}{% endif %}</span></a>
+  <a class="hk b" href="{{ base }}/cases?status=Escalated%20to%20doctor" data-kpi="doctor"><b>{{ o.doctor }}</b><strong>{{ _("Waiting for the doctor") }}</strong><span>{% if o.doctor_late %}{{ _("{n} answered late", n=o.doctor_late) }}{% else %}{{ _("None late") }}{% endif %}</span></a>
+  <a class="hk g" href="{{ base }}/cases?status=Resolved&amp;done=today" data-kpi="done"><b>{{ o.done }}</b><strong>{{ _("Done today") }}</strong><span>{% if o.done %}{{ _("{a} of {b} in time", a=o.done_in_time, b=o.done) }}{% else %}{{ _("None yet") }}{% endif %}</span></a>
+</div>
+<section class="card hsec" data-people>
+  <div class="hsec-head"><h2>{{ _("Who holds how many cases") }}</h2><p class="ns">{{ _("Whoever has an overdue case is on top. Red is urgent, orange is high, green is routine.") }}</p></div>
+  <div class="hscroll"><table class="htable ht-people">
+    <thead><tr><th>{{ _("Person") }}</th><th>{{ _("Holding") }}</th><th>{{ _("Urgent cases") }}</th><th>{{ _("Longest wait") }}</th><th></th></tr></thead>
+    <tbody>{% for p in o.people %}
+    {% set off = p.live and p.live.state in ("Away", "Not started", "Ended") %}
+    <tr data-person="{{ p.staff_id }}">
+      <td class="p-who"><div class="hwho">{{ hp.person(p.full_name, p.me) }}<div><b>{{ _("Dr. {name}", name=p.full_name | display_name) if p.role == "Doctor" else p.full_name | display_name }}</b>
+        <span class="ns{% if off and p.live.state != 'Ended' %} nd-red{% endif %}">{% if p.role == "Doctor" %}{{ _("Doctor on duty") if p.on_duty else _("Backup doctor on duty") if p.backup else _("Doctor") }}{% else %}{{ _("You") if p.me else _("Head nurse") if p.is_head_nurse else _("Nurse") }} · {% if not p.live %}{{ _("Off shift") | lower }}{% elif p.live.state == "Away" %}{{ _("Away since {time}", time=p.live.since.strftime("%H:%M")) | lower }}{% elif p.live.state == "Ended" %}{{ _("Ended the shift") | lower }}{% elif p.live.state == "Not started" %}{{ (_("Not started, {n} min late", n=p.live.late_min) if p.live.late_min is not none else _("Not started")) | lower }}{% else %}{{ _("On shift") | lower }}{% endif %}{% endif %}</span></div></div></td>
+      <td class="p-load"><div class="hlw">{{ hp.load(p, p.top) }}<b>{{ _("{n} cases", n=p.total) }}</b></div></td>
+      <td class="p-urgent">{% if p.urgent %}<span class="lv-tag lv-urgent">{{ _("{n} urgent", n=p.urgent) }}</span>{% else %}<span class="ns">{{ _("None") }}</span>{% endif %}</td>
+      <td class="p-wait">{% if p.longest is none %}<b>–</b>{% else %}<b{% if p.late %} class="nd-red"{% endif %}>{{ p.longest | waited }}</b><span class="ns">{% if p.late %}{{ _("{n} overdue cases", n=p.late) }}{% else %}{{ _("within the limit") }}{% endif %}</span>{% endif %}</td>
+      <td class="c-act"><a class="btn nb outline plain" href="{{ base }}/cases?holder={{ p.staff_id }}">{{ _("View cases") }}</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card hsec" data-soon>
+  <div class="hsec-head"><h2>{{ _("Due soon") }} · {{ _("{n} cases", n=o.soon | length) }}</h2><p class="ns">{{ _("A case not handled when its time is up goes to “Assign cases”.") }}</p></div>
+  {% for r in o.soon[:o.soon_rows] %}<div class="hsoon">{{ hp.level(r.level) }}<b>{{ r.mother }}</b><span>{% if r.holder %}{{ _("Dr. {name}", name=r.holder | display_name) if r.status == "Escalated to doctor" else r.holder | display_name }}{% else %}{{ _("Nobody has taken it") }}{% endif %}</span><b class="nd-amber">{{ _("{t} left", t=r.left | waited) }}</b><a class="btn nb outline plain" href="{{ base }}/cases/{{ r.case_id }}">{{ _("View case") }}</a></div>
+  {% else %}<p class="nl-none">{{ _("No case is close to its limit.") }}</p>{% endfor %}
+  {% if o.soon | length > o.soon_rows %}<a class="nl-more link" href="{{ base }}/cases?status=Due%20soon">{{ _("See all cases") }} ›</a>{% endif %}
+</section>
+</div>
+{% endblock %}

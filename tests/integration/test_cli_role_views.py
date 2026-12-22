@@ -51,15 +51,11 @@ def test_nurse_can_switch_to_newest(client, db, staff_id, boundary_case):
     assert case_order(page, nurse)[0] != boundary_case            # a newer chatbot case outranks it here
 
 
-def test_waiting_column_shows_hours_and_minutes_and_a_dash_when_resolved(client, db, staff_id):
-    nurse = staff_id("Hoàng Thị Yến")           # D-182 (proposed): the other nurses read the time limit instead
-    page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text
-    assert f"<th>{ui.t('Waiting')}</th>" in page
-    # seed: symptom case of Lan submitted 27/09/2026 09:05, the clock is 10:00 → 55 minutes, no "0 h"
-    assert ui.t("{m} min", m=55) in page and ui.t("{h} h {m} min", h=0, m=55) not in page
+def test_the_waiting_time_shows_hours_and_minutes(client, staff_id):
+    head = staff_id("Hoàng Thị Yến")            # D-183 (proposed): it stands under the time limit
+    page = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text
     # Mai's case submitted 26/09/2026 18:05 → hours past a day stay in hours, as the S-061 mockup ("26 h 47 min")
-    assert ui.t("{h} h {m} min", h=15, m=55) in page
-    assert '<td data-waiting="">—</td>' in page                    # a resolved case has no waiting time
+    assert ui.t("waiting {t}", t=ui.t("{h} h {m} min", h=15, m=55)) in page and ui.t("{h} h {m} min", h=0, m=55) not in page
 
 
 def test_waiting_minutes_is_not_stored_and_has_no_limit():
