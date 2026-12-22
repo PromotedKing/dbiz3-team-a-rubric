@@ -15,10 +15,26 @@
 {% if saved %}{{ bits.toast(_("Metrics saved")) }}{% endif %}
 {% set greeting = _("Hello, {name}!", name=given_name) %}
 {% set intro, comma, name = greeting.partition(", ") %}
+<div class="home-scene">
+{#- Mockup v4, option D: a mother waiting for her baby; decoration only -#}
+<svg class="mom-scene" viewBox="0 0 150 170" aria-hidden="true" focusable="false">
+  <circle class="sun" cx="118" cy="30" r="15" fill="#ffb877"/>
+  <g class="cloud" fill="#fff" opacity=".9"><rect x="4" y="40" width="34" height="11" rx="5.5"/><circle cx="18" cy="40" r="8"/></g>
+  <ellipse cx="80" cy="188" rx="96" ry="36" fill="#bfe9d2"/><ellipse cx="150" cy="196" rx="70" ry="34" fill="#9fdcbc"/>
+  <g class="mom" transform="translate(22 4) scale(.92)">
+    <circle cx="52" cy="24" r="17" fill="#3B2A24"/><circle cx="38" cy="18" r="8" fill="#3B2A24"/><circle cx="61" cy="28" r="13" fill="#F3B48F"/><path d="M48 22c4-10 18-12 24-2-8-1-16 0-24 2z" fill="#3B2A24"/><circle cx="66" cy="27" r="1.6" fill="#3B2A24"/><path d="M63 34q3 2 6 0" stroke="#c97a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="69" cy="31" r="2.4" fill="#ff9a8a" opacity=".6"/>
+    <path d="M50 44h16l4 18c12 6 20 22 18 40-1 10-8 16-20 18l2 46H44l2-46c-6-2-10-8-10-16l6-42z" fill="#00803F"/>
+    <g class="belly"><ellipse cx="66" cy="96" rx="22" ry="24" fill="#00803F"/><ellipse cx="72" cy="92" rx="7" ry="9" fill="#48D07C" opacity=".5"/></g>
+    <path d="M52 62c10 10 20 22 30 30" stroke="#F3B48F" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+  <path class="float f1" d="M96 70s-6-3.7-6-8a3.3 3.3 0 0 1 6-2 3.3 3.3 0 0 1 6 2c0 4.3-6 8-6 8z" fill="#F66A0B"/>
+  <path class="float f2" d="M112 92s-4.5-2.8-4.5-6a2.5 2.5 0 0 1 4.5-1.5 2.5 2.5 0 0 1 4.5 1.5c0 3.2-4.5 6-4.5 6z" fill="#ff9a5c"/>
+</svg>
 <h1 class="home-greeting" aria-label="{{ greeting }}"><span class="hello-text">{% if comma %}<span>{{ intro }},</span> {{ name }}{% else %}{{ greeting }}{% endif %}</span>
 </h1>
 {#- D-163 (proposed): the countdown says what the mother waits for -#}
 {% if days_left >= 0 %}<p class="home-countdown" data-countdown>{{ _("{n} days until you meet your baby", n=days_left) }}</p>{% endif %}
+</div>
 <a href="/m/{{ user.user_id }}/timeline" class="hero hero-week" data-week-card>
   <div class="week-summary">
     <strong>{{ _("Week {n} + {d} days", n=week, d=week_day) }}</strong>

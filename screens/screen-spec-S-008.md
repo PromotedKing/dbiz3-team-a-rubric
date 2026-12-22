@@ -192,3 +192,5 @@ This supersedes the shared selector and Home tile destinations above (S-008, S-0
 - Mood card: the button under the faces is "Write today's diary" (opens with the chosen mood). The symptom button moved out; symptoms are reported from the "Report metric / symptom" card.
 - Notification card only for an open above-threshold report (unchanged). Any other new notice slides in once at the top for a few seconds and the Notifications tab badge pulses. The emergency card is unchanged.
 - Fetal heart rate tile: beating heart icon and a moving trace, decoration only; the value and date stay those of the visit.
+
+- 22/12/2026 (mockup v4 option D): a decorative mother-waiting scene sits to the right of the greeting and countdown; it carries no data.
