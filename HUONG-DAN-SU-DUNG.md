@@ -75,7 +75,7 @@ Menu theo vai trò:
 
 ### 2.3 Mật khẩu nhóm trên bản host
 
-Bản host khóa các trang người lạ không được vào bằng **một mật khẩu chung** (HTTP Basic, D-82): `/staff`, `/tci/accounts`, `/showcase` (gồm cả nút "Chạy lại từ lần mở đầu tiên") và `/metrics`.
+Bản host khóa các trang người lạ không được vào bằng **1234dbiz** (HTTP Basic, D-82): `/staff`, `/tci/accounts`, `/showcase` (gồm cả nút "Chạy lại từ lần mở đầu tiên") và `/metrics`.
 
 - Khi trình duyệt hỏi: ô **tên người dùng** nhập gì cũng được (ví dụ `team`); ô **mật khẩu** nhập mật khẩu nhóm.
 - **Lấy mật khẩu**: Render tự sinh. Xem tại Render → service `mother-baby-360` → **Environment** → biến `MB360_STAFF_PASSWORD`, hoặc hỏi Sang. Nhóm gửi mật khẩu cho giảng viên hoặc người chấm qua kênh riêng (tin nhắn, email), **không ghi vào repo**, issue hay pull request.
