@@ -580,14 +580,16 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     done_text=ui.t(DONE[done]) if done in DONE else "", badge=notices.count(conn, staff_id, me["role"]), nav="assign")
 
     @app.get("/staff/{staff_id}/roster", response_class=HTMLResponse)
-    def roster_page(request: Request, staff_id: str, week: int = 0):
+    def roster_page(request: Request, staff_id: str, week: int = 0, shift: str = ""):
         """FR-043 (D-168, proposed): who works which shift this week and who is working now — every staff member, read
         only. D-169 (proposed, research R1): like every clinical-web page it first writes the due moves and the viewer's
-        start of shift."""
+        start of shift. D-182 (proposed): one row per nurse; `week` weeks from now, `shift` "night", "day" or both."""
         me = staff(staff_id)
         at = clock.now()
-        return page(request, "staff_roster.html", me=me, week=rostering.week(conn, at, max(-52, min(52, week))), panel=rostering.now(conn, at),
-                    mine=rostering.mine(conn, staff_id, at) if me["role"] == "Nurse" else None,           # D-182 (proposed)
+        panel = rostering.now(conn, at)
+        return page(request, "staff_roster.html", me=me, panel=panel,
+                    board=rostering.board(conn, at, panel, staff_id, max(-52, min(52, week)), shift if shift in ("night", "day") else ""),
+                    mine=rostering.mine(conn, staff_id, at) if me["role"] == "Nurse" else None,
                     badge=notices.count(conn, staff_id, me["role"]), nav="roster")
 
     def back_to(staff_id: str, back: str) -> str:

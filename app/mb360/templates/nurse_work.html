@@ -7,7 +7,7 @@
 {% block content %}
 {% set base = "/staff/" ~ me.staff_id ~ "/cases" %}
 <div class="nurse-page work-page">
-<h1>{{ _("My work") }}</h1>
+<div class="nhead"><h1>{{ _("My work") }}</h1><a class="link work-roster" href="/staff/{{ me.staff_id }}/roster" data-roster-link>{{ _("Roster") }} ›</a></div>
 <div class="nks" data-summary>
   <a class="nk now{% if not w.now %} none{% endif %}" href="{{ base }}?level=Urgent" data-work-now="{{ w.now | length }}"><b class="nk-n">{{ w.now | length }}</b><span class="nk-t">{{ _("Do now") }}</span><span class="ns">{{ _("Urgent cases waiting for you to accept") if w.now else _("No urgent case is waiting") }}</span></a>
   <a class="nk todo" href="{{ base }}" data-work-todo="{{ w.todo | length }}"><b class="nk-n">{{ w.todo | length }}</b><span class="nk-t">{{ _("Yours to handle") }}</span><span class="ns">{{ _("High and Routine cases, not finished") }}{% if w.urgent_taken %} · <b class="nd-red">{{ _("{n} urgent cases accepted", n=w.urgent_taken) }}</b>{% endif %}</span></a>

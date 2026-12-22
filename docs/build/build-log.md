@@ -1,5 +1,14 @@
 # Build Log
 
+## 22/12/2026 — The Roster after frames 9a and 9b (D-182 proposed, with Claude Code)
+
+- **User request**: the nurse's screens are fine; add the look of the Roster from two more frames.
+- **Built**: `roster.board` (one row per nurse, grouped by shift, a kind per cell; read only), `staff_roster.html` and its CSS written again, a details box on a tap in `staff.js`, `?shift=night|day` beside `?week=n`, the red frame as one line on this page, a link "Roster" on "My work". The page now refreshes itself every minute.
+- **Left out**: the "Working now" panel and the short names on chips; the same facts stand in today's cells, the first column and the details box.
+- **Kept**: STAFF_SHIFT and STAFF_PRESENCE as they are; no rule, schema or seed change. In the sample data every nurse works all seven days, so the real page looks fuller than the frame.
+- **Tests**: 4 new in `test_cli_roster.py`, 3 new in `test_nurse_template_2212.py`, 3 older ones adapted.
+- **Checked**: full test suite; the page in a browser at 1440, 820 and 390 px as nurse, head nurse and doctor.
+
 ## 22/12/2026 — The nurse's screens after the team's template (D-182 proposed, with Claude Code)
 
 - **User request**: read the 8 attached frames and change the nurse's screens; show the result first, commit after the OK.

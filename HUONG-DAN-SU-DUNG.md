@@ -140,7 +140,7 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 
 - Ca mới tự giao cho một y tá đang trực: ưu tiên người đang theo dõi mẹ, rồi người ít việc nhất. Y tá không nhận kịp thì hệ thống chuyển ca cho người khác; bác sĩ không trả lời kịp thì ca về điều dưỡng trưởng.
 - Y tá bắt đầu ca trực ngay khi mở trang đầu tiên trong giờ trực. **Tạm vắng** để không nhận ca mới; **Kết thúc ca** thì viết ghi chú bàn giao cho từng ca còn mở.
-- **Lịch trực** cho mọi nhân viên xem ai làm ca nào trong tuần và ai đang làm việc.
+- **Lịch trực** cho mọi nhân viên xem ai làm ca nào trong tuần và ai đang trực, tạm vắng hay chưa vào ca hôm nay. Bấm vào một ca để xem chi tiết; lọc theo ca đêm, ca ngày; xem tuần trước, tuần sau.
 - **Phân công ca** (điều dưỡng trưởng) để giao hoặc giao lại ca. Các mốc thời gian là bản nháp của nhóm, chờ bệnh viện xác nhận.
 
 ### 3.6 Bác sĩ xem lại chỉ dẫn sau mỗi lần khám

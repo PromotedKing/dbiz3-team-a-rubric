@@ -122,7 +122,7 @@ def test_every_staff_member_sees_the_roster(client, b, yen, staff_id):
         page = r.text
         assert vi("Roster") in page and vi("Week {from} – {to}", **{"from": "21/09/2026", "to": "27/09/2026"}) in page
         assert "07:00 – 19:00" in page and "19:00 – 07:00" in page
-        assert vi("Today") in page and vi("On shift right now") in page
+        assert vi("Today") in page and vi("since {time}", time="07:00") in page      # D-182: who works now, in today's cells
         assert vi("Doctor on duty") in page and vi("Dr. {name}", name="Vũ Minh Hải") in page
 
 

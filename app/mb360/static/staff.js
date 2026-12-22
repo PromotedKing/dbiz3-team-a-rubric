@@ -377,11 +377,64 @@
       if (swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
       swap(doc, "[data-reminders]");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
-      if (swap(doc, "main")) dates(document.querySelector("main"));
+      var wide = document.querySelector(".rt-wrap"), x = wide ? wide.scrollLeft : 0;
+      if (swap(doc, "main")) {
+        dates(document.querySelector("main"));
+        if (x) document.querySelector(".rt-wrap").scrollLeft = x;
+        document.dispatchEvent(new CustomEvent("mb360:refreshed"));
+      }
       window.scrollTo(0, y);
       if (changed) urgent();
     }, function () { running = false; });
   }
   setInterval(function () { if (Date.now() - last >= every) refresh(); }, 5000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - last >= every) refresh(); });
+})();
+
+/* Roster (D-182, proposed; frame 9b): a tap on a shift opens its details beside it; a second tap, Esc or a tap elsewhere
+   closes it. The words come with the page (data-*); without JavaScript they are the cell's title. */
+(function () {
+  var open = "";                                            // the key of the open cell, so that a refresh keeps it
+  var wrap = document.querySelector(".rt-wrap"), today = wrap && wrap.querySelector("th.today");
+  if (today && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = today.offsetLeft - wrap.querySelector("th").offsetWidth;
+  function pop() { return document.querySelector("[data-shift-pop]"); }
+  function cell(key) {
+    return Array.prototype.find.call(document.querySelectorAll("[data-shift-cell]"), function (c) { return c.dataset.shiftCell === key; });
+  }
+  function close(focus) {
+    var c = open && cell(open);
+    if (c) { c.removeAttribute("aria-expanded"); if (focus) c.focus(); }
+    if (pop()) pop().hidden = true;
+    open = "";
+  }
+  function show(c) {
+    close();
+    var box = pop(), page;
+    open = c.dataset.shiftCell;
+    c.setAttribute("aria-expanded", "true");
+    box.querySelectorAll("[data-f]").forEach(function (f) {
+      var text = c.dataset[f.dataset.f] || "";
+      f.textContent = text;
+      f.hidden = !text;
+      if (f.tagName === "DD") f.previousElementSibling.hidden = !text;
+    });
+    box.hidden = false;
+    page = box.offsetParent.getBoundingClientRect();
+    var at = c.getBoundingClientRect(), left = at.right - page.left + 8;
+    if (left + box.offsetWidth > page.width) left = at.left - page.left - box.offsetWidth - 8;
+    if (left < 0) left = Math.max(0, Math.min(at.left - page.left, page.width - box.offsetWidth));
+    var beside = left >= at.right - page.left || left + box.offsetWidth <= at.left - page.left;
+    var top = beside ? at.top - page.top : at.bottom - page.top + 6;
+    if (at.top + box.offsetHeight > window.innerHeight) top = (beside ? at.bottom : at.top - 6) - page.top - box.offsetHeight;
+    box.style.left = left + "px";
+    box.style.top = Math.max(0, top) + "px";
+  }
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest && e.target.closest("[data-shift-cell]");
+    if (c) { if (c.dataset.shiftCell === open) close(); else show(c); }
+    else if (open && !(e.target.closest && e.target.closest("[data-shift-pop]"))) close();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) close(true); });
+  document.addEventListener("mb360:refreshed", function () { var c = open && cell(open); if (c) show(c); else open = ""; });
+  document.addEventListener("scroll", function (e) { if (open && e.target.classList && e.target.classList.contains("rt-wrap")) close(); }, true);
 })();

@@ -259,13 +259,52 @@ def test_a_name_with_markup_is_escaped(client, db, b, lan):
 
 def test_the_roster_shows_her_shift_and_other_weeks(client, db, b, hai, staff_id):
     page = client.get(f"/staff/{b}/roster").text
-    assert 'data-my-shift="1"' in page and vi("You are on the day shift {hours}", hours="07:00 – 19:00") in page
-    assert vi("Next shift: {when}", when=vi("Mon") + " 28/09 · 07:00") in page
+    assert 'data-my-shift="1"' in page and vi("You are on the day shift") in page and vi("Your next shift") in page
+    assert vi("Mon") + " 28/09, 07:00" in page and vi("Head nurse") in page
     after = client.get(f"/staff/{b}/roster?week=1").text
     assert vi("Week {from} – {to}", **{"from": "28/09/2026", "to": "04/10/2026"}) in after and "data-week-now" in after
-    assert 'aria-current="date"' not in after and 'data-dot=' not in main_of(after)      # who is Away is about today
+    assert 'aria-current="date"' not in after and set(cell_kinds(after)) == {"next"}          # who is Away is about today
     assert client.get(f"/staff/{b}/roster?week=99999").status_code == 200
     assert "data-my-shift" not in client.get(f"/staff/{hai}/roster").text                # doctors have no shift rows (BR-019)
+
+
+def cell_kinds(page):
+    return re.findall(r'data-shift-cell="[^"]*" data-kind="(\w+)"', page)
+
+
+def test_the_roster_filters_by_shift_and_keeps_the_week(client, b):
+    both, night, day = (client.get(f"/staff/{b}/roster?week=2&shift={x}").text for x in ("", "night", "day"))
+    rows = lambda page: re.findall(r'data-shift-row="([^"]+)"', page)
+    assert set(rows(both)) == {"07:00-19:00", "19:00-07:00"}
+    assert rows(night) == ["19:00-07:00"] and rows(day) == ["07:00-19:00"]
+    assert f'href="/staff/{b}/roster?week=3&amp;shift=night"' in night and f'href="/staff/{b}/roster?shift=night"' in night
+    assert rows(client.get(f"/staff/{b}/roster?shift=<b>").text) == rows(client.get(f"/staff/{b}/roster").text)
+
+
+def test_a_shift_of_the_roster_says_who_when_and_the_week(client, db, b, staff_id):
+    hanh = staff_id("Lê Thị Hạnh")
+    db.execute("UPDATE STAFF_SHIFT SET weekdays = '1357' WHERE staff_id = ?", (hanh,))
+    db.commit()
+    page = client.get(f"/staff/{b}/roster").text
+    cell = re.search(rf'<button[^>]*data-shift-cell="{hanh} 2026-09-25 19:00".*?</button>', page, re.S).group(0)
+    assert f'data-day="{vi("Fri")} 25/09/2026"' in cell and f'data-shift="{vi("Night")}, 19:00 – 07:00"' in cell
+    assert f'data-week="{vi("Mon")}, {vi("Wed")}, {vi("Fri")}, {vi("Sun")}"' in cell and "data-status" not in cell
+    assert f'data-shift-cell="{hanh} 2026-09-24 19:00"' not in page and vi("{n} shifts this week", n=4) in page
+    mine = re.search(rf'<button[^>]*data-shift-cell="{b} 2026-09-27 07:00".*?</button>', page, re.S).group(0)
+    assert vi("Started on time") in mine and vi("{n}/{max} points", n=6, max=16) in mine
+    assert "data-shift-pop" in page and 'content="60"' in page                           # the page refreshes itself
+
+
+def test_the_red_frame_is_one_line_on_the_roster(client, db, b, mai, user_id):
+    for case in urgent_of(db, b):                                                        # the seed's two
+        actions.acknowledge(db, case, b, NOW)
+    for user in (mai, mai, user_id("tci-000123")):
+        give(db, new_case(db, user, NOW, symptom=ALARM), b, NOW)
+    page = client.get(f"/staff/{b}/roster").text
+    line = page.split('nf-slim')[1].split("</form>")[0]
+    assert vi("{n} urgent cases left for you to accept", n=3) in line and vi("and {n} more mothers", n=1) in line
+    assert line.count('name="case_id"') == 2 and vi("Accept {n} cases", n=2) in line
+    assert "nf-slim" not in client.get(f"/staff/{b}/notifications").text
 
 
 def test_a_night_shift_runs_into_the_morning(db, staff_id):
@@ -275,11 +314,6 @@ def test_a_night_shift_runs_into_the_morning(db, staff_id):
     assert found["night"] and found["left"] == 5 * 60 and found["next"] == NOW.replace(hour=19)
     found = roster.mine(db, hanh, NOW)                                                    # 10:00: not on shift
     assert found["current"] is None and found["next"] == NOW.replace(hour=19)
-
-
-def test_short_names_never_read_the_same():
-    names = roster.short_names({"1": ("Trần Thị B", 0), "2": ("Hoàng Thị Yến", 1), "3": ("Lê Thị Hạnh", 0), "4": ("Vũ Thị Hạnh", 0)})
-    assert names == {"1": "Trần B", "2": "Yến", "3": "Lê Thị Hạnh", "4": "Vũ Thị Hạnh"}
 
 
 # ---------------------------------------------------------------- the reminders (FR-047, BR-029)

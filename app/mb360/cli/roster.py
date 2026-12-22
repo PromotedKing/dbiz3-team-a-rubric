@@ -8,7 +8,6 @@ writes the due moves and the viewer's start of shift. No mother's data."""
 import sqlite3
 from datetime import datetime, timedelta
 
-from .. import ui
 from . import assign, duty
 
 PRESENT, AWAY, NOT_STARTED, ENDED = "Present", "Away", "Not started", "Ended"
@@ -25,7 +24,6 @@ def week(conn: sqlite3.Connection, now: datetime, offset: int = 0) -> dict:
     shifts = conn.execute("""SELECT f.weekdays, f.start_time, f.end_time, s.staff_id, s.full_name, s.is_head_nurse
                              FROM STAFF_SHIFT f JOIN STAFF s ON s.staff_id = f.staff_id WHERE s.role = 'Nurse'
                              ORDER BY s.is_head_nurse DESC, s.full_name""").fetchall()
-    short = short_names({r["staff_id"]: (r["full_name"], r["is_head_nurse"]) for r in shifts})
     rows = []
     for start, end in sorted({(r["start_time"], r["end_time"]) for r in shifts}):
         cells = []
@@ -34,31 +32,68 @@ def week(conn: sqlite3.Connection, now: datetime, offset: int = 0) -> dict:
             for r in shifts:
                 if (r["start_time"], r["end_time"]) == (start, end) and str(d["weekday"]) in r["weekdays"] and r["staff_id"] not in seen:
                     seen.add(r["staff_id"])
-                    cell.append({"staff_id": r["staff_id"], "full_name": r["full_name"], "is_head_nurse": r["is_head_nurse"],
-                                 "short": short.get(r["staff_id"])})
+                    cell.append({"staff_id": r["staff_id"], "full_name": r["full_name"], "is_head_nurse": r["is_head_nurse"]})
             cells.append(cell)
         rows.append({"start": start, "end": end, "night": end < start, "cells": cells})
     return {"from": days[0]["date"], "to": days[-1]["date"], "days": days, "rows": rows, "offset": offset}
 
 
-def short_names(people: dict[str, tuple[str, int]]) -> dict[str, str]:
-    """D-182 (proposed, look only): the names on the small chips of the grid — the head nurse's given name ("Yến"), the
-    others with the initial of the middle name ("T. Lan"), a one-letter name with the family name ("Trần B"). Two nurses
-    who would read the same keep their full names; the chip's title always holds the full name."""
-    out = {}
-    for sid, (name, head) in people.items():
-        parts = ui.display_name(name).split()
-        if len(parts) < 2:
-            out[sid] = " ".join(parts)
-        elif len(parts[-1]) == 1:
-            out[sid] = f"{parts[0]} {parts[-1]}"
-        else:
-            out[sid] = parts[-1] if head else f"{parts[-2][0]}. {parts[-1]}"
-    return {sid: ui.display_name(people[sid][0]) if list(out.values()).count(text) > 1 else text for sid, text in out.items()}
+def board(conn: sqlite3.Connection, at: datetime, panel: dict, me: str, offset: int = 0, shift: str = "") -> dict:
+    """D-182 (proposed; the team's frames 9a and 9b): the week as one row per nurse, grouped by shift. A cell is None on
+    a day she does not work, else its `kind`: "past", "done" (over today), "next", or — for the shift that runs at `at` —
+    her state in `panel` (`now`): "present", "away", "ended", "absent" (past the grace of BR-027) or "waiting" (not started
+    yet). A night shift that runs past midnight stays in the cell of the day it began. The shift that runs now comes
+    first; in a shift the viewer, the head nurse, then the others by state and name. `shift`: "night", "day" or both."""
+    grid = week(conn, at, offset)
+    state = {n["staff_id"]: n for n in panel["nurses"]}
+    works: dict[str, list] = {}                                  # each nurse's shifts of the week, for "5 shifts this week"
+    for row in grid["rows"]:
+        for d, cell in zip(grid["days"], row["cells"]):
+            for n in cell:
+                works.setdefault(n["staff_id"], []).append(d["weekday"])
+    groups = []
+    for row in grid["rows"]:
+        if shift and row["night"] != (shift == "night"):
+            continue
+        spans = [(_at(d["date"], row["start"]), _at(d["date"] + timedelta(days=row["night"]), row["end"])) for d in grid["days"]]
+        running = _runs(row, at)
+        people = {n["staff_id"]: n for cell in row["cells"] for n in cell}
+        rows = []
+        for sid, n in people.items():
+            cells = []
+            for d, (start, end), cell in zip(grid["days"], spans, row["cells"]):
+                if sid not in {x["staff_id"] for x in cell}:
+                    cells.append(None)
+                elif start <= at < end and sid in state:
+                    s = state[sid]
+                    cells.append({"kind": {PRESENT: "present", AWAY: "away", ENDED: "ended"}.get(
+                        s["state"], "absent" if s["late_min"] is not None else "waiting"), "since": s["since"], "late_min": s["late_min"]})
+                else:
+                    cells.append({"kind": "next" if start > at else "done" if d["today"] else "past"})
+            live = next((c["kind"] for c in cells if c and c["kind"] in _ORDER), None)
+            rows.append({**n, "cells": cells, "live": state[sid] if live else None, "shifts": len(works[sid]),
+                         "weekdays": sorted(set(works[sid])),
+                         "order": (sid != me, not n["is_head_nurse"], _ORDER.get(live, 9), n["full_name"])})
+        groups.append({**row, "running": running, "counts": [len(cell) for cell in row["cells"]],
+                       "people": sorted(rows, key=lambda r: r["order"])})
+    return {**grid, "shift": shift, "groups": sorted(groups, key=lambda g: (not g["running"], g["start"]))}
+
+
+_ORDER = {"present": 0, "away": 1, "absent": 2, "waiting": 3, "ended": 4}
+
+
+def _at(day, hour: str) -> datetime:
+    return datetime.strptime(f"{day} {hour}", assign.DB_TIME)
+
+
+def _runs(row: dict, at: datetime) -> bool:
+    """Whether the hours of this shift hold `at`, whatever the weekday."""
+    t = at.strftime("%H:%M")
+    return row["start"] <= t or t < row["end"] if row["night"] else row["start"] <= t < row["end"]
 
 
 def mine(conn: sqlite3.Connection, staff_id: str, at: datetime) -> dict | None:
-    """D-182 (proposed): the viewer's own shift for the strip above the grid — the STAFF_SHIFT row that covers `at` (its
+    """D-182 (proposed): the viewer's own shift for the line above the grid — the STAFF_SHIFT row that covers `at` (its
     start and end, day or night), and the start of her next one. None when she has no shift at all."""
     rows = duty.shifts(conn, staff_id)
     if not rows:
@@ -73,7 +108,7 @@ def mine(conn: sqlite3.Connection, staff_id: str, at: datetime) -> dict | None:
     for i in range(9):
         day = after.date() + timedelta(days=i)
         for s in rows:
-            start = datetime.strptime(f"{day} {s['start_time']}", assign.DB_TIME)
+            start = _at(day, s["start_time"])
             if str(day.isoweekday()) in s["weekdays"] and start >= after:
                 starts.append(start)
     return {"current": dict(current) if current else None, "night": current is not None and current["end_time"] < current["start_time"],
@@ -108,4 +143,6 @@ def now(conn: sqlite3.Connection, at: datetime) -> dict:
     doctor = duty.doctor_on_duty(conn)
     backup = conn.execute("SELECT staff_id, full_name FROM STAFF WHERE role = 'Doctor' AND backup_on_duty = 1 "
                           "AND availability = 'Available' ORDER BY full_name").fetchone()   # BR-028 (D-170, proposed)
-    return {"nurses": nurses, "doctor": dict(doctor) if doctor else None, "backup": dict(backup) if backup else None}
+    heads = [r["full_name"] for r in conn.execute("SELECT full_name FROM STAFF WHERE role = 'Nurse' AND is_head_nurse = 1 "
+                                                  "ORDER BY full_name")]
+    return {"nurses": nurses, "heads": heads, "doctor": dict(doctor) if doctor else None, "backup": dict(backup) if backup else None}

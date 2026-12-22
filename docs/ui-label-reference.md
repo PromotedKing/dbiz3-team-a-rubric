@@ -1631,28 +1631,41 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Nurse screens per template 22/12 (proposed D-182) | You just started your shift. Turn the sound on? | Bạn vừa vào ca. Bật âm báo nhé? |
 | Nurse screens per template 22/12 (proposed D-182) | It rings when a new urgent case comes, even while you are on another page. | Âm báo kêu khi có ca khẩn mới, kể cả khi bạn đang ở trang khác. |
 | Nurse screens per template 22/12 (proposed D-182) | Turn on the sound | Bật âm báo |
-| Nurse screens per template 22/12 (proposed D-182) | read only | chỉ để xem |
 | Nurse screens per template 22/12 (proposed D-182) | Previous week | Tuần trước |
 | Nurse screens per template 22/12 (proposed D-182) | Next week | Tuần sau |
 | Nurse screens per template 22/12 (proposed D-182) | Back to this week | Về tuần này |
-| Nurse screens per template 22/12 (proposed D-182) | You are on the day shift {hours} | Bạn đang trực ca ngày {hours} |
-| Nurse screens per template 22/12 (proposed D-182) | You are on the night shift {hours} | Bạn đang trực ca đêm {hours} |
 | Nurse screens per template 22/12 (proposed D-182) | You are not on shift now | Bạn đang ngoài ca trực |
 | Nurse screens per template 22/12 (proposed D-182) | {t} to go | Còn {t} |
-| Nurse screens per template 22/12 (proposed D-182) | started at {time} | vào ca lúc {time} |
 | Nurse screens per template 22/12 (proposed D-182) | {t} late | trễ {t} |
-| Nurse screens per template 22/12 (proposed D-182) | Next shift: {when} | Ca tới: {when} |
 | Nurse screens per template 22/12 (proposed D-182) | Day | Ngày |
 | Nurse screens per template 22/12 (proposed D-182) | Night | Đêm |
-| Nurse screens per template 22/12 (proposed D-182) | You | Bạn |
-| Nurse screens per template 22/12 (proposed D-182) | On shift right now | Đang trực lúc này |
 | Nurse screens per template 22/12 (proposed D-182) | Started on time | Vào ca đúng giờ |
 | Nurse screens per template 22/12 (proposed D-182) | Started {t} late | Vào ca trễ {t} |
-| Nurse screens per template 22/12 (proposed D-182) | Holding: | Đang giữ việc: |
-| Nurse screens per template 22/12 (proposed D-182) | Dr. | BS |
 | Nurse screens per template 22/12 (proposed D-182) | backup: Dr. {name} | phụ: BS. {name} |
-| Nurse screens per template 22/12 (proposed D-182) | Yellow | Vàng |
-| Nurse screens per template 22/12 (proposed D-182) | Green | Xanh |
+| Nurse screens per template 22/12 (proposed D-182) | You are on the day shift | Bạn đang trực ca ngày |
+| Nurse screens per template 22/12 (proposed D-182) | You are on the night shift | Bạn đang trực ca đêm |
+| Nurse screens per template 22/12 (proposed D-182) | Your next shift | Ca tới của bạn |
+| Nurse screens per template 22/12 (proposed D-182) | Both shifts | Cả hai ca |
+| Nurse screens per template 22/12 (proposed D-182) | Night shift | Ca đêm |
+| Nurse screens per template 22/12 (proposed D-182) | Day shift | Ca ngày |
+| Nurse screens per template 22/12 (proposed D-182) | Staff | Nhân viên |
+| Nurse screens per template 22/12 (proposed D-182) | {n} people | {n} người |
+| Nurse screens per template 22/12 (proposed D-182) | Holding {n} cases | Đang giữ {n} ca |
+| Nurse screens per template 22/12 (proposed D-182) | Holding | Đang giữ |
+| Nurse screens per template 22/12 (proposed D-182) | {n} shifts this week | {n} ca tuần này |
+| Nurse screens per template 22/12 (proposed D-182) | {n} shifts in the week | {n} ca trong tuần |
+| Nurse screens per template 22/12 (proposed D-182) | In the week | Trong tuần |
+| Nurse screens per template 22/12 (proposed D-182) | Days this week | Tuần này |
+| Nurse screens per template 22/12 (proposed D-182) | since {time} | vào {time} |
+| Nurse screens per template 22/12 (proposed D-182) | from {time} | từ {time} |
+| Nurse screens per template 22/12 (proposed D-182) | Stepped away | Tạm vắng |
+| Nurse screens per template 22/12 (proposed D-182) | Not on shift yet | Chưa vào ca |
+| Nurse screens per template 22/12 (proposed D-182) | {n} min late | trễ {n} phút |
+| Nurse screens per template 22/12 (proposed D-182) | Shift over | Đã xong ca |
+| Nurse screens per template 22/12 (proposed D-182) | Shift | Ca trực |
+| Nurse screens per template 22/12 (proposed D-182) | Nurse | Y tá |
+| Nurse screens per template 22/12 (proposed D-182) | {n} urgent cases left for you to accept | Còn {n} ca khẩn chờ bạn nhận |
+| Nurse screens per template 22/12 (proposed D-182) | and {n} more mothers | và {n} mẹ khác |
 
 ## Proposed S-106 labels
 

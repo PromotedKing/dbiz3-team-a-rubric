@@ -3,7 +3,7 @@
 {#- D-182 (proposed): a nurse who is not the head nurse has the screens of the team's template of 22/12/2026 -#}
 {% set own = me and me.role == "Nurse" and not me.is_head_nurse %}
 {#- the pages that refresh themselves every minute -#}
-{% set live = me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign'] %}
+{% set live = me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign', 'roster'] %}
 <!doctype html>
 <html lang="{{ language() }}">
 <head>
@@ -14,7 +14,7 @@
       Source Serif 4 for page titles and big numbers; without the font service the page falls back to the system font -#}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
-  <link rel="stylesheet" href="/static/staff.css?v=20261222h">
+  <link rel="stylesheet" href="/static/staff.css?v=20261222i">
   <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
@@ -94,7 +94,7 @@
     {#- FR-041, BR-025 (D-167, proposed): a nurse on shift steps away (keeps her cases, gets no new one) and ends her shift
         with a handover note. D-169 (proposed, R1, R19): no "Start shift" — her first request starts her shift -#}
     {#- D-182 (proposed): the pages that refresh themselves say so, with the time of the data -#}
-    {% if live and (own or nav == "notifications" and me.role == "Nurse") %}<span class="live-time" data-live-time><i aria-hidden="true"></i>{{ _("Updates by itself · {time}", time=now_iso[11:16]) }}</span>
+    {% if live and (own or nav == "roster" or nav == "notifications" and me.role == "Nurse") %}<span class="live-time" data-live-time><i aria-hidden="true"></i>{{ _("Updates by itself · {time}", time=now_iso[11:16]) }}</span>
     <a class="btn sm outline top-refresh" href="">{{ icon.o('<path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M4 13a8 8 0 0 0 14.5 3.5L21 14"/><path d="M3 5v5h5M21 19v-5h-5"/>', 16) }}{{ _("Refresh") }}</a>{% endif %}
     {% if own and me.on_duty and me.presence == "Away" %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/presence"><input type="hidden" name="action" value="back"><input type="hidden" name="back" value="{{ request.url.path }}"><button class="btn sm">{{ _("I'm back") }}</button></form>{% endif %}
     {% if me.role == "Nurse" and me.on_duty and not own %}<span class="presence-actions">
@@ -188,6 +188,6 @@
     {%- for r in reminders %}<span data-remind-case="{{ r.case_id }}" data-start="{{ r.start_iso }}" data-every="{{ r.every }}" data-until="{{ r.until }}" data-interrupts="{{ r.interrupts }}" data-level="{{ r.level | t }}" data-tone="{{ r.level | lower }}" data-mother="{{ r.mother }}" data-user="{{ r.user_id }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}"
       data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}"></span>{% endfor -%}
   </div>{% endif %}
-  <script src="/static/staff.js?v=20261222d"></script>
+  <script src="/static/staff.js?v=20261222e"></script>
 </body>
 </html>

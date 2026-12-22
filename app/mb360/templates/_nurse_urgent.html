@@ -1,12 +1,18 @@
 {#- D-182 (proposed): what is pushed to a nurse who is not the head nurse on every page (FR-031, FR-039, BR-016). Her own
     urgent cases not acknowledged stand in one red frame, one row per mother; on the Case list they are the first rows of
-    the table, so the frame is left out there. The cases nobody holds are marked as the ward's (D-179). -#}
+    the table, so the frame is left out there; on the Roster the frame is one line with the case that runs out of time
+    first (frame 9a). The cases nobody holds are marked as the ward's (D-179). -#}
 {% import "_nurse_parts.html" as np %}
 {% set frame = take_now and nav | default('') != "cases" %}
 {% set free = urgent.urgent + urgent.high if urgent else [] %}
 {% if frame or free %}
 <div class="urgent-banner nurse-frame{% if not frame %} only-ward{% endif %}" aria-live="assertive" data-urgent="{{ take_now | length }}" data-interrupt="{{ urgent.interrupt if urgent else 0 }}">
-  {% if frame %}
+  {% if frame and nav | default('') == "roster" %}
+  {% set first = take_now[0] %}
+  <div class="nf-head nf-slim" data-take-line="{{ first.user_id }}"><span class="nf-dot" aria-hidden="true"></span><strong>{{ _("{n} urgent cases left for you to accept", n=take_now | sum(attribute="n")) }}</strong>
+    <span><b>{{ first.mother }}</b>{% if first.week is not none %} · {{ _("Week {n}", n=first.week) }}{% endif %} · {{ np.limit_text(first) | lower }}{% if take_now | length > 1 %} · <a href="/staff/{{ me.staff_id }}/dashboard">{{ _("and {n} more mothers", n=take_now | length - 1) }} ›</a>{% endif %}</span>
+    {% if me.on_duty %}{{ np.accept(me, first, "light") }}{% else %}<a class="btn nb light" href="/staff/{{ me.staff_id }}/cases/{{ first.case_id }}">{{ _("View case") }}</a>{% endif %}</div>
+  {% elif frame %}
   {% set take_min = urgent.rules.Urgent.take_within_min %}
   <div class="nf-head"><span class="nf-dot" aria-hidden="true"></span><strong>{{ _("{n} mothers have urgent cases waiting for you to accept", n=take_now | length) }}</strong>
     <span>{{ _("Accept within {n} min. Past it, the case goes to another nurse.", n=take_min) }}</span>

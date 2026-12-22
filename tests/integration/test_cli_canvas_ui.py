@@ -161,8 +161,8 @@ def test_the_roster_is_one_column_per_day_with_markers(client, db, yen, b):
     make_away(db, b, since="2026-09-27 09:30")
     page = client.get(f"/staff/{yen}/roster").text
     assert len(re.findall(r'data-roster-day="\d"', page)) == 7
-    assert re.search(r'class="rc head me"[^>]*data-roster-nurse="' + yen, page)          # D-182: the viewer reads "You"
-    assert re.search(rf'data-roster-nurse="{b}"[^>]*>.*?data-dot="away"', page, re.S)
+    assert re.search(rf'<tr class="me" data-roster-nurse="{yen}"', page)                 # D-182: one row per nurse
+    assert re.search(rf'data-shift-cell="{b} 2026-09-27 07:00" data-kind="away"', page) and vi("from {time}", time="09:30") in page
 
 
 # (9) the screens of D-170 ------------------------------------------------------------------------------------------
