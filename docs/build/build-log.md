@@ -2240,3 +2240,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **User request**: the "mẹ đợi con" picture of mockup v4 option D was left out when only its countdown line was taken.
 - **Changes**: `home.html` wraps the greeting and countdown in `.home-scene` with a decorative SVG (mother, sun, cloud, hills, two rising hearts; aria-hidden); `tci.css` places it and animates it only under prefers-reduced-motion: no-preference. No data shown in the picture.
 - **Checked**: the notice pop-up for a non-threshold notice still shows (mẹ Lan); Mai keeps the above-threshold card. Full suite; 375×812 in the built-in browser.
+
+## 22/12/2026: the notice pop-up stays inside the app frame (Hải Anh, with Claude Code)
+
+- **User request**: on a computer the pop-up sat off-centre, half outside the one-column app.
+- **Changes**: `app.js` moves the pop-up into `.scr` when it shows; `tci.css` positions it there (absolute instead of fixed).
+- **Checked**: 1280×720 and full suite.
