@@ -1,5 +1,45 @@
 # Build Log
 
+## 22/12/2026 — Space the appointment result divider (Tâm, with Codex)
+
+- Added space above the result divider and below it before the link text in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Improve appointment readability (Tâm, with Codex)
+
+- On tam/tci-home-ui, refined dates, status and spacing in appointments.html, _appointment_list.html and tci.css. Updated the stylesheet version in base.html. Preserved appointment fields, links, statuses and TCI cancellation behaviour.
+
+## 22/12/2026 — Widen the Home illustration (Tâm, with Codex)
+
+- S-008. Widened the illustration grid column toward the left in tci.css and updated the stylesheet version in base.html.
+
+## 22/12/2026 — Align the greeting with the week card (Tâm, with Codex)
+
+- S-008. Removed the duplicate greeting inset from the shared edge rule in tci.css and updated the stylesheet version in base.html.
+
+## 22/12/2026 — Bring the illustration flush with the week card (Tâm, with Codex)
+
+- S-008. Calculated the illustration offset from the SVG clear space and responsive card margins in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Enlarge the Home illustration (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Increased the illustration width and aligned its base with the week card in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Seat the Home illustration near the week card (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Aligned the illustration to the bottom of its grid cell and offset the SVG’s lower clear space in tci.css. Updated the stylesheet version in base.html.
+
+## 22/12/2026 — Balance the Home header (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Refined hero proportions and spacing in tci.css. Kept the Home illustration, fetal heart icon and decorative ECG static. Updated home.html and the stylesheet version in base.html. No data changes.
+
+## 22/12/2026 — Align Home and refresh illustration (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Updated home.html, base.html and tci.css. Shared the content edge across greeting, countdown and cards. Replaced the decorative Home illustration with an original mint silhouette based on the reference. No data changes.
+
+## 22/12/2026 — Home spacing (Tâm, with Codex)
+
+- S-008 on tam/tci-home-ui. Updated tci.css and the stylesheet version in base.html. Restored edge-to-edge corner placement, refined greeting and countdown spacing, and sized the existing illustration for narrow screens. No data or workflow changes.
+
 ## 22/12/2026 — Fixes from the review of `main` (D-177 – D-179 proposed, Sang, with Claude Code)
 
 - **User request**: fix every finding of the review of `main` at `1943a00`, the nice-to-have ones too. Not done here: branch protection on GitHub (a setting of the repository owner) and the length of the report note (ALR §10 Q14, Tâm).

@@ -16,24 +16,32 @@
 {% set greeting = _("Hello, {name}!", name=given_name) %}
 {% set intro, comma, name = greeting.partition(", ") %}
 <div class="home-scene">
-{#- Mockup v4, option D: a mother waiting for her baby; decoration only -#}
-<svg class="mom-scene" viewBox="0 0 150 170" aria-hidden="true" focusable="false">
-  <circle class="sun" cx="118" cy="30" r="15" fill="#ffb877"/>
-  <g class="cloud" fill="#fff" opacity=".9"><rect x="4" y="40" width="34" height="11" rx="5.5"/><circle cx="18" cy="40" r="8"/></g>
-  <ellipse cx="80" cy="188" rx="96" ry="36" fill="#bfe9d2"/><ellipse cx="150" cy="196" rx="70" ry="34" fill="#9fdcbc"/>
-  <g class="mom" transform="translate(22 4) scale(.92)">
-    <circle cx="52" cy="24" r="17" fill="#3B2A24"/><circle cx="38" cy="18" r="8" fill="#3B2A24"/><circle cx="61" cy="28" r="13" fill="#F3B48F"/><path d="M48 22c4-10 18-12 24-2-8-1-16 0-24 2z" fill="#3B2A24"/><circle cx="66" cy="27" r="1.6" fill="#3B2A24"/><path d="M63 34q3 2 6 0" stroke="#c97a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="69" cy="31" r="2.4" fill="#ff9a8a" opacity=".6"/>
-    <path d="M50 44h16l4 18c12 6 20 22 18 40-1 10-8 16-20 18l2 46H44l2-46c-6-2-10-8-10-16l6-42z" fill="#00803F"/>
-    <g class="belly"><ellipse cx="66" cy="96" rx="22" ry="24" fill="#00803F"/><ellipse cx="72" cy="92" rx="7" ry="9" fill="#48D07C" opacity=".5"/></g>
-    <path d="M52 62c10 10 20 22 30 30" stroke="#F3B48F" stroke-width="7" stroke-linecap="round" fill="none"/>
-  </g>
-  <path class="float f1" d="M96 70s-6-3.7-6-8a3.3 3.3 0 0 1 6-2 3.3 3.3 0 0 1 6 2c0 4.3-6 8-6 8z" fill="#F66A0B"/>
-  <path class="float f2" d="M112 92s-4.5-2.8-4.5-6a2.5 2.5 0 0 1 4.5-1.5 2.5 2.5 0 0 1 4.5 1.5c0 3.2-4.5 6-4.5 6z" fill="#ff9a5c"/>
+{#- Decorative mint silhouette, drawn for the Home header. -#}
+<svg class="mom-scene" viewBox="0 0 168 172" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="home-mom-mint" x1="0" x2="0" y2="1">
+      <stop stop-color="#c3dfa9"/>
+      <stop offset="1" stop-color="#58a68d"/>
+    </linearGradient>
+    <radialGradient id="home-mom-halo">
+      <stop stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#effbf2" stop-opacity=".65"/>
+    </radialGradient>
+  </defs>
+  <circle cx="84" cy="86" r="72" fill="url(#home-mom-halo)"/>
+  <path fill="url(#home-mom-mint)" d="M74 35c-8-4-9-14-2-20 8-8 25-5 31 3 4 5 3 11 6 15l4 5-5 3c0 6-4 10-10 10l-4 6c6 5 15 11 16 20 1 5-1 9 4 14 12 11 15 23 10 36-3 8-10 14-17 18l-4 13H68c-6-12-5-27 3-40l4-9-22-13c-4-3-5-8-2-12l20-29c4-6 5-12 3-20zm0 59 7 9c4-8 2-17-1-24L66 90z"/>
+  <circle cx="73" cy="22" r="10" fill="#bfdaa9"/>
+  <path fill="#76bfa4" d="M134 65c-13-8-11-16-5-17 3-1 5 1 6 3 4-6 11-4 12 1 1 5-5 10-13 13z"/>
+  <path d="M48 145q-17-13-23-35" fill="none" stroke="#8fbea4" stroke-width="2" stroke-linecap="round"/>
+  <path fill="#8fbea4" d="M34 128c-12-1-17-7-18-13 10 0 16 5 18 13zm-7-12c-7-6-9-13-5-19 7 4 9 11 5 19zm12 18c-1-9 1-15 7-18 3 8 0 14-7 18z"/>
+  <path d="M135 91v10m-5-5h10M39 57v12m-6-6h12" stroke="#a2cdb3" stroke-width="3" stroke-linecap="round"/>
 </svg>
+<div class="home-scene-copy">
 <h1 class="home-greeting" aria-label="{{ greeting }}"><span class="hello-text">{% if comma %}<span>{{ intro }},</span> {{ name }}{% else %}{{ greeting }}{% endif %}</span>
 </h1>
 {#- D-163 (proposed): the countdown says what the mother waits for -#}
 {% if days_left >= 0 %}<p class="home-countdown" data-countdown>{{ _("{n} days until you meet your baby", n=days_left) }}</p>{% endif %}
+</div>
 </div>
 <a href="/m/{{ user.user_id }}/timeline" class="hero hero-week" data-week-card>
   <div class="week-summary">
@@ -156,9 +164,9 @@
     {% set r = rows | selectattr("metric", "eq", metric) | first %}
     {% set newest = (r.reported or r) if r else none %}
     <a href="/m/{{ user.user_id }}/history?metric={{ metric | urlencode }}&amp;single=1" class="tile"{% if r and r.reported %} data-reported{% endif %}>
-      {% set beat = metric == "Fetal heart rate" and newest and newest.value %}
+      {% set show_ecg = metric == "Fetal heart rate" and newest and newest.value %}
       <div class="metric-heading">
-        <span class="metric-icon{% if beat %} beat{% endif %}" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
+        <span class="metric-icon" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
         {{ metric | t }}
       </div>
       {% if newest and newest.value %}
@@ -167,7 +175,7 @@
         {% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
         <p class="t-cap metric-source">{{ newest.source | t }} · {{ newest.at | show_time if newest.at else d.visit_date | dmy }}</p>
         {#- D-163 (proposed): a moving trace for the baby's heart; decoration only, the value is the visit's -#}
-        {% if beat %}<span class="ecg" aria-hidden="true"><svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M0 12h22l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h15"/></svg></span>{% endif %}
+        {% if show_ecg %}<span class="ecg" aria-hidden="true"><svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M0 12h22l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h15"/></svg></span>{% endif %}
         {% include "_trend.html" %}
       {% else %}
         <div class="metric-reading"><strong>—</strong> <span>{{ _("Not assessed") }}</span></div>
