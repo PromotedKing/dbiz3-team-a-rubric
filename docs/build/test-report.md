@@ -6,7 +6,7 @@ Date: 23/12/2026 (first version 21/12/2026) · Tested: branch `sang/update-packa
 
 | Check | Command | Result on 23/12/2026 (another date is named) |
 |---|---|---|
-| Automated tests | `uv run python -m pytest` | **1670 passed, 1 expected failure, 0 failed**, on Python 3.13 and on 3.11 |
+| Automated tests | `uv run python -m pytest` | **1671 passed, 1 expected failure, 0 failed**, on Python 3.13 and on 3.11 (run again for D-185; 1670 before it) |
 | The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`ee1784b`, before the package update): 1670 passed, 1 expected failure |
 | Packages | `uv lock --upgrade`, `uv audit` | 17 packages updated, none added or removed; no known vulnerability in 26 packages |
 | Seed data | `uv run data/seed/generate_seed.py --check` | OK: 30 tables, 186 rows, all rules passed |

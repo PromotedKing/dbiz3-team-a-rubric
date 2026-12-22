@@ -75,6 +75,13 @@ def open_notice(conn: sqlite3.Connection, user_id: str, notification_id: str, no
     return _target(conn, n, now)
 
 
+def read_answer(conn: sqlite3.Connection, user_id: str, case_id: str, now: datetime) -> None:
+    """CLI Q43 (5): S-026 shows the answers of the case, so opening it reads the notices of that case."""
+    conn.execute("UPDATE NOTIFICATION SET read_at = ? WHERE user_id = ? AND case_id = ? AND read_at IS NULL",
+                 (now.strftime("%Y-%m-%d %H:%M"), user_id, case_id))
+    conn.commit()
+
+
 def mark_all_read(conn: sqlite3.Connection, user_id: str, now: datetime) -> None:
     conn.execute("UPDATE NOTIFICATION SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (now.strftime("%Y-%m-%d %H:%M"), user_id))
     conn.commit()

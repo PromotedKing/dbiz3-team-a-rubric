@@ -231,3 +231,20 @@ def test_a_case_of_another_doctor_is_view_only(client, db, lan, hai):
 def test_the_roster_starts_with_his_own_duty(client, hai, van_a):
     assert 'data-my-duty="1"' in client.get(f"/staff/{hai}/roster").text
     assert 'data-my-duty="0"' in client.get(f"/staff/{van_a}/roster").text
+
+
+def test_an_answer_read_in_my_reports_counts_as_opened(client, db, lan, van_a):
+    """CLI Q43 (5): the report's own page (S-026) shows the answer, so its notices are read; before the answer nothing is."""
+    case = passed(db, lan)
+    set_now(NOW)
+    report = db.execute("SELECT metric_report_id FROM CARE_CASE WHERE case_id = ?", (case,)).fetchone()[0]
+    unread = "SELECT COUNT(*) FROM NOTIFICATION WHERE case_id = ? AND read_at IS NULL"
+    before = db.execute(unread, (case,)).fetchone()[0]
+    client.get(f"/m/{lan}/reports/{report}")
+    assert db.execute(unread, (case,)).fetchone()[0] == before                             # no answer yet: her notices stay new
+    client.post(f"/staff/{van_a}/cases/{case}/guidance", data={"custom_text": "Chị đến khám trong hôm nay."})
+    client.get(f"/m/{lan}/my-reports")                                                     # the list does not show the answer
+    assert 'data-seen="unseen"' in client.get(f"/staff/{van_a}/cases/{case}").text
+    client.get(f"/m/{lan}/reports/{report}")
+    assert 'data-seen="seen"' in client.get(f"/staff/{van_a}/cases/{case}").text
+    assert db.execute(unread, (case,)).fetchone()[0] == 0

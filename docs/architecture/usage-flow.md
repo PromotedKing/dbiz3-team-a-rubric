@@ -280,7 +280,7 @@ Add / edit Doctor's instructions (watch-flag) after a visit — `spec-CLI.md` FR
 
 ```mermaid
 flowchart TD
-    S(["Start"]) --> P["Mother quick profile (S-064), signed in as Doctor"] --> F["'Add / edit instruction' form: metric to monitor (Group 2), note for the mother (how to measure, frequency), above-threshold guidance (template and / or custom text)"]
+    S(["Start"]) --> P["Mother quick profile (S-064), signed in as Doctor"] --> F["'Add / edit instruction' form: metric to monitor (Group 2), note for the mother (how to measure, frequency); the above-threshold guidance is set on S-107 (D-185)"]
     F --> SV["Save instruction (Watch-Flag)"] --> M["Mother sees it on S-023 / S-027; S-025A lists the metric; S-028 uses the guidance"] --> E(["End"])
     F -- "Cancel" --> P
 ```

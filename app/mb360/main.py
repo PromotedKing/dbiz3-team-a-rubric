@@ -195,6 +195,9 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         """S-026 (ALR US-2): progress, responses or Safety note (BR-011, BR-012)."""
         cid = case["case_id"] if case else None
         responses = status.responses(conn, cid) if cid else []
+        if responses:
+            from .acc import notices as acc_notices
+            acc_notices.read_answer(conn, user_id, cid, clock.now())
         # D-134 (proposed): who is looking after her report now — the nurse who holds it; a case handed back or moved
         # only reads "waiting for a nurse" (no back-and-forth shown). No promised time (RESPONSE_RULE is Pending SME).
         # An Urgent case always says what to do if she feels worse. D-167 (proposed): a case is assigned at once, but the

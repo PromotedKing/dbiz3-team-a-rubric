@@ -74,6 +74,7 @@ Note: the "[No response yet] …" box is an annotation describing a state in §4
 | 1 | ← | tap | always goes to the report list, never back to the submitted form or the closed popup (D-53 as revised) | `S-029` "My reports" |
 | 2 | "Emergency call: 1900 xxxx" | tap | opens the device's phone dialler | leaves the app |
 | 3 | ✕ | tap | asks for confirmation to close the sub-app | `S-083` |
+| 3A | The screen itself | opens with an answer from the care team | *(D-185)* marks the notifications of that case as read, so the doctor's page says the mother opened the answer | stays |
 | 4 | Tab Home / Health / Appointments / Chatbot / Profile | tap | — | `S-008` / `S-023` / TCI app / `S-031` / `S-103` |
 
 ## 6. Screen-level rules

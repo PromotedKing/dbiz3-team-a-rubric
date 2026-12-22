@@ -34,12 +34,12 @@
 
   /* D-142 (proposed): the next screen is fetched while the finger is still down (pointer down comes about a tenth of a
      second before the tap), so the tap does not wait for the server. Same pages as the rules in _speculation.html:
-     the sub-app and the clinical web, never a notification (opening it marks it read) and never a hand-off to TCI. */
+     the sub-app and the clinical web, never a notification or the status page of a report (opening it marks the answer read) and never a hand-off to TCI. */
   var asked = {};
   function prefetch(href) {
     if (!href || !window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports("speculationrules")) return;
     var u = new URL(href, location.href);
-    if (u.origin !== location.origin || !/^\/(m|staff)\//.test(u.pathname) || /^\/m\/[^/]+\/notices\/[^/]+/.test(u.pathname)) return;
+    if (u.origin !== location.origin || !/^\/(m|staff)\//.test(u.pathname) || /^\/m\/[^/]+\/(notices|reports|cases)\/[^/]+/.test(u.pathname)) return;
     if (u.href === location.href || asked[u.href]) return;
     asked[u.href] = 1;
     var rules = document.createElement("script");
