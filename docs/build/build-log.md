@@ -2212,3 +2212,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Tests**: `test_lecturer_review_1209.py` updated (mood card) and 2 new tests; full suite.
 - **Checks**: local server at 375 × 812: Mai (requested visit row, flagged card kept, symptom groups and 115 note), An Nhiên (greyed metrics, explanation), Lan (pop-up once, emergency card kept), mood chosen on Home opens the diary with it.
 - **Not done**: the fruit-size comparison waits for the Client (D-02); the symptom groups need Tâm's review (spec-ALR owner).
+
+## 22/12/2026: every mother may report the three Group 2 metrics (D-164 proposed, Hải Anh, with Claude Code)
+
+- **User request**: Hải Anh said the team changed the rule: An Nhiên (no Doctor's instructions) must see the metric tabs like the other mothers, not greyed.
+- **Changes**: `main.py` (form and submit accept every Group 2 metric), `report_form.html` (greyed tabs and the explanation removed), `tci.css`, 2 labels removed; spec-ALR v1.10.0 (ALR-02 revised in §1, §2, US-1, edge cases, FR-011); S-025A note; D-163 row amended, D-164 added.
+- **Tests**: `test_report_form.py`, `test_app_shell.py`, `test_lecturer_review_1209.py` updated; a mother without instructions sends a blood pressure report, which has no watch-flag; full suite.
+- **Checks**: local server at 375 × 812: An Nhiên sees and can fill blood pressure; guide swipe left and right with touch events.
+- **To do by others**: the Spec Kit snapshot `specs/001-alr-core/spec.md` was not edited by hand and needs a refresh by the team (the active feature 012 already reports drift for spec-APT, from before this change); PRD MVP v8 §4 wording (Trung); spec-ALR review (Tâm).

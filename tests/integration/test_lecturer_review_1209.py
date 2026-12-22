@@ -155,7 +155,7 @@ def test_home_d163_countdown_toast_and_one_visit_card(client, db, user_id):
     assert form.index(vi("Vaginal bleeding")) < form.index(vi("Palpitations"))
 
 
-def test_mother_without_instructions_sees_why(client, db, user_id):
+def test_mother_without_instructions_sees_every_metric(client, db, user_id):
     u = user_id("tci-000133")
     form = client.get(f"/m/{u}/report").text
-    assert "data-no-instructions" in form and 'value="Blood pressure"' not in form   # ALR-02 unchanged
+    assert 'value="Blood pressure"' in form and 'value="Urine protein"' in form   # D-164 (proposed)

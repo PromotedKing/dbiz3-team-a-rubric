@@ -1499,8 +1499,6 @@ body.app[data-mother]{
 .ecg{display:block;height:22px;overflow:hidden;margin:4px 0 2px;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .ecg svg{display:block;width:200%;height:22px}
 .ecg path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
-.seg .seg-off{display:grid;place-items:center;color:#a8b5ae;border:1px dashed #cfd9d4;border-radius:inherit;font-size:inherit;text-align:center;padding:inherit}
-.report-none{font-size:15px;line-height:1.45;color:#4a6358;background:#fff;border-radius:16px;padding:12px 14px}
 details.when summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:15px;color:#4a6358;cursor:pointer}
 details.when summary::-webkit-details-marker{display:none}
 details.when summary u{text-decoration:none;color:var(--p);font-weight:700}

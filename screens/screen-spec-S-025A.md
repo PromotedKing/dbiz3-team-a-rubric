@@ -141,4 +141,4 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 - "Needs a check now" (red): the PRD M3 alarm list used by the nurse queue (D-73, D-123). Ticking one shows "If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply."
 - "Other": the remaining symptoms, including "Other" with its text box.
 - The measured time is filled when the form opens and shown as "Recorded at hh:mm dd/mm · Edit"; it opens for editing only on request or on an error. The note stays.
-- Metric tabs: a metric without an active instruction is shown greyed and cannot be chosen (ALR-02 unchanged). With no instruction at all, a sentence says why and links to the diary.
+- Metric tabs: all three Group 2 metrics for every mother (D-164 proposed, ALR-02 revised); an assigned metric also shows the doctor's note.

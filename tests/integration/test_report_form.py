@@ -10,17 +10,17 @@ def test_instructions_page_lists_active_metrics_and_symptoms(client, user_id):
     assert vi("+ Report metric") in page and vi("+ Report symptoms") in page
 
 
-def test_change_metric_lists_only_active_instructions_plus_symptom_mode(client, user_id):
+def test_change_metric_lists_every_group_2_metric_plus_symptom_mode(client, user_id):
     u01 = user_id("tci-000123")
     page = client.get(f"/m/{u01}/report", params={"metric": "Blood pressure"}).text
     assert 'value="Blood pressure"' in page and 'value="Blood glucose"' in page and 'value="Symptom"' in page
-    assert 'value="Urine protein"' not in page
+    assert 'value="Urine protein"' in page                         # D-164 (proposed): ALR-02 revised
 
 
-def test_inactive_instruction_does_not_count(client, user_id, protein_instruction_mother):
+def test_instruction_note_only_for_an_assigned_metric(client, user_id, protein_instruction_mother):
     u05 = user_id("tci-000126")
     page = client.get(f"/m/{u05}/report", params={"metric": "Urine protein"}).text
-    assert 'value="Urine protein"' in page and 'value="Blood pressure"' not in page
+    assert 'value="Urine protein"' in page and 'value="Blood pressure"' in page
 
 
 def test_instruction_box_shown_for_a_metric_hidden_in_symptom_mode(client, user_id):
@@ -40,10 +40,12 @@ def test_threshold_card_comes_from_threshold_rule(client, db, user_id, protein_i
     assert "150/90 mmHg" in client.get(f"/m/{u01}/report", params={"metric": "Blood pressure"}).text
 
 
-def test_mother_without_instructions_has_symptom_mode_only(client, db, user_id):
+def test_mother_without_instructions_can_report_a_metric(client, db, user_id):
+    """D-164 (proposed): ALR-02 revised; the report has no watch-flag and is still checked against THRESHOLD_RULE."""
     u06 = user_id("tci-000128")
-    page = client.get(f"/m/{u06}/instructions").text
-    assert vi("+ Report symptoms") in page and vi("+ Report metric") not in page
-    before = counts(db)
+    page = client.get(f"/m/{u06}/report", params={"metric": "Blood pressure"}).text
+    assert 'value="Blood pressure"' in page and 'value="Urine protein"' in page
     r = client.post(f"/m/{u06}/report", data=bp_form(150, 95, ["No symptoms"]))
-    assert r.status_code == 422 and counts(db) == before
+    assert r.status_code == 303
+    row = db.execute("SELECT watch_flag_id FROM METRIC_REPORT WHERE user_id = ? ORDER BY submitted_at DESC, rowid DESC LIMIT 1", (u06,)).fetchone()
+    assert row[0] is None
