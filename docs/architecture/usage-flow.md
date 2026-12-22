@@ -265,6 +265,17 @@ flowchart TD
     P --> G["Send guidance ('Provide Consultation' — D-58)"] --> CL["Close case: Resolved, red flag cleared ('Update Patient Status' — D-37, D-44)"] --> E(["End"])
 ```
 
+**D-184 (proposed, built)** — the doctor's steps on the web, `spec-CLI.md` §7.8, BR-012, FR-045:
+
+```mermaid
+flowchart TD
+    S(["Sign in as doctor"]) --> W["My work: Do now / Yours to answer / Yours to close"] --> U{"Urgent case given to him, not accepted yet?"}
+    U -- "Yes, he takes it" --> A["Accept"] --> G["Send guidance to the mother"]
+    U -- "Yes, he cannot" --> D["Pass to another doctor (Urgent only)"] --> E(["End"])
+    U -- "No" --> G
+    G --> M["Wait until the mother opens it (she may tap 'Understood' — ALR FR-018a, D-181)"] --> CL["Close case: only after a doctor's answer (BR-012)"] --> E
+```
+
 Add / edit Doctor's instructions (watch-flag) after a visit — `spec-CLI.md` FR-025, US-3:
 
 ```mermaid

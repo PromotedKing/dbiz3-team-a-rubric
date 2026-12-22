@@ -31,6 +31,8 @@
 
 *Updated 19/12/2026 (CLI spec v1.10 – v1.12, D-96 – D-97, D-110, D-125, D-130 – D-132, proposed): 12 new FRs — CLI-FR-026 – 028 (receiving doctor, responsible doctor's availability, language switch) were in the spec but missing here; CLI-FR-029 – 031 (take a case, head nurse assigns, urgent cases on every page); CLI-FR-032 – 037 (time limits by level, hand back, shifts from the roster, accountable person and the doctor on duty's take-over, workload, interrupt only for flagged levels). The BOT row of this summary now counts BOT-FR-013 – 016.*
 
+*Updated 22 – 23/12/2026 (ALR spec v1.11.0, D-181; CLI spec v1.21.0, D-182 and D-183; all proposed): no new row — ALR-FR-018 is extended by FR-018a (the mother taps "Understood" on an answer while the case is open); CLI-FR-039, 043 and 047 follow the nurse's template (D-182); the head nurse's screens change in look only (D-183).*
+
 *Updated 23/12/2026 (CLI spec v1.22.0, D-184, proposed): no new FR — CLI-FR-002, 021, 025, 039, 045 and 047 follow the doctor's canvas (his list, close only after a doctor's answer, reminders and notifications); see spec-CLI §7.8.*
 
 *Updated 22/12/2026 (CLI spec v1.20.0, D-175, built): 1 new FR — CLI-FR-048 (mothers after a visit, BR-030); CLI-FR-025 gains Continue and Stop, ALR-FR-022 the notice of a change. The summary now also counts CLI-FR-047, which it had left out.*

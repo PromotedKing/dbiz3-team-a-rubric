@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | MODULE-ID | `MB360` — one integrated model for the 7 modules ACC, HLT, ALR, TML, BOT, APT, CLI (every entity has one owner module, §2) |
-| Source specs | first written from the versions of 30/09/2026; on 22/12/2026 it matches `specs/spec-ACC.md` v1.15.0, `spec-HLT.md` v1.11.2, `spec-ALR.md` v1.10.4, `spec-TML.md` v1.9.1, `spec-BOT.md` v1.25.0, `spec-APT.md` v1.8.2, `spec-CLI.md` v1.20.1 |
+| Source specs | first written from the versions of 30/09/2026; on 23/12/2026 it matches `specs/spec-ACC.md` v1.15.0, `spec-HLT.md` v1.11.2, `spec-ALR.md` v1.11.0, `spec-TML.md` v1.9.1, `spec-BOT.md` v1.25.0, `spec-APT.md` v1.8.2, `spec-CLI.md` v1.22.0 |
 | Schema | `data/schema/schema-MB360.sql` (SQLite 3) |
 | Mockup data | `data/seed/` — 30 CSV files, generator `generate_seed.py`, `README.md`, `seed-report.md` |
 | Status | Logical model reviewed at gates S1 – S6 (29/09/2026); physical model = **draft** until the freeze decisions in `docs/data-model-freeze-worksheet.md` are taken |
-| Date | 30/09/2026; tables and counts updated 22/12/2026 |
+| Date | 30/09/2026; tables and counts updated 23/12/2026 |
 
 Method: the spec-to-data-model steps S0 – S6 (Session 5): input map (S0), entity dictionary (S1), CRUD matrix (S2), conceptual ERD (S3), logical model (S4), mockup data (S5), review (S6), then the physical model and schema. Every claim cites its source as `{MODULE} §{section} {ID}` (e.g. `ALR §5.1 FR-020`), a decision `D-xx`, a screen `S-{ID} #{element}` or an open question `DM-xx`.
 
