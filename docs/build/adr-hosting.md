@@ -57,3 +57,12 @@ Real use (not chosen now; it costs money and the user upgrades the plan on Rende
 longer shows, and the sample data comes back only with the demo panel's reset button. Do not change `plan:` in
 `render.yaml` before the plan is upgraded on Render, because a Blueprint sync may apply it.
 
+## Update 22/12/2026: what the audit found (D-173 proposed)
+
+- The keep-awake workflow really ran hours apart (GitHub delays scheduled runs) and 13 of 24 runs failed (the one inspected: HTTP 429). The
+  running app now calls its own public `/livez` every 10 minutes (`app/mb360/keepalive.py`, address from `RENDER_EXTERNAL_URL`, set
+  by Render). The workflow stays, to wake the app when it has stopped. The 750-hour limit above still applies.
+- A schema change no longer empties a database file that is kept: its rows move to the new schema (`db.carry_over`). On the
+  free plan the file itself is gone after a deploy, so this helps only on a team machine or with the paid disk.
+- Still true: on the free plan **every merge into `main` brings back the sample data**. Only the paid plan with a disk changes that,
+  and only the owner of the Render account can choose it.

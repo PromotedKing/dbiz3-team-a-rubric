@@ -7,11 +7,12 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import RedirectResponse, Response
 
-from . import clock, gate, observe, persona, serial, ui
+from . import audit, bodyfirst, clock, gate, keepalive, observe, persona, serial, ui
 from . import db as dbmod
 from .acc import entry
 from .bot import llm
 from .main import create_app
+from .tml import diary
 
 STATIC = Path(__file__).parent / "static"
 DB_FILE = Path(os.environ.get("MB360_DB") or Path(__file__).resolve().parents[2] / ".local" / "mb360-app.sqlite")
@@ -23,9 +24,13 @@ def _open():
         conn = dbmod.open_file(str(DB_FILE))
         if dbmod.matches_schema(conn):
             return conn
+        kept = dbmod.carry_over(conn, str(DB_FILE) + ".new")     # D-173 (proposed): what the testers wrote moves to the new schema
         conn.close()                       # built before a schema change (a table, e.g. D-130 RESPONSE_RULE, or a column,
-                                           # e.g. D-168 STAFF_SHIFT.checkin_grace_min — R15, or D-153 CONSENT_RECORD.mood_sharing): keep it aside, start again
+                                           # e.g. D-168 STAFF_SHIFT.checkin_grace_min — R15, or D-153 CONSENT_RECORD.mood_sharing): keep it aside
         DB_FILE.replace(DB_FILE.with_name(DB_FILE.name + ".old"))
+        if kept:
+            os.replace(str(DB_FILE) + ".new", DB_FILE)
+            return dbmod.open_file(str(DB_FILE))           # otherwise start again from the sample data
     conn = dbmod.build(str(DB_FILE))
     ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began
     persona.install(conn, clock.now())
@@ -51,6 +56,8 @@ app.state.trusted_tester = lambda request: gate.allowed(request.headers.get("aut
 async def tci_session(request: Request, call_next):
     """ACC FR-015: every sub-app page needs the session opened from the TCI app; otherwise S-043."""
     parts = request.url.path.split("/")
+    if parts[1] == "media" and not _her_file(request, "/".join(parts[2:])):       # D-173 (proposed): photos too
+        return Response(status_code=404)
     if len(parts) > 2 and parts[1] == "m" and not entry.valid_session(conn, request.cookies.get(entry.COOKIE), parts[2], clock.now()):
         reopened = _reopen(request, parts[2])
         if reopened:
@@ -59,6 +66,12 @@ async def tci_session(request: Request, call_next):
             return Response(status_code=404)
         return RedirectResponse("/session-expired", status_code=303)
     return await call_next(request)
+
+
+def _her_file(request: Request, path: str) -> bool:
+    token = request.cookies.get(entry.COOKIE)
+    row = conn.execute("SELECT user_id FROM SESSION WHERE session_token = ?", (token,)).fetchone() if token else None
+    return row is not None and entry.valid_session(conn, token, row["user_id"], clock.now()) and diary.is_hers(conn, row["user_id"], path)
 
 
 def _reopen(request: Request, user_id: str):
@@ -96,6 +109,7 @@ async def public_internet(request: Request, call_next):
     return response
 
 
+app.add_middleware(bodyfirst.BodyFirst)      # D-172 (proposed): outside public_internet, so a slow form does not hold serial.LOCK
 observe.outermost(app)                  # D-113: the request id and the metrics also cover the two middlewares above
 
 
@@ -110,7 +124,8 @@ def reset_sample_data():
     conn.execute("PRAGMA foreign_keys = OFF")
     try:
         for (name,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchall():
-            conn.execute(f'DELETE FROM "{name}"')
+            if name != audit.TABLE:                          # D-174: the access log only grows
+                conn.execute(f'DELETE FROM "{name}"')
         conn.commit()
     except Exception:
         conn.rollback()
@@ -123,3 +138,6 @@ def reset_sample_data():
     response = RedirectResponse("/tci", status_code=303)
     response.delete_cookie(entry.COOKIE)
     return response
+
+
+keepalive.start(os.environ.get("RENDER_EXTERNAL_URL") if HOSTED else None)      # D-173 (proposed); the platform sets the address

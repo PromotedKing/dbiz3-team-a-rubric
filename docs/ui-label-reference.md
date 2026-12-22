@@ -1490,6 +1490,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Clinical web per design 22/12 (proposed D-171) | Turn on | Bật ngay |
 | Clinical web per design 22/12 (proposed D-171) | Later | Để sau |
 | Clinical web per design 22/12 (proposed D-171) | Turn it on so you hear a new urgent case even when this tab is in the background. | Bật để nghe thấy ca khẩn mới ngay cả khi bạn đang mở tab khác. |
+| Audit fixes 22/12 (proposed D-172 – D-174) | Many questions were sent in a short time. Wait a minute, then send this one again. | Vừa có nhiều câu hỏi được gửi trong thời gian ngắn. Mẹ đợi một phút rồi gửi lại câu này nhé. |
+| Audit fixes 22/12 (proposed D-172 – D-174) | What you type to the AI assistant may be sent, with your pregnancy week, to an outside AI service (Groq or Google) to write the reply. Your name and medical record are not sent; please do not type them. | Nội dung mẹ nhắn cho trợ lý AI có thể được gửi, kèm tuần thai, tới dịch vụ AI bên ngoài (Groq hoặc Google) để soạn câu trả lời. Tên và hồ sơ khám của mẹ không được gửi; mẹ đừng nhập các thông tin này nhé. |
 
 ## Proposed S-106 labels
 

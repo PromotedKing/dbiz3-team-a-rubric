@@ -19,7 +19,7 @@ from fastapi.responses import Response
 
 _KEY = secrets.token_bytes(32)       # new at each start, like the hosted database (adr-hosting.md)
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
-PRIVATE = ("/m/", "/staff")          # pages with a mother's or a case's data: not cached
+PRIVATE = ("/m/", "/staff", "/media/")   # pages and photos with a mother's or a case's data: not cached
 
 
 def foreign_sender(request: Request) -> bool:

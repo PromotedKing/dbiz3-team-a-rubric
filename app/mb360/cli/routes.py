@@ -8,7 +8,7 @@ from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .. import clock, kpi, ui
+from .. import audit, clock, kpi, ui
 from . import actions, case_detail, dashboard, duty, instructions, notices, queue
 from . import assign as assigning     # D-167: `assign` below is the head nurse's route
 from . import roster as rostering     # D-168: FR-043, the roster page
@@ -80,6 +80,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             ctx.setdefault("shift_notice", shift_notice(ctx["me"]))
         if ctx.get("me") is not None:
             me, at = ctx["me"], clock.now()
+            if name == "case.html" or name in audit.PAGES:                             # D-174 (proposed)
+                audit.viewed(conn, me["staff_id"], at, ctx["case"] if name == "case.html" else None)
             ctx.setdefault("reminders", reminders(me["staff_id"], at))                 # FR-047, BR-029 (D-171)
             ctx.setdefault("now_iso", at.strftime("%Y-%m-%dT%H:%M:%S"))
             if me["role"] == "Nurse":
@@ -350,6 +352,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 raise HTTPException(e.status, e.message)
             # 409: the case moved on, e.g. another screen already did this → show it as it is now
             return RedirectResponse(f"/staff/{staff_id}/cases/{case_id}?updated=1", status_code=303)
+        audit.acted(conn, staff_id, done, case_id, clock.now())                # D-174 (proposed)
         if to == "assign":                     # D-134: assigned from the "Assign cases" page — stay there
             return RedirectResponse(f"/staff/{staff_id}/assign?done={done}", status_code=303)
         return RedirectResponse(f"/staff/{staff_id}/cases/{case_id}" + (f"?done={done}" if done in DONE else ""), status_code=303)
@@ -500,6 +503,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                                           custom_text=form.get("custom_text"))
         except actions.ActionError as e:
             raise HTTPException(e.status, e.message)
+        audit.acted(conn, staff_id, "instruction", case_id, clock.now())       # D-174 (proposed)
         return RedirectResponse(f"/staff/{staff_id}/cases/{case_id}", status_code=303)
 
     @app.post("/staff/{staff_id}/cases/{case_id}/guidance")

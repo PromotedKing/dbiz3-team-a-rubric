@@ -1,0 +1,31 @@
+# D-173 (proposed, audit of 22/12/2026): every pull request and every push to main runs the tests and the data checks.
+# No secret is used; the chatbot tests use the fake LLM. Actions are pinned to a commit.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - run: uv run --no-sync python data/seed/generate_seed.py --check
+      - run: uv run --no-sync python tools/check_data_model.py
+      - run: uv run --no-sync python -m pytest -q

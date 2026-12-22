@@ -59,6 +59,38 @@ def open_file(path: str) -> sqlite3.Connection:
     return conn
 
 
+def carry_over(old: sqlite3.Connection, path: str) -> bool:
+    """D-173 (proposed): a new database file with the current schema and the rows of `old`. A new table starts with its
+    seed rows; a new column takes the value of the same seed row, else its default. False, and no file, when the old rows
+    do not fit the new schema (a removed value, a required column with no default): the caller starts from the seed."""
+    Path(path).unlink(missing_ok=True)
+    new = build(path)
+    try:
+        new.execute("PRAGMA foreign_keys = OFF")
+        ours = schema_sql()
+        for name, sql in old.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchall():
+            if name not in ours:
+                new.execute(sql)                 # a technical table of the app (TCI_HOST_…, ACCESS_LOG)
+            info = new.execute(f'PRAGMA table_info("{name}")').fetchall()
+            keys = [c["name"] for c in info if c["pk"]]
+            seed = {tuple(r[k] for k in keys): dict(r) for r in new.execute(f'SELECT * FROM "{name}"')} if keys else {}
+            new.execute(f'DELETE FROM "{name}"')
+            for row in old.execute(f'SELECT * FROM "{name}"').fetchall():
+                row = dict(row)
+                full = seed.get(tuple(row.get(k) for k in keys), {}) | row
+                cols = [c["name"] for c in info if c["name"] in full]
+                new.execute(f'INSERT INTO "{name}" ({", ".join(cols)}) VALUES ({", ".join("?" * len(cols))})', [full[c] for c in cols])
+        if new.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            raise sqlite3.IntegrityError("rows without their parent")
+        new.commit()
+        new.close()
+        return True
+    except sqlite3.Error:
+        new.close()
+        Path(path).unlink(missing_ok=True)
+        return False
+
+
 def load_seed(conn: sqlite3.Connection) -> None:
     for csv_path in sorted(SEED_DIR.glob("[0-9][0-9]_*.csv")):
         table = csv_path.stem.split("_", 1)[1]

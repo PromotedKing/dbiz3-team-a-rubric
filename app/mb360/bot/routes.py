@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import clock, moods, serial, ui
 from ..acc import notices
-from . import chat, classify, guard, knowledge, llm, lookup
+from . import chat, classify, guard, knowledge, llm, lookup, pace
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
@@ -40,6 +40,8 @@ def actions(user_id: str, text: str, kind: str, danger: bool, reason: str | None
 
 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
+    asked = pace.Pace()
+
     def mother(user_id: str) -> sqlite3.Row:
         row = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id = ?", (user_id,)).fetchone()
         if row is None:
@@ -112,6 +114,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         try:
             async with serial.LOCK:              # the database part only; the LLM service is awaited outside (serial.py)
                 q = chat.prepare(conn, user_id, conversation_id, text, clock.now())
+            if q["context"] is not None and not asked.allow(user_id):          # E-5 (D-172 proposed): only what needs the LLM
+                return page(request, user, conversation_id, 429, "Many questions were sent in a short time. Wait a minute, then send this one again.", text)
             answer = await run_in_threadpool(client.answer, q["text"], q["context"]) if q["context"] is not None else None
             async with serial.LOCK:
                 conversation_id = chat.save(conn, q, answer, client)
