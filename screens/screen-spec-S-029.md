@@ -77,7 +77,7 @@ The screen has no text input fields; only filter chips / dropdown. (Numbers #4 a
 | SR-001 | **Removed** — applied to the removed tab 1. S-029 shows no per-metric risk summary (ALR-01). | ALR-01 |
 | SR-002 | Only 3 threshold labels are used on report cards: Normal / Above threshold / Not assessed. "Not assessed" = the report contains only symptoms. Chatbot cards carry no threshold label. | D-17; `spec-ALR.md` BR-005 |
 | SR-003 | **Removed** — the threshold values were shown on the removed tab 1; report cards show only the label. Thresholds: `spec-ALR.md` BR-004. | ALR-01 |
-| SR-004 | Every displayed value carries a source label: From visit / Self-entered / Doctor-assigned. | D-10 |
+| SR-004 | Every displayed value carries a source label: From visit / Self-entered / Doctor-assigned. *(D-175, proposed; not built)* A report on a metric with no instruction shows "Self-entered". | D-10 |
 | SR-005 | Report status uses a single set Not viewed → Viewed → Escalated to doctor → Resolved, with the same names as on the clinical staff side (S-061, S-064). | D-18 |
 | SR-006 | A Normal report without symptoms has no status; the list shows "No action needed" and it cannot open S-026. | D-21 |
 | SR-007 | A symptom report always has a status (always routed to a nurse, starting at Not viewed). | D-20 |

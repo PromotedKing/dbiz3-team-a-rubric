@@ -45,7 +45,7 @@
 | 15 | "Save metrics" button (primary, filled) | Button | saves Health Metric Records (`spec-HLT.md` `FR-007`); CTA per D-27 | Yes | checks format / valid range before saving (`spec-ALR.md` `FR-014`); whether the button is disabled or shows an error when all fields are empty `[NEEDS CLARIFICATION]` |
 | 16 | 5-item tab bar, "Health" selected | Toggle (tab) | navigation (D-27) | Yes | — |
 
-Note: the frames "[Error] Shared field error." and "[After saving] …" are annotations, described in §4/§5. The screen has no height field (D-13), no Group 2 metrics (blood pressure, blood glucose, urine protein — Group 2 is reported only on `S-025A`, and only for the metrics flagged in the mother's Doctor's instructions — ALR-02, screen-spec fix #2) and no fetal heart rate (D-12).
+Note: the frames "[Error] Shared field error." and "[After saving] …" are annotations, described in §4/§5. The screen has no height field (D-13), no Group 2 metrics (blood pressure, blood glucose, urine protein — Group 2 is reported only on `S-025A`, assigned or not — ALR-02 revised, D-164 proposed) and no fetal heart rate (D-12).
 
 ## 4. States
 

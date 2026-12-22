@@ -15,7 +15,7 @@ flowchart LR
     LLM["LLM provider: Google AI Studio (Gemini) — D-76"]
     AUTH["Authentication service (clinician web sign-in)"]
 
-    MOM <-->|"<b>in:</b> consent, pregnancy information, profile, self-tracked metrics,<br/>flagged-metric and symptom reports, diary entries and photos,<br/>Messages to Baby (pending Client — D-03), chatbot questions, notification settings<br/><b>out:</b> visit results, Doctor's instructions, threshold labels, report status,<br/>staff guidance, chatbot answers, upcoming appointments (read only), notifications"| SYS
+    MOM <-->|"<b>in:</b> consent, pregnancy information, profile, self-tracked metrics,<br/>Group 2 metric and symptom reports, diary entries and photos,<br/>Messages to Baby (pending Client — D-03), chatbot questions, notification settings<br/><b>out:</b> visit results, Doctor's instructions, threshold labels, report status,<br/>staff guidance, chatbot answers, upcoming appointments (read only), notifications"| SYS
     TCI <-->|"<b>in:</b> signed-in TCI identity, account information (with consent),<br/>upcoming appointments (read only)<br/><b>out:</b> hand-offs (booking flow — redirect only; support page), notifications to deliver"| SYS
     HOS -->|"visit records, hospital record link, hospital due date (seed)"| SYS
     SYS <-->|"<b>out:</b> cases to handle (metric reports, symptom reports, chatbot hand-offs),<br/>mother's quick profile (no self-tracked metrics)<br/><b>in:</b> case status changes, guidance to the mother"| NUR

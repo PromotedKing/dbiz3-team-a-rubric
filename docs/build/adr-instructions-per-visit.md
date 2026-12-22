@@ -35,8 +35,8 @@ After each visit the doctor chooses **Continue**, **Edit** or **Stop** for each 
 | `hlt/dashboard.py` | The newest reported value is looked up by "Doctor-assigned"; it must include "Self-entered" for Group 2 | Ánh |
 | `alr/notifications.py`, `report_form.html`, `health.html`, `instructions.html` | Notice of a change, order of the metrics, date of each instruction | Tâm, Ánh |
 | `audit.py` | The log takes a case today; it must also accept a mother with no case | Trung |
-| Screens S-023, S-025, S-025A, S-027, S-029, S-064, S-064D; UI label reference | Update before the build | Ánh, Chi |
-| Data model | Text only: source of `visit_id`, DM-15, DM-21 | Sang |
+| Screen specs, UI label reference, screen list, usage flow | Text updated with this proposal, marked "not built"; two proposed wireframes in `screens/img/` (`*-proposed.png`) to review | Ánh, Chi |
+| Data model | Text updated with this proposal: FR-048 in the CRUD matrix, source of `visit_id`, DM-15, DM-21 | Sang |
 | Schema, seed | **None**: `visit_id`, `active` and "Self-entered" already exist, and one active row per metric is already enforced | — |
 
 **Read, no change needed:** the chatbot lookup, Home and Profile read active instructions by mother and metric. The adherence figure on the Measures page counts only active instructions, so a stopped metric leaves that figure.
@@ -49,8 +49,8 @@ After each visit the doctor chooses **Continue**, **Edit** or **Stop** for each 
 
 ## Order of work after approval
 
-1. A doctor and the file owners answer HLT Q19, DM-21 and CLI Q41.
-2. Screens and labels.
+1. A doctor and the file owners answer HLT Q19, DM-21, CLI Q41 and ACC Q25.
+2. Review the two proposed wireframes; give the new page a Screen ID.
 3. Source label with every place that reads it (one pull request).
 4. Continue, Edit, Stop and the page "Mothers after a visit".
 5. Notice, order of the metrics and dates for the mother.

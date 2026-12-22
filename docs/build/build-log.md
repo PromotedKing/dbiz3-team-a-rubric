@@ -2,10 +2,11 @@
 
 ## 22/12/2026 — Proposal: Doctor's instructions follow each visit (D-175 proposed, Sang, with Claude Code)
 
-- **User request**: after asking how the metrics a mother must watch are chosen, make the proposal. Documents only; no code, schema, seed, screen or label changed.
-- **Specs**: spec-HLT v1.11.0 (BR-010; BR-007 aligned with D-164), spec-CLI v1.19.0 (FR-048, BR-030, Q41; FR-008, FR-025), spec-ALR v1.10.1 (BR-006 aligned with D-164; FR-011, FR-020, FR-022). HLT Q19, DM-15 and DM-21 stay open, with a proposed answer.
+- **User request**: after asking how the metrics a mother must watch are chosen, make the proposal. Documents only; no code, schema or seed changed.
+- **Specs**: spec-HLT v1.11.0 (BR-010; BR-007 aligned with D-164), spec-CLI v1.19.0 (FR-048, BR-030, Q41; FR-008, FR-025), spec-ALR v1.10.1 (BR-006 aligned with D-164; FR-011, FR-020, FR-022), spec-ACC v1.14.1 (Q25). HLT Q19, DM-15 and DM-21 stay open, with a proposed answer.
 - **Also**: `docs/decisions.md` D-175, `docs/build/adr-instructions-per-visit.md` (options, impact, risks, order of work), function list row 153; its summary had left out CLI-FR-047.
-- **Not updated yet**: screens S-023, S-025, S-025A, S-027, S-029, S-064, S-064D, the label reference and the data-model text, until the owners agree.
+- **Related documents, same pull request** (second request: a change must carry its related documents): screen specs S-008 – S-010, S-023 – S-025A, S-027 – S-029, S-061D, S-064, S-064D; new labels; screen list; usage flow, context; data-model text and CRUD matrix; measurement plan; alpha checklist. S-024, S-025, S-025A, S-027 and S-028 still had the rule D-164 replaced.
+- **Third request ("fix all")**: PRD §2, M3 and D-11 carry D-164 and D-175 as proposed notes, the original wording kept (Tâm and Trung to review); two proposed wireframes, `screens/img/CLI-FR-048-proposed.png` and `S-064D-review-proposed.png`, with invented names (Chi to review), the approved images unchanged; all 17 Spec Kit snapshots refreshed with `tools/start_feature.py --use` / `--refresh` (every one had drifted), so they now also hold text that is proposed and not built, marked so in the text.
 
 ## 22/12/2026 — Fixes from the audit of `main` (D-172 – D-174 proposed, Sang, with Claude Code)
 

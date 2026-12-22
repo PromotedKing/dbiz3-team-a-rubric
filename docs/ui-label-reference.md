@@ -120,7 +120,7 @@ Only 3 labels: **Normal** · **Above threshold** · **Not assessed** (D-17), Cap
 
 Three labels: **From visit** · **Self-entered** · **Doctor-assigned** (D-10).
 
-"Doctor-assigned" = a value the mother reports for a metric that is in the Doctor's instructions. The mother can report only such metrics (D-11 revised), so every Group 2 value she reports is "Doctor-assigned"; "Self-entered" is used for Group 1 metrics and the weight declared on S-007 (D-33 revised).
+"Doctor-assigned" = a value the mother reports for a metric that is in the Doctor's instructions. "Self-entered" is used for Group 1 metrics and the weight declared on S-007 (D-33 revised). *(D-175, proposed; not built)* It is also used for a Group 2 value reported with no active instruction, possible since D-164; until this is built that value is still labelled "Doctor-assigned".
 
 ### 8. Report status (same for the mother and clinical staff)
 
@@ -1492,6 +1492,13 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Clinical web per design 22/12 (proposed D-171) | Turn it on so you hear a new urgent case even when this tab is in the background. | Bật để nghe thấy ca khẩn mới ngay cả khi bạn đang mở tab khác. |
 | Audit fixes 22/12 (proposed D-172 – D-174) | Many questions were sent in a short time. Wait a minute, then send this one again. | Vừa có nhiều câu hỏi được gửi trong thời gian ngắn. Mẹ đợi một phút rồi gửi lại câu này nhé. |
 | Audit fixes 22/12 (proposed D-172 – D-174) | What you type to the AI assistant may be sent, with your pregnancy week, to an outside AI service (Groq or Google) to write the reply. Your name and medical record are not sent; please do not type them. | Nội dung mẹ nhắn cho trợ lý AI có thể được gửi, kèm tuần thai, tới dịch vụ AI bên ngoài (Groq hoặc Google) để soạn câu trả lời. Tên và hồ sơ khám của mẹ không được gửi; mẹ đừng nhập các thông tin này nhé. |
+| Instructions per visit 22/12 (proposed D-175, not built) | Mothers after a visit | Các mẹ sau khám |
+| Instructions per visit 22/12 (proposed D-175, not built) | Instructions to review | Chỉ dẫn cần xem lại |
+| Instructions per visit 22/12 (proposed D-175, not built) | View › | Xem › |
+| Instructions per visit 22/12 (proposed D-175, not built) | Continue | Tiếp tục |
+| Instructions per visit 22/12 (proposed D-175, not built) | Stop | Ngừng |
+| Instructions per visit 22/12 (proposed D-175, not built) | Other metrics | Chỉ số khác |
+| Instructions per visit 22/12 (proposed D-175, not built) | Your doctor changed the metrics to watch | Bác sĩ đã thay đổi chỉ số cần theo dõi |
 
 ## Proposed S-106 labels
 

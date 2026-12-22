@@ -289,7 +289,7 @@ The "Metric history" screen uses the original DBIZ2 ID `S-025` "Health History" 
 ## 9. Assumptions
 
 - S-025 is assumed to be read-only, with no editing of records — consistent with BR-001 and the S-025 wireframe.
-- The source label "Doctor-assigned" applies to values the mother reports on S-025A for an assigned group 2 metric (per the S-025 and S-029 wireframes). Since the mother can report only assigned group 2 metrics (ALR-02), every group 2 value she reports is "Doctor-assigned" (D-33 as revised). *(D-175, proposed; not built)* D-164 ended that limit, so a value with no active instruction would be "Self-entered".
+- The source label "Doctor-assigned" applies to values the mother reports on S-025A for an assigned group 2 metric (per the S-025 and S-029 wireframes). ~~Since the mother can report only assigned group 2 metrics (ALR-02),~~ Every group 2 value she reports is stored as "Doctor-assigned" today (D-33 as revised), although D-164 (proposed) lets her report any of them. *(D-175, proposed; not built)* A value with no active instruction would be "Self-entered".
 - The DBIZ2 "Sync Loading" / "Sync Success" screens are not separate screens; after "Save metrics", S-024 shows "Metrics saved" and then returns to S-023 (S-024 wireframe).
 
 ## 10. Open questions

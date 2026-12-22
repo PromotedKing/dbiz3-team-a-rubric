@@ -41,7 +41,7 @@
 | 14 | "Last report: none yet" | Text | as #7 — no Metric Report yet | No | — |
 | 15 | Value "—" + label "Not assessed" | Text + Label | no value yet (no Metric Report) → "Not assessed" (D-17); once there is a value, the label follows the blood glucose threshold D-15 (`spec-ALR.md` BR-004) | No | — |
 | 16 | "Doctor's note" + "Dr. Nguyễn Văn A · assigned 15/09/2026" + "View metric history ›" + "+ Report metric" (blood glucose card) | Text / Link / Button | as #9–#12 | No | — |
-| 17 | *(Removed — screen-spec fix #2, ALR-02)* "+ Report another metric" button — not drawn and not built. The mother reports only the metrics in her instructions ("+ Report metric" on each card) or symptoms ("+ Report symptoms") | — | — | — | — |
+| 17 | *(Removed — screen-spec fix #2, ALR-02)* "+ Report another metric" button — not drawn and not built. From this screen the mother reports the metrics in her instructions ("+ Report metric" on each card) or symptoms ("+ Report symptoms"); another Group 2 metric is chosen on S-025A (D-164, proposed) | — | — | — | — |
 | 18 | "+ Report symptoms" button | Button | opens `S-025A` in symptom-report mode (D-20, D-23) | No | — |
 | 19 | 5-item tab bar, "Health" selected | Toggle (tab) | navigation (D-27) | Yes | — |
 
@@ -82,7 +82,7 @@ Note: the "[Empty state] …" box is a state, described in §4. The screen has n
 | SR-004 | Instructions are never removed automatically by the system; only the doctor adds / edits / removes them. | `spec-ALR.md` BR-001; D-29 |
 | SR-005 | Values the mother reports for a metric in an instruction carry the source label "Doctor-assigned". | D-10 |
 | SR-006 | Threshold labels: Normal / Above threshold / Not assessed. Blood pressure: systolic ≥ 140 or diastolic ≥ 90 mmHg; blood glucose fasting ≥ 5.3 / 1 h after meal ≥ 7.8 / 2 h after meal ≥ 6.7 mmol/L; urine protein ≥ 1+ → Above threshold. "Not assessed" only when there is no data yet. The team set these thresholds based on ADA / Ministry of Health guidance (D-15); they must be confirmed by a Thu Cuc doctor before live use. | D-14, D-15, D-17; `spec-ALR.md` BR-004, BR-005 |
-| SR-007 | From this screen the mother reports only the group-2 metrics in her instructions ("+ Report metric") and symptoms ("+ Report symptoms"); she cannot report a group-2 metric that is not assigned. | MVP v8 §4 "Report a Flagged Indicator or Self-Observed Symptom"; D-11 as revised (ALR-02); D-20 |
+| SR-007 | From this screen the mother reports only the group-2 metrics in her instructions ("+ Report metric") and symptoms ("+ Report symptoms"); another group-2 metric is reported from S-025A, not from here (D-164, proposed). | MVP v8 §4 "Report a Flagged Indicator or Self-Observed Symptom"; D-11 as revised (ALR-02); D-20 |
 
 ## 7. Linked requirements
 
@@ -118,3 +118,9 @@ No open questions.
 ## UI review — 11/11/2026
 
 User requested removing the bottom "Báo cáo của tôi ›" link from Doctor’s instructions. Metric history/report actions, symptom report action and header back remain unchanged. Implementation: `app/mb360/templates/instructions.html`; no data or clinical-rule changes.
+
+## Proposed D-175 — instructions follow each visit (22/12/2026, not built)
+
+- Only active instructions are listed. A metric the doctor stopped is no longer listed; when he stops all of them, the empty state is shown.
+- After a new visit the earlier instructions stay until the doctor reviews them; the assignment date tells the mother how old each one is (`spec-HLT.md` BR-010).
+- The notice "Your doctor changed the metrics to watch" (S-009) opens this screen.

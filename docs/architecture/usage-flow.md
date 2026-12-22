@@ -130,11 +130,11 @@ flowchart TD
     CH -- "My reports" --> MR["My reports (S-029): the mother's reports and chatbot cases with status"] --> E
 ```
 
-Report a metric or symptoms and follow the report (same as `spec-ALR.md` §4.1(b); the mother reports only a flagged indicator — a metric in her Doctor's instructions — or symptoms, ALR-02; thresholds per ALR BR-004 — D-14 decided, D-15 Pending SME):
+Report a metric or symptoms and follow the report (same as `spec-ALR.md` §4.1(b); the mother reports any Group 2 metric or symptoms, ALR-02 revised, D-164 proposed; thresholds per ALR BR-004 — D-14 decided, D-15 Pending SME):
 
 ```mermaid
 flowchart TD
-    S27["S-027 Doctor's instructions"] -->|"+ Report metric / + Report symptoms"| S25["S-025A Report a metric (choose: a metric in the Doctor's instructions, or symptoms)"]
+    S27["S-027 Doctor's instructions"] -->|"+ Report metric / + Report symptoms"| S25["S-025A Report a metric (choose: a Group 2 metric, or symptoms)"]
     S25 -->|"Submit report — stored (ALR FR-020)"| CK{"Threshold check (Group 2) and symptoms"}
     CK -->|"Above threshold (with or without symptoms) — case created (ALR FR-021)"| S28["S-028 Metric alert (status: Not viewed)"]
     CK -->|"Not above threshold, with symptoms — case created (ALR FR-021)"| S26["S-026 Report status (Not viewed)"]
@@ -272,6 +272,18 @@ flowchart TD
     S(["Start"]) --> P["Mother quick profile (S-064), signed in as Doctor"] --> F["'Add / edit instruction' form: metric to monitor (Group 2), note for the mother (how to measure, frequency), above-threshold guidance (template and / or custom text)"]
     F --> SV["Save instruction (Watch-Flag)"] --> M["Mother sees it on S-023 / S-027; S-025A lists the metric; S-028 uses the guidance"] --> E(["End"])
     F -- "Cancel" --> P
+```
+
+**Proposed D-175 (not built)** — review the instructions after each visit, `spec-CLI.md` FR-048, BR-030:
+
+```mermaid
+flowchart TD
+    S(["Mother has a new visit"]) --> L["Mothers after a visit (doctor, no case needed): 'Instructions to review'"] --> R{"Doctor's choice for each active instruction"}
+    R -- "Continue / Edit / Add" --> N["New Watch-Flag row for the latest visit; the earlier row of that metric becomes inactive"] --> C{"Anything changed?"}
+    R -- "Stop" --> X["Instruction inactive; reported values are kept"] --> C
+    R -- "No choice" --> K["Earlier instructions stay active"] --> E(["End"])
+    C -- "Yes" --> M["One notice to the mother (ALR FR-022): S-009 → S-027"] --> E
+    C -- "No, continued only" --> E
 ```
 
 ---
