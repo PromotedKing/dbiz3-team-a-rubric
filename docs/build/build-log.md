@@ -1,5 +1,15 @@
 # Build Log
 
+## 22/12/2026 — Fixes from the audit of `main` (D-172 – D-174 proposed, Sang, with Claude Code)
+
+- **User request**: fix High 1, 2, 4, Medium 1 – 4 and all Low items of the audit of `main` at `2316a71`. Not asked, not done: individual staff sign-in (spec-CLI Q11) and the hotline number.
+- **Chatbot**: more word orders in the danger list (Pending SME); at most 10 questions a minute per mother, 25 a minute and 900 a day for all reach the LLM (`bot/pace.py`).
+- **Server**: forms are received before the database lock, with size and time limits (`bodyfirst.py`); `/media/` needs the session of the mother it belongs to; the list of routes needs the team password; the hosted app keeps itself awake (`keepalive.py`); a schema change keeps the rows of a database file (`db.carry_over`).
+- **Clinical web**: `ACCESS_LOG` (`audit.py`); with 40 open cases, SQL statements for symptom reports: case list 2,153 → 666, assign page 1,850 → 585; for blood-pressure reports: case list 2,375 → 1,184, assign page 8,732 → 1,251. Same rows, read in fewer queries (`queue.level`, `queue._signs`, `queue.workload`, `assign.nurses_present`).
+- **Repository**: `tests.yml` (tests, seed check, data-model check), `env.example` complete, `opentelemetry-api` 1.45.1 → 1.46.2 in `uv.lock` (CVE-2026-126360).
+- **Docs**: spec-BOT v1.24.0, spec-CLI v1.18.0, spec-ACC v1.14.0, spec-TML v1.9.0, `adr-hosting.md`, 2 labels. No change to the schema, the seed or the data model.
+- **Tests**: `tests/unit/test_audit_2212.py`, `tests/integration/test_audit_2212.py`; `test_profile_page` (failing since D-153) now leaves out the mood switch; the early-fetch test does not count access-log rows. Full suite 1535 passed, 1 xfailed, none deselected; `generate_seed.py --check` OK (30 tables, 186 rows); `check_data_model.py` OK (213 columns). Tried on a local server: a form left half sent no longer delays `/readyz` or `/tci`; a 120 MB upload gets 413; 40 questions in a row: 10 answered, 30 told to wait. Not tried on Render.
+
 ## 21/12/2026 — Mint and peach week panel (Tâm, with Codex)
 
 - S-048. Updated tci.css and the stylesheet version in base.html to apply the same mint and peach gradient across all weeks. No layout or behaviour changes.

@@ -19,6 +19,32 @@ SYMPTOM_LABELS = {
 }
 
 
+# The symptoms of a report in one column, so a list of cases needs no query for each case
+_SYMPTOMS = "(SELECT group_concat(y.symptom, '|') FROM REPORT_SYMPTOM y WHERE y.report_id = r.report_id) AS symptoms"
+
+
+def _signs(conn: sqlite3.Connection, row) -> dict:
+    """What decides a case's level (BR-016): its label, severe range, chatbot danger flag and symptoms."""
+    from .dashboard import ALARM_SYMPTOMS     # local import: dashboard imports this module
+    measured = row["case_source"] != "Chatbot" and row["value"] is not None
+    label = thresholds.evaluate(conn, row["metric"], row["value"], row["glucose_context"]) if measured else thresholds.NOT_ASSESSED
+    severe = measured and thresholds.severe(conn, row["metric"], row["value"], row["glucose_context"])   # D-123: counts as an alarm
+    danger = row["case_source"] == "Chatbot" and danger_of(row)       # D-101: the bot's danger flag
+    symptoms = set(row["symptoms"].split("|")) if row["symptoms"] else set()
+    return {"label": label, "severe": severe, "danger": danger, "symptoms": symptoms,
+            "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger or severe}     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
+
+
+def level(conn: sqlite3.Connection, case_id: str) -> str | None:
+    """The level of one case, without the rest of its list row (`find`): asked for several times per case and page."""
+    row = conn.execute(f"""SELECT c.case_source, r.metric, h.value, h.glucose_context, m.text, m.is_risk, m.parsed_intent, {_SYMPTOMS}
+                          FROM CARE_CASE c JOIN USER_ACCOUNT u ON u.user_id = c.user_id
+                          LEFT JOIN METRIC_REPORT r ON r.report_id = c.metric_report_id
+                          LEFT JOIN HEALTH_METRIC_RECORD h ON h.record_id = r.health_metric_record_id
+                          LEFT JOIN CHAT_MESSAGE m ON m.message_id = c.chat_message_id WHERE c.case_id = ?""", (case_id,)).fetchone()
+    return level_of(_signs(conn, row)) if row else None
+
+
 def symptom_text(conn: sqlite3.Connection, report_id: str) -> str:
     rows = conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ? ORDER BY symptom", (report_id,))
     return ", ".join(SYMPTOM_LABELS.get(r[0], r[0]) for r in rows)
@@ -126,9 +152,10 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     `only`: one case. D-167 (proposed): the holder is the nurse the case is assigned to (CARE_CASE.claimed_by, kept in
     step with CASE_ASSIGNMENT by `assign`); `acknowledged` says whether she accepted it (BR-024)."""
     rows = conn.execute(
-        """SELECT c.case_id, c.status, c.case_source, c.created_at, c.user_id, c.assigned_doctor_id, u.full_name, p.edd,
+        f"""SELECT c.case_id, c.status, c.case_source, c.created_at, c.user_id, c.assigned_doctor_id, u.full_name, p.edd,
                   r.report_id, r.metric, r.submitted_at, h.value, h.unit, h.glucose_context, m.text AS question,
-                  m.text, m.is_risk, m.parsed_intent, c.claimed_by, c.claimed_at, o.full_name AS owner,
+                  m.text, m.is_risk, m.parsed_intent, c.claimed_by, c.claimed_at, o.full_name AS owner, {_SYMPTOMS},
+                  (SELECT MAX(sr.sent_at) FROM STAFF_RESPONSE sr WHERE sr.case_id = c.case_id) AS answered_at,
                   (SELECT a.acknowledged_at FROM CASE_ASSIGNMENT a WHERE a.case_id = c.case_id
                    ORDER BY a.assigned_at DESC, a.rowid DESC LIMIT 1) AS ack,
                   (SELECT a.reason FROM CASE_ASSIGNMENT a WHERE a.case_id = c.case_id
@@ -145,7 +172,6 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
            WHERE (? IS NULL OR c.status = ?) AND (? IS NULL OR c.case_id = ?)""",
         (status, status, only, only),
     ).fetchall()
-    from .dashboard import ALARM_SYMPTOMS     # local import: dashboard imports this module
     at = now()
     today = at.date()
     mine = actions.visible_users(conn, viewer, today) if viewer else None
@@ -158,26 +184,22 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             continue
         if (scope == OWN and held != viewer) or (scope == FREE and (held is not None or row["status"] not in ("Not viewed", "Viewed"))):   # D-134
             continue
+        signs = _signs(conn, row)
         if row["case_source"] == "Chatbot":
-            content, value, label = row["question"], None, thresholds.NOT_ASSESSED
+            content, value = row["question"], None
         elif row["value"] is None:     # symptom report
-            content, value, label = symptom_text(conn, row["report_id"]), None, thresholds.NOT_ASSESSED
+            content, value = ", ".join(SYMPTOM_LABELS.get(s, s) for s in sorted(signs["symptoms"])), None
         else:
             content = row["metric"]
             value = f"{row['value']} {row['unit']}" if row["unit"] else row["value"]
-            label = thresholds.evaluate(conn, row["metric"], row["value"], row["glucose_context"])
-        severe = row["value"] is not None and row["case_source"] != "Chatbot" and thresholds.severe(conn, row["metric"], row["value"], row["glucose_context"])
-        danger = row["case_source"] == "Chatbot" and danger_of(row)       # D-101: the bot's danger flag
-        symptoms = {r[0] for r in conn.execute("SELECT symptom FROM REPORT_SYMPTOM WHERE report_id = ?", (row["report_id"],))} if row["report_id"] else set()
         result.append({
             "case_id": row["case_id"], "mother": row["full_name"], "status": row["status"],
             "week": gestational_week(date.fromisoformat(row["edd"]), today) if row["edd"] else None,
-            "case_source": row["case_source"], "content": content, "value": value, "label": label,
+            "case_source": row["case_source"], "content": content, "value": value, "label": signs["label"],
             "submitted_at": row["submitted_at"] or row["created_at"],
-            "danger": danger, "severe": severe,   # D-123: severe range (THRESHOLD_RULE "Severe check") counts as an alarm
-            "alarm": bool(ALARM_SYMPTOMS & symptoms) or danger or severe,     # same test as the dashboard flag "Alarm symptoms" (PRD M3, D-73)
+            "danger": signs["danger"], "severe": signs["severe"], "alarm": signs["alarm"],
             "waiting": waiting_minutes(row["submitted_at"] or row["created_at"], row["status"], at),
-            "overdue": row["status"] != "Resolved" and actions.overdue(conn, row["case_id"], row["created_at"], at),   # D-122
+            "overdue": row["status"] != "Resolved" and actions.unanswered(row["answered_at"], row["created_at"], at),   # D-122
             "claimed_by": held, "owner": row["owner"] if held else None,                                        # BR-014
             "claimed_at": row["claimed_at"] if held else None, "user_id": row["user_id"], "created_at": row["created_at"],
             # BR-024 (D-167): the current assignment is accepted; a case from before D-167 (no row) once viewed
@@ -267,11 +289,12 @@ def late(conn: sqlite3.Connection, row: dict, at: datetime, rules: dict) -> str 
 OPEN = ("Not viewed", "Viewed")     # R8 (D-167, confirmed 19/12/2026): a nurse's open cases; escalated ones are the doctor's
 
 
-def workload(conn: sqlite3.Connection, case_row: dict | None) -> list[dict]:
+def workload(conn: sqlite3.Connection, case_row: dict | None, cases: list[dict] | None = None) -> list[dict]:
     """FR-036 (D-130, D-132; D-167 proposed): for the head nurse's assign form — every nurse present (BR-025), her open
     cases (R8) by level, her load in points against her cap (BR-026 as amended by D-169, R9) and whether she already
-    holds another open case of this mother (BR-022). Her nurse first, then the least loaded."""
-    rows = [r for r in list_cases(conn) if r["status"] in OPEN and r["claimed_by"]]
+    holds another open case of this mother (BR-022). Her nurse first, then the least loaded. `cases`: every case, when the
+    caller has already read them."""
+    rows = [r for r in (list_cases(conn) if cases is None else cases) if r["status"] in OPEN and r["claimed_by"]]
     weights = {level: rule["load_weight"] for level, rule in duty.rules(conn).items()}
     out = []
     for n in assign.nurses_present(conn, now()):
@@ -304,6 +327,7 @@ def needs_head(conn: sqlite3.Connection, viewer: str, at: datetime, nurses: bool
     is the nurse or doctor it came from; with `nurses`, the nurses present (FR-036) and the one-tap suggestion."""
     rules = duty.rules(conn)
     out = []
+    everyone = list_cases(conn) if nurses else []
     for r in list_cases(conn, None, viewer=viewer, order=PRIORITY):
         case = None
         if r["status"] == "Escalated to doctor":
@@ -332,7 +356,7 @@ def needs_head(conn: sqlite3.Connection, viewer: str, at: datetime, nurses: bool
             why, previous = ("stalled_ack" if r["acknowledged"] else "not_acknowledged"), r["owner"]
         item = dict(r, mark=mark, why=why, previous=previous, nurses=[], pick=None)
         if nurses:
-            item["nurses"] = workload(conn, r)
+            item["nurses"] = workload(conn, r, everyone)
             skip = {r["claimed_by"], viewer, before["staff_id"] if before else None}
             item["pick"] = next((n for n in item["nurses"] if n["staff_id"] not in skip), None)
         out.append(item)

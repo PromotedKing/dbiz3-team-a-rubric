@@ -21,6 +21,13 @@ class DiaryError(Exception):
         self.errors = errors
 
 
+def is_hers(conn: sqlite3.Connection, user_id: str, rel: str) -> bool:
+    """D-173 (proposed): the file is one of this mother's diary photos or ultrasound images."""
+    return conn.execute("""SELECT 1 FROM DIARY_IMAGE i JOIN DIARY_ENTRY e ON e.diary_id = i.diary_id WHERE i.file = ? AND e.user_id = ?
+                           UNION SELECT 1 FROM VISIT WHERE ultrasound_image = ? AND user_id = ?""",
+                        (rel, user_id, rel, user_id)).fetchone() is not None
+
+
 def _kind(data: bytes) -> str | None:
     return next((ext for sig, ext in SIGNATURES.items() if data.startswith(sig)), None)
 

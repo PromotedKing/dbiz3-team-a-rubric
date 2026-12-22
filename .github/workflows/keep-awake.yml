@@ -1,12 +1,13 @@
 # QA report BUG-28 (D-124, proposed): the Render free service sleeps after 15 minutes without a visit, and on waking it
 # starts from the sample data, so the testers' reports are lost. This calls the health check every 10 minutes to keep
 # it awake. It does not keep data across a deploy or a restart by Render: only a paid plan with a disk does
-# (docs/build/adr-hosting.md). No secret is used. The public URL comes from the repository README.
+# (docs/build/adr-hosting.md). 22/12/2026 (D-173): GitHub started these runs hours apart, so the app now also calls itself
+# every 10 minutes (app/mb360/keepalive.py); this workflow stays to wake it when it has stopped all the same. No secret is used. The public URL comes from the repository README.
 name: keep-awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # GitHub may start a scheduled run some minutes late; 10 minutes leaves room under 15
+    - cron: "7-57/10 * * * *"   # not on the full hour, when GitHub's queue is longest
   workflow_dispatch:
 
 permissions: {}

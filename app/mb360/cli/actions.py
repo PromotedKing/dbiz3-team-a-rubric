@@ -527,6 +527,12 @@ def escalated_at(conn: sqlite3.Connection, case_id: str) -> str | None:
     return row[0]
 
 
+def unanswered(answered_at: str | None, since: str, now: datetime) -> bool:
+    """`overdue` for a list that already read each case's latest answer."""
+    late = (now - datetime.strptime(since[:16], DB_TIME)).total_seconds() >= RESPONSE_TARGET_MIN * 60
+    return late and (answered_at is None or answered_at < since[:16])
+
+
 def overdue(conn: sqlite3.Connection, case_id: str, since: str | None, now: datetime, role: str | None = None) -> bool:
     """No response (by a doctor, if `role` says so) within RESPONSE_TARGET_MIN of `since` (ALR SC-001)."""
     if since is None:

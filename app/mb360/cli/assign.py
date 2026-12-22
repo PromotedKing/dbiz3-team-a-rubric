@@ -119,9 +119,15 @@ def absent_nurses(conn: sqlite3.Connection, when: datetime) -> list[dict]:
 
 
 def nurses_present(conn: sqlite3.Connection, when) -> list[sqlite3.Row]:
-    rows = conn.execute("SELECT staff_id, full_name, is_head_nurse, max_load FROM STAFF WHERE role = 'Nurse' "
-                        "ORDER BY full_name").fetchall()
-    return [r for r in rows if present(conn, r["staff_id"], when)]
+    """Every nurse for whom `present` holds: who started and is not Away or Off in one query, then her shift."""
+    at = _text(when)
+    rows = conn.execute("""SELECT s.staff_id, s.full_name, s.is_head_nurse, s.max_load FROM STAFF s WHERE s.role = 'Nurse'
+                           AND EXISTS (SELECT 1 FROM STAFF_PRESENCE p WHERE p.staff_id = s.staff_id AND p.status = 'On'
+                                       AND p.since <= ? AND (p.until IS NULL OR p.until > ?))
+                           AND NOT EXISTS (SELECT 1 FROM STAFF_PRESENCE p WHERE p.staff_id = s.staff_id AND p.status IN ('Away', 'Off')
+                                           AND p.since <= ? AND (p.until IS NULL OR p.until > ?))
+                           ORDER BY s.full_name""", (at, at, at, at)).fetchall()
+    return [r for r in rows if duty.on_shift(conn, r["staff_id"], when)]
 
 
 def on_roster(conn: sqlite3.Connection, staff_id: str, when) -> bool:
@@ -280,8 +286,7 @@ def assign_new(conn: sqlite3.Connection, case_id: str, now: datetime) -> str | N
 
 def _level(conn, case_id: str) -> str | None:
     from . import queue            # local import: queue imports actions, which imports this module
-    row = queue.find(conn, case_id)
-    return row["level"] if row else None
+    return queue.level(conn, case_id)
 
 
 def _left_shift(conn, staff_id: str, since: datetime) -> datetime:

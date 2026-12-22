@@ -44,14 +44,18 @@ def test_only_pages_outside_the_rules_change_data_when_opened(client, db, user_i
     queue = [f"/m/{lan}/home", f"/staff/{staff_id(HEAD_NURSE)}/cases?status=All&scope=all",
              f"/staff/{staff_id('Trần Thị B')}/board"]
     seen, per_pattern, writers = set(), {}, []
+
+    def writes():
+        """Rows written, without the access log (D-174): a page fetched early did show the case to that computer."""
+        return db.total_changes - db.execute("SELECT COUNT(*) FROM ACCESS_LOG").fetchone()[0]
     while queue and len(seen) < 160:
         url = queue.pop(0)
         if url in seen:
             continue
         seen.add(url)
-        before = db.total_changes
+        before = writes()
         r = client.get(url)
-        if db.total_changes != before:
+        if writes() != before:
             writers.append(url)
         if r.status_code in (302, 303, 307) and r.headers["location"].startswith("/"):
             queue.append(r.headers["location"])

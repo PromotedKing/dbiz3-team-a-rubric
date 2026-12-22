@@ -4,7 +4,8 @@ team machine and closed on the hosting platform, so a forgotten setting never ex
 import base64
 import secrets
 
-PROTECTED = ("/staff", "/showcase", "/tci/accounts", "/metrics")     # /metrics: D-113, the scraper sends the team password
+PROTECTED = ("/staff", "/showcase", "/tci/accounts", "/metrics",     # /metrics: D-113, the scraper sends the team password
+             "/docs", "/redoc", "/openapi.json")                     # the list of every route is for the team (D-173)
 
 
 def is_protected(path: str) -> bool:
