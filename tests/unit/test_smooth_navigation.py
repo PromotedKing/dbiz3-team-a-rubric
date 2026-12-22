@@ -17,8 +17,8 @@ def rules(page: str) -> dict:
 
 
 def prefetchable(path: str) -> bool:
-    """The same test as the rules and app.js: sub-app or clinical web, never a notification being opened."""
-    return bool(re.match(r"^/(m|staff)/", path)) and not re.match(r"^/m/[^/]+/notices/[^/]+", path)
+    """The same test as the rules and app.js: sub-app or clinical web, never a page that marks an answer read."""
+    return bool(re.match(r"^/(m|staff)/", path)) and not re.match(r"^/m/[^/]+/(notices|reports|cases)/[^/]+", path)
 
 
 def test_the_mother_and_staff_pages_carry_the_prefetch_rules(client, user_id, staff_id):
@@ -26,7 +26,7 @@ def test_the_mother_and_staff_pages_carry_the_prefetch_rules(client, user_id, st
     for page in (client.get(f"/m/{lan}/home").text, client.get(f"/staff/{staff_id(HEAD_NURSE)}/cases").text):
         r = rules(page)["prefetch"]
         text = json.dumps(r)
-        assert '"/m/*/notices/*"' in text and "[data-no-prefetch]" in text
+        assert all(f'"/m/*/{p}/*"' in text for p in ("notices", "reports", "cases")) and "[data-no-prefetch]" in text
         assert {x["eagerness"] for x in r} == {"conservative"}      # D-181: never a copy fetched long before the tap
 
 
@@ -81,7 +81,7 @@ def test_screens_slide_fade_and_follow_the_finger():
         assert f"html[data-nav={nav}]" in css, nav
     assert "translateX(100%)" in css and ".nav-wait" in css and ".scr.dragging" in css
     assert re.search(r"prefers-reduced-motion:reduce\)\{::view-transition-group\(\*\)", css)
-    assert '"pointerdown"' in js and "speculationrules" in js and r"\/notices\/" in js
+    assert '"pointerdown"' in js and "speculationrules" in js and r"\/(notices|reports|cases)\/" in js
     assert "touchstart" in js and 'store(NAV, "swipe")' in js and "navigationType" in js
     staff = (STATIC / "staff.css").read_text(encoding="utf-8")
     assert "@view-transition { navigation: auto; }" in staff and "view-transition-name: staff-nav" in staff

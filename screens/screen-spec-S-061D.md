@@ -1,129 +1,126 @@
-# Screen Spec: S-061D Cases to handle — Doctor
+# Screen Spec: S-061D Case list — Doctor
 
 | Field | Value |
 |---|---|
 | Screen ID | `S-061D` (Doctor version of `S-061`; the "D" suffix follows the precedent of `S-025A`) |
-| Screen name | Cases to handle — doctor dashboard, web (DBIZ2 name: Doctor Dashboard Screen) |
+| Screen name | Case list — doctor, web (called "Cases to handle" until D-184; DBIZ2 name: Doctor Dashboard Screen) |
 | Actor | Doctor (web) |
 | Priority | Should |
 | Belongs to module | `spec-CLI.md` |
-| Mockup image | `img/S-061D.png` — drawn (same layout as `S-061`, with the differences listed in §3) |
-| Status | Draft (created 17/11/2026 — split of the Nurse and Doctor screens, D-103 – D-106 proposed) |
+| Mockup image | `img/S-061D.png` — redrawn 23/12/2026 after D-184 (D-185) |
+| Status | Draft (created 17/11/2026 — split of the Nurse and Doctor screens, D-103 – D-106 proposed; rewritten 23/12/2026 for D-184, D-185) |
 
 > **Split of the Nurse and Doctor screens (17/11/2026, D-103 – D-106, proposed):** this file was split out of `screen-spec-S-061.md`, which now describes the Nurse only. Rules come from `spec-CLI.md` v1.9.0-draft (BR-004, BR-010, BR-011).
 
-> **Doctor's canvas (23/12/2026, D-184, proposed, built):** the doctor now lands on "My work"; this list opens on the tab "To handle", then "Waiting to be closed", "Resolved", "All", and holds the cases passed or given to him. Columns: level, mother, problem, passed on by, status, answer by, one button ("Accept case", "Reply to the mother", "Open and close", "View case"). The "Responsible doctor" column is gone; the tag "For Dr. …" marks a case he covers. This replaces #4, #6 – #16 of §3. See `spec-CLI.md` §7.8. The mockup and the element inventory below still show the version of 17/11/2026; Ánh + Chi redraw them.
+> **Doctor's canvas (D-184, built) and redrawn mockup (D-185), 23/12/2026:** the mockup and §1 – §9 describe the list as built. Rules: `spec-CLI.md` v1.22.1 §7.8. Ánh + Chi to confirm the mockup, Trung the rules.
 
 ## 1. Purpose
 
-Web home page for doctors: one table with the cases a doctor is allowed to see (BR-010), opened on the filter "Escalated to doctor", showing for each case who the mother's responsible doctor is and whether he is Available or Away, so that a doctor on duty knows whose mothers he is covering. The doctor receives escalated cases here and opens them on `S-064D`. The shared clinical header includes a language button for Vietnamese / English (FR-028, D-110 proposed).
+The doctor's list of every case passed or given to him: how urgent it is, what the problem is, who passed it on, how long he has left and the one thing to do next. His first page is "My work" (no Screen ID yet, `spec-CLI.md` Q37); this list is the second menu page.
 
-**Shown when:** a doctor signs in on the web (`S-060`, not drawn) or clicks "Home" in the sidebar.
+**Shown when:** the doctor clicks "Case list" in the menu, or "All cases ›" on `S-064D`.
 
-**The user leaves this screen when:** they click "View report ›" on a row (→ `S-064D`), "Patients" (`S-062`, not drawn), "Settings" (not drawn), or "Notifications" (`S-059`, not drawn).
+**The user leaves this screen when:** they open a case (→ `S-064D`), or click "My work" or "Notifications" (`S-059`).
 
 ## 2. Mockup
 
 ![S-061D](img/S-061D.png)
 
-## 3. Element inventory
+The dashed boxes and the titles in square brackets are notes, not part of the screen. Names and values are invented.
 
-Rows marked "as `S-061` #n" are the same shared block as in the Nurse screen.
+## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |
 |---|---|---|---|---|---|
-| 1 | Logo | Image | static | No | — |
-| 2 | Sidebar: "Home" (selected), "Patients", "Settings". No guidance-template editor in the MVP (D-106) | Navigation | navigation | Yes | — |
-| 3 | Title "Cases to handle" | Header | static | No | — |
-| 4 | "Notifications (n)" button + badge | Button + badge | n = number of cases in status "Escalated to doctor" whose `assigned_doctor_id` is the signed-in doctor, plus the fail-safe cases visible to every doctor (BR-011 steps 3 and 4) — derived from Case, not stored, no read / unread state (`spec-ALR.md` FR-009, DM-32, D-68; no push / SMS — ALR-03). The notification list has no mockup but is **built** in the v1.0.0 app as `/staff/{id}/notifications`: one line per case, each naming the nurse who escalated it and when (Case Status History), the cases he has not answered yet first (D-109, proposed; `spec-CLI.md` §10 Q20) | No | — |
-| 5 | Role label "Doctor: Nguyễn Văn A ▾" | Dropdown | Staff — role + full name (`spec-CLI.md` §6, D-28) | Yes | matches the signed-in user (BR-005) |
-| 6 | Filters "Not viewed", "Viewed", "Escalated to doctor (n)", "Resolved", "All" | Toggle (chip, single select) | Case — status (D-18); count on "Escalated to doctor" | Yes | default: **"Escalated to doctor"** (CLI-02); the doctor may switch filters to view other cases, but can act only on escalated cases |
-| 7 | "Sort: Newest ▾" | Dropdown | order by submission time | No | only "Newest" `[NEEDS CLARIFICATION: does the doctor need the Priority order of the Nurse screen? §9 Q1]` |
-| 8 | "Mother" column | Table column | as `S-061` #8 | — | — |
-| 9 | "Gestational age" column | Table column | as `S-061` #9 | — | — |
-| 10 | "Case source" column (Metric report / Symptom / Chatbot) | Table column | Case — `case_source` (D-41) | — | one of the 3 values |
-| 11 | "Content" column | Table column | as `S-061` #11 | — | — |
-| 12 | "Value" column + threshold label | Table column + Label | Health Metric Record — value, unit; threshold_label (D-17, D-52) | — | "Not assessed" only when there is no measured value |
-| 13 | "Submitted at" column (`dd/mm/yyyy · HH:mm`) | Table column | as `S-061` #13 | — | — |
-| 14 | "Responsible doctor" column (e.g. "Dr. Lê Văn C · Away") + the tag "Covering" when the signed-in doctor is on duty for an Away doctor | Table column + Label | Patient Assignment → Staff — name, availability; Staff — `on_duty` (`spec-CLI.md` FR-027, D-68, BR-010) | — | availability is Available or Away; "No responsible doctor" when none |
-| 15 | "Status" column | Label | Case — status (D-18) | — | — |
-| 16 | "View report ›" link on each row | Link | opens the case | Yes | — |
-| 17 | Empty state "No cases to handle." | Empty state | when the filter has no cases | — | — |
-| 18 | Language button in the shared header | Button | Browser preference; switches the clinical web between Vietnamese and English (D-110 proposed) | Yes | target language named accessibly; Vietnamese default |
+| 1 | Logo and menu: "My work", "Case list" (selected), "Notifications" | Navigation | number on "Case list": his Urgent cases that wait; on "Notifications": what waits for him | Yes | — |
+| 2 | His name, "Doctor on duty", language button, "Sign out" | Card + Buttons | Staff — full name, `on_duty`; no hour is shown (Q43 (4)) | Yes | matches the signed-in user (BR-005) |
+| 3 | "Updates by itself · HH:mm", "Refresh", sound switch for Urgent cases | Text + Buttons | time of the last update | No | — |
+| 4 | Title "Case list" + "Every case passed or given to you." | Header | static | No | — |
+| 5 | Tabs "To handle", "Waiting to be closed", "Resolved", "All", each with a number | Tabs (single select) | computed from the case, its moves and the answers | Yes | default "To handle" |
+| 6 | Filters "Source", "Level", "Day" | Dropdowns | Case — `case_source`; level; day the case was closed | No | "Day" never hides a case that is not closed |
+| 7 | "Sort" | Dropdown | "Due soonest" or "Newest" | No | default "Due soonest" on "To handle" |
+| 8 | "Level" column | Label | Urgent, High or Routine (BR-016) | — | text, not only colour |
+| 9 | "Mother" column | Text | name, week, medical record number | — | the number is left out when she has none |
+| 10 | "Problem" column | Link | symptoms, or value with its threshold label; the question for a chatbot case | — | "Above threshold" only from THRESHOLD_RULE |
+| 11 | "Status" column | Label | "Waiting to be accepted", "Waiting for a reply", "Answered", "Resolved" | — | — |
+| 12 | "Passed on by" column + tag "For Dr. …" | Text + Label | the nurse who passed it on, or why the system gave it to him; the tag when the mother's own doctor is Away (FR-027) | — | — |
+| 13 | "Answer by" column | Text | time left to accept or to answer, when it came, reminders sent; then whether the mother opened the answer; then when it was closed | — | minutes from RESPONSE_RULE |
+| 14 | One button per row | Button | "Accept case", "Reply to the mother", "Open and close" or "View case" | Yes | — |
+| 15 | "Pass to another doctor" | Link button | only an Urgent case he has not accepted (FR-045) | No | — |
+| 16 | Line under the table: the answer limit of each level | Text | RESPONSE_RULE — `act_within_min` | No | never written in the screen |
+| 17 | Empty state | Text | "No cases to handle." or "No case in this tab." | — | — |
 
 ## 4. States
 
 | State | What the user sees | Trigger |
 |---|---|---|
-| Default (shown in mockup) | case table on the filter "Escalated to doctor": the cases routed to this doctor and the cases of his own mothers | a doctor signs in |
-| Doctor on duty, covering | in addition, the cases and mothers of an Away doctor, with the tag "Covering" and "Dr. … · Away" in the "Responsible doctor" column (BR-010) | the signed-in doctor is on duty and the responsible doctor is Away |
-| Fail-safe cases | cases with no responsible doctor, or when nobody is on duty, are visible to every doctor (BR-011 step 4) | BR-011 step 4 |
-| Empty (no data) | "No cases to handle." | the filter has no cases |
-| Loading | shared skeleton (D-27) | table loading |
-| Error | shared error component + "Retry" (D-27) | loading fails |
-| Success / confirmation | not applicable — case actions are confirmed on `S-064D` | — |
+| To handle (shown in mockup) | cases to accept and to answer, the one due first on top; Urgent rows are marked | default |
+| Waiting to be closed (shown) | answered cases: "Waiting for the mother to open it" + "View case", or "Waiting for you to close it" + "Open and close" | tab |
+| Resolved (shown) | closed cases, when and by whom | tab |
+| Covering for a doctor (shown) | the tag "For Dr. …" | the mother's own doctor is Away |
+| Past the time | "Past the time to answer"; the case is with the head nurse, and he can still answer (BR-028) | the limit has passed |
+| Empty (shown) | #17; with cases hidden by a filter, their number and "Show all ›" | no case in the tab |
+| Loading / Error | shared skeleton; shared error component + "Retry" (D-27) | loading / loading fails |
 
 ## 5. Interactions and navigation
 
 | # | Element | User action | System response | Goes to screen |
 |---|---|---|---|---|
-| 1 | Status chip | click | filters the table (`spec-CLI.md` FR-002, FR-020) | stays |
-| 2 | "Sort" | select | re-sorts the table | stays |
-| 3 | "View report ›" | click | opens the quick profile with the case's Report block (FR-006) | `S-064D` |
-| 4 | "Notifications" | click | opens the list of the cases escalated to this doctor, with the escalating nurse and the time; the ones he has not answered yet first (D-109, proposed) | `S-059` |
-| 5 | Sidebar "Patients" / "Settings" | click | the Patients list shows his own mothers and, while on duty, the mothers of an Away doctor (BR-010) | `S-062` / `[NEEDS CLARIFICATION: no ID yet]` |
-| 6 | Role label ▾ | click | `[NEEDS CLARIFICATION: account menu not drawn]` | — |
-| 7 | Language button | click | saves the browser preference and renders this screen in the selected language | stays |
+| 1 | Tab, filter, sort | click / select | shows the matching cases (FR-002, FR-020) | stays |
+| 2 | "Accept case" | click | the case is his; it waits for his answer | `S-064D` |
+| 3 | "Pass to another doctor" | click | goes to the next doctor step at once (FR-045); the case opens | `S-064D` |
+| 4 | "Reply to the mother" | click | opens the case at the answer box | `S-064D` |
+| 5 | "Open and close", "View case", the problem | click | opens the case | `S-064D` |
+| 6 | Language button | click | switches Vietnamese / English (FR-028) | stays |
 
 ## 6. Screen-level rules
 
 | Rule ID | Rule | Source |
 |---|---|---|
-| SR-001 | The header always shows the correct role + name of the signed-in user. | D-28; `spec-CLI.md` BR-005 |
-| SR-002 | One table combines cases from 3 sources; statuses use the same names as on the mother's side. | D-18, D-41 |
-| SR-003 | Threshold labels are only Normal / Above threshold / Not assessed. | D-15, D-17 |
-| SR-004 | Visibility (BR-010): a doctor sees the cases of the mothers he is responsible for, the cases routed to him by BR-011, and — while on duty — the mothers of an Away doctor. A case with no receiving doctor is visible to every doctor. | D-96, D-97 (proposed); `spec-CLI.md` BR-010, BR-011 |
-| SR-005 | The doctor can act only on cases "Escalated to doctor" (Send guidance, Close case on `S-064D`); he does not "Mark as viewed" and does not escalate. | D-37, D-43 as revised; `spec-CLI.md` CLI-02, BR-004 |
-| SR-006 | A case stays with the doctor who received it until it is closed, even if the responsible doctor becomes Available again. | `spec-CLI.md` BR-011 |
+| SR-001 | The list holds only the cases passed or given to him. Cases of his own mothers that a nurse still handles are not listed; he can open them by link. | `spec-CLI.md` BR-010, Q43 (2); D-185 |
+| SR-002 | A case that is not closed always shows, whatever the "Day" filter. | `spec-CLI.md` §7.8 |
+| SR-003 | A row has one button: the next step of that case. | D-184 |
+| SR-004 | Every number of minutes comes from RESPONSE_RULE. | `spec-CLI.md` BR-017, BR-028 |
+| SR-005 | "Opened" means: she opened the notice or the page of her report with the answer, or tapped "Understood". | D-181, D-185 |
 
 ## 7. Linked requirements
 
 | FR ID (from the module spec) | What this screen does for it |
 |---|---|
-| FR-001 (`spec-CLI.md`) | Loads the dashboard |
-| FR-002, FR-020 | Case table, filtering by status |
-| FR-006 | "View report ›" opens `S-064D` |
-| FR-027 | Responsible doctor and availability in the table |
-| FR-009 (`spec-ALR.md`) | "Notifications" badge: cases escalated to this doctor |
-| FR-028 (`spec-CLI.md`) | Shared clinical-web language preference |
+| FR-002, FR-020 (`spec-CLI.md`) | Case list, tabs and filters |
+| FR-006 | Opens the case on `S-064D` |
+| FR-027 | Tag "For Dr. …" |
+| FR-028 | Language button |
+| FR-039, FR-045 | Accept, or pass to another doctor |
+| FR-047 | Number of reminders in "Answer by" |
 
 ## 8. Responsive and accessibility notes
 
-- Web screen; minimum width `[NEEDS CLARIFICATION: not specified]`. The case table uses the full width; on narrow screens columns may scroll horizontally `[NEEDS CLARIFICATION]`.
-- Statuses, threshold labels and "Available / Away" must have text, not rely on background colour alone.
+- Web screen, drawn at 1480 px; checked in the app down to 500 px.
+- Level, status and time left are always written in words.
 
 ## 9. Open questions
 
 | # | Question | Blocking? | Status |
 |---|---|---|---|
-| 1 | Does the doctor need the Priority order and the "Waiting" column of the Nurse screen (`S-061` D-104)? Proposal: no, the doctor's list is already limited to escalated cases. | No | Open |
-| 2 | The web "Notifications" (`S-059`), "Patients" (`S-062`) and "Settings" screens are not drawn. | No | Open for the mockups. List content of `S-059`: **answered** (D-109, proposed; `spec-CLI.md` §10 Q20) and built in the v1.0.0 app |
-| 3 | Which doctor receives an escalated case. | No | Resolved (D-97, proposed; `spec-CLI.md` BR-011) |
+| 1 | Screen ID of "My work", and mockups of "My work" and the doctor's `S-059`. | No | Open (`spec-CLI.md` Q37; Ánh, Chi) |
+| 2 | Until when a doctor is on duty. | No | Open: needs the hospital's duty roster (`spec-CLI.md` Q40 (2), Q43 (4)) |
 
 ---
 
 ## Completion checklist
 
-- [x] The mockup is a separate cropped image file, named with the Screen ID (`img/S-061D.png`, drawn).
+- [x] The mockup is a separate image file, named with the Screen ID (`img/S-061D.png`).
 - [x] Every visible element in the mockup appears in the element inventory.
 - [x] Every input element has a validation rule — filters and sort only.
-- [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
-- [x] Every navigation target is a Screen ID that exists in the Screen List, or flagged `[NEEDS CLARIFICATION]` (`S-064D` is new and must be added to the Screen List).
-- [x] Every element that displays data names the field it displays, matching the module spec.
+- [x] All states are filled in.
+- [x] Every navigation target is a Screen ID that exists in the Screen List, or is flagged (§9 #1).
+- [x] Every element that displays data names its source, matching the module spec.
+- [ ] Ánh + Chi confirmed the mockup.
 
 ## D-175 — instructions follow each visit (built 22/12/2026)
 
-- Doctor's menu: a new item "Mothers after a visit" (`spec-CLI.md` FR-048). It opens a list of the mothers in his care, newest visit first: name, week, latest visit date, active instructions, and "Instructions to review" where BR-030 says so. A row opens the review; no case is needed.
+- "Mothers after a visit" (opened from "My work" since D-184, no longer a menu item) (`spec-CLI.md` FR-048). It opens a list of the mothers in his care, newest visit first: name, week, latest visit date, active instructions, and "Instructions to review" where BR-030 says so. A row opens the review; no case is needed.
 - Built without the record number shown on the wireframe; the page also says that without a choice the earlier instructions stay. Wireframe (Chi to review): `img/CLI-FR-048-proposed.png`. The page is `S-107` (`screen-spec-S-107.md`).
 
 ![Mothers after a visit, proposed](img/CLI-FR-048-proposed.png)

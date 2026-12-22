@@ -96,7 +96,7 @@ No Screen ID is added. The rows above keep the DBIZ2 text; what is built now is:
 | S-059 | Notifications are sentences grouped by day, one page per role | D-182 – D-184 |
 | Roster (no ID yet, CLI Q37) | One row per nurse, today's cell instead of the "Working now" panel | D-182 |
 
-Mockups of these screens are still to be drawn (Ánh, Chi).
+S-061D and S-064D were redrawn on 23/12/2026 (D-185; Ánh and Chi to confirm). Mockups of the other screens are still to be drawn (Ánh, Chi).
 
 ### DBIZ2 IDs `S-025`–`S-027`
 

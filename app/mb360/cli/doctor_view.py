@@ -27,7 +27,7 @@ WHY = {assign.DOCTOR_ON_DUTY: "you are the doctor on duty", assign.RESPONSIBLE_D
 
 def seen(conn: sqlite3.Connection, case_id: str, response) -> tuple[str, str | None]:
     """Whether the mother opened this latest doctor's response, and when: she tapped "I understand" on it, or opened its
-    notice. She gets no notice while she has them turned off (S-010), so then nobody can tell."""
+    notice or the page of her report (`notices.read_answer`). She gets no notice while she has them turned off (S-010), so then nobody can tell."""
     if response["understood_at"]:
         return SEEN, response["understood_at"]
     row = conn.execute("""SELECT read_at FROM NOTIFICATION WHERE case_id = ? AND created_at >= ? AND title LIKE 'Doctor % responded to your %'

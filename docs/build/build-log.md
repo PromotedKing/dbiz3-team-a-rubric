@@ -1,5 +1,15 @@
 # Build Log
 
+## 23/12/2026 — CLI Q43 answered, S-061D and S-064D redrawn (D-185, Sang, with Claude Code)
+
+- **User request**: "bạn hãy trả lời luôn câu q43 và vẽ mock s 061d và s 064d" (answer Q43 now and draw the mockups of S-061D and S-064D).
+- **Answers** (spec-CLI §10 Q43; for the MVP, not confirmed by a doctor): a doctor answers the mother himself before he closes; his list holds only cases passed or given to him; he writes without templates, the above-threshold guidance is set on S-107; no hour of duty until the hospital gives a roster (stays open with Q40 (2)); an answer read from "My reports" counts as opened.
+- **Built** (the last answer; the others were built already): `notices.read_answer`, called when S-026 opens with an answer. S-026 can now change data when it opens, so `_speculation.html` and `app.js` no longer fetch it before the tap (D-142).
+- **Mockups**: `screens/img/S-061D.png`, `S-064D.png`, black and white wireframes with invented cases, every step of the case page and the chatbot case; both screen specs rewritten to match.
+- **Chain**: spec-CLI v1.22.1, spec-ACC v1.15.1 (FR-026) → snapshots 002, 004, 005, 009, 013 – 018 → screen specs S-026, S-061D, S-064D → decisions, lists, usage flow, data model header. No schema, seed, rule limit or label change.
+- **Tests**: 1 new in `test_doctor_canvas_2312.py` (failed before the change), `test_smooth_navigation.py` covers the two pages.
+- **Left**: Trung, Tâm, Ánh, Chi and a doctor to confirm; mockups of "My work" and the doctor's S-059.
+
 ## 23/12/2026 — Packages and documents brought up to date (Sang, with Claude Code)
 
 - **User request**: "cập nhật các package và tài liệu trên repo mới nhất" (update the packages and the documents on the newest repository), from `main` at `ee1784b`.
