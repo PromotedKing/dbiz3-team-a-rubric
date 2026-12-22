@@ -113,7 +113,7 @@
   }
   urgent();
 
-  /* 7. FR-039 (D-139, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
+  /* 7. FR-039 (D-160, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
         "Acknowledge" closes — Esc does not; without JavaScript it shows open at the top of the page */
   function popup() {
     var d = document.querySelector("dialog[data-ack-popup]");

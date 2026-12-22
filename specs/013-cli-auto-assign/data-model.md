@@ -1,4 +1,4 @@
-# Data model: CLI automatic case assignment (D-139)
+# Data model: CLI automatic case assignment (D-160)
 
 Source of truth: `data/data-model-MB360.md` (§2, §6 STAFF, STAFF_PRESENCE, CASE_ASSIGNMENT, §7 N8, §8) and
 `data/schema/schema-MB360.sql`, as committed in phase 2. This slice adds no table or column.

@@ -1,9 +1,9 @@
-"""The roster page — spec-CLI v1.14.0 FR-043, US-6 (D-140, proposed); feature specs/014-cli-roster-checkin, research
+"""The roster page — spec-CLI v1.14.0 FR-043, US-6 (D-161, proposed); feature specs/014-cli-roster-checkin, research
 R11, R12.
 
 Who works which shift this week (STAFF_SHIFT, the seed's stand-in for the hospital roster, §10 Q30) and who is working
 now (BR-025: started, Away, not started, ended). Every state comes from `duty` and `assign`, so the page says what the
-assignment rules see. Nothing here writes; D-141 (proposed, research R1): the route, like every clinical-web page, first
+assignment rules see. Nothing here writes; D-162 (proposed, research R1): the route, like every clinical-web page, first
 writes the due moves and the viewer's start of shift. No mother's data."""
 import sqlite3
 from datetime import datetime, timedelta
@@ -39,9 +39,9 @@ def week(conn: sqlite3.Connection, now: datetime) -> dict:
 
 def now(conn: sqlite3.Connection, at: datetime) -> dict:
     """"Working now": each nurse on shift at `at` with her state since when — Ended (an Off row: she ended her shift),
-    Away, Present (she started; with the minutes she was late when she started past the grace — D-141, R10), or Not
+    Away, Present (she started; with the minutes she was late when she started past the grace — D-162, R10), or Not
     started with the minutes she is late once past the grace (BR-027) — and her load in points against her cap (Not
-    viewed + Viewed, BR-026 as amended by D-141, R9); and the doctor on duty, or None."""
+    viewed + Viewed, BR-026 as amended by D-162, R9); and the doctor on duty, or None."""
     nurses = []
     for n in duty.nurses_on_shift(conn, at):
         sid = n["staff_id"]
@@ -64,5 +64,5 @@ def now(conn: sqlite3.Connection, at: datetime) -> dict:
                        "open": assign.open_cases(conn, sid), "load": assign.load(conn, sid), "cap": cap})
     doctor = duty.doctor_on_duty(conn)
     backup = conn.execute("SELECT staff_id, full_name FROM STAFF WHERE role = 'Doctor' AND backup_on_duty = 1 "
-                          "AND availability = 'Available' ORDER BY full_name").fetchone()   # BR-028 (D-142, proposed)
+                          "AND availability = 'Available' ORDER BY full_name").fetchone()   # BR-028 (D-163, proposed)
     return {"nurses": nurses, "doctor": dict(doctor) if doctor else None, "backup": dict(backup) if backup else None}

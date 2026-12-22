@@ -1,4 +1,4 @@
-# Research: a case a doctor does not answer in time (D-142, part A)
+# Research: a case a doctor does not answer in time (D-163, part A)
 
 Trung's answers of 21/12/2026 are not reopened. Each reading says how a rule is built where the spec leaves a choice.
 

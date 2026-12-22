@@ -10,13 +10,13 @@ Cách dùng: dán khối dưới đây cho agent, mỗi lần một giai đoạn
 Read AGENTS.md first and follow it. Work on branch trung/roster-checkin only. Answer me in Vietnamese.
 
 CONTEXT
-D-139 (proposed, branch trung/auto-assign) assigns every new case to one nurse who is present. Today a nurse is
+D-160 (proposed, branch trung/auto-assign) assigns every new case to one nurse who is present. Today a nurse is
 present when STAFF_SHIFT covers the time and no STAFF_PRESENCE row (Away / Off) covers it (spec-CLI BR-025:
 "There is no 'Start shift': being on the roster is being present"). The roster lives only in the seed: no page
 shows it. This slice adds two things:
   Part 1 — a read-only roster page: who works which shift, and who is present now.
   Part 2 — shift check-in ("Bắt đầu ca"): a nurse on the roster is present only after she checks in.
-Part 2 reverses decision 1 of D-139 and BR-025's "no Start shift". It needs a new decision (D-140, proposed) that
+Part 2 reverses decision 1 of D-160 and BR-025's "no Start shift". It needs a new decision (D-161, proposed) that
 names what it replaces. Do not touch the assignment rules of BR-023 – BR-026 beyond what Part 2 states.
 
 PART 1 — ROSTER PAGE (read only)
@@ -25,7 +25,7 @@ R2 A week grid (Monday – Sunday, the week containing clock.now()) × the shift
    day 07:00 – 19:00, night 19:00 – 07:00). Each cell lists the nurses whose STAFF_SHIFT row covers that weekday
    and start time; the head nurse is marked. Today's column is highlighted.
 R3 A "Now" panel: every nurse on shift at clock.now() with her state — Present / Away since HH:MM / Not checked in
-   (Part 2) / Ended her shift — and her open cases (Not viewed + Viewed, R8 of D-139) against max_open_cases.
+   (Part 2) / Ended her shift — and her open cases (Not viewed + Viewed, R8 of D-160) against max_open_cases.
    The doctor on duty (STAFF.on_duty) is named; doctors have no STAFF_SHIFT rows, so they are not in the grid.
 R4 Read from STAFF_SHIFT, STAFF_PRESENCE, STAFF and the open cases only; nothing is written. Use
    app/mb360/cli/duty.py and cli/assign.py (presence, open_cases); do not duplicate their rules.
@@ -60,11 +60,11 @@ Q6 Demo: seed check-in rows for the nurses on shift at the demo NOW (recommended
 Q7 Screen ID for the roster page: ask the screens owner (Chi); until then mark [NEEDS CLARIFICATION: screen ID].
 
 CHAIN AND OWNERS (AGENTS.md rule 4 and §7) — name every downstream file in the pull request
-  docs/decisions.md D-140 proposed (Trung; reviewer Chi) → specs/spec-CLI.md v1.14.0: new FR-043 roster page,
+  docs/decisions.md D-161 proposed (Trung; reviewer Chi) → specs/spec-CLI.md v1.14.0: new FR-043 roster page,
   FR-044 check-in, BR-025 amended, new BR-027 absent after grace, §5.1 rows, §6 Staff Presence, §10 new questions
   (Trung; reviewer Tâm) → data/data-model-MB360.md and data/schema/schema-MB360.sql (Tâm) →
   data/seed/generate_seed.py, then the seed command (Hải Anh; never edit a CSV or seed-report.md by hand) →
-  docs/ui-label-reference.md new labels in one group "Roster and check-in 20/12 (proposed D-140)" and
+  docs/ui-label-reference.md new labels in one group "Roster and check-in 20/12 (proposed D-161)" and
   docs/screen-list.md (Chi) → code and tests → docs/build/build-log.md.
 
 PHASES — stop after each one, show me `git status` and the diff, and wait for my "ok". Commit only when I say so.
@@ -77,7 +77,7 @@ Phase 0 — Check and decide
   Ask me Q1 – Q7 with your recommended answer for each. Stop.
 
 Phase 1 — Decision and specs
-  D-140 in docs/decisions.md (what it replaces in D-139 / BR-025). spec-CLI v1.14.0 as listed above, acceptance
+  D-161 in docs/decisions.md (what it replaces in D-160 / BR-025). spec-CLI v1.14.0 as listed above, acceptance
   scenarios for both parts, labels in docs/ui-label-reference.md. Mark every open value [NEEDS CLARIFICATION] or
   Pending SME. Stop.
 
@@ -97,7 +97,7 @@ Phase 4 — Implement (/speckit-implement), test first for every rule, fixed clo
     - "Bắt đầu ca" twice → 409; off shift → 403; a doctor → 403;
     - not checked in past the grace → her open cases move to a nurse present, written once (idempotent), reason Q4;
     - End shift ends the check-in; Away before check-in → refused;
-    - every existing D-139 test still passes (update set-ups to check nurses in where the rule now needs it,
+    - every existing D-160 test still passes (update set-ups to check nurses in where the rule now needs it,
       keeping each test's purpose), and the demo at NOW still opens with the seed C9 / C10 assigned to Trần Thị B.
   Stop.
 

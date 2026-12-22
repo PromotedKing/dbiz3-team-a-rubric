@@ -1211,65 +1211,65 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Case flow UI part 2 19/12 (proposed D-134) | Your question is waiting for a nurse. You will get a notification when a nurse replies. | Câu hỏi của bạn đang chờ y tá nhận. Bạn sẽ nhận được thông báo khi y tá trả lời. |
 | Case flow UI part 2 19/12 (proposed D-134) | If you feel worse while you wait, do not wait for a reply. | Nếu bạn thấy mệt hơn trong lúc chờ, đừng đợi trả lời. |
 | Case flow UI part 2 19/12 (proposed D-134) | Case closed | Đã đóng ca |
-| Automatic assignment 19/12 (proposed D-139) | Acknowledge | Đã nhận ca |
-| Automatic assignment 19/12 (proposed D-139) | Assigned to you | Giao cho bạn |
-| Automatic assignment 19/12 (proposed D-139) | Assigned to: {name} | Đang giao cho: {name} |
-| Automatic assignment 19/12 (proposed D-139) | New urgent case assigned to you | Ca khẩn mới giao cho bạn |
-| Automatic assignment 19/12 (proposed D-139) | {t} left before it moves to a backup | còn {t} trước khi chuyển người dự phòng |
-| Automatic assignment 19/12 (proposed D-139) | Step away | Tạm vắng |
-| Automatic assignment 19/12 (proposed D-139) | I'm back | Tôi đã quay lại |
-| Automatic assignment 19/12 (proposed D-139) | End shift | Kết thúc ca |
-| Automatic assignment 19/12 (proposed D-139) | Write a handover note for each open case before you end your shift | Ghi chú bàn giao cho từng ca còn mở trước khi kết thúc ca |
-| Automatic assignment 19/12 (proposed D-139) | Handover note | Ghi chú bàn giao |
-| Automatic assignment 19/12 (proposed D-139) | Current status | Tình trạng hiện tại |
-| Automatic assignment 19/12 (proposed D-139) | What was done | Đã làm gì |
-| Automatic assignment 19/12 (proposed D-139) | What is next | Cần làm tiếp |
-| Automatic assignment 19/12 (proposed D-139) | no handover note | không có ghi chú bàn giao |
-| Automatic assignment 19/12 (proposed D-139) | Nobody assigned | Chưa có người nhận |
-| Automatic assignment 19/12 (proposed D-139) | Assignment history | Lịch sử giao ca |
-| Automatic assignment 19/12 (proposed D-139) | New case | Ca mới |
-| Automatic assignment 19/12 (proposed D-139) | Late | Quá hạn |
-| Automatic assignment 19/12 (proposed D-139) | Handed back | Đã trả ca |
-| Automatic assignment 19/12 (proposed D-139) | Shift end | Hết ca |
-| Automatic assignment 19/12 (proposed D-139) | By the head nurse | Y tá trưởng giao |
-| Automatic assignment 19/12 (proposed D-139) | Taken | Tự nhận |
-| Automatic assignment 19/12 (proposed D-139) | over the cap | vượt số ca tối đa |
-| Roster and check-in 20/12 (proposed D-140) | Roster | Lịch trực |
-| Roster and check-in 20/12 (proposed D-140) | Who works which shift this week, and who is working now. Read only. | Ai trực ca nào trong tuần này và ai đang trong ca lúc này. Chỉ để xem. |
-| Roster and check-in 20/12 (proposed D-140) | Week {from} – {to} | Tuần {from} – {to} |
-| Roster and check-in 20/12 (proposed D-140) | No nurse on this shift | Không có y tá trong ca này |
-| Roster and check-in 20/12 (proposed D-140) | Working now | Đang trong ca |
-| Roster and check-in 20/12 (proposed D-140) | Present | Đã vào ca |
-| Roster and check-in 20/12 (proposed D-140) | Away since {time} | Tạm vắng từ {time} |
-| Roster and check-in 20/12 (proposed D-140) | Not started | Chưa bắt đầu ca |
-| Roster and check-in 20/12 (proposed D-140) | Not started, {n} min late | Chưa bắt đầu ca, trễ {n} phút |
-| Roster and check-in 20/12 (proposed D-140) | Ended the shift | Đã kết thúc ca |
-| Roster and check-in 20/12 (proposed D-140) | {n}/{max} open cases | {n}/{max} ca đang mở |
-| Roster and check-in 20/12 (proposed D-140) | Doctor on duty: Dr. {name} | Bác sĩ trực: BS. {name} |
-| Roster and check-in 20/12 (proposed D-140) | No doctor on duty | Không có bác sĩ trực |
-| Roster and check-in 20/12 (proposed D-140) | Start shift | Bắt đầu ca |
-| Roster and check-in 20/12 (proposed D-140) | Your shift began at {time}. Start your shift to receive cases. | Ca trực của bạn bắt đầu lúc {time}. Bấm "Bắt đầu ca" để bắt đầu nhận ca. |
-| Roster and check-in 20/12 (proposed D-140) | {name} has not started the shift ({n} min late) | {name} chưa bắt đầu ca (trễ {n} phút) |
-| Roster and check-in 20/12 (proposed D-140) | Absent | Vắng mặt |
-| Roster and check-in 20/12 (proposed D-140) | You have already started your shift | Bạn đã bắt đầu ca rồi |
-| Roster and check-in 20/12 (proposed D-140) | You have already ended this shift | Bạn đã kết thúc ca này |
-| Roster and check-in 20/12 (proposed D-140) | Start your shift first | Hãy bấm "Bắt đầu ca" trước |
-| Assignment rules 20/12 (proposed D-141) | Reassigned | Hệ thống chia lại |
-| Assignment rules 20/12 (proposed D-141) | Doctor on duty | Bác sĩ trực |
-| Assignment rules 20/12 (proposed D-141) | All doctors | Tất cả bác sĩ |
-| Assignment rules 20/12 (proposed D-141) | Pass to another doctor | Chuyển bác sĩ khác |
-| Assignment rules 20/12 (proposed D-141) | Passed to another doctor | Đã chuyển bác sĩ khác |
-| Assignment rules 20/12 (proposed D-141) | Urgent case given to you: no nurse is present | Ca khẩn giao cho bạn: không có y tá trong ca |
-| Assignment rules 20/12 (proposed D-141) | {n}/{max} points | {n}/{max} điểm |
-| Assignment rules 20/12 (proposed D-141) | Present, {n} min late | Đã vào ca, trễ {n} phút |
-| Assignment rules 20/12 (proposed D-141) | {t} left before the system reassigns it | còn {t} trước khi hệ thống chia lại |
-| Assignment rules 20/12 (proposed D-141) | Nobody can take over your cases now. Tell the head nurse. | Hiện chưa có ai nhận lại các ca của bạn. Hãy báo điều dưỡng trưởng. |
-| Doctor overdue 21/12 (proposed D-142) | Doctor did not answer in time | Bác sĩ chưa xử lý kịp |
-| Doctor overdue 21/12 (proposed D-142) | Backup doctor on duty | Bác sĩ trực phụ |
-| Doctor overdue 21/12 (proposed D-142) | Give to another doctor | Giao cho bác sĩ khác |
-| Doctor overdue 21/12 (proposed D-142) | Given to another doctor | Đã giao cho bác sĩ khác |
-| Doctor overdue 21/12 (proposed D-142) | A doctor did not answer this case in time: give it to another doctor | Bác sĩ chưa xử lý kịp ca này: hãy giao cho bác sĩ khác |
-| Doctor overdue 21/12 (proposed D-142) | {t} left before the system gives it to another doctor | còn {t} trước khi hệ thống tự giao cho bác sĩ khác |
+| Automatic assignment 19/12 (proposed D-160) | Acknowledge | Đã nhận ca |
+| Automatic assignment 19/12 (proposed D-160) | Assigned to you | Giao cho bạn |
+| Automatic assignment 19/12 (proposed D-160) | Assigned to: {name} | Đang giao cho: {name} |
+| Automatic assignment 19/12 (proposed D-160) | New urgent case assigned to you | Ca khẩn mới giao cho bạn |
+| Automatic assignment 19/12 (proposed D-160) | {t} left before it moves to a backup | còn {t} trước khi chuyển người dự phòng |
+| Automatic assignment 19/12 (proposed D-160) | Step away | Tạm vắng |
+| Automatic assignment 19/12 (proposed D-160) | I'm back | Tôi đã quay lại |
+| Automatic assignment 19/12 (proposed D-160) | End shift | Kết thúc ca |
+| Automatic assignment 19/12 (proposed D-160) | Write a handover note for each open case before you end your shift | Ghi chú bàn giao cho từng ca còn mở trước khi kết thúc ca |
+| Automatic assignment 19/12 (proposed D-160) | Handover note | Ghi chú bàn giao |
+| Automatic assignment 19/12 (proposed D-160) | Current status | Tình trạng hiện tại |
+| Automatic assignment 19/12 (proposed D-160) | What was done | Đã làm gì |
+| Automatic assignment 19/12 (proposed D-160) | What is next | Cần làm tiếp |
+| Automatic assignment 19/12 (proposed D-160) | no handover note | không có ghi chú bàn giao |
+| Automatic assignment 19/12 (proposed D-160) | Nobody assigned | Chưa có người nhận |
+| Automatic assignment 19/12 (proposed D-160) | Assignment history | Lịch sử giao ca |
+| Automatic assignment 19/12 (proposed D-160) | New case | Ca mới |
+| Automatic assignment 19/12 (proposed D-160) | Late | Quá hạn |
+| Automatic assignment 19/12 (proposed D-160) | Handed back | Đã trả ca |
+| Automatic assignment 19/12 (proposed D-160) | Shift end | Hết ca |
+| Automatic assignment 19/12 (proposed D-160) | By the head nurse | Y tá trưởng giao |
+| Automatic assignment 19/12 (proposed D-160) | Taken | Tự nhận |
+| Automatic assignment 19/12 (proposed D-160) | over the cap | vượt số ca tối đa |
+| Roster and check-in 20/12 (proposed D-161) | Roster | Lịch trực |
+| Roster and check-in 20/12 (proposed D-161) | Who works which shift this week, and who is working now. Read only. | Ai trực ca nào trong tuần này và ai đang trong ca lúc này. Chỉ để xem. |
+| Roster and check-in 20/12 (proposed D-161) | Week {from} – {to} | Tuần {from} – {to} |
+| Roster and check-in 20/12 (proposed D-161) | No nurse on this shift | Không có y tá trong ca này |
+| Roster and check-in 20/12 (proposed D-161) | Working now | Đang trong ca |
+| Roster and check-in 20/12 (proposed D-161) | Present | Đã vào ca |
+| Roster and check-in 20/12 (proposed D-161) | Away since {time} | Tạm vắng từ {time} |
+| Roster and check-in 20/12 (proposed D-161) | Not started | Chưa bắt đầu ca |
+| Roster and check-in 20/12 (proposed D-161) | Not started, {n} min late | Chưa bắt đầu ca, trễ {n} phút |
+| Roster and check-in 20/12 (proposed D-161) | Ended the shift | Đã kết thúc ca |
+| Roster and check-in 20/12 (proposed D-161) | {n}/{max} open cases | {n}/{max} ca đang mở |
+| Roster and check-in 20/12 (proposed D-161) | Doctor on duty: Dr. {name} | Bác sĩ trực: BS. {name} |
+| Roster and check-in 20/12 (proposed D-161) | No doctor on duty | Không có bác sĩ trực |
+| Roster and check-in 20/12 (proposed D-161) | Start shift | Bắt đầu ca |
+| Roster and check-in 20/12 (proposed D-161) | Your shift began at {time}. Start your shift to receive cases. | Ca trực của bạn bắt đầu lúc {time}. Bấm "Bắt đầu ca" để bắt đầu nhận ca. |
+| Roster and check-in 20/12 (proposed D-161) | {name} has not started the shift ({n} min late) | {name} chưa bắt đầu ca (trễ {n} phút) |
+| Roster and check-in 20/12 (proposed D-161) | Absent | Vắng mặt |
+| Roster and check-in 20/12 (proposed D-161) | You have already started your shift | Bạn đã bắt đầu ca rồi |
+| Roster and check-in 20/12 (proposed D-161) | You have already ended this shift | Bạn đã kết thúc ca này |
+| Roster and check-in 20/12 (proposed D-161) | Start your shift first | Hãy bấm "Bắt đầu ca" trước |
+| Assignment rules 20/12 (proposed D-162) | Reassigned | Hệ thống chia lại |
+| Assignment rules 20/12 (proposed D-162) | Doctor on duty | Bác sĩ trực |
+| Assignment rules 20/12 (proposed D-162) | All doctors | Tất cả bác sĩ |
+| Assignment rules 20/12 (proposed D-162) | Pass to another doctor | Chuyển bác sĩ khác |
+| Assignment rules 20/12 (proposed D-162) | Passed to another doctor | Đã chuyển bác sĩ khác |
+| Assignment rules 20/12 (proposed D-162) | Urgent case given to you: no nurse is present | Ca khẩn giao cho bạn: không có y tá trong ca |
+| Assignment rules 20/12 (proposed D-162) | {n}/{max} points | {n}/{max} điểm |
+| Assignment rules 20/12 (proposed D-162) | Present, {n} min late | Đã vào ca, trễ {n} phút |
+| Assignment rules 20/12 (proposed D-162) | {t} left before the system reassigns it | còn {t} trước khi hệ thống chia lại |
+| Assignment rules 20/12 (proposed D-162) | Nobody can take over your cases now. Tell the head nurse. | Hiện chưa có ai nhận lại các ca của bạn. Hãy báo điều dưỡng trưởng. |
+| Doctor overdue 21/12 (proposed D-163) | Doctor did not answer in time | Bác sĩ chưa xử lý kịp |
+| Doctor overdue 21/12 (proposed D-163) | Backup doctor on duty | Bác sĩ trực phụ |
+| Doctor overdue 21/12 (proposed D-163) | Give to another doctor | Giao cho bác sĩ khác |
+| Doctor overdue 21/12 (proposed D-163) | Given to another doctor | Đã giao cho bác sĩ khác |
+| Doctor overdue 21/12 (proposed D-163) | A doctor did not answer this case in time: give it to another doctor | Bác sĩ chưa xử lý kịp ca này: hãy giao cho bác sĩ khác |
+| Doctor overdue 21/12 (proposed D-163) | {t} left before the system gives it to another doctor | còn {t} trước khi hệ thống tự giao cho bác sĩ khác |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Saved | Đã lưu |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Today's metrics | Chỉ số hôm nay |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Fill in what you measured today. Blood pressure and blood glucose go through "Report metric" so a nurse sees them. | Mẹ điền những chỉ số đã đo hôm nay. Huyết áp và đường huyết mẹ gửi qua "Báo cáo chỉ số" để y tá xem. |

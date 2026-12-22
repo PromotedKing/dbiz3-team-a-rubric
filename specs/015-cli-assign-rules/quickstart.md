@@ -1,4 +1,4 @@
-# Quickstart: CLI case assignment rules (D-141, part A)
+# Quickstart: CLI case assignment rules (D-162, part A)
 
 ## Prerequisites
 

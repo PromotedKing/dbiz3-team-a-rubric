@@ -1,5 +1,5 @@
 """Automatic case assignment through the pages — spec-CLI v1.13.0 US-5, FR-038 – FR-042, BR-014, BR-019 – BR-026
-(D-139, proposed); specs/013-cli-auto-assign/contracts/http-routes.md.
+(D-160, proposed); specs/013-cli-auto-assign/contracts/http-routes.md.
 
 NOW = Sunday 27/09/2026 10:00: Trần Thị B and the head nurse Hoàng Thị Yến are present; the boundary nurse is Away;
 Lê Thị Hạnh works nights. Lan (tci-000123) has two Urgent cases B holds (seed C9 / C10, not acknowledged)."""
@@ -100,7 +100,7 @@ def test_acknowledge_from_the_case_page(client, db, user_id, b):
     case = new_case(db, user_id("tci-000126"), NOW)
     page = client.get(f"/staff/{b}/cases/{case}").text
     assert vi("Acknowledge") in page and "data-moves-in" in page
-    take = db.execute("SELECT take_within_min FROM RESPONSE_RULE WHERE level = 'Routine'").fetchone()[0]   # D-141: 10
+    take = db.execute("SELECT take_within_min FROM RESPONSE_RULE WHERE level = 'Routine'").fetchone()[0]   # D-162: 10
     assert vi("{t} left before it moves to a backup", t=vi("{m} min", m=take)) in page
     r = client.post(f"/staff/{b}/cases/{case}/acknowledge")
     assert r.status_code == 303 and r.headers["location"].endswith("?done=acknowledge")
@@ -134,7 +134,7 @@ def test_a_routine_case_opens_no_pop_up(client, db, user_id, b):
 def test_a_case_nobody_acknowledges_moves_and_the_history_says_why(client, db, user_id, b, yen):
     make_present(db, S06)
     case = new_case(db, user_id("tci-000126"), NOW.replace(hour=9, minute=30), ALARM)
-    set_now(NOW.replace(hour=9, minute=45))                 # D-141: Urgent 5 / 15 — read when step (b) fell due
+    set_now(NOW.replace(hour=9, minute=45))                 # D-162: Urgent 5 / 15 — read when step (b) fell due
     page = client.get(f"/staff/{yen}/cases/{case}").text                                   # read: moves written
     assert [(r["reason"], r["staff_id"], r["assigned_at"]) for r in assignments(db, case)] == [
         ("New case", S06, "2026-09-27 09:30"), ("Late", b, "2026-09-27 09:35"), ("Late", yen, "2026-09-27 09:45")]
@@ -198,7 +198,7 @@ def test_end_shift_needs_every_note_then_hands_the_cases_over(client, db, b, yen
 
 def test_a_shift_that_ends_without_end_shift_says_no_handover_note(client, db, user_id, b, staff_id):
     case = new_case(db, user_id("tci-000126"), NOW)
-    reply(db, case, b)                                      # D-141 (R4): answered, so only her shift end moves it
+    reply(db, case, b)                                      # D-162 (R4): answered, so only her shift end moves it
     start_shift(db, staff_id("Lê Thị Hạnh"), NOW.replace(hour=19))
     set_now(NOW.replace(hour=19, minute=5))                 # within the night nurse's take limit (R15)
     page = client.get(f"/staff/{staff_id('Lê Thị Hạnh')}/cases/{case}").text

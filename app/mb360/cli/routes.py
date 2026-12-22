@@ -9,8 +9,8 @@ from fastapi.templating import Jinja2Templates
 
 from .. import clock, kpi, ui
 from . import actions, case_detail, dashboard, duty, instructions, notices, queue
-from . import assign as assigning     # D-139: `assign` below is the head nurse's route
-from . import roster as rostering     # D-140: FR-043, the roster page
+from . import assign as assigning     # D-160: `assign` below is the head nurse's route
+from . import roster as rostering     # D-161: FR-043, the roster page
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
@@ -54,9 +54,9 @@ BOUNDARY_FILLER = " sample text"
 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def staff(staff_id: str) -> dict:
-        """The staff member with `on_duty` as it is now (a nurse's shifts — BR-019, D-131 proposed). D-139 (proposed):
+        """The staff member with `on_duty` as it is now (a nurse's shifts — BR-019, D-131 proposed). D-160 (proposed):
         every clinical-web request first writes the moves that fell due (BR-024, BR-025); a second read writes nothing.
-        D-141 (proposed, research R1): then a nurse on shift who has not started it starts it with this request."""
+        D-162 (proposed, research R1): then a nurse on shift who has not started it starts it with this request."""
         assigning.settle_all(conn, clock.now())
         assigning.check_in(conn, staff_id, clock.now())
         try:
@@ -163,7 +163,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         if me["role"] == "Nurse":
             scope = scope if scope in (queue.MINE, queue.OWN, queue.FREE, queue.EVERYONE) else (queue.EVERYONE if me["is_head_nurse"] else queue.MINE)
         elif scope == TAKEOVER:
-            active = "All"                     # D-134: the take-over tab (BR-020); D-141: also the cases given to him
+            active = "All"                     # D-134: the take-over tab (BR-020); D-162: also the cases given to him
         else:
             scope = queue.EVERYONE
         if scope == TAKEOVER:
@@ -206,11 +206,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     must_escalate=actions.must_escalate(conn, case_id),    # BR-012
                     routing=actions.route_to(conn, case_row["user_id"], clock.now().date()),   # FR-026, FR-027
                     owner=actions.owner_name(conn, actions._case(conn, case_id)),                  # BR-014
-                    acknowledged=assigning.acknowledged(conn, actions._case(conn, case_id)),       # BR-024 (D-139)
+                    acknowledged=assigning.acknowledged(conn, actions._case(conn, case_id)),       # BR-024 (D-160)
                     moves_in=assigning.left_to_backup(conn, actions._case(conn, case_id), clock.now()),   # BR-024 (a)
-                    reassign_in=assigning.left_to_system(conn, actions._case(conn, case_id), clock.now()),  # D-141 R16
-                    give_in=assigning.left_to_give(conn, actions._case(conn, case_id), clock.now()),        # D-142 R6
-                    assignments=assigning.rows(conn, case_id),                                     # FR-042 (D-139)
+                    reassign_in=assigning.left_to_system(conn, actions._case(conn, case_id), clock.now()),  # D-162 R16
+                    give_in=assigning.left_to_give(conn, actions._case(conn, case_id), clock.now()),        # D-163 R6
+                    assignments=assigning.rows(conn, case_id),                                     # FR-042 (D-160)
                     blocked=actions.nurse_blocked(conn, actions._case(conn, case_id), me) if me["role"] == "Nurse" else None,
                     nurses=queue.workload(conn, queue.find(conn, case_id)) if me["role"] == "Nurse" and me["is_head_nurse"] else [],   # BR-015, FR-036
                     accountable=actions.accountable(conn, actions._case(conn, case_id)),                        # BR-018 (D-131)
@@ -263,7 +263,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/staff/{staff_id}/cases/{case_id}/acknowledge")
     def acknowledge(staff_id: str, case_id: str):
-        """FR-039 (D-139, proposed): the nurse the case is assigned to accepts it ("Acknowledge")."""
+        """FR-039 (D-160, proposed): the nurse the case is assigned to accepts it ("Acknowledge")."""
         return act(staff_id, case_id, actions.acknowledge, done="acknowledge")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/take")
@@ -283,12 +283,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/staff/{staff_id}/cases/{case_id}/pass-on")
     def pass_on(staff_id: str, case_id: str):
-        """FR-045 (D-141, proposed): the doctor a case is given to by name passes it to the next doctor step."""
+        """FR-045 (D-162, proposed): the doctor a case is given to by name passes it to the next doctor step."""
         return act(staff_id, case_id, actions.pass_on, done="pass_on")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/give-doctor")
     def give_doctor(staff_id: str, case_id: str):
-        """FR-046 (D-142, proposed): the head nurse gives on an escalated case its doctor did not answer in time."""
+        """FR-046 (D-163, proposed): the head nurse gives on an escalated case its doctor did not answer in time."""
         return act(staff_id, case_id, actions.give_doctor, done="give_doctor")
 
     @app.post("/staff/{staff_id}/cases/{case_id}/assign")
@@ -318,8 +318,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/staff/{staff_id}/roster", response_class=HTMLResponse)
     def roster_page(request: Request, staff_id: str):
-        """FR-043 (D-140, proposed): who works which shift this week and who is working now — every staff member, read
-        only. D-141 (proposed, research R1): like every clinical-web page it first writes the due moves and the viewer's
+        """FR-043 (D-161, proposed): who works which shift this week and who is working now — every staff member, read
+        only. D-162 (proposed, research R1): like every clinical-web page it first writes the due moves and the viewer's
         start of shift."""
         me = staff(staff_id)
         at = clock.now()
@@ -331,8 +331,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.post("/staff/{staff_id}/presence")
     def presence(staff_id: str, action: str = Form(...), back: str = Form("")):
-        """FR-041, BR-025 (D-139, proposed): "Step away" keeps her cases and gives her no new one; "I'm back" ends it.
-        D-141 (proposed, research R19): no "Start shift" action any more (422) — her first request starts her shift."""
+        """FR-041, BR-025 (D-160, proposed): "Step away" keeps her cases and gives her no new one; "I'm back" ends it.
+        D-162 (proposed, research R19): no "Start shift" action any more (422) — her first request starts her shift."""
         staff(staff_id)
         try:
             if action == "away":
@@ -363,12 +363,12 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/staff/{staff_id}/end-shift", response_class=HTMLResponse)
     def end_shift_form(request: Request, staff_id: str):
-        """FR-041, BR-025 (D-139, proposed): a handover note for each open case she holds, then "End shift"."""
+        """FR-041, BR-025 (D-160, proposed): a handover note for each open case she holds, then "End shift"."""
         return end_shift_page(request, nurse_on_shift(staff_id))
 
     @app.post("/staff/{staff_id}/end-shift")
     async def end_shift(request: Request, staff_id: str):
-        """BR-025: refused (422, nothing written) while a note is missing or too long, and (409, D-141 R11) when nobody can
+        """BR-025: refused (422, nothing written) while a note is missing or too long, and (409, D-162 R11) when nobody can
         take her cases over — both shown on the page; then she is Off and each open case goes on with her note (BR-023,
         "Shift end")."""
         me = nurse_on_shift(staff_id)

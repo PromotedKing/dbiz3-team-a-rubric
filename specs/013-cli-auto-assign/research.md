@@ -1,4 +1,4 @@
-# Research: CLI automatic case assignment (D-139)
+# Research: CLI automatic case assignment (D-160)
 
 No new technology: the stack of `specs/001-alr-core` and `specs/002-cli-core` is reused. The research below settles how
 each rule of spec-CLI v1.13.0 is built. R6 – R8 are readings of the spec that the user (Trung) confirmed on 19/12/2026.
@@ -119,4 +119,4 @@ each rule of spec-CLI v1.13.0 is built. R6 – R8 are readings of the spec that 
   (CARE_CASE.`claimed_at` is now the assignment time). `persona.py` writes a "Taken" CASE_ASSIGNMENT row wherever it set
   `claimed_by`; `demo_clinical.py` cases are created through `alr.cases`, so they are assigned like real ones (the
   replay keeps its own times).
-- **Rationale**: FR-032 measures the time until a nurse takes the case; D-139 makes that the acknowledgement.
+- **Rationale**: FR-032 measures the time until a nurse takes the case; D-160 makes that the acknowledgement.

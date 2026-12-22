@@ -1,5 +1,5 @@
 """Case assignment rules after the flow review — spec-CLI v1.15.0 FR-044 (amended), FR-045, BR-023 – BR-027 notes
-(D-141, proposed); feature specs/015-cli-assign-rules, research R1 – R20.
+(D-162, proposed); feature specs/015-cli-assign-rules, research R1 – R20.
 
 Seed (phase 2): at NOW (Sunday 27/09/2026 10:00) Trần Thị B and the head nurse Hoàng Thị Yến are present (started
 07:00); the boundary nurse S06 is Away; Lê Thị Hạnh works 19:00 – 07:00; Vũ Minh Hải is the doctor on duty; Nguyễn Văn A
@@ -128,7 +128,7 @@ def test_a_nurse_who_has_not_started_is_never_refused(db, b, yen, mai):
     assign.away(db, t, at("2026-09-27 10:05"))
     assert presence_rows(db, t)[-1]["status"] == "Away"
     u = add_nurse(db, name="Cao Thị Mẫu")
-    assign.away(db, u, at("2026-09-27 10:06"))                               # D-140 refused this before a start
+    assign.away(db, u, at("2026-09-27 10:06"))                               # D-161 refused this before a start
     assert sorted(r["status"] for r in presence_rows(db, u)) == ["Away", "On"]
 
 

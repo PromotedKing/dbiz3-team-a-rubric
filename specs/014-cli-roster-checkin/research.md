@@ -1,4 +1,4 @@
-# Research: CLI roster page and start of shift (D-140)
+# Research: CLI roster page and start of shift (D-161)
 
 Every decision below reads the spec snapshot (`spec.md`, spec-CLI v1.14.0) and the data of phase 2. Q1 – Q7 of
 `docs/build/prompt-roster-checkin.md` were approved by the user on 20/12/2026 and are built as the spec states them.
@@ -39,7 +39,7 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
 - **Rationale**: the presence route already carries Away / back and the redirect rule; one more action keeps the
   contract small.
 - **Alternatives considered**: a separate route `/start-shift` (one more route for the same form); writing the On row on
-  sign-in (rejected by D-140: signing in to look is not starting work).
+  sign-in (rejected by D-161: signing in to look is not starting work).
 
 ## R4 — Before the start she can only look (BR-025, BR-014, BR-015)
 
@@ -62,7 +62,7 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
 ## R6 — End shift ends the start
 
 - **Decision**: in the same transaction as the Off row, `end_shift` sets the covering On row's `until` to now (at least
-  one minute after its `since`, as `back()` does for `ck_presence_order`). The demo nurse keeps the D-139 answer: End
+  one minute after its `since`, as `back()` does for `ck_presence_order`). The demo nurse keeps the D-160 answer: End
   shift 409, her shifts never end within a week.
 - **Rationale**: spec §6 Staff Presence ("set to the time of End shift when she ends it"); the seed checks the same.
 
@@ -76,7 +76,7 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
   holds it). A nurse who starts later keeps nothing back.
 - **Rationale**: lazy and idempotent like BR-024 (no background job, the hosted demo sleeps); a case assigned to her
   while she was not started cannot happen any more (R4), so this step is the safety net of BR-027 — for a case from her
-  previous stretch that no page read, or data written before D-140.
+  previous stretch that no page read, or data written before D-161.
 - **Alternatives considered**: moving at read time instead of at `t` (the history would show the reading time, not when
   she became absent).
 
@@ -99,7 +99,7 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
   `now >= shift_start + grace`: `{staff_id, full_name, late_min}` with `late_min` = minutes since the start of her time
   on shift. `queue.urgent_summary` adds `absent` for the head nurse present; `staff_base.html` shows
   "{name} has not started the shift ({n} min late)". The banner shows when this list is not empty, like "over the cap".
-- **Rationale**: BR-027, US-7 scenario 4; the label exists in the group of D-140.
+- **Rationale**: BR-027, US-7 scenario 4; the label exists in the group of D-161.
 
 ## R11 — Roster page route and access (FR-043, Q1)
 
@@ -118,9 +118,9 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
   `roster.now(conn, now)` → each nurse on shift now (`duty.nurses_on_shift`) with her state: Off covers now → "Ended the
   shift"; no On row covers now → "Not started", or "Not started, {n} min late" once past the grace; Away covers now →
   "Away since {time}"; else "Present"; her open cases "{n}/{max} open cases" (`assign.open_cases`, Not viewed + Viewed,
-  R8 of D-139); and "Doctor on duty: Dr. {name}" or "No doctor on duty" (`duty.doctor_on_duty`). No mother's name, id or
+  R8 of D-160); and "Doctor on duty: Dr. {name}" or "No doctor on duty" (`duty.doctor_on_duty`). No mother's name, id or
   case on the page.
-- **Rationale**: US-6 scenarios 1 – 3; labels of the D-140 group and the weekday labels of D-80.
+- **Rationale**: US-6 scenarios 1 – 3; labels of the D-161 group and the weekday labels of D-80.
 
 ## R13 — Demo and seed (Q6)
 
@@ -128,7 +128,7 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
   07:00 (seed, phase 2), so every demo and test at NOW keeps its nurses present. The demo nurse of `persona.py` has no
   start: on the live demo she clicks "Start shift"; until then new cases have no holder and BR-018 names who answers.
   Her persona cases ("Taken") stay with her: BR-027 never applies to her (R2).
-- **Rationale**: Q6 approved; D-140 "on the live demo the demo nurse clicks".
+- **Rationale**: Q6 approved; D-161 "on the live demo the demo nurse clicks".
 
 ## R14 — Existing tests
 
@@ -136,13 +136,13 @@ R9 was confirmed by the user on 20/12/2026 (head nurse only). No `[NEEDS CLARIFI
   shift by a test, Lê Thị Hạnh at night, the demo nurse) calls a new helper `tests/cli_helpers.start_shift(db, staff,
   at)` that inserts the On row as FR-044 does; the purpose and the assertions of each test stay the same. Tests that
   check the absence of a start (header button, 403 / 409) are new.
-- **Rationale**: Phase 4 rule of the prompt: "every existing D-139 test still passes (update set-ups to check nurses in
+- **Rationale**: Phase 4 rule of the prompt: "every existing D-160 test still passes (update set-ups to check nurses in
   where the rule now needs it, keeping each test's purpose)".
 
 ## R15 — A database file kept by the demo server before phase 2
 
 - **Decision**: `mb360.server` keeps its data in `.local/mb360-app.sqlite` and builds it again only when the schema has
-  a table the file lacks (`db.schema_tables()`). D-140 adds a column and changes two CHECKs but no table, so a file built
+  a table the file lacks (`db.schema_tables()`). D-161 adds a column and changes two CHECKs but no table, so a file built
   before phase 2 would be kept and fail on the first "Start shift". The check compares the schema's text of each table
   (`sqlite_master.sql`) instead of the table names only, and sets an old file aside as today (`.old`).
 - **Rationale**: the hosted demo starts from fresh data at every deploy, but a teammate's local server would break

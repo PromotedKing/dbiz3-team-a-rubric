@@ -1,4 +1,4 @@
-"""Roster page content — spec-CLI v1.14.0 FR-043, US-6 (D-140, proposed); research R11, R12. Read only.
+"""Roster page content — spec-CLI v1.14.0 FR-043, US-6 (D-161, proposed); research R11, R12. Read only.
 
 NOW = Sunday 27/09/2026 10:00. Seed roster: Trần Thị B, the head nurse Hoàng Thị Yến and the boundary nurse S06 work
 07:00 – 19:00 every day, Lê Thị Hạnh 19:00 – 07:00 every day; B, Yến and S06 started at 07:00, S06 is Away from 07:00;
@@ -80,7 +80,7 @@ def test_working_now_gives_each_nurse_on_shift_her_state_and_open_cases(db, b, y
     panel = roster.now(db, NOW)
     assert {n["staff_id"] for n in panel["nurses"]} == {b, yen, S06}          # Hạnh is off shift
     assert {k: state(panel, b)[k] for k in ("state", "since", "open", "load", "cap")} == {
-        "state": "Present", "since": at("2026-09-27 07:00"), "open": 2, "load": 6, "cap": 16}   # D-141: points (R9)
+        "state": "Present", "since": at("2026-09-27 07:00"), "open": 2, "load": 6, "cap": 16}   # D-162: points (R9)
     assert (state(panel, yen)["state"], state(panel, yen)["open"]) == ("Present", 0)
     assert (state(panel, S06)["state"], state(panel, S06)["since"]) == ("Away", at("2026-09-27 07:00"))
     assert panel["doctor"]["full_name"] == "Vũ Minh Hải"

@@ -17,7 +17,7 @@ Replace "every nurse sees a free case and someone takes it" (D-125 "Take case") 
 assignment: when a case is created the system assigns it at once to ONE nurse on shift. Other staff
 see it read-only. If the assignee does not acknowledge it in time, the case moves by itself to the
 backup, then to the head nurse (at night, with no head nurse: the doctor on duty). This is decision
-D-139 (Proposed). It keeps most of D-125 – D-134 and changes three points:
+D-160 (Proposed). It keeps most of D-125 – D-134 and changes three points:
   - D-125: "Take case" stays only for a case with nobody assigned.
   - D-131: "Nothing moves by itself" is replaced by timed escalation. At shift end, open cases are
     reassigned with a handover note instead of becoming free.
@@ -117,7 +117,7 @@ Phase 0 — Check
   the rules above. Do not edit anything yet.
 
 Phase 1 — Decision and specs
-  - docs/decisions.md: add D-139 (Proposed; owner Trung, reviewer Sang). State that G1 – G7 are team
+  - docs/decisions.md: add D-160 (Proposed; owner Trung, reviewer Sang). State that G1 – G7 are team
     working assumptions made without interviews, that RESPONSE_RULE rows stay "Pending SME", and list
     which parts of D-125, D-131, D-132 it replaces.
   - specs/spec-CLI.md → v1.13.0 with a version-history line: change BR-014 (assignment at creation),

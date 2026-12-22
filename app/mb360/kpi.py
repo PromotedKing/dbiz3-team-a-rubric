@@ -54,7 +54,7 @@ def care(conn: sqlite3.Connection, now: datetime, days: int = 30) -> dict:
     counted = len(answered_min) + len(overdue)         # still waiting but not yet late: not counted either way
     all_first = [_minutes(r["created_at"], first[r["case_id"]]) for r in rows if r["case_id"] in first]
     all_viewed = [_minutes(r["created_at"], viewed[r["case_id"]]) for r in rows if r["case_id"] in viewed]
-    # CLI FR-032 (D-130; D-139 proposed): time until a nurse takes the case — her first acknowledgement or her first
+    # CLI FR-032 (D-130; D-160 proposed): time until a nurse takes the case — her first acknowledgement or her first
     # status change, whichever came first (CARE_CASE.claimed_at is now the time of the assignment, not of the taking) —
     # and, per level, the share taken within RESPONSE_RULE.take_within_min
     claimed = dict(conn.execute("SELECT case_id, MIN(acknowledged_at) FROM CASE_ASSIGNMENT WHERE acknowledged_at IS NOT NULL "

@@ -1,4 +1,4 @@
-# Implementation Plan: CLI case assignment rules after the flow review (D-141, part A)
+# Implementation Plan: CLI case assignment rules after the flow review (D-162, part A)
 
 **Branch**: `trung/auto-assign` | **Date**: 2026-12-20 | **Spec**: [spec.md](spec.md) (snapshot of `specs/spec-CLI.md` v1.15.0)
 
@@ -7,7 +7,7 @@
 
 ## Summary
 
-Change the automatic assignment of D-139 / D-140 to the rules the team chose in its flow review of 20/12/2026 (D-141,
+Change the automatic assignment of D-160 / D-161 to the rules the team chose in its flow review of 20/12/2026 (D-162,
 proposed): the start of shift is recorded at a nurse's first clinical-web request or action (FR-044 as amended — no
 "Start shift" button, never refused); with no nurse present a case that is not Urgent goes to a nurse on the roster, an
 Urgent one to the doctor on duty, then the responsible doctor or every doctor, with "Pass to another doctor" (BR-023,
@@ -43,7 +43,7 @@ steps of `settle` and the load in points stay well under 50 ms a request
 **Constraints**: limits and weights only from RESPONSE_RULE, the cap from STAFF.`max_load`, the grace from
 STAFF_SHIFT.`checkin_grace_min`, thresholds from THRESHOLD_RULE — never a number in the code (AGENTS.md rule 7, BR-017);
 no background job (part B); "Alert" is not used; no `[NEEDS CLARIFICATION]` of spec §10 (Q29, Q32, Q36 – Q39) is
-resolved; labels only from `docs/ui-label-reference.md` (group "Assignment rules 20/12 (proposed D-141)" and earlier);
+resolved; labels only from `docs/ui-label-reference.md` (group "Assignment rules 20/12 (proposed D-162)" and earlier);
 `data/` is read-only in this slice
 
 **Scale/Scope**: FR-044 amended, new FR-045, BR-023 – BR-027 amended (BR-017, BR-020 notes); pages touched: the shared
@@ -103,9 +103,9 @@ app/mb360/
     └── staff_roster.html  # points; lateness of a nurse who started late
 tests/
 ├── cli_helpers.py                         # helpers: give a case to a doctor; a nurse on shift without a start
-├── unit/test_cli_assign_rules.py          # NEW — D-141 rules with a fixed clock
+├── unit/test_cli_assign_rules.py          # NEW — D-162 rules with a fixed clock
 ├── integration/test_cli_assign_rules.py   # NEW — pages and routes (check-in, pass on, points, End shift)
-└── existing CLI tests (D-139, D-140) rewritten where they encode the old limits, the click, the cap 8 or the
+└── existing CLI tests (D-160, D-161) rewritten where they encode the old limits, the click, the cap 8 or the
     old seed history (research R20)
 ```
 

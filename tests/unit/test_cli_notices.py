@@ -101,14 +101,14 @@ def test_doctor_list_puts_the_cases_without_his_answer_first(db, staff_id, bound
     assert rows[-1]["case_id"] == boundary_case
 
 
-# ---------------------------------------------------------------- the doctor on duty (BR-020 as amended by D-139)
+# ---------------------------------------------------------------- the doctor on duty (BR-020 as amended by D-160)
 
 ON_DUTY = "Vũ Minh Hải"
 C9, C10 = "5558445c-0fc4-5ad7-af53-26fd8ce33d2c", "4782e0dd-fd44-5536-a04d-f24675bb33d3"
 
 
 def test_doctor_on_duty_lists_the_urgent_cases_nobody_acknowledged(db, staff_id):
-    """BR-020 (D-139, proposed): a case the doctor on duty may take over "shows in his banner and his Notifications
+    """BR-020 (D-160, proposed): a case the doctor on duty may take over "shows in his banner and his Notifications
     list". Seed C9 / C10: Urgent, held by Trần Thị B, not acknowledged, created 09:05 and 09:13 — past
     `doctor_after_min` (RESPONSE_RULE) at NOW. The bell counts them with his escalated cases."""
     doctor = staff_id(ON_DUTY)

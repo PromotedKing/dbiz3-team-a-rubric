@@ -30,7 +30,7 @@ def schema_sql() -> dict[str, str]:
 
 
 def matches_schema(conn: sqlite3.Connection) -> bool:
-    """D-140 (proposed, research R15): a database file holds every table of the schema exactly as the schema creates it
+    """D-161 (proposed, research R15): a database file holds every table of the schema exactly as the schema creates it
     now — a file built before a column or a check was added (no new table) does not match. Other tables are ignored."""
     have = dict(conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'").fetchall())
     return all(have.get(name) == sql for name, sql in schema_sql().items())

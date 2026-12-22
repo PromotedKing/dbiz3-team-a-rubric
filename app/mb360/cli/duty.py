@@ -68,7 +68,7 @@ def _began(shift, when: datetime) -> datetime:
 
 
 def shift_start(conn: sqlite3.Connection, staff_id: str, when: datetime) -> tuple[datetime, int] | None:
-    """D-140 (proposed, BR-027): when the nurse's time on shift began, and the `checkin_grace_min` of the STAFF_SHIFT
+    """D-161 (proposed, BR-027): when the nurse's time on shift began, and the `checkin_grace_min` of the STAFF_SHIFT
     row that began it — the mirror of `shift_end` (a day shift that follows a night shift at once is one stretch).
     None when she is not on shift, or when her shifts never begin within a week (the demo nurse). The grace is read
     from STAFF_SHIFT only, never written here (§10 Q36, Pending SME)."""
@@ -87,7 +87,7 @@ def shift_start(conn: sqlite3.Connection, staff_id: str, when: datetime) -> tupl
 
 
 def shift_began(conn: sqlite3.Connection, staff_id: str, when: datetime) -> datetime | None:
-    """For the header notice of FR-044 (D-140, proposed): when her time on shift began or, when her shifts never begin
+    """For the header notice of FR-044 (D-161, proposed): when her time on shift began or, when her shifts never begin
     within a week (the demo nurse), when the shift she is in now began. None when she is not on shift."""
     began = shift_start(conn, staff_id, when)
     if began is not None:

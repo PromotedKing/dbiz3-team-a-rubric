@@ -1,4 +1,4 @@
-# Implementation Plan: CLI roster page and start of shift (D-140)
+# Implementation Plan: CLI roster page and start of shift (D-161)
 
 **Branch**: `trung/roster-checkin` | **Date**: 2026-12-20 | **Spec**: [spec.md](spec.md) (snapshot of `specs/spec-CLI.md` v1.14.0)
 
@@ -39,7 +39,7 @@ step of `settle` stay well under 50 ms a request
 **Constraints**: the grace only from STAFF_SHIFT.`checkin_grace_min`, limits only from RESPONSE_RULE, thresholds only from
 THRESHOLD_RULE — never a number in the code; no background job (BR-024, BR-027); the roster page writes nothing and
 shows no mother's data (FR-043); `data/` is read-only in this slice; no `[NEEDS CLARIFICATION]` of spec §10 (Q36 – Q38)
-is resolved here; labels only from `docs/ui-label-reference.md` group "Roster and check-in 20/12 (proposed D-140)" and
+is resolved here; labels only from `docs/ui-label-reference.md` group "Roster and check-in 20/12 (proposed D-161)" and
 earlier groups
 
 **Scale/Scope**: 2 user stories (US-7 5 scenarios, US-6 3 scenarios), 2 new FRs (FR-043, FR-044), 1 new BR (BR-027),
@@ -115,6 +115,6 @@ head nurse's form and `queue.takeover_due` follow the amended BR-025 without the
 | R9 — who sees "{name} has not started the shift" when no head nurse is present (the night shift) | BR-027 names only the head nurse present; at night the doctor on duty answers for cases with no holder (BR-018) but would not learn that the night nurse did not come | **Confirmed by the user 20/12/2026:** build as written (head nurse only; the roster page shows it to everyone). Not built: the doctor on duty when no head nurse is present |
 | §10 Q36 grace minutes, early start | Team draft 15 min, Pending SME; "Start shift" only once the shift has begun | Read from STAFF_SHIFT; the button appears only on shift (FR-044: 403 before) |
 | §10 Q37 Screen ID of the roster page | No mockup, no ID | Route and template named "roster"; the build log asks Chi for the ID |
-| §10 Q38 an existing attendance record at Thu Cuc | Could replace the button | Built as a button (D-140) |
-| The demo nurse works day and night every day | Her time on shift never begins or ends within a week | Her On row has an empty `until`; BR-027 never applies to her; End shift stays refused for her (as in D-139) |
+| §10 Q38 an existing attendance record at Thu Cuc | Could replace the button | Built as a button (D-161) |
+| The demo nurse works day and night every day | Her time on shift never begins or ends within a week | Her On row has an empty `until`; BR-027 never applies to her; End shift stays refused for her (as in D-160) |
 | Mobile push / SMS | Out of the MVP (ALR-03) | The notice and the banner live in the clinical web only |

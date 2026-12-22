@@ -1,8 +1,8 @@
 ---
-description: "Tasks: CLI roster page and start of shift (D-140)"
+description: "Tasks: CLI roster page and start of shift (D-161)"
 ---
 
-# Tasks: CLI roster page and start of shift (D-140)
+# Tasks: CLI roster page and start of shift (D-161)
 
 **Input**: `specs/014-cli-roster-checkin/` — plan.md, spec.md (US-6, US-7), research.md (R1 – R15), data-model.md,
 contracts/http-routes.md, quickstart.md
@@ -45,7 +45,7 @@ Thị Yến and the boundary nurse S06 started the day shift at 07:00 (STAFF_PRE
 
 ## Phase 3: User Story 7 — A nurse is given cases only once she has started her shift (P1) 🎯 MVP
 
-**Goal**: FR-044, BR-025 (amended), BR-027, the D-140 notes of FR-034, FR-040, FR-041, end to end.
+**Goal**: FR-044, BR-025 (amended), BR-027, the D-161 notes of FR-034, FR-040, FR-041, end to end.
 
 **Independent test**: tests/unit/test_cli_checkin.py and the US-7 tests of tests/integration/test_cli_roster_checkin.py
 green; quickstart.md scenarios 5 – 9.
@@ -67,13 +67,13 @@ green; quickstart.md scenarios 5 – 9.
 
 ### Absent past the grace (BR-027, research R7, R10)
 
-- [X] T013 [P] [US7] Write failing unit tests in tests/unit/test_cli_checkin.py (US-7 scenario 4): give a test nurse the day shift with no start and an open, acknowledged case through `assign.record` at 07:05 (as data written before D-140); `assign.settle` at 07:14 writes nothing; at NOW it writes one "Absent" row dated 07:15 to a nurse present by BR-023 (B, not the head nurse while B is present), and CARE_CASE `claimed_by` / `claimed_at` copy it; a second `settle` writes nothing; with `checkin_grace_min` = 30 the row is dated 07:30; with no nurse present the row has no nurse; when she started at 07:10 nothing moves; a nurse whose shifts never begin within a week never gets the step; `assign.absent_nurses(conn, now)` lists her with `late_min` = minutes since 07:00 only from 07:15, and not once she started or ended her shift
+- [X] T013 [P] [US7] Write failing unit tests in tests/unit/test_cli_checkin.py (US-7 scenario 4): give a test nurse the day shift with no start and an open, acknowledged case through `assign.record` at 07:05 (as data written before D-161); `assign.settle` at 07:14 writes nothing; at NOW it writes one "Absent" row dated 07:15 to a nurse present by BR-023 (B, not the head nurse while B is present), and CARE_CASE `claimed_by` / `claimed_at` copy it; a second `settle` writes nothing; with `checkin_grace_min` = 30 the row is dated 07:30; with no nurse present the row has no nurse; when she started at 07:10 nothing moves; a nurse whose shifts never begin within a week never gets the step; `assign.absent_nurses(conn, now)` lists her with `late_min` = minutes since 07:00 only from 07:15, and not once she started or ended her shift
 - [X] T014 [US7] Add the constant `ABSENT = "Absent"`, the "Absent" step of `_due` (sorted by time with the other due steps) and `absent_nurses` in app/mb360/cli/assign.py; grace read through `duty.shift_start` only; make T013 pass
 
 ### Header, banner, routes (contracts/http-routes.md)
 
 - [X] T015 [P] [US7] Write failing integration tests in tests/integration/test_cli_roster_checkin.py: a nurse on shift with no start sees "Bắt đầu ca" and "Ca trực của bạn bắt đầu lúc 07:00. Bấm "Bắt đầu ca" để bắt đầu nhận ca." and no "Tạm vắng" / "Kết thúc ca"; `POST /staff/{id}/presence` `action=start` → 303 and the header shows "Đang trực đến 19:00"; again → 409; a doctor → 403; B at NOW sees no "Bắt đầu ca"; `POST /cases/{id}/take` before the start → 403; `GET /end-shift` before the start → 409; the head nurse's banner shows "{name} chưa bắt đầu ca (trễ {n} phút)" for an absent nurse, the doctor on duty's does not *(R9)*; the case page "Assignment history" shows "Vắng mặt" for an "Absent" row
-- [X] T016 [US7] In app/mb360/cli/routes.py add `action=start` to `POST /presence` and refuse `GET` / `POST /end-shift` before the start (409); in app/mb360/cli/queue.py add `absent` to `urgent_summary` for the head nurse present *(R9)*; in app/mb360/templates/staff_base.html add the "Start shift" form and notice, show "Step away" / "End shift" only once started, and the banner line per absent nurse; app/mb360/templates/case.html shows the "Absent" reason label; every text from `docs/ui-label-reference.md` group "Roster and check-in 20/12 (proposed D-140)" or older groups; make T015 pass
+- [X] T016 [US7] In app/mb360/cli/routes.py add `action=start` to `POST /presence` and refuse `GET` / `POST /end-shift` before the start (409); in app/mb360/cli/queue.py add `absent` to `urgent_summary` for the head nurse present *(R9)*; in app/mb360/templates/staff_base.html add the "Start shift" form and notice, show "Step away" / "End shift" only once started, and the banner line per absent nurse; app/mb360/templates/case.html shows the "Absent" reason label; every text from `docs/ui-label-reference.md` group "Roster and check-in 20/12 (proposed D-161)" or older groups; make T015 pass
 
 **Checkpoint**: US-7 complete — tests green, quickstart.md scenarios 5 – 9 by hand on `mb360.server`.
 
@@ -90,7 +90,7 @@ green; quickstart.md scenarios 1 – 4.
 - [X] T018 [P] [US6] Write failing unit tests in tests/unit/test_cli_roster.py for `roster.now(conn, NOW)` (US-6 scenario 2): B Present with 2 open cases of 8; Yến Present 0 / 8; S06 Away since 07:00; a test nurse on shift with no start → Not started, then with `late_min` past the grace; after "End shift" → Ended; doctor on duty Vũ Minh Hải, none when no doctor is on duty; Hạnh not listed at NOW (off shift)
 - [X] T019 [US6] Create app/mb360/cli/roster.py with `week` and `now`, reading only through `duty` and `assign` (no SQL that repeats their rules, nothing written); make T017 – T018 pass
 - [X] T020 [P] [US6] Write failing integration tests in tests/integration/test_cli_roster_checkin.py (US-6 scenario 3): `GET /staff/{id}/roster` → 200 for B, Yến and the doctor Nguyễn Văn A, with "Lịch trực", the week label, both shift rows, "Hôm nay", "Đang trong ca", "2/8 ca đang mở", "Bác sĩ trực: BS. Vũ Minh Hải"; a wrong `{id}` is refused as on every staff page (D-107); no seed mother's name on the page; the row count of every table is the same after two GETs; the nav of every clinical page has "Lịch trực"
-- [X] T021 [US6] Add `GET /staff/{staff_id}/roster` to app/mb360/cli/routes.py without `settle_all` (research R11), the new template app/mb360/templates/staff_roster.html, the nav item "Roster" in app/mb360/templates/staff_base.html (`nav="roster"`) and any style in app/mb360/static/staff.css; labels from group D-140 and the weekday labels of D-80; make T020 pass
+- [X] T021 [US6] Add `GET /staff/{staff_id}/roster` to app/mb360/cli/routes.py without `settle_all` (research R11), the new template app/mb360/templates/staff_roster.html, the nav item "Roster" in app/mb360/templates/staff_base.html (`nav="roster"`) and any style in app/mb360/static/staff.css; labels from group D-161 and the weekday labels of D-80; make T020 pass
 
 **Checkpoint**: US-6 complete — tests green, quickstart.md scenarios 1 – 4 by hand on `mb360.main`.
 
@@ -100,7 +100,7 @@ green; quickstart.md scenarios 1 – 4.
 
 - [X] T022 [P] Write a failing test in tests/integration/test_server_restart.py: a database file whose STAFF_SHIFT lacks `checkin_grace_min` is set aside (`.old`) and built again; then compare each table's SQL (not only the table names) in app/mb360/db.py and `_open` of app/mb360/server.py (research R15)
 - [X] T023 [P] Demo nurse (research R13): confirm app/mb360/persona.py writes no On row and her "Taken" cases stay with her (BR-027 never applies to her); fix only set-ups of demo tests that expect her to receive a new case (add `start_shift`)
-- [X] T024 [P] Add a proposed line for the roster page to docs/screen-list.md for Chi: `/staff/{id}/roster`, "Roster" (Lịch trực), Screen ID `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, D-140 proposed
+- [X] T024 [P] Add a proposed line for the roster page to docs/screen-list.md for Chi: `/staff/{id}/roster`, "Roster" (Lịch trực), Screen ID `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, D-161 proposed
 - [X] T025 Check that every new on-screen text is a label of `docs/ui-label-reference.md` (the `ui.MISSING` check of tests/unit/test_ui_labels.py) and that no number of the grace or of RESPONSE_RULE is written in app/mb360/
 - [X] T026 Run the full suite, `generate_seed.py --check`, `check_data_model.py`, `start_feature.py --check`; compare with the T001 baseline (only `test_profile_page` may still fail)
 - [X] T027 Add the build-log entry "Roster page and shift check-in, phase 4 — code and tests" to docs/build/build-log.md (files, tests, tests whose set-up changed, R9 as built, what was not built)

@@ -1,12 +1,12 @@
 """Roster page and start of shift through the pages — spec-CLI v1.14.0 US-6, US-7, FR-043, FR-044, BR-025 as amended,
-BR-027 (D-140, proposed); specs/014-cli-roster-checkin/contracts/http-routes.md. R9 confirmed by the user on 20/12/2026:
+BR-027 (D-161, proposed); specs/014-cli-roster-checkin/contracts/http-routes.md. R9 confirmed by the user on 20/12/2026:
 the absent nurse's banner line goes to the head nurse present only.
 
 NOW = Sunday 27/09/2026 10:00: Trần Thị B, the head nurse Hoàng Thị Yến and the boundary nurse S06 started the day
 shift at 07:00 (S06 is Away); Lê Thị Hạnh works nights; Vũ Minh Hải is the doctor on duty. The test nurse of
 `add_nurse` works the day shift and has not started it (180 minutes late at NOW; grace 10 from STAFF_SHIFT).
 
-D-141 (proposed; specs/015-cli-assign-rules, research R1, R19, R20): no "Start shift" button — her first page or action
+D-162 (proposed; specs/015-cli-assign-rules, research R1, R19, R20): no "Start shift" button — her first page or action
 starts her shift. The tests of the button are rewritten to that rule."""
 import pytest
 
@@ -41,7 +41,7 @@ def start(client, staff):
     return client.post(f"/staff/{staff}/presence", data={"action": "start", "back": f"/staff/{staff}/cases"})
 
 
-# ---------------------------------------------------------------- US-7: the start of shift (FR-044 as amended by D-141)
+# ---------------------------------------------------------------- US-7: the start of shift (FR-044 as amended by D-162)
 
 def test_her_first_page_starts_her_shift(client, db):
     nurse = add_nurse(db)
@@ -74,7 +74,7 @@ def test_the_seed_nurses_have_started(client, b, yen):
 
 
 def test_a_nurse_who_had_not_started_acts_at_once(client, db, user_id):
-    """D-141 (R1, A1): never refused for a missing start; her first request starts it."""
+    """D-162 (R1, A1): never refused for a missing start; her first request starts it."""
     nurse = add_nurse(db)
     assert client.get(f"/staff/{nurse}/end-shift").status_code == 200
     other = add_nurse(db, name="Cao Thị Mẫu")
@@ -91,7 +91,7 @@ def test_the_head_nurse_sees_who_has_not_started(client, db, yen, b, doctor):
     assert line in page and f'data-absent="{nurse}"' in page
     assert line not in client.get(f"/staff/{b}/cases").text                       # only the head nurse (R9)
     assert line not in client.get(f"/staff/{doctor}/cases").text                  # not the doctor on duty (R9)
-    client.get(f"/staff/{nurse}/cases")                                           # D-141: her first page starts it
+    client.get(f"/staff/{nurse}/cases")                                           # D-162: her first page starts it
     assert line not in client.get(f"/staff/{yen}/cases").text
 
 
@@ -100,9 +100,9 @@ def test_the_assignment_history_shows_absent(client, db, user_id, yen, b):
     early = NOW.replace(hour=7, minute=5)
     set_now(early)
     case = new_case(db, user_id("tci-000126"), early)
-    assign.record(db, case, nurse, early, assign.NEW_CASE, acknowledged=early)    # as data written before D-140
+    assign.record(db, case, nurse, early, assign.NEW_CASE, acknowledged=early)    # as data written before D-161
     db.commit()
-    set_now(NOW.replace(hour=7, minute=10))             # D-141: read when the grace (10) passed, before B's own limits
+    set_now(NOW.replace(hour=7, minute=10))             # D-162: read when the grace (10) passed, before B's own limits
     page = client.get(f"/staff/{yen}/cases/{case}").text                          # the read works the move out
     assert 'data-reason="Absent"' in page and vi("Absent") in page
     assert [(r["reason"], r["staff_id"]) for r in assignments(db, case)][-1] == ("Absent", b)
@@ -129,7 +129,7 @@ def test_every_staff_member_sees_the_roster(client, b, yen, staff_id):
 def test_working_now_on_the_page(client, db, b):
     add_nurse(db)
     page = client.get(f"/staff/{b}/roster").text
-    assert vi("{n}/{max} points", n=6, max=16) in page                         # D-141: B holds C9 and C10, Urgent 3 each
+    assert vi("{n}/{max} points", n=6, max=16) in page                         # D-162: B holds C9 and C10, Urgent 3 each
     assert vi("Present") in page and vi("Away since {time}", time="07:00") in page
     assert vi("Not started, {n} min late", n=180) in page
     assert vi("Head nurse") in page

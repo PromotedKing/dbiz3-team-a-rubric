@@ -1,5 +1,5 @@
 """Pages of the case assignment rules after the flow review — spec-CLI v1.15.0 FR-044 as amended, FR-045, BR-020,
-BR-024 – BR-026 notes (D-141, proposed); specs/015-cli-assign-rules/contracts/http-routes.md, research R1 – R19.
+BR-024 – BR-026 notes (D-162, proposed); specs/015-cli-assign-rules/contracts/http-routes.md, research R1 – R19.
 
 NOW = Sunday 27/09/2026 10:00: Trần Thị B and the head nurse Hoàng Thị Yến are present (B holds the Urgent seed cases
 C9 / C10: 6 points of 16); Vũ Minh Hải is the doctor on duty; Nguyễn Văn A is Mai's responsible doctor. On Monday

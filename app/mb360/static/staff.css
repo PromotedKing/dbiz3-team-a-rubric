@@ -721,7 +721,7 @@ td.mother-cell form { display: block; margin: 6px 0 0; }
 .case-timeline li.ev-case-closed::before { background: var(--color-primary); }
 .case-timeline .what { font-weight: 700; }
 
-/* D-139 (proposed): header buttons for presence, the urgent pop-up only "Acknowledge" closes, the assignment history */
+/* D-160 (proposed): header buttons for presence, the urgent pop-up only "Acknowledge" closes, the assignment history */
 .presence-actions { display: inline-flex; gap: 6px; align-items: center; margin-right: 8px; }
 .presence.away { color: #C4520A; font-weight: 600; }
 dialog.ack-popup { border: 0; border-top: 6px solid #B3261E; border-radius: 12px; padding: 20px 24px; max-width: 520px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
@@ -734,7 +734,7 @@ dialog.ack-popup li { padding: 8px 0; border-top: 1px solid #eee; }
 .case-assignments .handover { margin-top: 4px; padding: 6px 8px; background: #F7F4EF; border-radius: 6px; }
 .end-shift-page textarea { width: 100%; }
 
-/* FR-043 (D-140, proposed): the roster page — the week grid and "Working now" */
+/* FR-043 (D-161, proposed): the roster page — the week grid and "Working now" */
 .roster-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .roster-layout .card { margin: 0; }
 .roster-scroll { overflow-x: auto; }

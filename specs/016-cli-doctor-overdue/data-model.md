@@ -1,4 +1,4 @@
-# Data model: D-142
+# Data model: D-163
 
 - STAFF.`backup_on_duty` BOOLEAN (INTEGER 0/1, default 0) — doctors only, never with `on_duty` (`ck_staff_backup`).
 - CASE_ASSIGNMENT.reason + "Doctor overdue" (staff = the head nurse), "Backup doctor" (staff = the backup doctor on duty).

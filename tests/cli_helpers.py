@@ -9,8 +9,8 @@ NOW = datetime(2026, 9, 27, 10, 0)
 def open_boundary_case(db, user):
     """A new above-threshold report with its initial clinical history.
 
-    D-139 (proposed): like the seed cases C9 / C10 — assigned at 07:02 (BR-023), moved on because nobody acknowledged it
-    (BR-024), and given to Trần Thị B by the head nurse at 09:55 (BR-015). D-141 (proposed, research R3, R15): that move
+    D-160 (proposed): like the seed cases C9 / C10 — assigned at 07:02 (BR-023), moved on because nobody acknowledged it
+    (BR-024), and given to Trần Thị B by the head nurse at 09:55 (BR-015). D-162 (proposed, research R3, R15): that move
     starts the clock again — at NOW it is B's, not acknowledged, with 5 of her `take_within_min` (High: 10) left: the
     tests below act as B, the nurse in charge of it."""
     from mb360.cli import assign
@@ -72,7 +72,7 @@ def reply(db, case_id, staff_id, at=NOW):
 
 def open_symptom_case(db, user, symptom="Palpitations"):
     """A new symptom report with its case; "Palpitations" is not an alarm sign, so a nurse may close it (D-123).
-    D-141 (proposed): sent at 09:45, so at NOW its nurse still holds it (Routine `act_within_min` 30 runs to 10:15)."""
+    D-162 (proposed): sent at 09:45, so at NOW its nurse still holds it (Routine `act_within_min` 30 runs to 10:15)."""
     submitted = NOW.replace(hour=9, minute=45)
     report = reports.store_report(db, user, {"metric": "Symptom", "measured_at": "2026-09-27T09:45", "symptoms": [symptom]}, submitted)
     case = cases.open_case(db, user, report["report_id"], "Symptom", submitted)
@@ -86,7 +86,7 @@ def mild_case(db):
     return open_symptom_case(db, user)
 
 
-# ---------------------------------------------------------------- D-139 (proposed): automatic assignment (013-cli-auto-assign)
+# ---------------------------------------------------------------- D-160 (proposed): automatic assignment (013-cli-auto-assign)
 
 def set_now(at):
     """Move the app clock (pages, banner, lazy moves); the db fixture puts it back after the test."""
@@ -130,7 +130,7 @@ def make_away(db, staff, since="2026-09-27 07:00"):
 
 
 def start_shift(db, staff, at):
-    """D-140 (proposed, FR-044): the STAFF_PRESENCE On row "Start shift" writes — from `at` until the end of her time on
+    """D-161 (proposed, FR-044): the STAFF_PRESENCE On row "Start shift" writes — from `at` until the end of her time on
     shift (empty when her shifts never end within a week), so she is present (BR-025 as amended)."""
     import uuid
     from mb360.cli import duty
@@ -147,7 +147,7 @@ def presence_rows(db, staff):
 
 
 def add_nurse(db, shifts=(("1234567", "07:00", "19:00"),), name="Đỗ Thị Thử"):
-    """D-140: a test nurse (invented, data model §11) with her STAFF_SHIFT rows — by default the day shift every day, not
+    """D-161: a test nurse (invented, data model §11) with her STAFF_SHIFT rows — by default the day shift every day, not
     started; the grace is copied from the seed's rows, never written here."""
     import uuid
     nurse = str(uuid.uuid4())

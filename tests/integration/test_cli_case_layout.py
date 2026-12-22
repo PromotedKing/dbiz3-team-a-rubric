@@ -10,7 +10,7 @@ def test_case_page_has_the_case_on_the_left_and_the_mother_on_the_right(client, 
     page = client.get(f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}").text
     assert page.index("case-main") < page.index("case-report") < page.index("case-side")
     left, right = page.split('<aside class="case-side"')
-    # D-139 (proposed): the case is assigned to B, so her first button is "Acknowledge" (BR-024), not "Take case"
+    # D-160 (proposed): the case is assigned to B, so her first button is "Acknowledge" (BR-024), not "Take case"
     assert f'/cases/{boundary_case}/acknowledge"' in left and vi("Escalate to doctor") in left and vi("Send guidance to the mother") in left
     for text in (vi("Latest visit"), vi("Medical history"), vi("Obstetric history (PARA)"), vi("Visit history"),
                  vi("Assignment history")):

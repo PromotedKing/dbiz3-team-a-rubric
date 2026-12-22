@@ -58,7 +58,7 @@ def test_every_label_of_the_page_is_in_the_reference_table(client, db, staff_id,
 
 
 def test_doctor_on_duty_page_lists_the_urgent_cases_nobody_acknowledged(client, staff_id):
-    """BR-020 (D-139, proposed): the seed C9 / C10 (Urgent, not acknowledged past `doctor_after_min`) are in the
+    """BR-020 (D-160, proposed): the seed C9 / C10 (Urgent, not acknowledged past `doctor_after_min`) are in the
     Notifications list of the doctor on duty, marked like his take-over tab, and counted on his bell."""
     doctor = staff_id("Vũ Minh Hải")
     page = client.get(f"/staff/{doctor}/notifications").text

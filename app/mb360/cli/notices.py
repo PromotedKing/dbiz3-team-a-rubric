@@ -8,7 +8,7 @@ Nurse: the cases waiting for a first look ("Not viewed" — the badge of S-061 #
 above threshold (THRESHOLD_RULE, never a number written here) or carry an alarm symptom (PRD M3 list,
 D-73) on top. Doctor: the cases a nurse escalated to him (ALR FR-009; responsible doctor = active
 PATIENT_ASSIGNMENT, D-68), the one escalated longest ago and still without his answer on top. The doctor on
-duty also gets the cases he may take over (BR-020 as amended by D-139, proposed: "shows in his banner and his
+duty also gets the cases he may take over (BR-020 as amended by D-160, proposed: "shows in his banner and his
 Notifications list") — the same cases as his take-over tab, first, since nobody acts on them.
 """
 import sqlite3
@@ -23,15 +23,15 @@ NOT_VIEWED, ESCALATED = "Not viewed", "Escalated to doctor"
 
 def count(conn: sqlite3.Connection, staff_id: str, role: str) -> int:
     """The number on the bell (S-061 #4): cases waiting for a first look, or escalated to this doctor; for the doctor
-    on duty, also the cases he may take over (BR-020, D-139 proposed) — the same lines as `lines()`."""
+    on duty, also the cases he may take over (BR-020, D-160 proposed) — the same lines as `lines()`."""
     if role == "Nurse":
         return conn.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = ?", (NOT_VIEWED,)).fetchone()[0]
     return queue.doctor_badge(conn, staff_id) + len(takeover(conn, staff_id, clock.now()))
 
 
 def takeover(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[str]:
-    """BR-020 (D-131; D-139, D-141 proposed): the cases this doctor may take over, as his take-over tab lists them (same
-    visibility, same rule) — those given to him (D-141, R5) and, for the doctor on duty, the late Urgent ones."""
+    """BR-020 (D-131; D-160, D-162 proposed): the cases this doctor may take over, as his take-over tab lists them (same
+    visibility, same rule) — those given to him (D-162, R5) and, for the doctor on duty, the late Urgent ones."""
     me = conn.execute("SELECT staff_id, role, on_duty, availability FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
     if not me or me["role"] != "Doctor":
         return []
