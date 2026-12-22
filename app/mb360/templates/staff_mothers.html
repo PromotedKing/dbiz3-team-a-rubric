@@ -1,0 +1,24 @@
+{#- CLI FR-048 (D-175): the mothers in the doctor's care by their latest visit. Screen S-107 -#}
+{% extends "staff_base.html" %}
+{% block content %}
+<div class="queue-head"><h1>{{ _("Mothers after a visit") }}</h1></div>
+<p class="rule-line caption">{{ _("After each visit, continue, edit or stop what the mother watches at home. Without a choice, the earlier instructions stay.") }}</p>
+{% if rows %}
+<div class="card table-wrap" style="padding:4px 8px">
+<table>
+  <tr><th>{{ _("Mother") }}</th><th>{{ _("Latest visit") }}</th><th>{{ _("Doctor's instructions") }}</th><th></th></tr>
+  {% for r in rows %}
+  <tr data-mother="{{ r.user_id }}" data-visit="{{ r.visit.visit_date if r.visit }}">
+    <td><strong>{{ r.mother }}</strong>{% if r.week is not none %}<div class="caption">{{ _("Week {n}", n=r.week) }}</div>{% endif %}</td>
+    <td>{% if r.visit %}{{ r.visit.visit_date | show_date }}{% else %}<span class="caption">{{ _("No visit yet.") }}</span>{% endif %}</td>
+    <td>{% for i in r["items"] %}<div>{{ i.metric | t }} <span class="caption">{{ _("Assigned {date}", date=i.flagged_at | show_date) }}</span></div>{% else %}<span class="caption">{{ _("No instructions.") }}</span>{% endfor %}
+      {% if r.to_review %}<span class="tag above">{{ _("Instructions to review") }}</span>{% endif %}{% if r.missed_week %}<span class="tag above" data-missed>{{ _("Past the week {n} check-up, no new visit", n=r.missed_week) }}</span>{% endif %}</td>
+    <td><a class="link" href="/staff/{{ me.staff_id }}/mothers/{{ r.user_id }}" aria-label="{{ _('Doctor\'s instructions') }} · {{ r.mother }}">{{ _("View ›") }}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<section class="card"><p>{{ _("No mother in your care has had a visit yet.") }}</p></section>
+{% endif %}
+{% endblock %}

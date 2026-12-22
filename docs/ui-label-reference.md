@@ -120,7 +120,7 @@ Only 3 labels: **Normal** · **Above threshold** · **Not assessed** (D-17), Cap
 
 Three labels: **From visit** · **Self-entered** · **Doctor-assigned** (D-10).
 
-"Doctor-assigned" = a value the mother reports for a metric that is in the Doctor's instructions. The mother can report only such metrics (D-11 revised), so every Group 2 value she reports is "Doctor-assigned"; "Self-entered" is used for Group 1 metrics and the weight declared on S-007 (D-33 revised).
+"Doctor-assigned" = a value the mother reports for a metric that is in the Doctor's instructions. "Self-entered" is used for Group 1 metrics and the weight declared on S-007 (D-33 revised). *(D-175)* It is also used for a Group 2 value reported with no active instruction, possible since D-164.
 
 ### 8. Report status (same for the mother and clinical staff)
 
@@ -1492,6 +1492,29 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Clinical web per design 22/12 (proposed D-171) | Turn it on so you hear a new urgent case even when this tab is in the background. | Bật để nghe thấy ca khẩn mới ngay cả khi bạn đang mở tab khác. |
 | Audit fixes 22/12 (proposed D-172 – D-174) | Many questions were sent in a short time. Wait a minute, then send this one again. | Vừa có nhiều câu hỏi được gửi trong thời gian ngắn. Mẹ đợi một phút rồi gửi lại câu này nhé. |
 | Audit fixes 22/12 (proposed D-172 – D-174) | What you type to the AI assistant may be sent, with your pregnancy week, to an outside AI service (Groq or Google) to write the reply. Your name and medical record are not sent; please do not type them. | Nội dung mẹ nhắn cho trợ lý AI có thể được gửi, kèm tuần thai, tới dịch vụ AI bên ngoài (Groq hoặc Google) để soạn câu trả lời. Tên và hồ sơ khám của mẹ không được gửi; mẹ đừng nhập các thông tin này nhé. |
+| Instructions per visit 22/12 (D-175) | Mothers after a visit | Các mẹ sau khám |
+| Instructions per visit 22/12 (D-175) | Instructions to review | Chỉ dẫn cần xem lại |
+| Instructions per visit 22/12 (D-175) | View › | Xem › |
+| Instructions per visit 22/12 (D-175) | Continue | Tiếp tục |
+| Instructions per visit 22/12 (D-175) | Stop | Ngừng |
+| Instructions per visit 22/12 (D-175) | Other metrics | Chỉ số khác |
+| Instructions per visit 22/12 (D-175) | Your doctor changed the metrics to watch | Bác sĩ đã thay đổi chỉ số cần theo dõi |
+| Instructions per visit 22/12 (D-175) | Continue, edit or stop | Tiếp tục, sửa hoặc ngừng |
+| Instructions per visit 22/12 (D-175) | Add another metric | Thêm chỉ số khác |
+| Instructions per visit 22/12 (D-175) | Instructions saved. | Đã lưu chỉ dẫn. |
+| Instructions per visit 22/12 (D-175) | At most 1000 characters (D-46) | Tối đa 1000 ký tự (D-46) |
+| Instructions per visit 22/12 (D-175) | Unknown guidance template | Không tìm thấy mẫu hướng dẫn |
+| Instructions per visit 22/12 (D-175) | Choose a group-2 metric | Hãy chọn huyết áp, đường huyết hoặc protein niệu |
+| Instructions per visit 22/12 (D-175) | Choose Continue, Edit or Stop | Hãy chọn Tiếp tục, Sửa hoặc Ngừng |
+| Instructions per visit 22/12 (D-175) | No mother in your care has had a visit yet. | Chưa có mẹ nào bạn phụ trách đã đi khám. |
+| Instructions per visit 22/12 (D-175) | After each visit, continue, edit or stop what the mother watches at home. Without a choice, the earlier instructions stay. | Sau mỗi lần khám, hãy tiếp tục, sửa hoặc ngừng chỉ số mẹ theo dõi tại nhà. Nếu chưa chọn, chỉ dẫn cũ giữ nguyên. |
+| Instructions per visit 22/12 (D-175) | Without a choice, the earlier instruction stays. The mother gets one notice when you add, edit or stop a metric. | Nếu chưa chọn, chỉ dẫn cũ giữ nguyên. Mẹ nhận một thông báo khi bạn thêm, sửa hoặc ngừng chỉ số. |
+| Instructions per visit 22/12 (D-175) | The newest value is outside the threshold. I still want to stop this metric. | Giá trị mới nhất nằm ngoài ngưỡng. Tôi vẫn muốn ngừng chỉ số này. |
+| Instructions per visit 22/12 (D-175) | The newest value is outside the threshold: confirm that you want to stop this metric. | Giá trị mới nhất nằm ngoài ngưỡng: hãy xác nhận bạn muốn ngừng chỉ số này. |
+| Instructions per visit 22/12 (D-175) | These instructions were changed on another screen. Nothing was saved: check them and choose again. | Chỉ dẫn đã được thay đổi ở màn hình khác. Chưa lưu gì: hãy kiểm tra và chọn lại. |
+| Instructions per visit 22/12 (D-175) | Only a doctor can add or edit Doctor's instructions | Chỉ bác sĩ mới được thêm hoặc sửa chỉ dẫn của bác sĩ |
+| Instructions per visit 22/12 (D-175) | Past the week {n} check-up, no new visit | Đã qua mốc khám tuần {n}, chưa có lần khám mới |
+| Instructions per visit 22/12 (D-175) | You are always told when your doctor changes the metrics to watch. | Mẹ luôn được báo khi bác sĩ thay đổi chỉ số cần theo dõi. |
 
 ## Proposed S-106 labels
 

@@ -79,7 +79,7 @@ The screen has no input fields.
 
 | Rule ID | Rule | Source |
 |---|---|---|
-| SR-001 | There are 4 notification types, tied to the 4 type chips: Report (report responses / status) → `S-026`; Visit result (new visit results) → `S-023`; Appointment (appointment reminders) → the TCI app appointment flow; Instruction reminder (reminders to measure / report a metric in the Doctor's instructions) → `S-027` (proposed, team to confirm). | Wireframe annotation; D-39, D-48 as revised; `spec-ACC.md` ACC-02; screen-spec fix #5 |
+| SR-001 | There are 4 notification types, tied to the 4 type chips: Report (report responses / status) → `S-026`; Visit result (new visit results) → `S-023`; Appointment (appointment reminders) → the TCI app appointment flow; Instruction reminder (reminders to measure / report a metric in the Doctor's instructions; *(D-175)* also the notice that the doctor changed them) → `S-027` (proposed, team to confirm). | Wireframe annotation; D-39, D-48 as revised; `spec-ACC.md` ACC-02; screen-spec fix #5 |
 | SR-002 | The word "Alert" is not used on this screen, including for above-threshold reports (which show the label "Above threshold"). "Alert" is used only on `S-028`. | D-22 |
 | SR-003 | A new-visit-results notification is a routine update notification, with no threshold assessment, and is not presented as an Alert. | `spec-ALR.md` BR-003; D-22 |
 | SR-004 | Report status labels use exactly the D-18 set (Not viewed / Viewed / Escalated to doctor / Resolved); threshold labels use the 3 D-17 labels. | D-17, D-18 |
@@ -185,3 +185,7 @@ Show the All/Unread tabs and filter toolbar directly on the page background for 
 ## Open report (S-008, BR-018)
 
 Pin the active level 2 report above My reports with its measurement, status and link to S-026. This is separate from unread notices and persists across filters and mark-all-read until resolved.
+
+## D-175 — instructions follow each visit (built 22/12/2026)
+
+- One notice when a doctor saves a change (metric added, edited or stopped): "Your doctor changed the metrics to watch", with the doctor's name; type "Instruction reminder", opens S-027. Nothing is sent when he only continues them. `spec-ALR.md` FR-022.

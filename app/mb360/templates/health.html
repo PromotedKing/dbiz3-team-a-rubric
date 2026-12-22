@@ -20,6 +20,7 @@
   {% set bad = newest and newest.label in ("Above threshold", "Below threshold") %}
   <div class="card watched{% if bad %} watched-al{% elif newest and newest.label == 'Normal' %} watched-ok{% endif %}" data-watched-metric="{{ metric }}">
     <div class="sec"><p class="t-body b">{{ metric | t }}</p>{% if newest and newest.label %}{{ bits.label_tag(newest.label) }}{% endif %}</div>
+    <p class="t-cap" data-assigned>{{ _("Assigned {date}", date=d.assigned[metric] | dmy) }}</p>
     {% if newest %}
     <p class="val">{{ newest.value | t_known }}</p>
     <p class="t-cap">{{ newest.source | t }}{% if newest.at %} · {{ newest.at | show_time if newest.at | length > 10 else newest.at | dmy }}{% endif %}</p>

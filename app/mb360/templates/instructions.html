@@ -9,6 +9,7 @@
 {% for f in flags %}
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
   <div class="sec"><p class="t-title">{{ f.metric | t }}</p><span class="tag src">{{ _("Doctor-assigned") }}</span></div>
+  <p class="t-cap" data-assigned>{{ _("Assigned {date} · Dr. {name}", date=f.flagged_at | dmy, name=f.doctor | display_name) }}</p>
   {% if f.note %}<p class="t-body">{{ f.note | t_known }}</p>{% endif %}
   {% include "_instruction_latest.html" %}
   <div class="sec">

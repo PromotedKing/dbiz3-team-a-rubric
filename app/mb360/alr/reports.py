@@ -70,19 +70,21 @@ def store_report(conn: sqlite3.Connection, user_id: str, form: dict, now: dateti
     The caller owns the transaction (commit together with the case — FR-021)."""
     metric = form["metric"]
     submitted = now.strftime(DB_TIME)
-    record_id = None
+    record_id = flag = None
     if metric != "Symptom":
         edd = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()
         if edd is None:
             raise ValueError("no pregnancy profile: the gestational week cannot be calculated (ACC BR-006)")
         record_id = str(uuid.uuid4())
+        flag = active_flag(conn, user_id, metric)
         conn.execute(
             """INSERT INTO HEALTH_METRIC_RECORD (record_id, user_id, metric, metric_group, value, unit, glucose_context,
                    measured_at, source, visit_id, gestational_week, created_at)
-               VALUES (?, ?, ?, 'Group 2', ?, ?, ?, ?, 'Doctor-assigned', NULL, ?, ?)""",
+               VALUES (?, ?, ?, 'Group 2', ?, ?, ?, ?, ?, NULL, ?, ?)""",
             (record_id, user_id, metric, value_of(form), UNITS[metric],
              form.get("glucose_context") if metric == "Blood glucose" else None,
              parse_time(form["measured_at"]).strftime(DB_TIME),
+             "Doctor-assigned" if flag else "Self-entered",      # D-175: a metric no doctor assigned (D-164) is her own entry
              gestational_week(date.fromisoformat(edd[0]), now.date()), submitted),
         )
     report_id = str(uuid.uuid4())
@@ -93,7 +95,7 @@ def store_report(conn: sqlite3.Connection, user_id: str, form: dict, now: dateti
                other_symptom_text, note, submitted_at, watch_flag_id)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (report_id, next_report_code(conn, now), user_id, metric, record_id, other, note, submitted,
-         active_flag(conn, user_id, metric) if metric != "Symptom" else None),
+         flag),
     )
     conn.executemany("INSERT INTO REPORT_SYMPTOM (report_id, symptom) VALUES (?, ?)",
                      [(report_id, s) for s in form["symptoms"]])

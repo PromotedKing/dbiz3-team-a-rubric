@@ -30,7 +30,8 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
     profile = conn.execute("SELECT * FROM PREGNANCY_PROFILE WHERE user_id = ?", (uid,)).fetchone()
     clinical = conn.execute("SELECT * FROM PATIENT_CLINICAL_PROFILE WHERE user_id = ?", (uid,)).fetchone()
     visits = conn.execute("SELECT * FROM VISIT WHERE user_id = ? ORDER BY visit_date DESC", (uid,)).fetchall()
-    flags = conn.execute("""SELECT w.*, s.full_name AS doctor_name FROM WATCH_FLAG w JOIN STAFF s ON s.staff_id = w.flagged_by
+    flags = conn.execute("""SELECT w.*, s.full_name AS doctor_name, v.visit_date FROM WATCH_FLAG w JOIN STAFF s ON s.staff_id = w.flagged_by
+                            LEFT JOIN VISIT v ON v.visit_id = w.visit_id
                             WHERE w.user_id = ? AND w.active = 1 ORDER BY w.metric""", (uid,)).fetchall()
     week = gestational_week(date.fromisoformat(profile["edd"]), now().date()) if profile else None
 
@@ -57,8 +58,8 @@ def load(conn: sqlite3.Connection, case_id: str) -> dict | None:
             transcript = transcript[at:at + 2]
 
     metric = record["metric"] if record else (flags[0]["metric"] if flags else "Blood pressure")
-    history = conn.execute(   # CLI-01: never Self-entered
-        """SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND source IN ('From visit', 'Doctor-assigned')
+    history = conn.execute(   # CLI-01: no Self-entered Group 1 value; every Group 2 value, assigned or not (FR-008, D-175)
+        """SELECT * FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = ? AND (source <> 'Self-entered' OR metric_group = 'Group 2')
            ORDER BY measured_at""", (uid, metric)).fetchall()
     threshold = thresholds.card_text(conn, metric, record["glucose_context"] if record else None) if metric != "Fetal heart rate" else None
 

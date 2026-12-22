@@ -61,7 +61,8 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
             metric = "Symptom"
         ctx = form.get("glucose_context") or None
         card = thresholds.card_text(conn, metric, ctx) if metric in ("Blood pressure", "Urine protein") or ctx else None
-        return page(request, "report_form.html", status, user=user, metric=metric, metrics=list(validation.GROUP2), flag=flags.get(metric),
+        return page(request, "report_form.html", status, user=user, metric=metric, flag=flags.get(metric),
+                    assigned=[m for m in validation.GROUP2 if m in flags], others=[m for m in validation.GROUP2 if m not in flags],   # D-175
                     card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, alarm=ALARM_SYMPTOMS, glucose_labels=GLUCOSE_LABELS,
                     urine_scale=thresholds.URINE_SCALE)
 

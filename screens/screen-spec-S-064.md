@@ -49,7 +49,7 @@ Quick profile of one mother together with the handling block for the open case: 
 | 17 | "Close case" button | Button | Case → "Resolved" (FR-016) | No | nurse: only cases that are **not escalated** and **not must-escalate** (BR-012). Hidden when the case is "Escalated to doctor" (D-37); **disabled with a tooltip** when the case is "Above threshold" or a chatbot case flagged danger: "This case must be escalated to a doctor" (D-98, proposed) |
 | 18 | "Send guidance to the mother": "Choose a guidance template ▾" + "Or write / edit the text…" + "Send guidance" button + the sentence "The mother sees the guidance on S-026. "Close case" moves the status to "Resolved"." | Dropdown + Textarea + Button | Staff Response {template_id, custom_text} (`spec-CLI.md` FR-024; `spec-ALR.md` §6) | — | at least one of template / custom text; custom text ≤ **1000 characters** (D-46) |
 | 18A | Hint under the guidance field: "Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor." | Text | BR-013 (D-99, proposed): the nurse only restates what a doctor wrote in the system; safe template: "Your question has been passed to your doctor. Please do not start, stop or change any medicine, vitamin or herbal product until the doctor replies." The template list is empty in the MVP (only seed examples marked illustrative) | — | — |
-| 19 | "Metric history" + "Blood pressure ▾" + chart with a "Threshold 140/90 mmHg" line (on-screen text; means systolic ≥ 140 or diastolic ≥ 90 mmHg — D-14), axis 01/09/2026 – 26/09/2026 + the sentence "Includes From visit and Doctor-assigned data, distinguished by source label." | Chart | Health Metric Record per metric — **only "From visit" and "Doctor-assigned" data** (no Self-entered data, CLI-01); Threshold Rule (FR-008, D-52) | No | — |
+| 19 | "Metric history" + "Blood pressure ▾" + chart with a "Threshold 140/90 mmHg" line (on-screen text; means systolic ≥ 140 or diastolic ≥ 90 mmHg — D-14), axis 01/09/2026 – 26/09/2026 + the sentence "Includes From visit and Doctor-assigned data, distinguished by source label." | Chart | Health Metric Record per metric — **only "From visit" and "Doctor-assigned" data** (no Self-entered data, CLI-01); *(D-175)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden; Threshold Rule (FR-008, D-52) | No | — |
 | 20 | "Visit 15/09/2026" + label "From visit": Blood pressure 132/84 mmHg; Fetal heart rate 145 bpm; Weight 56.5 kg; Blood glucose — | Card | Visit + Health Metric Record with source "From visit" (FR-010) | No | — |
 | 21 | *(Removed — screen-spec fix #10, CLI-01)* "Self-tracked metrics" card — not drawn and not built: the mother's self-tracked metrics are for her own reference and are not shown to clinical staff | — | — | — | — |
 | 22 | "Visit history": "15/09/2026 · Routine antenatal check-up — Conclusion: [content]"; "18/08/2026 · Anomaly scan — Conclusion: [content]" | List | Visit — visit_date, visit_type, conclusion (FR-010) | No | — |
@@ -105,7 +105,7 @@ Note: the "Escalate to doctor: … Close case: …" box below the 3 buttons and 
 | FR-004 | Mark as viewed |
 | FR-005, FR-016, FR-021 | Status change, Close case |
 | FR-007 | Profile card + Medical history |
-| FR-008 | Metric history ("From visit" and "Doctor-assigned" data only — the self-tracked card is removed, CLI-01) |
+| FR-008 | Metric history ("From visit" and "Doctor-assigned" data only — the self-tracked card is removed, CLI-01); *(D-175)* also a Group 2 value the mother reported with no instruction ("Self-entered"); Group 1 stays hidden |
 | FR-010 | Visit, Visit history |
 | FR-019 | Escalate to doctor |
 | FR-024 | Send guidance to the mother |
@@ -146,3 +146,7 @@ Lecturer review of 09/12/2026; spec-CLI BR-014, BR-015.
 - **"Take case"** replaces "Mark as viewed" (primary button). Under the report: "Taken by: {name} · time" or "Nobody has taken this case yet".
 - A nurse off shift, or a nurse other than the holder, sees the case read-only with the reason ("You are not on shift…", "Another nurse answers for this case…"); no action buttons.
 - Head nurse only: **"Assign to [nurse on shift ▾] [Assign]"** above the actions.
+
+## D-175 — instructions follow each visit (built 22/12/2026)
+
+- The nurse sees each instruction with the visit it belongs to, view only. "Continue", "Edit", "Stop" and "Mothers after a visit" are for doctors (`spec-CLI.md` BR-030).

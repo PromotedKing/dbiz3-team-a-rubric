@@ -116,3 +116,7 @@ For demo/test only, generated accounts `tci-000133` and `tci-000134` start with 
 ## Proposed D-88
 
 The switch is the overall gate for demo reminders. Per-appointment settings belong to TCI; the service checks on access, not in the background. The previous-day default for seeded appointments and retention of received notices are demo assumptions. Q3 and Q4 remain open.
+
+## D-175 — instructions follow each visit (built 22/12/2026)
+
+- Switch #7 turns off the reminders to measure. The notice that the doctor **changed** the instructions is sent whatever the switch (`spec-ACC.md` §10 Q25, decided by Sang, Chi to confirm). A line under the switch says it: "You are always told when your doctor changes the metrics to watch."

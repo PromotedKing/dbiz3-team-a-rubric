@@ -34,7 +34,7 @@
 | 6 | "Pregnancy timeline ›" link | Text (link) | navigation (D-30) | No | — |
 | 7 | Notification card: label "Notification" + "New visit results from 15/09/2026" + › | Text / Button | update notification when new visit results are available — `spec-ALR.md` BR-003; Health Metric Record `source` = From visit (D-10). **No threshold assessment** (wireframe annotation) | No | — |
 | 8 | "My reports" card (highlighted): number of reports being handled (e.g. "2 reports being handled" — the 2 "Not viewed" reports on `S-029`) + status label of the latest report / case (e.g. "Not viewed") + › | Button (card) | aggregated from Case (status ≠ Resolved) and the latest Case status (`spec-ALR.md` `FR-002`); report statuses D-18. Replaces the former "Risk assessment" card (ALR-01, HLT-02) | No | — |
-| 9 | "Doctor's instructions" card: "Blood pressure, Blood glucose" + › (highlighted) | Button (card) | Watch-Flag (`spec-HLT.md` §6) — list of group-2 metrics assigned by the doctor (D-11) | No | — |
+| 9 | "Doctor's instructions" card: "Blood pressure, Blood glucose" + › (highlighted) | Button (card) | Watch-Flag (`spec-HLT.md` §6) — list of group-2 metrics assigned by the doctor (D-11); *(D-175)* a metric the doctor stopped leaves the card | No | — |
 | 10 | "Self-tracked metrics" section heading | Header (section) | static; terminology D-27 | No | — |
 | 11 | "Health metrics ›" link | Text (link) | navigation | No | — |
 | 12 | "Weight" card — "57.0 kg" — "27/09/2026 · 07:30" | Text (card) | group-1 Health Metric Record, `source` = Self-entered (D-10, D-11); latest value + `measured_at`; `spec-HLT.md` `FR-005` | No | — |

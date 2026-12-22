@@ -1549,3 +1549,4 @@ details.when[open] summary{margin-bottom:10px}
 .alert-card .t-cap{color:#fff}
 .alert-card .em-tag{display:flex;gap:6px;align-items:center;font-weight:700}
 .alert-card .em-title{font-size:22px;line-height:28px;font-weight:700}
+[data-assigned]::first-letter{text-transform:uppercase}

@@ -1,0 +1,59 @@
+{#- CLI FR-025, FR-048, BR-030 (D-175): the doctor reviews a mother's instructions after a visit. Nothing is chosen in advance. Screen S-107, state 2 -#}
+{% extends "staff_base.html" %}
+{% macro label_tag(l) %}<span class="tag {{ 'above' if l in ('Above threshold', 'Below threshold') else 'normal' if l == 'Normal' else '' }}">{{ l | t }}</span>{% endmacro %}
+{% macro fields(key, note, template_id, text) %}
+  <label for="note_{{ key }}">{{ _("Note for the mother (how to measure, frequency)") }}</label>
+  <textarea id="note_{{ key }}" name="{{ 'add_note' if key == 'add' else 'note_' ~ key }}" rows="2" placeholder="{{ _('Enter a note…') }}">{{ note or "" }}</textarea>
+  <label for="template_{{ key }}">{{ _("Above-threshold guidance (shown on S-028 when a report is above threshold)") }}</label>
+  <select id="template_{{ key }}" name="{{ 'add_template' if key == 'add' else 'template_' ~ key }}"><option value="">{{ _("Choose a guidance template ▾") }}</option>
+    {% for tpl in templates %}<option value="{{ tpl.template_id }}"{% if template_id == tpl.template_id %} selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
+  <textarea name="{{ 'add_text' if key == 'add' else 'text_' ~ key }}" maxlength="1000" rows="2" aria-label="{{ _('Add custom text for this mother (optional)…') }}" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ text or "" }}</textarea>
+{% endmacro %}
+{% block content %}
+<p><a class="link" href="/staff/{{ me.staff_id }}/mothers">← {{ _("Mothers after a visit") }}</a></p>
+{% if saved %}<div class="case-toast" role="status" data-done="review"><span>{{ _("Instructions saved.") }}</span></div>{% endif %}
+{% if error %}<p class="card review-error" role="alert" data-review-error>{{ _(error) }}</p>{% endif %}
+<div class="case-grid review-grid">
+<section class="card">
+  <div class="row"><h2 class="grow" style="margin:0">{{ _("Doctor's instructions") }}</h2>{% if r.to_review %}<span class="tag above">{{ _("Instructions to review") }}</span>{% endif %}{% if r.missed_week %}<span class="tag above" data-missed>{{ _("Past the week {n} check-up, no new visit", n=r.missed_week) }}</span>{% endif %}</div>
+  <form method="post" action="/staff/{{ me.staff_id }}/mothers/{{ r.user_id }}">
+  {% for i in r["items"] %}{% set id = i.flag_id %}{% set chosen = form.get("action_" ~ id) %}
+  <fieldset class="review-item" data-flag="{{ id }}">
+    <legend>{{ i.metric | t }}</legend>
+    <p class="caption">{{ _("Assigned {date} · Dr. {name}", date=i.flagged_at | show_date, name=i.doctor_name | display_name) }}{% if i.visit_date %} · {{ _("Visit {date}", date=i.visit_date | show_date) }}{% endif %}</p>
+    {% if i.note %}<p>{{ i.note | t_known }}</p>{% endif %}
+    <p>{{ _("Latest") }}: {% if i.newest %}<strong>{{ i.newest.value | t_known }}{% if i.newest.unit %} {{ i.newest.unit }}{% endif %}</strong> {{ label_tag(i.newest.label) }} <span class="caption">{{ i.newest.measured_at | show_time }}</span>{% else %}{{ _("None yet") }}{% endif %}</p>
+    <div class="review-choices">{% for c in ("Continue", "Edit", "Stop") %}<label><input type="radio" name="action_{{ id }}" value="{{ c }}"{% if chosen == c %} checked{% endif %}><span>{{ c | t }}</span></label>{% endfor %}</div>
+    <div class="when-edit">{{ fields(id, form.get("note_" ~ id, i.note), form.get("template_" ~ id, i.template_id), form.get("text_" ~ id, i.custom_text)) }}</div>
+    {% if i.outside %}<label class="when-stop"><input type="checkbox" name="confirm_{{ id }}" value="1"{% if form.get("confirm_" ~ id) %} checked{% endif %}> {{ _("The newest value is outside the threshold. I still want to stop this metric.") }}</label>{% endif %}
+  </fieldset>
+  {% else %}<p class="caption">{{ _("No instructions.") }}</p>{% endfor %}
+  {% if r.free %}
+  <details class="review-item"{% if form.get("add_metric") %} open{% endif %}><summary>{{ _("Add another metric") }}</summary>
+    <label for="add_metric">{{ _("Metric to monitor") }}</label>
+    <select id="add_metric" name="add_metric"><option value="">{{ _("Choose…") }}</option>{% for m in r.free %}<option value="{{ m }}"{% if form.get("add_metric") == m %} selected{% endif %}>{{ m | t }}</option>{% endfor %}</select>
+    {{ fields("add", form.get("add_note"), form.get("add_template"), form.get("add_text")) }}
+  </details>
+  {% endif %}
+  <p class="caption">{{ _("Without a choice, the earlier instruction stays. The mother gets one notice when you add, edit or stop a metric.") }}</p>
+  <div class="actions" style="justify-content:flex-start">
+    <a class="btn sm outline" style="flex:none" href="/staff/{{ me.staff_id }}/mothers">{{ _("Cancel") }}</a>
+    <button class="btn sm" style="flex:none">{{ _("Save instruction") }}</button>
+  </div>
+  </form>
+</section>
+<div>
+<section class="card">
+  <h1 class="review-name">{{ r.mother }}</h1>
+  {% if r.week is not none %}<p>{{ _("Week {n}", n=r.week) }} · {{ _("Due date: {date}", date=r.edd | show_date) }}</p>{% endif %}
+  {% if r.doctor_name %}<p class="caption">{{ _("Responsible doctor") }}: {{ _("Dr. {name}", name=r.doctor_name | display_name) }}</p>{% endif %}
+</section>
+<section class="card" style="margin-top:16px">
+  <h2>{{ _("Latest visit") }}{% if r.visit %} {{ r.visit.visit_date | show_date }}{% endif %}</h2>
+  {% if values %}<ul class="list">{% for v in values %}<li><span class="k">{{ v.metric | t }}</span><span class="v">{{ v.value | t_known }}{% if v.unit %} {{ v.unit }}{% endif %}</span></li>{% endfor %}</ul>
+  {% elif not r.visit %}<p class="caption">{{ _("No visit yet.") }}</p>{% endif %}
+  {% if r.visit and r.visit.conclusion %}<p>{{ _("Conclusion:") }} {{ r.visit.conclusion | t_known }}</p>{% endif %}
+</section>
+</div>
+</div>
+{% endblock %}

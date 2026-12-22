@@ -52,7 +52,7 @@ The screen has no input fields.
 | State | What the user sees | Trigger |
 |---|---|---|
 | Default | Popup as in the mockup: above-threshold metric, measurement time, threshold, sent-to-clinical-staff text, guidance, 3 buttons | Report submitted with an Above threshold value (D-19) |
-| Default – default template | As above, with the guidance card showing the hospital's default template | The doctor did not write above-threshold guidance in the instruction for this metric (D-24). (The former branch "metric not included in the Doctor's instructions" no longer exists: the mother can report only assigned metrics — ALR-02) |
+| Default – default template | As above, with the guidance card showing the hospital's default template | The doctor did not write above-threshold guidance in the instruction for this metric (D-24). Also when the metric is not in the Doctor's instructions (possible again since D-164, proposed) |
 | Empty (no data) | Not applicable — the popup appears only once an above-threshold report exists; the guidance section always has content thanks to the default template (D-24) | — |
 | Loading | Shared "Loading" pattern (D-27): grey placeholders replace the content, keeping the layout. The waiting state while submitting the report belongs to `S-025A` | Popup opens while the guidance content has not finished loading |
 | Error | Shared "Error" pattern (D-27): "⚠ Could not load data." + "Retry". `[NEEDS CLARIFICATION: if the guidance cannot be loaded, is the default template shown instead — not drawn]`. Report submission errors belong to `S-025A` | Popup content cannot be loaded |
@@ -117,3 +117,7 @@ The screen has no input fields.
 ## Proposed D-137 — level 3 fills the screen (19/12/2026)
 
 spec-ALR BR-018. When the value is in the "Severe check" range or an alarm symptom is ticked, the sheet takes the full screen and starts with a red block: "Signs that need medical attention", "You need to be checked right away", "Call emergency 115" (white button, `tel:115`), then "Call the emergency hotline". The rest of the sheet is unchanged.
+
+## D-175 — instructions follow each visit (built 22/12/2026)
+
+- The guidance shown for an earlier report stays the one the mother saw, because an edited instruction is a new row (`spec-CLI.md` BR-030, DM-15).

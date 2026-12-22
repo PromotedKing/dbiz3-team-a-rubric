@@ -118,3 +118,10 @@ Rows marked "as `S-061` #n" are the same shared block as in the Nurse screen.
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List, or flagged `[NEEDS CLARIFICATION]` (`S-064D` is new and must be added to the Screen List).
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## D-175 — instructions follow each visit (built 22/12/2026)
+
+- Doctor's menu: a new item "Mothers after a visit" (`spec-CLI.md` FR-048). It opens a list of the mothers in his care, newest visit first: name, week, latest visit date, active instructions, and "Instructions to review" where BR-030 says so. A row opens the review; no case is needed.
+- Built without the record number shown on the wireframe; the page also says that without a choice the earlier instructions stay. Wireframe (Chi to review): `img/CLI-FR-048-proposed.png`. The page is `S-107` (`screen-spec-S-107.md`).
+
+![Mothers after a visit, proposed](img/CLI-FR-048-proposed.png)

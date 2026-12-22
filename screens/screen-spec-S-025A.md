@@ -18,7 +18,7 @@
 
 **Shown when:** the mother taps on `S-027`:
 - "+ Report metric" on the card of an assigned metric → opens with that metric preselected (with the "Doctor's instructions" box);
-- *("+ Report another metric" is removed — the mother reports only a flagged indicator, i.e. a metric in her Doctor's instructions, or symptoms: MVP v8 §4; screen-spec fix #2, ALR-02.)*
+- *("+ Report another metric" on S-027 stays removed, screen-spec fix #2. Another Group 2 metric is chosen with "Change metric ▾" — D-164, proposed.)*
 - "+ Report symptoms" (including from the empty state of `S-027`) → symptom-report mode (numeric fields and threshold card hidden).
 
 **The user leaves this screen when:** she taps "Submit report" → `S-028` / `S-026` / `S-027` depending on the result (D-19); taps ← (discards the data → `S-027`); taps a tab; or taps ✕ (`S-083`).
@@ -35,8 +35,8 @@
 | 2 | Title "Report a metric" | Header | static | No | — |
 | 3 | ✕ button | Button | closes the sub-app (D-01) | Yes | — |
 | 4 | Name of the metric being reported ("Blood pressure") | Header (section) | Metric Report — Indicator (`spec-ALR.md` §6) | Yes | — |
-| 5 | "Change metric ▾" | Dropdown | list of reportable metrics: **only the Group 2 metrics in the mother's active Doctor's instructions** + symptom mode (ALR-02, D-11 as revised); `spec-ALR.md` `FR-011`/`FR-012`. A mother with no instructions sees only symptom mode | No | select one item |
-| 6 | "Doctor's instructions" box — "[How to measure, measurement frequency]" | Text (card) | Watch-Flag — note written by the doctor on `S-064` (`spec-HLT.md` §6; D-24, D-29). **Shown when a metric is selected** (every selectable metric is assigned); **hidden in symptom mode**, where no metric is selected (screen-spec fix #2) | No | — |
+| 5 | "Change metric ▾" | Dropdown | list of reportable metrics: **the three Group 2 metrics** + symptom mode for every mother (ALR-02 revised, D-164 proposed); `spec-ALR.md` `FR-011`/`FR-012`. *(D-175)* Assigned metrics first, the rest under "Other metrics" | No | select one item |
+| 6 | "Doctor's instructions" box — "[How to measure, measurement frequency]" | Text (card) | Watch-Flag — note written by the doctor on `S-064` (`spec-HLT.md` §6; D-24, D-29). **Shown when the selected metric is assigned**; hidden for another metric (D-164) and **hidden in symptom mode**, where no metric is selected (screen-spec fix #2) | No | — |
 | 7 | "Systolic" field — "—" — "mmHg" | Input | Metric Report — Value (systolic blood pressure), `unit` = mmHg | Yes (when reporting blood pressure) | integer; valid range `[NEEDS CLARIFICATION: D-16]` |
 | 8 | "Diastolic" field — "—" — "mmHg" | Input | Metric Report — Value (diastolic), `unit` = mmHg | Yes (when reporting blood pressure) | integer; valid range `[NEEDS CLARIFICATION: D-16]` |
 | 9 | Card "Threshold — Above threshold when ≥ 140/90 mmHg" (on-screen text; means systolic ≥ 140 or diastolic ≥ 90 mmHg — D-14) | Text (card) | threshold for the metric — `spec-ALR.md` BR-004: blood pressure systolic ≥ 140 or diastolic ≥ 90 mmHg (D-14); blood glucose / urine protein see #16, #17 (D-15). Hidden only in symptom mode | No | — |
@@ -72,7 +72,7 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 
 | # | Element | User action | System response | Goes to screen |
 |---|---|---|---|---|
-| 1 | "Change metric ▾" | select an assigned metric or symptom mode | switches the set of input fields; shows the threshold card and the Doctor's instructions box for a metric, hides both in symptom mode | stays |
+| 1 | "Change metric ▾" | select a Group 2 metric or symptom mode | switches the set of input fields; shows the threshold card for a metric and the Doctor's instructions box for an assigned one, hides both in symptom mode | stays |
 | 2 | Symptom list | select / deselect | "No symptoms" deselects the other items; selecting "Other" shows the description field | stays |
 | 3 | "Submit report" — above threshold | tap | stores Health Metric Record + Metric Report (`spec-ALR.md` FR-020) + creates the **Case** (`case_source` = Metric report, Not viewed — FR-021, D-41), sends it to clinical staff (BR-002) | `S-028` |
 | 4 | "Submit report" — not above threshold, with symptoms (including symptom reports) | tap | stores Metric Report (+ Health Metric Record if there is a value — FR-020) + creates the **Case** (`case_source` = Symptom, Not viewed — FR-021, D-20, D-41); toast "Report submitted" | `S-026` |
@@ -89,7 +89,7 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 | SR-001 | Every Group 2 value the mother reports (always an assigned metric) is checked against thresholds; an above-threshold value creates an Alert and is sent to clinical staff (`S-028`), never saved silently. | `spec-ALR.md` BR-002; D-11, D-19 |
 | SR-002 | Thresholds: blood pressure is above threshold when systolic ≥ 140 or diastolic ≥ 90 mmHg (D-14); blood glucose by the measurement timing the mother selects — fasting ≥ 5.3, 1 h after meal ≥ 7.8, 2 h after meal ≥ 6.7 mmol/L; urine protein Negative / Trace → Normal, ≥ 1+ → Above threshold (D-15). The thresholds were prepared by the team based on ADA / Ministry of Health guidance (D-15) and must be confirmed by a Thu Cuc doctor before real use. The threshold card is configuration data, not hard-coded. | D-14, D-15; `spec-ALR.md` BR-004 |
 | SR-002a | A blood glucose report requires a measurement timing (`glucose_context`: Fasting / 1 h after meal / 2 h after meal). | D-15; `spec-ALR.md` FR-013, FR-014 |
-| SR-003 | **Removed** (screen-spec fix #2): the mother can no longer report a Group 2 metric that is not assigned. "Change metric ▾" lists only assigned metrics + symptom mode. | MVP v8 §4; ALR-02 |
+| SR-003 | The mother can report any Group 2 metric, assigned or not. | ALR-02 revised; D-164 (proposed) |
 | SR-004 | Symptoms are a fixed multi-select list (the PRD alarm symptoms + Palpitations + Other); "No symptoms" excludes the other items; "Other" has a description field of ≤ 100 characters, shown only when "Other" is selected. Any selected symptom sends the report to a nurse (`spec-ALR.md` BR-007). | D-73 (replaces D-23) |
 | SR-005 | A report with symptoms is always sent to a nurse (Not viewed). | D-20 |
 | SR-006 | Post-submission flow as in §4 Success, for all three Group 2 metrics; above threshold takes priority when symptoms are also present; not above threshold + no symptoms selected → no case created, no status. | D-19, D-21, D-31, D-32; `spec-ALR.md` BR-008 |
@@ -109,7 +109,7 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 | FR-020 (`spec-ALR.md`, new — X-01) | Stores the submitted report (Metric Report + Report Symptom + Health Metric Record) |
 | FR-021 (`spec-ALR.md`, new — X-01) | Creates the case "Not viewed" when above threshold or with symptoms |
 | FR-002 / FR-003 (`spec-ALR.md`) | Submitted reports appear in the mother's report list (`S-029` "My reports") |
-| FR-007 (`spec-HLT.md`, cross-ref) | Stores the reported value (source "Doctor-assigned" — D-10, D-33 as revised) |
+| FR-007 (`spec-HLT.md`, cross-ref) | Stores the reported value (source "Doctor-assigned" — D-10, D-33 as revised; *(D-175)* "Self-entered" when the metric has no active instruction) |
 
 ## 8. Responsive and accessibility notes
 

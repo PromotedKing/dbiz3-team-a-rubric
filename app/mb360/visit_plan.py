@@ -32,6 +32,13 @@ def next_routine_visit(week: int, appointment_week: int | None, visit_weeks=()) 
     return {"week": target, "weeks_left": target - week, "first": target == first, "source": SOURCE}
 
 
+def missed_contact(since_week: int, week: int) -> int | None:
+    """The latest routine visit that passed after `since_week`, with the same week of slack on both sides (D-175). The first
+    contact is left out: any early visit covers it (D-160)."""
+    passed = [c for c in CONTACTS[1:] if since_week + 1 < c < week - 1]
+    return passed[-1] if passed else None
+
+
 def visit_weeks(conn: sqlite3.Connection, user_id: str, today: date) -> list[int]:
     return [r[0] for r in conn.execute("SELECT gestational_week FROM VISIT WHERE user_id = ? AND visit_date <= ?",
                                         (user_id, today.isoformat()))]

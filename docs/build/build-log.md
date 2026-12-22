@@ -1,5 +1,22 @@
 # Build Log
 
+## 22/12/2026 — Doctor's instructions follow each visit, built (D-175, Sang, with Claude Code)
+
+- **User request**: D-175 approved; the three questions for a doctor (who reviews, a time limit, a reason for "Stop") left to Claude Code to decide.
+- **Decided, not confirmed by a doctor** (spec-CLI §10 Q41): her responsible doctor, or the doctor on duty while he is Away; no time limit; no written reason, but a confirmation when the newest value is outside the threshold.
+- **Second request**: decide the Screen ID (`S-107`, new screen spec) and the notice with the switch off (always sent, now said on S-010), and mark an instruction that is too old: a routine check-up (`visit_plan.missed_contact`, D-129) passed since it was assigned with no new visit. These mothers come first on the list. 5 more tests, failing first.
+- **Code**: `cli/instructions.py` (a new row for each save, `save_review`, `mothers`), page "Mothers after a visit" and the review page (`staff_mothers.html`, `staff_mother.html`), link on the case page, `alr/notifications.py` `notify_instructions`, source "Self-entered" for a value with no instruction (`alr/reports.py`) together with the clinical history and Home that read it, S-025A order, dates on S-023 and S-027, `audit.py` for a mother with no case. No schema, seed or package change.
+- **Docs**: spec-CLI v1.20.0; "not built" removed from the specs, screen specs, data-model text and lists; ADR with sources; 16 new labels; `specs/018-cli-instruction-review/`.
+- **Tests**: `tests/integration/test_instructions_per_visit.py` (20, all failing before the code); two unit tests and the doctor-menu test changed because the rule changed. Full suite 1555 passed, 1 xfailed; `generate_seed.py --check` and `check_data_model.py` OK. Tried on a local server: a Stop above threshold refused then confirmed, one notice, S-023, S-025A and S-027 on a 375 px screen. Not tried on Render.
+
+## 22/12/2026 — Proposal: Doctor's instructions follow each visit (D-175 proposed, Sang, with Claude Code)
+
+- **User request**: after asking how the metrics a mother must watch are chosen, make the proposal. Documents only; no code, schema or seed changed.
+- **Specs**: spec-HLT v1.11.0 (BR-010; BR-007 aligned with D-164), spec-CLI v1.19.0 (FR-048, BR-030, Q41; FR-008, FR-025), spec-ALR v1.10.1 (BR-006 aligned with D-164; FR-011, FR-020, FR-022), spec-ACC v1.14.1 (Q25). HLT Q19, DM-15 and DM-21 stay open, with a proposed answer.
+- **Also**: `docs/decisions.md` D-175, `docs/build/adr-instructions-per-visit.md` (options, impact, risks, order of work), function list row 153; its summary had left out CLI-FR-047.
+- **Related documents, same pull request** (second request: a change must carry its related documents): screen specs S-008 – S-010, S-023 – S-025A, S-027 – S-029, S-061D, S-064, S-064D; new labels; screen list; usage flow, context; data-model text and CRUD matrix; measurement plan; alpha checklist. S-024, S-025, S-025A, S-027 and S-028 still had the rule D-164 replaced.
+- **Third request ("fix all")**: PRD §2, M3 and D-11 carry D-164 and D-175 as proposed notes, the original wording kept (Tâm and Trung to review); two proposed wireframes, `screens/img/CLI-FR-048-proposed.png` and `S-064D-review-proposed.png`, with invented names (Chi to review), the approved images unchanged; all 17 Spec Kit snapshots refreshed with `tools/start_feature.py --use` / `--refresh` (every one had drifted), so they now also hold text that is proposed and not built, marked so in the text.
+
 ## 22/12/2026 — Fixes from the audit of `main` (D-172 – D-174 proposed, Sang, with Claude Code)
 
 - **User request**: fix High 1, 2, 4, Medium 1 – 4 and all Low items of the audit of `main` at `2316a71`. Not asked, not done: individual staff sign-in (spec-CLI Q11) and the hotline number.

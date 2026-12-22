@@ -1637,3 +1637,20 @@ body.staff .assign-other summary.btn { min-height: 36px; height: 36px; padding: 
 body.staff .undo-toast { max-width: 480px; }
 body.staff .undo-toast span { white-space: nowrap; }
 body.staff .undo-toast button { flex: none; white-space: nowrap; }
+/* FR-025, FR-048, BR-030 (D-175): the doctor reviews the instructions after a visit */
+body.staff .review-name { font-size: 20px; line-height: 28px; margin: 0 0 4px; }
+body.staff .review-error { border-left: 4px solid var(--v8-red); margin-bottom: 12px; }
+body.staff .review-item { border: 0; border-top: 1px solid #E3E9E5; margin: 12px 0 0; padding: 12px 0 4px; min-width: 0; }
+body.staff .review-item legend { float: left; width: 100%; padding: 0; font-weight: 700; }
+body.staff .review-item legend + * { clear: both; }
+body.staff .review-item p { margin: 4px 0; }
+body.staff .review-item summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+body.staff .review-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+body.staff .review-choices label { margin: 0; cursor: pointer; }
+body.staff .review-choices input { position: absolute; opacity: 0; }
+body.staff .review-choices span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid #CFD7D2; border-radius: 8px; }
+body.staff .review-choices input:checked + span { background: var(--v8-green); border-color: var(--v8-green); color: #fff; font-weight: 600; }
+body.staff .review-choices input:focus-visible + span { outline: 2px solid var(--v8-green); outline-offset: 2px; }
+body.staff .review-item .when-stop { padding: 8px 12px; border-left: 4px solid var(--v8-red); background: #FDF1EF; }
+body.staff .review-item:not(:has([value="Edit"]:checked)) .when-edit, body.staff .review-item:not(:has([value="Stop"]:checked)) .when-stop { display: none; }
+body.staff .review-item textarea { margin-top: 8px; }

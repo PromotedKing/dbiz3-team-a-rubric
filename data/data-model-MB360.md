@@ -286,7 +286,7 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | CLI FR-024 | STAFF_RESPONSE | C | CLI §5 FR-024 |
 | CLI FR-024 | GUIDANCE_TEMPLATE | R | CLI §5 FR-024 ("choosing a guidance template") |
 | CLI FR-024 | STAFF | R | S-026 ("Response from …" shows the responder) |
-| CLI FR-025 | WATCH_FLAG | C, U | CLI §5 FR-025 ("add or edit") |
+| CLI FR-025 | WATCH_FLAG | C, U | CLI §5 FR-025 ("add or edit"); continue / stop: BR-030 — D-175 |
 | CLI FR-025 | GUIDANCE_TEMPLATE | R | CLI §5 FR-025 (Above-threshold guidance template) |
 | CLI FR-025 | VISIT | R | CLI §5 FR-025 (Visit ID); HLT §10 Q19 |
 | CLI FR-038 | CASE_ASSIGNMENT | C, R | CLI §5.1 FR-038 ("one CASE_ASSIGNMENT row, reason New case"); BR-023 tie (who most recently held a case of this mother); D-167 (proposed) |
@@ -324,35 +324,43 @@ One row per (function, entity) pair, decided from the FR text, its §5.1 fields 
 | CLI FR-046 | STAFF | R | CLI §5.1 FR-046 (`on_duty`, `backup_on_duty`, `availability`, `is_head_nurse`) |
 | CLI FR-046 | PATIENT_ASSIGNMENT | R | CLI §5.1 FR-046 (the mother's responsible doctor) |
 | CLI FR-046 | CARE_CASE | U | CLI §5.1 FR-046 (`assigned_doctor_id` of the next doctor, or empty for every doctor) |
+| CLI FR-048 | USER_ACCOUNT | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | PREGNANCY_PROFILE | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | HEALTH_METRIC_RECORD | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | VISIT | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | WATCH_FLAG | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | THRESHOLD_RULE | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | STAFF | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
+| CLI FR-048 | PATIENT_ASSIGNMENT | R | CLI §5.1 FR-048 (mothers after a visit) — D-175 |
 
 ### 3.1 Coverage per entity
 
 | Entity | Created by | Read by | Updated by | Deleted by |
 |---|---|---|---|---|
-| USER_ACCOUNT | ACC FR-011 | ACC FR-001, FR-015, FR-017, FR-023, FR-024; CLI FR-002, FR-007; BOT FR-012 | — | — |
+| USER_ACCOUNT | ACC FR-011 | ACC FR-001, FR-015, FR-017, FR-023, FR-024; CLI FR-002, FR-007, FR-048; BOT FR-012 | — | — |
 | SESSION | ACC FR-015 | — | ACC FR-019 | — |
-| PREGNANCY_PROFILE | ACC FR-005 | ACC FR-016, FR-017, FR-018, FR-023, FR-024; ALR FR-015; TML FR-003, FR-006, FR-008; CLI FR-002, FR-007; BOT FR-012 | ACC FR-005, FR-022 | — |
+| PREGNANCY_PROFILE | ACC FR-005 | ACC FR-016, FR-017, FR-018, FR-023, FR-024; ALR FR-015; TML FR-003, FR-006, FR-008; CLI FR-002, FR-007, FR-048; BOT FR-012 | ACC FR-005, FR-022 | — |
 | CONSENT_RECORD | ACC FR-011; BOT FR-018 | BOT FR-015, FR-018 | — | — |
 | EMR_LINKAGE_REQUEST | ACC FR-002 | ACC FR-001, FR-023; BOT FR-012 | — | — |
 | NOTIFICATION | ALR FR-018, FR-019, FR-022; APT FR-009; CLI FR-005 | ACC FR-025; BOT FR-012 | ACC FR-026 | — |
 | NOTIFICATION_PREFERENCE | ACC FR-011 | ALR FR-018, FR-019, FR-022; APT FR-009 | ACC FR-027 | — |
-| HEALTH_METRIC_RECORD | ACC FR-005; HLT FR-007; ALR FR-020 | ACC FR-016; HLT FR-001, FR-002, FR-003, FR-004, FR-005, FR-008, FR-009, FR-010, FR-011, FR-012; ALR FR-002, FR-005; CLI FR-002, FR-003, FR-008, FR-010, FR-014, FR-015; BOT FR-012 | — | — |
-| VISIT | — (seed data — D-59) | ACC FR-016; HLT FR-002; ALR FR-019; TML FR-003, FR-004, FR-005; CLI FR-007, FR-010, FR-025; BOT FR-012 | — | — |
+| HEALTH_METRIC_RECORD | ACC FR-005; HLT FR-007; ALR FR-020 | ACC FR-016; HLT FR-001, FR-002, FR-003, FR-004, FR-005, FR-008, FR-009, FR-010, FR-011, FR-012; ALR FR-002, FR-005; CLI FR-002, FR-003, FR-008, FR-010, FR-014, FR-015, FR-048; BOT FR-012 | — | — |
+| VISIT | — (seed data — D-59) | ACC FR-016; HLT FR-002; ALR FR-019; TML FR-003, FR-004, FR-005; CLI FR-007, FR-010, FR-025, FR-048; BOT FR-012 | — | — |
 | PATIENT_CLINICAL_PROFILE | — (seed data — D-59) | CLI FR-007 | — | — |
-| WATCH_FLAG | CLI FR-025 | ACC FR-016; HLT FR-002; ALR FR-007, FR-011, FR-020, FR-022; BOT FR-012 | ALR FR-016; CLI FR-025 | — |
+| WATCH_FLAG | CLI FR-025 | ACC FR-016; HLT FR-002; ALR FR-007, FR-011, FR-020, FR-022; BOT FR-012; CLI FR-048 | ALR FR-016; CLI FR-025 | — |
 | METRIC_REPORT | ALR FR-020 | ALR FR-002, FR-003, FR-005, FR-021; CLI FR-002, FR-003, FR-014; BOT FR-012 | — | — |
 | REPORT_SYMPTOM | ALR FR-020 | ALR FR-005; CLI FR-002, FR-003 | — | — |
 | CARE_CASE | ALR FR-021; BOT FR-008 | ACC FR-016; HLT FR-002, FR-004; ALR FR-002, FR-003, FR-005, FR-008, FR-018; CLI FR-002, FR-003, FR-009, FR-013, FR-014, FR-015, FR-020, FR-040, FR-043; BOT FR-008, FR-012 | ALR FR-004, FR-009; CLI FR-004, FR-005, FR-016, FR-017, FR-019, FR-021, FR-038, FR-039, FR-040, FR-041 | — |
 | CASE_STATUS_HISTORY | ALR FR-004, FR-009, FR-021; CLI FR-004, FR-005, FR-016, FR-017, FR-019, FR-021, FR-039 | ALR FR-005 | — | — |
 | STAFF_RESPONSE | CLI FR-024 | ALR FR-005, FR-007; BOT FR-012 | — | — |
 | GUIDANCE_TEMPLATE | — (seed data — DM-10) | ALR FR-007, FR-016; CLI FR-024, FR-025; BOT FR-012 | — | — |
-| THRESHOLD_RULE | — (configuration — D-52) | HLT FR-001, FR-009; ALR FR-005, FR-021; CLI FR-002, FR-008 | — | — |
-| STAFF | — (seed data — DM-10) | CLI FR-001, FR-024, FR-034, FR-038, FR-040, FR-043, FR-045, FR-046 | — | — |
+| THRESHOLD_RULE | — (configuration — D-52) | HLT FR-001, FR-009; ALR FR-005, FR-021; CLI FR-002, FR-008, FR-048 | — | — |
+| STAFF | — (seed data — DM-10) | CLI FR-001, FR-024, FR-034, FR-038, FR-040, FR-043, FR-045, FR-046, FR-048 | — | — |
 | STAFF_SHIFT | — (seed data — D-131, CLI §10 Q30) | CLI FR-029, FR-030, FR-033, FR-034, FR-035, FR-038, FR-040, FR-043, FR-044 | — | — |
 | STAFF_PRESENCE | CLI FR-041, FR-044 | CLI FR-038, FR-040, FR-043, FR-044 | CLI FR-041 | — |
 | CASE_ASSIGNMENT | ALR FR-021 (through CLI FR-038); CLI FR-029, FR-030, FR-033, FR-040, FR-041, FR-045, FR-046 | CLI FR-038, FR-040, FR-042, FR-045 | CLI FR-039 | — |
 | RESPONSE_RULE | — (configuration — D-130, CLI §10 Q29) | CLI FR-031, FR-032, FR-035, FR-037, FR-038, FR-040, FR-043 | — | — |
-| PATIENT_ASSIGNMENT | — (seed data — DM-10, D-68) | ALR FR-009; CLI FR-019, FR-040, FR-045, FR-046 | — | — |
+| PATIENT_ASSIGNMENT | — (seed data — DM-10, D-68) | ALR FR-009; CLI FR-019, FR-040, FR-045, FR-046, FR-048 | — | — |
 | DIARY_ENTRY | TML FR-008, FR-009, FR-010 | TML FR-003, FR-004; BOT FR-012 | — | — |
 | DIARY_IMAGE | TML FR-009 | TML FR-003 | — | — |
 | FAMILY_MESSAGE | TML FR-011 | TML FR-003, FR-004, FR-011; BOT FR-012 | — | — |
@@ -466,7 +474,7 @@ erDiagram
 | R16 | USER_ACCOUNT — FAMILY_MESSAGE | `\|\|--o{` | Each USER_ACCOUNT holds zero or many FAMILY_MESSAGEs | Each FAMILY_MESSAGE belongs to exactly one USER_ACCOUNT | message side: no message; the father has no account | TML §6 Family Message "belongs to Patient"; DM-33 |
 | R17 | USER_ACCOUNT — CONVERSATION | `\|\|..o{` | Each USER_ACCOUNT starts zero or many CONVERSATIONs | Each CONVERSATION belongs to exactly one USER_ACCOUNT | conversation side: chatbot never used | BOT §6 Conversation "belongs to Patient" |
 | R18 | VISIT — HEALTH_METRIC_RECORD | `\|o..o{` | Each VISIT produces zero or many HEALTH_METRIC_RECORDs | Each HEALTH_METRIC_RECORD comes from zero or one VISIT | visit side: source Self-entered / Doctor-assigned | HLT §6 Health Metric Record (`visit_id` Required when source = From visit) |
-| R19 | VISIT — WATCH_FLAG | `\|o..o{` | Each VISIT is followed by zero or many WATCH_FLAGs | Each WATCH_FLAG follows zero or one VISIT | visit side: `visit_id` Optional (HLT §10 Q19) | HLT §6 Watch-Flag "0..1 Visit" |
+| R19 | VISIT — WATCH_FLAG | `\|o..o{` | Each VISIT is followed by zero or many WATCH_FLAGs | Each WATCH_FLAG follows zero or one VISIT | visit side: `visit_id` Optional (HLT §10 Q19; D-175: her latest visit) | HLT §6 Watch-Flag "0..1 Visit" |
 | R20 | STAFF — WATCH_FLAG | `\|\|..o{` | Each STAFF places zero or many WATCH_FLAGs | Each WATCH_FLAG is placed by exactly one STAFF | flag side: nurses never place one (D-29) | HLT §6 Watch-Flag `flagged_by`; CLI §6 Staff |
 | R21 | GUIDANCE_TEMPLATE — WATCH_FLAG | `\|o..o{` | Each GUIDANCE_TEMPLATE is chosen in zero or many WATCH_FLAGs | Each WATCH_FLAG uses zero or one GUIDANCE_TEMPLATE | template side: custom text only, or none (default template used — BR-013) | HLT §6 Watch-Flag `over_threshold_guidance`; ALR §6 Guidance Template |
 | R22 | WATCH_FLAG — METRIC_REPORT | `\|o..o{` | Each WATCH_FLAG is answered by zero or many METRIC_REPORTs | Each METRIC_REPORT answers zero or one WATCH_FLAG | flag side: symptom report | ALR §6 Metric Report `watch_flag_id` |
@@ -639,7 +647,7 @@ Owner: HLT. `threshold_label` is not stored: it is computed from THRESHOLD_RULE 
 | `unit` | `unit` | VARCHAR(10) | VARCHAR(10) | No |  | HLT §6 Health Metric Record |
 | `glucose_context` | `glucose_context` | ENUM (fasting / post_1h / post_2h) | TEXT | No |  | HLT §6 Health Metric Record ("blood glucose only") |
 | `measured_at` | `measured_at` | DATETIME | TEXT | Yes |  | HLT §6 Health Metric Record |
-| `source` | `source` | ENUM (From visit / Self-entered / Doctor-assigned) | TEXT | Yes |  | HLT §6 Health Metric Record; D-10; D-33 |
+| `source` | `source` | ENUM (From visit / Self-entered / Doctor-assigned) | TEXT | Yes |  | HLT §6 Health Metric Record; D-10; D-33; "Self-entered" for a Group 2 value with no instruction: D-175 |
 | `visit_id` | `visit_id` | UUID | TEXT | Required when source = From visit | FK → VISIT | HLT §6 Health Metric Record |
 | `gestational_week` | `gestational_week` | INTEGER 0–42 | INTEGER | Yes |  | HLT §6 Health Metric Record; ALR §5.1 FR-015 |
 | `created_at` | `created_at` | DATETIME | TEXT | Yes |  | HLT §6 Health Metric Record |
@@ -689,7 +697,7 @@ Owner: HLT. `over_threshold_guidance` is a nested object in §6; it is flattened
 |---|---|---|---|---|---|---|
 | `flag_id` | `flag_id` | UUID | TEXT | Yes | PK | HLT §6 Watch-Flag |
 | `patient_id` | `user_id` | UUID | TEXT | Yes | FK → USER_ACCOUNT | HLT §6 Watch-Flag |
-| `visit_id` | `visit_id` | UUID | TEXT | No | FK → VISIT | HLT §6 Watch-Flag (how the visit is chosen: HLT §10 Q19) |
+| `visit_id` | `visit_id` | UUID | TEXT | No | FK → VISIT | HLT §6 Watch-Flag (how the visit is chosen: HLT §10 Q19; D-175: her latest visit) |
 | `metric` | `metric` | ENUM (Blood pressure / Blood glucose / Urine protein) | TEXT | Yes |  | HLT §6 Watch-Flag ("group 2 only") |
 | `flagged_by` | `flagged_by` | UUID | TEXT | Yes | FK → STAFF | HLT §6 Watch-Flag ("Doctor, Staff") |
 | `flagged_at` | `flagged_at` | DATE | TEXT | Yes |  | HLT §6 Watch-Flag |
@@ -1022,13 +1030,13 @@ Natural key: none — `log_id` is used.
 |---|---|---|---|
 | (i) freeze | HEALTH_METRIC_RECORD.`gestational_week`, DIARY_ENTRY.`gestational_week` | Stored at saving time (TML BR-005, ALR FR-015). When the hospital EDD replaces the mother's (ACC BR-003) the stored week and a week computed from the new EDD disagree; the spec does not say which one the timeline and charts show | DM-17 |
 | (i) freeze | METRIC_REPORT → THRESHOLD_RULE | The label is computed, not stored (ALR §6); a later threshold change relabels past reports | DM-14 |
-| (i) freeze | METRIC_REPORT → WATCH_FLAG (guidance shown on S-028) | Only `watch_flag_id` is kept; the doctor may edit the instruction later (CLI FR-025) | DM-15 |
+| (i) freeze | METRIC_REPORT → WATCH_FLAG (guidance shown on S-028) | Only `watch_flag_id` is kept; the doctor may edit the instruction later (CLI FR-025). D-175: an edit is a new row, so the report keeps its own | DM-15 |
 | (i) freeze | STAFF_RESPONSE → GUIDANCE_TEMPLATE | A response keeps only `template_id`; editing the template changes past responses on S-026 | DM-16 |
 | (i) freeze | USER_ACCOUNT `full_name`, `phone`, `record_code` | Copies of the TCI account; when they are refreshed is not stated | DM-18 |
 | (i) freeze — settled | DIARY_ENTRY, DIARY_IMAGE; CASE_STATUS_HISTORY; METRIC_REPORT, REPORT_SYMPTOM | Read-only after saving (D-60); append-only history (D-43); no FR edits a submitted report | — |
 | (ii) delete | USER_ACCOUNT → 16 child relationships | No FR deletes anything; account deletion is Won't (D-01). No ON DELETE rule is stated | DM-13 |
 | (ii) delete | STAFF → WATCH_FLAG, STAFF_RESPONSE, CASE_STATUS_HISTORY, CARE_CASE, GUIDANCE_TEMPLATE, PATIENT_ASSIGNMENT; GUIDANCE_TEMPLATE → WATCH_FLAG, STAFF_RESPONSE | No rule for a staff member who leaves or a template that is withdrawn | DM-26 |
-| (ii) delete | WATCH_FLAG | "Removed" = `active` false; no FR sets it except editing in CLI FR-025 | DM-21 |
+| (ii) delete | WATCH_FLAG | "Removed" = `active` false; set by CLI FR-025; D-175: "Stop" (CLI BR-030) | DM-21 |
 | (ii) delete | FAMILY_MESSAGE | No delete FR; the father writes on the mother's device | DM-13 |
 | (iii) enum | case status | The same 4 values are declared twice (ALR §6 Case, CLI §6 Case Status History) | DM-28 |
 | (iii) enum | role | 4 different value sets (after DM-02): USER_ACCOUNT and SESSION (Mother), STAFF and STAFF_RESPONSE (Nurse / Doctor), CASE_STATUS_HISTORY (System / Nurse / Doctor) | DM-02, DM-39 |
@@ -1553,13 +1561,13 @@ The four CSV mothers include U01 (Lan), U11 (An Nhiên) and U04 (Phạm Ngọc M
 | DM-12 | ALR FR-004 duplicates CLI FR-004, ALR FR-009 duplicates CLI FR-019, ALR FR-016 duplicates CLI FR-024 — which module owns each action? | No | ALR / CLI | Resolved (X-02) — ALR defines the data and status, CLI performs the action | — |
 | DM-13 | [NEEDS CLARIFICATION: no FR deletes (D) any entity — can Messages to Baby be deleted? (diary entries and photos: never, D-60)] | No | TML | Open — default: No deletion | A delete FR and a delete rule for FAMILY_MESSAGE |
 | DM-14 | [NEEDS CLARIFICATION: is the threshold label of a report stored at submission time (with the rule used)?] | No — answer before real thresholds are used (D-15) | ALR | Open — default: Not stored — computed from THRESHOLD_RULE each time (ALR §6) | When a D-15 threshold changes, the label of every past report changes on S-026 / S-029 / S-061 |
-| DM-15 | [NEEDS CLARIFICATION: is a copy of the above-threshold guidance shown on S-028 stored with the report?] | No | ALR / CLI | Open — default: Not stored | After the doctor edits the instruction, the mother's past report shows guidance she never saw |
+| DM-15 | [NEEDS CLARIFICATION: is a copy of the above-threshold guidance shown on S-028 stored with the report?] | No | ALR / CLI | Open — default: Not stored. Since D-175 not needed: an edited instruction is a new row | After the doctor edits the instruction, the mother's past report shows guidance she never saw |
 | DM-16 | [NEEDS CLARIFICATION: can guidance templates be edited; if so, does a Staff Response copy the template text at sending time?] | No | ALR | Open — default: Templates are not edited in the MVP | Past responses on S-026 change when a template is edited |
 | DM-17 | [NEEDS CLARIFICATION: where does the gestational week shown for Symptom / Chatbot cases (CLI FR-002) come from?] | No | ALR / CLI | Open — default: Computed from the EDD at the case's `created_at` | A `gestational_week` column on CARE_CASE or METRIC_REPORT |
 | DM-18 | [NEEDS CLARIFICATION: when is the copy of full name / phone / medical record number from the TCI account refreshed?] | No | ACC | Open — default: Every time the sub-app is opened (FR-015) | Staff see an out-of-date name or phone |
 | DM-19 | [NEEDS CLARIFICATION: which column records that a session was ended (ACC FR-019)?] | No | ACC | Open — default: `expires_at` = time of closing | An `ended_at` column on SESSION |
 | DM-20 | [NEEDS CLARIFICATION: are two records of the same metric at the same measured time allowed?] | No | HLT | Open — default: Allowed | A unique key (`patient_id`, `metric`, `measured_at`) |
-| DM-21 | [NEEDS CLARIFICATION: can one metric have several active instructions, and which function removes an instruction?] | No | HLT / CLI | Open — default: At most 1 active instruction per metric per mother; removal = editing `active` in CLI FR-025 | S-027 and the S-025A metric selector must handle duplicates |
+| DM-21 | [NEEDS CLARIFICATION: can one metric have several active instructions, and which function removes an instruction?] | No | HLT / CLI | Open — default: At most 1 active instruction per metric per mother; removal = editing `active` in CLI FR-025. Built with D-175: "Stop" in FR-025 (BR-030) | S-027 and the S-025A metric selector must handle duplicates |
 | DM-22 | [NEEDS CLARIFICATION: how is the metric-dependent `value` stored (blood pressure pair, urine protein level, sleep times)? §6 declares VARCHAR(20) as provisional while ACC FR-004 declares weight as DECIMAL(4,1) and HLT FR-001 / ALR FR-014 declare NUMBER / ENUM] | Yes (resolved) | HLT | Resolved 29/09/2026 (gate S1 / S4, Tâm, Trung) — one VARCHAR(20) column holding the formatted string for the MVP | — |
 | DM-23 | Which function sets `EMR_LINKAGE_REQUEST.status` = Linked and `edd_source` = Hospital record? | No | ACC | Resolved (ACC-01) — set directly in seed data (simulating the hospital side) | — |
 | DM-24 | Which function records `handoff_choice` when the mother taps "Connect to nurse" / "No, thanks"? | No | BOT | Resolved (X-01) — FR-008 (Connect to nurse), FR-009 (No thanks) | — |

@@ -50,6 +50,8 @@ tests/integration/test_cli_instructions_page.py
 
 ## Changes after this plan
 
+**Changed by D-175** (22/12/2026, `specs/018-cli-instruction-review`): Continue / Edit / Stop after each visit and a list of mothers without a case (`specs/spec-CLI.md` FR-025, FR-048, BR-030). See `docs/build/adr-instructions-per-visit.md`.
+
 Added on 21/12/2026. The plan above is kept as it was approved for the first build. The module spec moved on since then; `spec.md` was refreshed and these later changes are built and tested. All of them are **proposed** decisions (`docs/decisions.md`).
 
 | Spec / decision | Change | Code (`app/mb360/`) | Tests |

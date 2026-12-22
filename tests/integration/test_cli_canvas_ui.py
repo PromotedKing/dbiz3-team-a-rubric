@@ -61,8 +61,8 @@ def test_the_head_nurse_menu_adds_assign_roster_and_measures(client, yen):
     assert vi("Coordinate") in menu(page) and vi("Follow-up") in menu(page)
 
 
-def test_the_doctor_menu_is_overview_case_list_and_notifications(client, hai):
-    assert menu_pages(client.get(f"/staff/{hai}/dashboard").text) == {"dashboard", "cases", "notifications"}
+def test_the_doctor_menu_adds_mothers_after_a_visit(client, hai):
+    assert menu_pages(client.get(f"/staff/{hai}/dashboard").text) == {"dashboard", "cases", "mothers", "notifications"}   # FR-048 (D-175)
 
 
 def test_the_case_board_still_opens_at_its_address(client, b):
