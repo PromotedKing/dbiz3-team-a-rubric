@@ -1,4 +1,4 @@
-<!-- DBIZ3-SNAPSHOT source=specs/spec-BOT.md sha256=bf17b14629894cd53fbd0a54035e51fdca5ff2361dcfee2514170217bcac5cfe taken=2026-12-22T13:00Z -->
+<!-- DBIZ3-SNAPSHOT source=specs/spec-BOT.md sha256=bf17b14629894cd53fbd0a54035e51fdca5ff2361dcfee2514170217bcac5cfe taken=2026-12-22T13:41Z -->
 <!-- Read-only copy for Spec Kit. Do not edit here. Edit specs/spec-BOT.md, then run:
      uv run tools/start_feature.py --refresh -->
 

@@ -1515,6 +1515,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Instructions per visit 22/12 (D-175) | Only a doctor can add or edit Doctor's instructions | Chỉ bác sĩ mới được thêm hoặc sửa chỉ dẫn của bác sĩ |
 | Instructions per visit 22/12 (D-175) | Past the week {n} check-up, no new visit | Đã qua mốc khám tuần {n}, chưa có lần khám mới |
 | Instructions per visit 22/12 (D-175) | You are always told when your doctor changes the metrics to watch. | Mẹ luôn được báo khi bác sĩ thay đổi chỉ số cần theo dõi. |
+| Fever hint 22/12 (proposed D-176) | Send to a nurse | Gửi cho y tá |
+| Fever hint 22/12 (proposed D-176) | Send it to a nurse: the form is already filled in, you only check it and send. | Mẹ gửi cho y tá nhé: phiếu đã điền sẵn, mẹ chỉ cần xem lại rồi gửi. |
+| Fever hint 22/12 (proposed D-176) | Temperature {value}, measured at {time} | Nhiệt độ {value}, đo lúc {time} |
 
 ## Proposed S-106 labels
 

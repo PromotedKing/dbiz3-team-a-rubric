@@ -116,3 +116,7 @@ spec-TML BR-009.
 ## Proposed D-145 — demo review (21/12/2026)
 
 - Photos: opening the picker again adds to the photos already chosen, up to 5; over 5 shows "At most 5 photos." and keeps the first 5. Each photo has a "Remove photo" button.
+
+## Proposed D-176 — fever hint (22/12/2026)
+
+- Feedback page, temperature that meets the fever "Advice" row: the amber card has "Send to a nurse" (→ `S-025A`, filled in) in place of "Report a symptom", and says to call 115 or go to the nearest hospital if it feels serious. The heart-rate and low-temperature hints are unchanged (`spec-ALR.md` BR-018).

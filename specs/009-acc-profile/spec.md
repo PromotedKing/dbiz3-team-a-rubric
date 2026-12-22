@@ -1,4 +1,4 @@
-<!-- DBIZ3-SNAPSHOT source=specs/spec-ACC.md sha256=3fecf23d9c1b8b5c8608be5db9283a18a564735f835ba730dca0d929719b106c taken=2026-12-22T13:00Z -->
+<!-- DBIZ3-SNAPSHOT source=specs/spec-ACC.md sha256=3fecf23d9c1b8b5c8608be5db9283a18a564735f835ba730dca0d929719b106c taken=2026-12-22T13:41Z -->
 <!-- Read-only copy for Spec Kit. Do not edit here. Edit specs/spec-ACC.md, then run:
      uv run tools/start_feature.py --refresh -->
 

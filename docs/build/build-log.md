@@ -1,5 +1,12 @@
 # Build Log
 
+## 22/12/2026 — Fever hint: "Send to a nurse" (D-176 proposed, Sang, with Claude Code)
+
+- **User request**: a mother who logs a fever and ignores the hint is seen by nobody; make sending it easy.
+- **Code**: `diary_saved.html` (fever card), `main.py` (`fever=1` fills the symptom report from her newest temperature of the last 24 hours). No schema, seed or package change. HLT BR-003 kept: nothing is sent without her.
+- **Docs**: spec-ALR v1.10.2, spec-HLT v1.11.1, spec-TML v1.9.1, S-025A, S-051, 3 labels, snapshots refreshed.
+- **Tests**: `tests/integration/test_fever_to_nurse.py` (4; the 2 on the new behaviour failed before the code). Full suite 1559 passed, 1 xfailed; seed and data-model checks OK. Tried on a local server at phone width, from the reading to the sent report. Not tried on Render.
+
 ## 22/12/2026 — Doctor's instructions follow each visit, built (D-175, Sang, with Claude Code)
 
 - **User request**: D-175 approved; the three questions for a doctor (who reviews, a time limit, a reason for "Stop") left to Claude Code to decide.

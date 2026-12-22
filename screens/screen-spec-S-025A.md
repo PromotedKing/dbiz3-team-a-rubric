@@ -142,3 +142,7 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 - "Other": the remaining symptoms, including "Other" with its text box.
 - The measured time is filled when the form opens and shown as "Recorded at hh:mm dd/mm · Edit"; it opens for editing only on request or on an error. The note stays.
 - Metric tabs: all three Group 2 metrics for every mother (D-164 proposed, ALR-02 revised); an assigned metric also shows the doctor's note.
+
+## Proposed D-176 — opened from the fever hint (22/12/2026)
+
+- Symptom mode opens with "Fever of 38 °C or higher" ticked and the note "Temperature 38.5 °C, measured at dd/mm/yyyy · HH:mm", from the mother's newest temperature of the last 24 hours. Everything can be changed; nothing is sent until "Submit report". Opened any other way, the form stays empty.
