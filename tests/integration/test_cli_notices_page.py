@@ -6,14 +6,15 @@ from tests.cli_helpers import NOW
 from tests.integration.helpers import vi
 
 
-def test_nurse_has_no_bell_and_sees_the_count_on_the_case_list(client, db, staff_id):
-    """D-105 (built 21/11/2026; the nurse bell of D-109 is dropped — Chi to confirm, spec-CLI §10 Q5): no Notifications button for the nurse;
-    the number of cases waiting for her sits next to the case list instead (S-061 #2, D-104)."""
+def test_nurse_has_notifications_and_the_count_of_her_cases_on_the_case_list(client, db, staff_id):
+    """D-105 dropped the nurse's bell; D-164 (proposed, FR-047) brings Notifications back for the cases given to her. The
+    number next to the case list counts the cases still hers to handle (Not viewed and Viewed, BR-023)."""
     nurse = staff_id("Trần Thị B")
-    waiting = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
+    waiting = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')",
+                         (nurse,)).fetchone()[0]
     for path in ("dashboard", "board", "cases"):
         page = client.get(f"/staff/{nurse}/{path}").text
-        assert f'href="/staff/{nurse}/notifications"' not in page
+        assert f'href="/staff/{nurse}/notifications"' in page
         assert f"data-home-count>{waiting}</span>" in page
 
 
@@ -23,11 +24,13 @@ def test_doctor_bell_opens_the_notifications_page(client, db, staff_id):
     assert f'href="/staff/{doctor}/notifications"' in page and '<span class="badge">1</span>' in page
 
 
-def test_nurse_notifications_address_opens_her_priority_list(client, staff_id):
-    """D-105: an old link to the nurse's notification list lands on her case list, ordered by Priority (D-104)."""
+def test_nurse_notifications_list_the_cases_given_to_her(client, db, staff_id):
+    """D-164 (proposed, FR-047; was D-105's redirect to her case list): the page lists the open cases given to her."""
     nurse = staff_id("Trần Thị B")
     r = client.get(f"/staff/{nurse}/notifications", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == f"/staff/{nurse}/cases"
+    assert r.status_code == 200
+    for (case_id,) in db.execute("SELECT case_id FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)):
+        assert f'data-given="{case_id}"' in r.text
 
 
 def test_doctor_page_names_the_nurse_who_escalated(client, db, staff_id, boundary_case):

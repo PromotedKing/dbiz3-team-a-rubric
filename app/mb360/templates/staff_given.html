@@ -1,0 +1,13 @@
+{% extends "staff_base.html" %}
+{% block content %}
+{#- D-164 (proposed, research R7; BR-028, BR-010): a doctor opens an escalated case another doctor has now — he is still
+    refused (403), and the page says who has it and since when, instead of a bare error -#}
+<div class="clinical-overview given-page" data-given-away>
+  <section class="card panel">
+    <h1>{{ _("This case is now with another doctor") }}</h1>
+    <p>{% if given.waits_head %}{{ _("Waiting for the head nurse") }}{% else %}{{ _("Doctor: {name}", name=given.doctor | display_name) }}{% endif %} · {{ given.since | show_time }}</p>
+    <p class="caption">{{ _("You no longer need to answer it. It stays visible to the doctor who has it now.") }}</p>
+    <p><a class="btn sm" href="/staff/{{ me.staff_id }}/cases">← {{ _("Cases to handle") }}</a></p>
+  </section>
+</div>
+{% endblock %}

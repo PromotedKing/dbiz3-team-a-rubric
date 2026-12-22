@@ -25,10 +25,14 @@ def test_doctor_badge_counts_only_his_escalated_cases(db, staff_id):
     assert notices.count(db, staff_id("Phạm Quốc Dũng"), "Doctor") == 0
 
 
-def test_nurse_badge_drops_when_the_case_is_viewed(db, staff_id, boundary_case):
+def test_nurse_badge_drops_when_the_case_leaves_her_hands(db, staff_id, boundary_case):
+    """D-164 (proposed): a nurse's number counts her cases still to handle ("To handle"), so viewing a case keeps it
+    and escalating it takes it off (it was "Not viewed" only, D-109)."""
     nurse = staff_id("Trần Thị B")
     before = notices.count(db, nurse, "Nurse")
     actions.mark_viewed(db, boundary_case, nurse, NOW)
+    assert notices.count(db, nurse, "Nurse") == before
+    actions.escalate(db, boundary_case, nurse, NOW)
     assert notices.count(db, nurse, "Nurse") == before - 1
 
 

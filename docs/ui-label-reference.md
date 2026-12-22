@@ -1402,6 +1402,47 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Clinical web look (proposed D-159) | Next step | Bước tiếp theo |
 | Clinical web look (proposed D-159) | Readings | Chỉ số |
 | Clinical web look (proposed D-159) | Pregnancy details | Thai kỳ |
+| Clinical web per design 22/12 (proposed D-164) | Coordinate | Điều phối |
+| Clinical web per design 22/12 (proposed D-164) | Follow-up | Theo dõi |
+| Clinical web per design 22/12 (proposed D-164) | To handle | Cần xử lý |
+| Clinical web per design 22/12 (proposed D-164) | Sort: Due soonest | Sắp xếp: Sắp quá hạn |
+| Clinical web per design 22/12 (proposed D-164) | Handle each case within its limit: Urgent {u} min, High {h} min, Routine {r} min. Past it, the case goes to the head nurse. | Mỗi ca cần được xử lý trong hạn: Khẩn {u} phút, Cao {h} phút, Thường {r} phút. Quá hạn, ca chuyển lên điều dưỡng trưởng. |
+| Clinical web per design 22/12 (proposed D-164) | {t} left | còn {t} |
+| Clinical web per design 22/12 (proposed D-164) | reminded {n} times | đã nhắc {n} lần |
+| Clinical web per design 22/12 (proposed D-164) | Doctor: {name} | Bác sĩ: {name} |
+| Clinical web per design 22/12 (proposed D-164) | Waiting for the head nurse | Chờ điều dưỡng trưởng giao |
+| Clinical web per design 22/12 (proposed D-164) | This case is now with another doctor | Ca này đã giao cho bác sĩ khác |
+| Clinical web per design 22/12 (proposed D-164) | You no longer need to answer it. It stays visible to the doctor who has it now. | Bác sĩ không cần xử lý ca này nữa. Ca hiện do bác sĩ ở trên phụ trách. |
+| Clinical web per design 22/12 (proposed D-164) | Urgent case you hold is not handled yet | Ca khẩn bạn đã nhận chưa được xử lý |
+| Clinical web per design 22/12 (proposed D-164) | Reminder: a case you hold is not handled yet | Nhắc: ca bạn đã nhận chưa được xử lý |
+| Clinical web per design 22/12 (proposed D-164) | Reminder {k} | Nhắc lần {k} |
+| Clinical web per design 22/12 (proposed D-164) | {t} left before it goes to the head nurse | còn {t} trước khi chuyển điều dưỡng trưởng |
+| Clinical web per design 22/12 (proposed D-164) | Open case now | Mở ca ngay |
+| Clinical web per design 22/12 (proposed D-164) | Seen | Đã thấy |
+| Clinical web per design 22/12 (proposed D-164) | “Seen” only closes this reminder. If the case is still not handled, it shows again in {n} min. | Bấm “Đã thấy” chỉ đóng thông báo này. Nếu ca vẫn chưa xử lý, thông báo sẽ hiện lại sau {n} phút. |
+| Clinical web per design 22/12 (proposed D-164) | {n} cases need you to assign them | {n} ca cần bạn giao |
+| Clinical web per design 22/12 (proposed D-164) | Tap “Assign to …” to give a case to the nurse with the least work. Urgent cases are at the top. | Bấm nút “Giao cho …” để giao cho người đang ít việc nhất. Ca khẩn ở trên cùng. |
+| Clinical web per design 22/12 (proposed D-164) | Someone else | Người khác |
+| Clinical web per design 22/12 (proposed D-164) | Handle it myself | Tự xử lý |
+| Clinical web per design 22/12 (proposed D-164) | Assigning to {name} | Đang giao cho {name} |
+| Clinical web per design 22/12 (proposed D-164) | Who is free | Ai đang rảnh |
+| Clinical web per design 22/12 (proposed D-164) | Cannot be given now | Không giao được lúc này |
+| Clinical web per design 22/12 (proposed D-164) | you | bạn |
+| Clinical web per design 22/12 (proposed D-164) | Nobody has taken it | Chưa ai nhận |
+| Clinical web per design 22/12 (proposed D-164) | Dr. {name} did not answer in time | BS. {name} chưa xử lý kịp |
+| Clinical web per design 22/12 (proposed D-164) | {name} did not handle it in time | {name} chưa xử lý kịp |
+| Clinical web per design 22/12 (proposed D-164) | No action in time: back to you | Chưa xử lý kịp: ca về lại bạn |
+| Clinical web per design 22/12 (proposed D-164) | {name} has not acknowledged it | {name} chưa nhận ca |
+| Clinical web per design 22/12 (proposed D-164) | {name} took it, no action in time | {name} đã nhận, chưa xử lý kịp |
+| Clinical web per design 22/12 (proposed D-164) | Cases given to you. | Các ca được giao cho bạn. |
+| Clinical web per design 22/12 (proposed D-164) | {n} new | {n} mới |
+| Clinical web per design 22/12 (proposed D-164) | Given by {name} | Giao bởi {name} |
+| Clinical web per design 22/12 (proposed D-164) | Given by the system | Hệ thống tự giao |
+| Clinical web per design 22/12 (proposed D-164) | Given to someone else | Đã giao cho người khác |
+| Clinical web per design 22/12 (proposed D-164) | Sound for urgent cases is off | Âm báo ca khẩn đang tắt |
+| Clinical web per design 22/12 (proposed D-164) | Turn on | Bật ngay |
+| Clinical web per design 22/12 (proposed D-164) | Later | Để sau |
+| Clinical web per design 22/12 (proposed D-164) | Turn it on so you hear a new urgent case even when this tab is in the background. | Bật để nghe thấy ca khẩn mới ngay cả khi bạn đang mở tab khác. |
 
 ## Proposed S-106 labels
 

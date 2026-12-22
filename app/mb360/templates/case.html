@@ -21,10 +21,10 @@
 {% endif %}
 <div class="case-page">
 <p><a class="link" href="/staff/{{ me.staff_id }}/cases">← {{ _("Cases to handle") }}</a></p>
-{#- 19/12/2026 (UI): every action says what it did; "Take case" and "Hand back" can be undone at once -#}
+{#- 19/12/2026 (UI): every action says what it did. D-164 (proposed, FR-033 amended): no "Hand back", so "Take case"
+    has no undo — End shift or the head nurse gives a case on -#}
 {% if done in done_labels %}<div class="case-toast" role="status" data-done="{{ done }}"><span>{{ done_labels[done] }}</span>
-  {%- if done == "hand_back" and "take" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>
-  {%- elif done in ("take", "view") and "hand_back" in can and "acknowledge" not in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/hand-back"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>{% endif %}</div>{% endif %}
+  {%- if done == "hand_back" and "take" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/take"><button class="btn sm outline" data-undo>{{ _("Undo") }}</button></form>{% endif %}</div>{% endif %}
 {% if updated %}<p class="card" role="status" data-updated style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("This case was already updated, maybe on another screen. Its current status is shown below.") }}</p>{% endif %}
 {% if covering %}{#- S-064D 4B: the doctor on duty received this case because the responsible doctor is Away (BR-010, BR-011) -#}
 <p class="card" role="note" data-covering style="border-left:4px solid #C4520A;margin-bottom:12px">{{ _("This case was routed to you as the doctor on duty — the responsible doctor, Dr. {name}, is Away.", name=routing.responsible_name) }}</p>
@@ -44,6 +44,8 @@
     {%- if owner and case.claimed_by == me.staff_id and not acknowledged and moves_in is not none %} · <span data-moves-in="{{ moves_in }}">{{ _("{t} left before it moves to a backup", t=moves_in | waited) }}</span>{% endif %}
     {%- if owner and case.claimed_by == me.staff_id and reassign_in is not none %} · <span data-reassign-in="{{ reassign_in }}">{{ _("{t} left before the system reassigns it", t=reassign_in | waited) }}</span>{% endif %}</span>
   {% endif %}
+  {#- BR-028 (D-163; screen D-164, proposed): the doctor who has the escalated case now, or that it waits for the head nurse -#}
+  {% if case.status == "Escalated to doctor" %}<span class="owner-chip doctor" data-doctor-now>{% if now_row.waits_head %}{{ _("Waiting for the head nurse") }}{% elif now_row.doctor_name %}{{ _("Doctor: {name}", name=now_row.doctor_name | display_name) }}{% else %}{{ _("All doctors") }}{% endif %}</span>{% endif %}
   {% if can %}<a class="link jump" href="#case-actions">{{ _("Go to actions") }} ↓</a>{% endif %}</div>
   <p class="caption">{{ mother.record_code or "—" }}{% if week is not none %} · {{ _("Week {n}", n=week) }} · {{ _("Due date") }} {{ profile.edd | show_date }}{% endif %}
     {#- S-064 / S-064D 4A (FR-027): the mother's responsible doctor and whether he is here -#}
@@ -98,7 +100,6 @@
     {% if "give_doctor" in can %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/give-doctor"><button class="btn sm" data-give-doctor>{{ _("Give to another doctor") }}</button></form>{% if give_in is not none %} <span class="caption" data-give-in="{{ give_in }}">{{ _("{t} left before the system gives it to another doctor", t=give_in | waited) }}</span>{% endif %}{% endif %}
     {% if "escalate" in can %}{{ act_button("escalate", "escalate", _("Escalate to doctor")) }}{% endif %}
     {% if "close" in can %}{{ act_button("close", "close", _("Close case")) }}{% endif %}
-    {% if "hand_back" in can %}{{ act_button("hand_back", "hand-back", _("Hand back"), "data-hand-back") }}{% endif %}
   </div>
   {#- BR-012 (D-98, proposed): the nurse sees why "Close case" is disabled, so she escalates instead -#}
   {% if must_escalate and nurse and case.status != "Escalated to doctor" and case.status != "Resolved" %}
@@ -229,10 +230,7 @@
 {#- FR-042 (D-160, proposed): every assignment of the case — to whom, when, why, when she acknowledged it, and the
     handover note of a shift end (or that there was none) -#}
 {% if assignments %}
-{% set reasons = {"New case": "New case", "Late": "Late", "Handed back": "Handed back", "Shift end": "Shift end",
-                  "Head nurse": "By the head nurse", "Taken": "Taken", "Absent": "Absent", "Reassigned": "Reassigned",
-                  "Doctor on duty": "Doctor on duty", "Responsible doctor": "Responsible doctor", "All doctors": "All doctors",
-                  "Doctor overdue": "Doctor did not answer in time", "Backup doctor": "Backup doctor on duty"} %}
+{% set reasons = assign_reasons %}
 <section class="card case-assignments" data-case-assignments>
   <h2>{{ _("Assignment history") }}</h2>
   <ol>{% for a in assignments %}<li data-reason="{{ a.reason }}"><span class="what">{{ _(reasons[a.reason]) }}</span> · {% if a.name %}{{ a.name | display_name }}{% elif a.reason == "All doctors" %}<span data-all-doctors>{{ _("All doctors") }}</span>{% else %}<span data-nobody>{{ _("Nobody assigned") }}</span>{% endif %}{% if a.by_name %} ({{ a.by_name | display_name }}){% endif %}<br>

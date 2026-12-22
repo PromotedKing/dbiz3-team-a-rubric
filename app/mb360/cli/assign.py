@@ -575,7 +575,11 @@ def _due(conn, case, now: datetime):
 
 def settle(conn: sqlite3.Connection, case_id: str, now: datetime) -> int:
     """Writes every move of the case that fell due by `now`, each at its own time; returns how many. Commits when it
-    wrote something; a second call writes nothing."""
+    wrote something; a second call writes nothing. D-164 (proposed, research R8): nothing while the demo build replays past
+    staff events — the first request afterwards writes what fell due by then."""
+    from . import actions          # local import: actions imports this module
+    if actions._REPLAY:
+        return 0
     written = 0
     for _ in range(48):
         case = conn.execute("SELECT * FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
@@ -627,6 +631,79 @@ def left_to_system(conn: sqlite3.Connection, case, now: datetime) -> int | None:
     it on or handled it."""
     window = _window(conn, case, now)
     return window[1] if window and window[0] == "system" else None
+
+
+# ---------------------------------------------------------------- limits and reminders on the page (D-164, proposed)
+
+def limit(conn: sqlite3.Connection, case_id: str, now: datetime) -> dict | None:
+    """Research R4 of specs/017-cli-canvas-ui: the limit running on a case now, or None when none runs (handled, resolved,
+    or every doctor has it). `kind`: "take" — to be acknowledged (or taken, or given on by the head nurse) by `due`;
+    "act" — acknowledged by its nurse, to be handled by `due` (BR-024 (b), clock from `start`); "doctor" — escalated, its
+    doctor to answer by `due` (BR-028). `holder`: who the limit is on. Every number from RESPONSE_RULE of its level."""
+    case = conn.execute("SELECT * FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone()
+    if case is None:
+        return None
+    level = _level(conn, case_id)
+    rule = duty.rules(conn).get(level or "")
+    if rule is None:
+        return None
+    take, act = rule["take_within_min"], rule["act_within_min"]
+    out = {"level": level, "every": take, "until": act, "interrupts": rule["interrupts"]}
+    if case["status"] == ESCALATED:
+        window = doctor_window(conn, case)
+        if window is None or _doctor_handled(conn, case_id, window[1]):
+            return None
+        kind, since, reason = window
+        if kind == "head":
+            head = latest(conn, case_id)
+            return dict(out, kind="take", start=since, due=since + timedelta(minutes=take), holder=head["staff_id"] if head else None)
+        if reason == ALL_DOCTORS:
+            return None
+        return dict(out, kind="doctor", start=since, due=since + timedelta(minutes=act), holder=case["assigned_doctor_id"])
+    if case["status"] not in OPEN:
+        return None
+    found = rows(conn, case_id)
+    last = found[-1] if found else None
+    since = _time(last["assigned_at"] if last else case["claimed_at"] or case["created_at"])
+    holder = case["claimed_by"]
+    acked = last["acknowledged_at"] is not None if last else case["status"] != "Not viewed"
+    take_by = dict(out, kind="take", start=since, due=since + timedelta(minutes=take), holder=holder)
+    if holder is None or (last is not None and last["reason"] in DOCTOR_STEPS):
+        return None if last is not None and last["reason"] == ALL_DOCTORS else take_by
+    if last is not None and last["reason"] == LATE and last["is_head_nurse"]:               # R16: the head nurse's window
+        return None if _handled(conn, case_id, since) else take_by
+    mark = _anchor(found)
+    anchor = _time(case["created_at"]) if mark is None else _time(found[mark]["assigned_at"])
+    if not acked:
+        return take_by
+    if _handled(conn, case_id, anchor):
+        return None
+    return dict(out, kind="act", start=anchor, due=max(anchor + timedelta(minutes=act), since), holder=holder)
+
+
+def _reminder(found: dict, now: datetime) -> dict:
+    """BR-029: reminders at start + k × every (k ≥ 1) while before start + until — how many fell due, the next one, and
+    the minutes left before the case moves on."""
+    every, until = found["every"], found["until"]
+    last_k = -(-until // every) - 1
+    shown = max(0, min(int((now - found["start"]).total_seconds() // 60) // every, last_k))
+    return dict(found, shown=shown,
+                next_at=found["start"] + timedelta(minutes=(shown + 1) * every) if shown < last_k else None,
+                left=int((found["due"] - now).total_seconds() // 60))
+
+
+def reminders(conn: sqlite3.Connection, staff_id: str, now: datetime) -> list[dict]:
+    """FR-047, BR-029 (D-164, proposed): the cases this staff member holds and has not handled — the nurse after she
+    acknowledged it, the doctor of an escalated case — each with its reminder times. Nothing is written."""
+    ids = [r[0] for r in conn.execute(
+        """SELECT case_id FROM CARE_CASE WHERE (claimed_by = ? AND status IN (?, ?)) OR (assigned_doctor_id = ? AND status = ?)
+           ORDER BY created_at, case_id""", (staff_id, *OPEN, staff_id, ESCALATED))]
+    out = []
+    for case_id in ids:
+        found = limit(conn, case_id, now)
+        if found is not None and found["kind"] in ("act", "doctor") and found["holder"] == staff_id:
+            out.append(dict(_reminder(found, now), case_id=case_id))
+    return out
 
 
 # ---------------------------------------------------------------- the start of shift, Away, I'm back, End shift

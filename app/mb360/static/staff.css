@@ -1551,3 +1551,89 @@ dialog.ack-popup li { padding: 8px 0; border-top: 1px solid #eee; }
 .roster-now .state-present { color: var(--status-normal-fg); font-weight: 600; }
 .roster-now .state-not-started { color: var(--status-alert-fg); font-weight: 600; }
 @media (max-width: 900px) { .roster-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------------------------------------------------------------- D-164 (proposed): the rest of the team's design canvas
+   ("Ref UI màn Y tá v8 / BS v1 / ĐDT v2") and the screens of FR-047, BR-028, BR-029 */
+body.staff .staff-nav .nav-count { display: inline-flex; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; align-items: center; justify-content: center;
+  background: var(--v8-amber); color: #3B2600; font-size: 13px; font-weight: 700; margin-left: 6px; }
+body.staff .staff-nav .nav-count.zero { background: rgba(255,255,255,.14); color: #CFE3D8; }
+/* the case list: the rule line, the time left of each row */
+body.staff .rule-line { margin: 2px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--v8-green-soft); color: var(--v8-green-ink); }
+body.staff .row-due { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; min-width: 110px; }
+body.staff .row-due .ub-bar { display: block; height: 5px; border-radius: 3px; background: #E7ECE9; overflow: hidden; }
+body.staff .row-due .ub-bar u { display: block; height: 100%; background: var(--v8-green); }
+body.staff .row-due.soon .ub-bar u { background: #DC8A00; }
+body.staff .row-due.late .ub-bar u { background: var(--v8-red); }
+body.staff .row-due.late .caption { color: var(--v8-red); font-weight: 600; }
+body.staff .owner-chip.doctor { background: #E7F0FB; color: #1D4E89; }
+/* the head nurse: the line on the Overview and the assign page */
+body.staff .need-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; background: #FFF4E5;
+  border: 1px solid #F5C98A; color: #6B3A00; text-decoration: none; }
+body.staff .need-bar .ub-dot { width: 10px; height: 10px; border-radius: 50%; background: #DC8A00; flex: none; }
+body.staff .need-bar .go { margin-left: auto; font-weight: 600; }
+body.staff .assign-head h1 { margin-bottom: 4px; }
+body.staff .assign-cards { display: flex; flex-direction: column; gap: 10px; }
+body.staff .assign-card { position: relative; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 14px 16px 14px 22px; background: #fff; border: 1px solid var(--v8-line); border-radius: 14px; }
+body.staff .assign-card .bar { position: absolute; left: 0; top: 10px; bottom: 10px; width: 5px; border-radius: 0 4px 4px 0; background: #C9D3CD; }
+body.staff .assign-card.lv-urgent .bar { background: var(--v8-red); }
+body.staff .assign-card.lv-high .bar { background: #DC8A00; }
+body.staff .assign-card.lv-urgent { border-color: #F2C4BE; }
+body.staff .assign-card .tn, body.staff .assign-card .tw { margin: 0; }
+body.staff .assign-card .tw { margin-top: 4px; color: var(--v8-ink2); }
+body.staff .assign-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.staff .assign-acts .btn.go small { font-weight: 400; opacity: .85; margin-left: 4px; }
+body.staff .assign-other summary { list-style: none; cursor: pointer; }
+body.staff .assign-other summary::-webkit-details-marker { display: none; }
+body.staff .assign-other[open] form { display: flex; gap: 6px; margin-top: 8px; }
+body.staff .link-btn { background: none; border: 0; padding: 4px 2px; color: var(--v8-green-ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
+body.staff .who-free { padding: 16px; }
+body.staff .who-free-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+body.staff .who-free .nurse-load { padding: 10px 0; border-bottom: 1px solid var(--v8-line2); }
+body.staff .who-free .nurse-load.off { opacity: .75; }
+body.staff .who-free .nurse-load.off strong { display: block; }
+body.staff .who-free-group { margin: 14px 0 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--v8-muted); }
+body.staff .who-free-doctors { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--v8-line); }
+body.staff .who-free-doctors p { margin: 4px 0; }
+/* the roster: one card per day */
+body.staff .roster-week h2 { margin-bottom: 6px; }
+body.staff .roster-key { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+body.staff .roster-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+body.staff .roster-day { background: #fff; border: 1px solid var(--v8-line); border-radius: 14px; padding: 12px; }
+body.staff .roster-day.today { border-color: var(--v8-green); box-shadow: 0 0 0 2px var(--v8-green-soft); }
+body.staff .roster-day h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; display: flex; gap: 6px; align-items: center; }
+body.staff .rd-shift { padding: 6px 0; border-top: 1px solid var(--v8-line2); }
+body.staff .rd-names { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+body.staff .rchip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--v8-green-soft); color: var(--v8-ink); font-size: 13px; border: 1px solid transparent; }
+body.staff .rchip.head { border-color: #E3B341; background: #FFF8E1; }
+body.staff i.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+body.staff i.dot.away { background: #DC8A00; }
+body.staff i.dot.not-started { background: var(--v8-red); }
+/* FR-047: the reminders, the undo box, the sound prompt */
+body.staff .remind-toast, body.staff .undo-toast { position: fixed; right: 20px; bottom: 20px; z-index: 60; max-width: 360px; padding: 14px 16px;
+  background: #fff; border: 1px solid var(--v8-line); border-left: 5px solid #DC8A00; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,61,43,.18); }
+body.staff .undo-toast { display: flex; align-items: center; gap: 12px; border-left-color: var(--v8-green); }
+body.staff dialog.remind-pop { max-width: 420px; padding: 20px; border: 0; border-top: 6px solid var(--v8-red); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+body.staff dialog.remind-pop::backdrop { background: rgba(23,38,30,.45); }
+body.staff .remind-toast p, body.staff .remind-pop p { margin: 0 0 8px; }
+body.staff .remind-toast .rh, body.staff .remind-pop .rh { display: flex; flex-direction: column; gap: 2px; }
+body.staff .remind-pop .rh b { color: var(--v8-red); font-size: 16px; }
+body.staff .remind-toast .ra, body.staff .remind-pop .ra { display: flex; gap: 8px; margin-top: 10px; }
+body.staff .sound-toggle b { margin-left: 6px; text-decoration: underline; }
+body.staff .sound-prompt { position: absolute; right: 16px; top: 56px; z-index: 55; width: 300px; padding: 14px; background: #fff; border: 1px solid #F2C4BE;
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
+body.staff .sound-prompt p { margin: 6px 0 10px; color: var(--v8-ink2); }
+body.staff .sound-prompt div { display: flex; gap: 8px; }
+body.staff .btn.danger { background: var(--v8-red); border-color: var(--v8-red); }
+body.staff .given-page h1 { margin-bottom: 8px; }
+body.staff .notice.given .notice-head { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; }
+/* FR-043: the Roster link of the nurse and the doctor sits on its own line above the language and "change" buttons */
+.staff-side .who-acts { flex-wrap: wrap; }
+.staff-side .who-acts .who-change[data-roster-link] { flex: 1 0 100%; order: -1; }
+.staff-side .who-acts .who-change[data-roster-link][aria-current="page"] { background: rgba(255,255,255,.16); }
+body.staff .assign-card .assign-who { display: block; flex: 1 1 340px; min-width: 0; }
+body.staff .assign-card > .bar { display: block; height: auto; margin: 0; }
+body.staff .assign-other summary.btn { min-height: 36px; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; }
+body.staff .undo-toast { max-width: 480px; }
+body.staff .undo-toast span { white-space: nowrap; }
+body.staff .undo-toast button { flex: none; white-space: nowrap; }

@@ -16,9 +16,11 @@ def test_a_doctor_lands_on_his_cases_and_a_nurse_on_her_overview(client, staff_i
 
 
 def test_list_and_board_are_two_views_with_a_level_strip(client, staff_id):
+    """D-144 put a List / Columns switch on both; D-164 (proposed) takes the board out of the menu and the switch off the
+    list (the status chips do its work); the board still opens at its address, with its switch back to the list."""
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
-    assert "view-toggle" in page and vi("List") in page and vi("Columns") in page
+    assert "view-toggle" not in page and f'href="/staff/{nurse}/board"' not in page
     strip = page[page.index("data-summary"):page.index("</div>\n</div>", page.index("data-summary"))]
     for label in ("Urgent", "High", "Routine", "Past the limit"):
         assert vi(label) in strip
@@ -37,12 +39,28 @@ def test_the_case_page_keeps_the_queue_beside_it_with_the_open_case_marked(clien
 
 def test_the_head_nurse_assigns_the_suggested_nurse_in_one_tap(client, db, staff_id, boundary_case):
     head = staff_id("Hoàng Thị Yến")
-    # D-160, D-162 (proposed, merged 22/12/2026): every case is assigned at once; the seed case the system moved to
-    # the head nurse waits on this page for her to give it to a nurse
-    page = client.get(f"/staff/{head}/assign").text
+    # D-160, D-162 (proposed, merged 22/12/2026): every case is assigned at once. B goes Away without acknowledging the
+    # case she was given at 09:55, so it comes back to the head nurse (the only nurse present) and waits on this page;
+    # then a third nurse starts her shift and the page suggests her (D-164: as the design). The page is read without
+    # the lazy moves (actions.replaying), as it stands the moment she starts.
+    from tests.cli_helpers import NOW, add_nurse, make_away, set_now, start_shift
+    from datetime import timedelta
+    from mb360.cli import actions
+    make_away(db, staff_id("Trần Thị B"), since="2026-09-27 09:58")
+    at = NOW + timedelta(minutes=25)
+    set_now(at)
+    client.get(f"/staff/{head}/assign")                       # the case comes back to her
+    other = add_nurse(db)                                       # invented, data model §11
+    start_shift(db, other, at)
+    with actions.replaying():
+        page = client.get(f"/staff/{head}/assign").text
     assert f'data-need="{boundary_case}"' in page
-    assert "data-suggest=" in page and vi("Suggested: {name}", name="X").split(":")[0] + ":" in page
-    assert '<select name="nurse_id"' in page                              # she can still choose another (BR-015)
+    card = page[page.index(f'data-need="{boundary_case}"'):]
+    card = card[:card.index("</article>")]
+    # the suggestion is the least loaded nurse present, never the head nurse herself ("Handle it myself") nor B
+    assert f'data-suggest="{other}"' in card and vi("Assign to {name}", name="Đỗ Thị Thử") in card
+    assert vi("Handle it myself") in card
+    assert '<select name="nurse_id"' in card                              # she can still choose another (BR-015)
 
 
 def test_a_case_another_nurse_holds_is_still_marked_in_the_side_queue(client, staff_id, boundary_case):
@@ -217,8 +235,9 @@ def test_take_it_sits_beside_view_report_not_over_the_waiting_time(client, db, s
     db.execute("UPDATE CARE_CASE SET claimed_by = NULL, claimed_at = NULL WHERE case_id = ?", (boundary_case,))
     db.commit()
     from mb360.cli import actions
+    head = staff_id("Hoàng Thị Yến")   # D-164: a free case shows on the head nurse's list (a nurse's holds hers only)
     with actions.replaying():          # read the list without her first request starting her shift (FR-044)
-        page = client.get(f"/staff/{nurse}/cases", params={"scope": "all"}).text
+        page = client.get(f"/staff/{head}/cases", params={"scope": "all"}).text
     rows = [r for r in page.split("<tr class=")[1:] if "data-row-take" in r]
     assert rows
     for row in rows:

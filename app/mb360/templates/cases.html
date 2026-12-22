@@ -1,9 +1,10 @@
 {% extends "staff_base.html" %}
 {% block content %}
 <div class="clinical-overview">
-<div class="queue-head"><h1>{{ _("Cases to handle") }}</h1>
-{#- D-144 (proposed): the list and the board are two views of one queue (R1, R9) -#}
-<nav class="view-toggle" aria-label="{{ _('Show as') }}"><a href="/staff/{{ me.staff_id }}/cases"{% if nav == 'cases' %} class="on" aria-current="page"{% endif %}>{{ _("List") }}</a><a href="/staff/{{ me.staff_id }}/board"{% if nav == 'board' %} class="on" aria-current="page"{% endif %}>{{ _("Columns") }}</a></nav></div>
+<div class="queue-head"><h1>{{ _("Cases to handle") }}</h1></div>
+{#- D-164 (proposed): the Case board left the menu, the status chips below do its work. One line states the act limits
+    of RESPONSE_RULE (BR-017, BR-024, BR-028), as the design's "every case within 30 minutes" -#}
+<p class="rule-line caption" data-rule-line>{{ _("Handle each case within its limit: Urgent {u} min, High {h} min, Routine {r} min. Past it, the case goes to the head nurse.", u=acts.Urgent, h=acts.High, r=acts.Routine) }}</p>
 {#- D-144 (proposed): the open cases of this tab by level, and how many are past their limit (RESPONSE_RULE) -#}
 <div class="queue-summary" aria-label="{{ _('Open cases in this tab') }}" data-summary>
   <div class="qs-u"><span class="caption">{{ _("Urgent") }}</span><b>{{ summary.Urgent }}</b></div>
@@ -23,20 +24,16 @@
 {% set nurse = me.role == "Nurse" %}
 <div class="chips" style="margin:8px 0">
   {% for f in filters %}
-  <a class="chip{% if f == active %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases?status={{ f | urlencode }}{% if nurse %}&amp;sort={{ order | urlencode }}&amp;scope={{ scope }}{% endif %}">{{ f | t }}{% if f == counted %} ({{ count }}){% endif %}</a>
+  <a class="chip{% if f == active %} on{% endif %}" href="/staff/{{ me.staff_id }}/cases?status={{ f | urlencode }}&amp;sort={{ order | urlencode }}{% if nurse %}&amp;scope={{ scope }}{% endif %}">{{ f | t }}{% if f == counted %} ({{ count }}){% endif %}</a>
   {% endfor %}
-  {% if nurse %}
-  {#- D-104: "Priority" (default) or "Newest" -#}
+  {#- D-104: "Priority" or "Newest"; D-164 (proposed): "Due soonest", the default for both roles -#}
   <form class="inline" method="get" action="/staff/{{ me.staff_id }}/cases" data-sort="{{ order }}" style="align-self:center">
-    <input type="hidden" name="status" value="{{ active }}"><input type="hidden" name="scope" value="{{ scope }}">{% if flag %}<input type="hidden" name="flag" value="{{ flag }}">{% endif %}
+    <input type="hidden" name="status" value="{{ active }}">{% if nurse %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}{% if flag %}<input type="hidden" name="flag" value="{{ flag }}">{% endif %}
     <select name="sort" aria-label="{{ _('Sort') }}" onchange="this.form.submit()">
-      {% for o in sorts %}<option value="{{ o }}"{% if o == order %} selected{% endif %}>{{ _("Sort: Priority") if o == "Priority" else _("Sort: Newest") }}</option>{% endfor %}
+      {% for o in sorts %}<option value="{{ o }}"{% if o == order %} selected{% endif %}>{{ _("Sort: Due soonest") if o == "Due soonest" else _("Sort: Priority") if o == "Priority" else _("Sort: Newest") }}</option>{% endfor %}
     </select>
     <noscript><button class="btn sm outline">{{ _("Sort") }}</button></noscript>
   </form>
-  {% else %}
-  <span class="caption" style="align-self:center">{{ _("Sort: Newest") }}</span>
-  {% endif %}
 </div>
 {% if rows %}
 <div class="card table-wrap" style="padding:4px 8px">
@@ -46,7 +43,7 @@
   <tr><th>{{ _("Mother") }}</th><th>{{ _("Case source") }}</th><th>{{ _("Content") }}</th><th>{{ _("Value") }}</th>{% if nurse %}<th>{{ _("Waiting") }}</th>{% else %}<th>{{ _("Responsible doctor") }}</th>{% endif %}{% if nurse %}<th>{{ _("Taken by") }}</th>{% endif %}<th>{{ _("Status") }}</th><th></th></tr>
   {% for r in rows %}
   {% set urgent = r.status != "Resolved" and (r.label in ("Above threshold", "Below threshold") or r.alarm) %}
-  <tr class="{{ r.status | status_class }} lv-{{ r.level | lower }}{% if r.label == 'Above threshold' %} above-row{% endif %}{% if urgent %} urgent{% endif %}">
+  <tr class="{{ r.status | status_class }} lv-{{ r.level | lower }}{% if r.label == 'Above threshold' %} above-row{% endif %}{% if urgent %} urgent{% endif %}" data-row-case="{{ r.case_id }}">
     <td class="mother-cell"><strong>{{ r.mother }}</strong>
       <span class="sub">{% if r.week is not none %}{{ _("Week {n}", n=r.week) }} {% endif %}<span class="tag level level-{{ r.level | lower }}" data-level="{{ r.level }}">{{ r.level | t }}</span></span></td>
     {#- 08/12 (team): at most one red flag, matching the source: the bot's danger flag (D-101) for a Chatbot case, the
@@ -65,8 +62,12 @@
       {% else %}{{ _("No responsible doctor") }}{% endif %}</td>
     {% endif %}
     {#- FR-038 (D-160, proposed): the nurse each case is assigned to -#}
-    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}" data-acknowledged="{{ 1 if r.acknowledged else 0 }}">{% if r.owner %}{{ _("Assigned to you") if r.claimed_by == me.staff_id else _("Assigned to: {name}", name=r.owner | display_name) }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Nobody assigned") }}</span>{% endif %}</td>{% endif %}
-    <td><span class="tag status {{ r.status | status_class }}{% if r.status == 'Resolved' %} done{% endif %}">{{ r.status | t }}</span></td>
+    {#- D-164 (proposed): an escalated case names the doctor who has it now, or that it waits for the head nurse (BR-028) -#}
+    {% if nurse %}<td data-owner="{{ r.claimed_by or '' }}" data-acknowledged="{{ 1 if r.acknowledged else 0 }}">{% if r.status == "Escalated to doctor" %}<span data-doctor-now>{% if r.waits_head %}{{ _("Waiting for the head nurse") }}{% elif r.doctor_name %}{{ _("Doctor: {name}", name=r.doctor_name | display_name) }}{% else %}{{ _("All doctors") }}{% endif %}</span>{% elif r.owner %}{{ _("Assigned to you") if r.claimed_by == me.staff_id else _("Assigned to: {name}", name=r.owner | display_name) }}{% elif r.left_by %}<span class="caption" data-left-by>{{ _("Free (shift ended)") }}</span>{% else %}<span class="caption">{{ _("Nobody assigned") }}</span>{% endif %}</td>{% endif %}
+    <td><span class="tag status {{ r.status | status_class }}{% if r.status == 'Resolved' %} done{% endif %}">{{ r.status | t }}</span>
+      {#- D-164 (proposed, BR-029): the time left before the limit running on the case, as words and a bar, and the reminders shown -#}
+      {%- if r.left is not none %}<span class="row-due {{ r.bar }}" data-left="{{ [r.left, 0] | max }}"><i class="ub-bar {{ r.bar }}" aria-hidden="true"><u style="width:{{ r.pct }}%"></u></i>
+        <span class="caption">{% if r.left <= 0 %}{{ _("late") }}{% else %}{{ _("{t} left", t=r.left | waited) }}{% endif %}{% if r.reminded %} · {{ _("reminded {n} times", n=r.reminded) }}{% endif %}</span></span>{% endif %}</td>
     <td class="act-cell">
       {#- D-134 (proposed): take a free case from the list (20/12: beside "View report", so the button sits in the flow and covers nothing), without opening it first (BR-014); the doctor on duty takes over (BR-020) -#}
       {%- if nurse and me.on_duty and r.claimed_by is none and r.status in ("Not viewed", "Viewed") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}/take"><button class="btn sm" data-row-take>{{ _("Take it") }}</button></form>

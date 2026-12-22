@@ -7,7 +7,10 @@
    6. D-27: date fields keep the browser's picker but always show dd/mm/yyyy.
    7. D-159 (proposed): the menu folds to its icons. 8. D-159: the case page's right column is three tabs.
    4. CLI BR-021 (D-130, proposed): only an interrupting level (RESPONSE_RULE.interrupts, today Urgent) interrupts —
-      the page title shows how many; a short sound plays when the number grows, only after she switched it on. */
+      the page title shows how many; a short sound plays when the number grows, only after she switched it on.
+   10. CLI FR-047, BR-029 (D-164, proposed): reminders on the open page for the cases she holds and has not handled —
+      times from RESPONSE_RULE written by the server; a pop-up for an interrupting level, a small box otherwise.
+   11. D-164: "Assign to …" waits 5 seconds with "Undo" before it is sent. 12. D-164: the sound prompt of a shift. */
 (function () {
   var SCROLL = "mb360-staff-scroll";
   function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
@@ -23,6 +26,29 @@
       window.scrollTo(0, saved.y);
     }
   } catch (e) {}
+
+  /* 11. D-164 (proposed, research R6): an assignment waits a few seconds with "Undo"; Undo sends nothing */
+  document.addEventListener("submit", function (e) {
+    var form = e.target, delay = parseInt(form.dataset.undoDelay || "0", 10);
+    if (!delay || form.dataset.undoGo) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (form.dataset.waiting) return;
+    var box = document.querySelector("[data-reminders]") || document.body;
+    var name = form.dataset.undoName, sel = form.querySelector("select[name=nurse_id]");
+    if (sel && sel.selectedOptions && sel.selectedOptions[0]) name = sel.selectedOptions[0].dataset.name || sel.selectedOptions[0].textContent;
+    var toast = document.createElement("div"), left = delay;
+    toast.className = "undo-toast"; toast.setAttribute("role", "status");
+    var text = document.createElement("span"), undo = document.createElement("button");
+    undo.type = "button"; undo.className = "btn sm outline"; undo.textContent = box.dataset.labelUndo || "Undo";
+    var paint = function () { text.textContent = (box.dataset.labelAssigning || "{name}").replace("{name}", name || "") + " · " + left + " s"; };
+    paint(); toast.appendChild(text); toast.appendChild(undo); document.body.appendChild(toast);
+    form.dataset.waiting = "1";
+    var timer = setInterval(function () {
+      left -= 1; paint();
+      if (left <= 0) { clearInterval(timer); form.dataset.undoGo = "1"; toast.remove(); form.submit(); }
+    }, 1000);
+    undo.addEventListener("click", function () { clearInterval(timer); delete form.dataset.waiting; toast.remove(); });
+  }, true);
 
   /* 2. One click, one send */
   document.addEventListener("submit", function (e) {
@@ -92,6 +118,8 @@
     var paint = function () {
       var on = store && store.getItem("mb360-sound") === "on";
       button.textContent = on ? button.dataset.on : button.dataset.off;
+      /* D-164: while off, the switch says so and offers "Turn on" */
+      if (!on && button.dataset.turnOn) { var b = document.createElement("b"); b.textContent = button.dataset.turnOn; button.appendChild(b); }
       button.setAttribute("aria-pressed", on ? "true" : "false");
       /* D-159: off is red, so a muted shift is seen at once; on is quiet green */
       button.classList.toggle("is-off", !on);
@@ -103,7 +131,22 @@
       store.setItem("mb360-sound", on ? "off" : "on");
       paint();
       if (!on) beep();
+      var p = document.querySelector("[data-sound-prompt]");
+      if (p) p.hidden = true;
     });
+    /* 12. D-164 (proposed): once per shift, while the sound is off, a box beside the switch asks to turn it on */
+    var prompt = document.querySelector("[data-sound-prompt]");
+    if (prompt && store && store.getItem("mb360-sound") !== "on") {
+      var key = "mb360-sound-asked-" + prompt.dataset.shiftKey;
+      if (!store.getItem(key)) {
+        /* behind a modal pop-up nothing can be tapped: the box waits until it is closed */
+        var ask = function () { if (document.querySelector("dialog[open]")) { setTimeout(ask, 1500); return; } prompt.hidden = false; };
+        ask();
+        var done = function () { store.setItem(key, "1"); prompt.hidden = true; };
+        prompt.querySelector("[data-sound-on]").addEventListener("click", function () { done(); if (store.getItem("mb360-sound") !== "on") button.click(); });
+        prompt.querySelector("[data-sound-later]").addEventListener("click", done);
+      }
+    }
   }
   function beep() {
     try {
@@ -176,6 +219,64 @@
   }
   popup();
 
+  /* 10. FR-047, BR-029 (D-164, proposed): reminders on the open page. The server writes, for each case she holds and has
+     not handled, when its limit started, every how many minutes it reminds and when the case moves on (RESPONSE_RULE),
+     and its own time; reminder k falls at start + k × every while before start + until. "Seen" keeps reminder k closed
+     in this tab (sessionStorage), so a reload or the minute refresh does not show it again. Nothing is sent or stored. */
+  var skew = null, showing = null;
+  function remind() {
+    var box = document.querySelector("[data-reminders]");
+    /* the pop-up of a case given to her (D-160) comes first: a reminder waits until it is closed */
+    if (!box || showing || document.querySelector("dialog[open]")) return;
+    var server = Date.parse(box.dataset.now);
+    if (isNaN(server)) return;
+    if (skew === null || box.dataset.now !== box.dataset.seenNow) { skew = server - Date.now(); box.dataset.seenNow = box.dataset.now; }
+    var now = Date.now() + skew, items = box.querySelectorAll("[data-remind-case]");
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], start = Date.parse(it.dataset.start), every = parseInt(it.dataset.every, 10), until = parseInt(it.dataset.until, 10);
+      if (isNaN(start) || !every || !until) continue;
+      var gone = (now - start) / 60000, last = Math.ceil(until / every) - 1, k = Math.min(Math.floor(gone / every), last);
+      if (k < 1 || gone >= until) continue;
+      var key = "mb360-remind-" + it.dataset.remindCase + "-" + it.dataset.start + "-" + k;
+      if (get(key)) continue;
+      show(box, it, k, Math.max(0, Math.ceil(until - gone)), every, key);
+      return;
+    }
+  }
+  function show(box, it, k, left, every, key) {
+    var urgent = it.dataset.interrupts === "1", L = box.dataset;
+    var minutes = L.labelMin.replace("{m}", left);
+    var el = document.createElement(urgent ? "dialog" : "div");
+    el.className = urgent ? "remind-pop" : "remind-toast";
+    el.setAttribute("role", urgent ? "alertdialog" : "status");
+    el.setAttribute("data-reminder", it.dataset.remindCase);
+    var head = document.createElement("p"); head.className = "rh";
+    var title = document.createElement("b"); title.textContent = urgent ? L.labelUrgent : L.labelOther;
+    var step = document.createElement("small"); step.textContent = L.labelStep.replace("{k}", k) + " · " + L.labelLeft.replace("{t}", minutes);
+    head.appendChild(title); head.appendChild(step);
+    var who = document.createElement("p"); who.className = "rw";
+    var name = document.createElement("strong"); name.textContent = it.dataset.mother;
+    who.appendChild(name); who.appendChild(document.createTextNode(" · " + it.dataset.level));
+    var acts = document.createElement("p"); acts.className = "ra";
+    var go = document.createElement("a"); go.className = "btn sm go"; go.href = it.dataset.href; go.textContent = L.labelOpen;
+    var ok = document.createElement("button"); ok.type = "button"; ok.className = "btn sm outline"; ok.textContent = L.labelSeen;
+    acts.appendChild(go); acts.appendChild(ok);
+    el.appendChild(head); el.appendChild(who); el.appendChild(acts);
+    if (urgent) { var note = document.createElement("p"); note.className = "caption"; note.textContent = L.labelAgain.replace("{n}", every); el.appendChild(note); }
+    document.body.appendChild(el);
+    showing = el;
+    var close = function () { set(key, "1"); el.remove(); showing = null; remind(); };
+    ok.addEventListener("click", close);
+    go.addEventListener("click", function () { set(key, "1"); });
+    if (urgent) {
+      el.addEventListener("cancel", function (e) { e.preventDefault(); });
+      if (el.showModal) { try { el.showModal(); } catch (e) { el.setAttribute("open", ""); } } else el.setAttribute("open", "");
+      try { if (localStorage.getItem("mb360-sound") === "on") beep(); } catch (e) {}
+    }
+  }
+  remind();
+  setInterval(remind, 15000);
+
   /* 3. Live list pages */
   var live = document.querySelector('meta[name="mb360-live"]');
   if (!live) return;
@@ -220,6 +321,7 @@
       swap(doc, ".staff-side .who");
       swap(doc, ".staff-nav");
       if (swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
+      swap(doc, "[data-reminders]");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
       if (swap(doc, "main")) dates(document.querySelector("main"));
       window.scrollTo(0, y);

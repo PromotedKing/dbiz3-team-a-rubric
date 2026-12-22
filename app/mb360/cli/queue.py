@@ -25,6 +25,7 @@ def symptom_text(conn: sqlite3.Connection, report_id: str) -> str:
 
 
 PRIORITY, NEWEST = "Priority", "Newest"
+DUE = "Due soonest"          # D-164 (proposed, research R4): the case closest to its limit first
 DB_TIME = "%Y-%m-%d %H:%M"
 
 
@@ -64,10 +65,44 @@ def is_priority(row: dict) -> bool:
 def sort_cases(rows: list[dict], order: str) -> list[dict]:
     """"Newest": by submission time, newest first. "Priority": alarm symptoms and chatbot danger flags first, then
     above-threshold cases not yet viewed, then every other case; within each group the longest wait first;
-    resolved cases (no waiting time) last."""
+    resolved cases (no waiting time) last. "Due soonest" (D-164, proposed): by the end of the limit running on the case
+    (`with_limits`), late first, cases with no limit last, then as "Priority"."""
     rows = sorted(rows, key=lambda r: r["submitted_at"], reverse=True)
-    if order == PRIORITY:
+    if order in (PRIORITY, DUE):
         rows.sort(key=lambda r: (priority_rank(r), r["waiting"] is None, -(r["waiting"] or 0)))
+    if order == DUE:
+        rows.sort(key=lambda r: (r.get("due") is None, r.get("due") or datetime.min))
+    return rows
+
+
+def parse_time(text: str) -> datetime:
+    return datetime.strptime(text[:16], DB_TIME)
+
+
+def with_limits(conn: sqlite3.Connection, rows: list[dict], at: datetime) -> list[dict]:
+    """D-164 (proposed, research R4, R5; BR-029): for each row, the limit running on it now — `due`, minutes `left`
+    (negative once late), the `bar` ("ok"; "soon" once no more than `take_within_min` is left; "late") and its width,
+    and how many reminders were shown; for an escalated case, the doctor who has it or that it waits for the head
+    nurse (BR-028). Every number from RESPONSE_RULE."""
+    for r in rows:
+        found = assign.limit(conn, r["case_id"], at)
+        r["due"] = r["left"] = r["reminded"] = None
+        r["bar"], r["pct"] = None, 0
+        if found is not None:
+            left = int((found["due"] - at).total_seconds() // 60)
+            total = max(1, int((found["due"] - found["start"]).total_seconds() // 60))
+            r["due"], r["left"] = found["due"], left
+            r["bar"] = "late" if left <= 0 else "soon" if left <= found["every"] else "ok"
+            r["pct"] = 100 if left <= 0 else max(4, min(100, round(left * 100 / total)))
+            if found["kind"] in ("act", "doctor"):
+                r["reminded"] = assign._reminder(found, at)["shown"]
+        r["waits_head"], r["doctor_name"] = False, None
+        if r["status"] == "Escalated to doctor":
+            case = conn.execute("SELECT * FROM CARE_CASE WHERE case_id = ?", (r["case_id"],)).fetchone()
+            r["waits_head"] = assign.waiting_for_head(conn, case)
+            doc = conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (case["assigned_doctor_id"],)).fetchone() \
+                if case["assigned_doctor_id"] else None
+            r["doctor_name"] = doc["full_name"] if doc else None
     return rows
 
 
@@ -257,6 +292,52 @@ def her_nurse(conn: sqlite3.Connection, case_row: dict | None) -> str | None:
     other = next((r for r in list_cases(conn) if r["user_id"] == case_row["user_id"] and r["case_id"] != case_row["case_id"]
                   and r["status"] in OPEN and r["claimed_by"]), None)
     return other["owner"] if other else None
+
+
+LEVEL_ORDER = {URGENT: 0, HIGH: 1, ROUTINE: 2}
+
+
+def needs_head(conn: sqlite3.Connection, viewer: str, at: datetime, nurses: bool = True) -> list[dict]:
+    """FR-030, FR-046 (D-134, D-163; D-164 proposed): the cases that wait for the head nurse to give them on — free ones,
+    those not moving in time (BR-017), those the system moved to her (reason "Head nurse", not by her, not acknowledged)
+    and escalated cases a doctor did not answer in time (BR-028); urgent first. `why` says why each is here; `previous`
+    is the nurse or doctor it came from; with `nurses`, the nurses present (FR-036) and the one-tap suggestion."""
+    rules = duty.rules(conn)
+    out = []
+    for r in list_cases(conn, None, viewer=viewer, order=PRIORITY):
+        case = None
+        if r["status"] == "Escalated to doctor":
+            case = conn.execute("SELECT * FROM CARE_CASE WHERE case_id = ?", (r["case_id"],)).fetchone()
+            if not assign.waiting_for_head(conn, case):
+                continue
+            doc = conn.execute("SELECT full_name FROM STAFF WHERE staff_id = ?", (case["assigned_doctor_id"],)).fetchone() \
+                if case["assigned_doctor_id"] else None
+            out.append(dict(r, mark="late", why="doctor_late", previous=doc["full_name"] if doc else None, nurses=[], pick=None))
+            continue
+        if r["status"] not in OPEN:
+            continue
+        mark = late(conn, r, at, rules)
+        found = assign.rows(conn, r["case_id"])
+        last = found[-1] if found else None
+        back = (last is not None and last["reason"] == assign.HEAD_NURSE and last["is_head_nurse"]
+                and last["assigned_by"] is None and last["acknowledged_at"] is None)
+        if not (r["claimed_by"] is None or mark == "stalled" or back):
+            continue
+        before = next((x for x in reversed(found[:-1]) if x["staff_id"] and x["staff_id"] != r["claimed_by"]), None) if back else None
+        if back:
+            why, previous = "back", before["name"] if before else None
+        elif r["claimed_by"] is None:
+            why, previous = "free", None
+        else:
+            why, previous = ("stalled_ack" if r["acknowledged"] else "not_acknowledged"), r["owner"]
+        item = dict(r, mark=mark, why=why, previous=previous, nurses=[], pick=None)
+        if nurses:
+            item["nurses"] = workload(conn, r)
+            skip = {r["claimed_by"], viewer, before["staff_id"] if before else None}
+            item["pick"] = next((n for n in item["nurses"] if n["staff_id"] not in skip), None)
+        out.append(item)
+    out.sort(key=lambda r: (LEVEL_ORDER.get(r["level"], 3), r["mark"] is None, -(r["waiting"] or 0)))
+    return out
 
 
 def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dict | None:

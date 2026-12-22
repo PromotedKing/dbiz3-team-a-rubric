@@ -32,18 +32,21 @@ def test_case_page_hides_the_boundary_template_on_the_demo_build(client, monkeyp
 
 
 def test_nurse_queue_header_and_default_filter(client, db, staff_id):
-    """D-102 (spec-CLI §10 Q5): the nurse's list opens on "Not viewed", the cases waiting for her; "All" is one click away."""
+    """D-102 opened the nurse's list on "Not viewed"; D-164 (proposed) on "To handle", the cases still hers (Not viewed
+    and Viewed); "All" is one click away. Only the head nurse sees the whole ward (D-125, BR-023)."""
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases").text
     assert vi("Nurse: {name}", name="Trần Thị B") in page
-    assert 'data-active-filter="Not viewed"' in page
-    assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
-    page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text      # D-125: "Whole ward"
-    assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
-    # BR-014 (D-125, proposed): by default a case another nurse took leaves her list
-    page = client.get(f"/staff/{nurse}/cases", params={"status": "All"}).text
+    assert 'data-active-filter="To handle"' in page
     assert page.count(vi("View report") + " ›") == db.execute(
-        "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by IS NULL OR claimed_by = ?", (nurse,)).fetchone()[0]
+        "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)).fetchone()[0]
+    head = staff_id("Hoàng Thị Yến")
+    page = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text      # D-125: "Whole ward"
+    assert page.count(vi("View report") + " ›") == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
+    # BR-014 (D-125), D-164: a nurse's list holds the cases assigned to her, whatever "scope" the address asks for
+    page = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text
+    assert page.count(vi("View report") + " ›") == db.execute(
+        "SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ?", (nurse,)).fetchone()[0]
 
 
 def test_doctor_default_filter_and_notifications(client, staff_id):

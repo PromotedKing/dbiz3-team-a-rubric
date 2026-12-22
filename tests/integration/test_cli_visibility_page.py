@@ -14,8 +14,8 @@ def cases_on(client, staff, status="All"):
 
 
 def test_a_doctor_no_longer_sees_every_mothers_case(client, db, staff_id):
-    """Before BR-010 every doctor saw all 5 seed cases."""
-    nurse_sees = cases_on(client, staff_id("Trần Thị B"))
+    """Before BR-010 every doctor saw all 5 seed cases. D-164: the head nurse's list is the whole ward."""
+    nurse_sees = cases_on(client, staff_id("Hoàng Thị Yến"))
     assert len(nurse_sees) == db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
     for doctor in ("Nguyễn Văn A", "Phạm Quốc Dũng", "Vũ Minh Hải"):
         seen = cases_on(client, staff_id(doctor))

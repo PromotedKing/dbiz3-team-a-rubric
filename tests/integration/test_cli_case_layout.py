@@ -53,7 +53,8 @@ def test_every_card_row_and_tag_carries_the_colour_of_its_stage(client, db, staf
     nurse = staff_id("Trần Thị B")
     classes = {"Not viewed": "s-new", "Viewed": "s-seen", "Escalated to doctor": "s-esc", "Resolved": "s-done"}
     board = client.get(f"/staff/{nurse}/board").text.split("<main>", 1)[1]                       # below the banner (D-125)
-    listing = client.get(f"/staff/{nurse}/cases", params={"status": "All", "scope": "all"}).text.split("<main>", 1)[1]
+    head = staff_id("Hoàng Thị Yến")                     # D-164: only the head nurse's list shows the whole ward
+    listing = client.get(f"/staff/{head}/cases", params={"status": "All", "scope": "all"}).text.split("<main>", 1)[1]
     for case_id, status in db.execute("SELECT case_id, status FROM CARE_CASE"):
         for page in (board, listing):
             chunk = page[page.index(case_id) - 400: page.index(case_id) + 50]

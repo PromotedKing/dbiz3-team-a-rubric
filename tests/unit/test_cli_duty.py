@@ -227,12 +227,13 @@ def test_time_to_take_is_measured_by_level(db, staff_id, boundary_case):
 # ---------------------------------------------------------------- pages
 
 def test_case_page_hand_back_and_who_answers(client, staff_id, boundary_case):
-    """D-160: the case is assigned to her; she acknowledges it, then hands it back to the other nurse present."""
+    """D-160: the case is assigned to her; she acknowledges it. D-164 (proposed): the page has no "Hand back" button,
+    the server action stays (BR-019) and gives the case to the other nurse present."""
     nurse = staff_id("Trần Thị B")
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
     assert vi("Assigned to you") in page and f"/cases/{boundary_case}/acknowledge" in page
     assert client.post(f"/staff/{nurse}/cases/{boundary_case}/acknowledge").status_code == 303
-    assert vi("Hand back") in client.get(f"/staff/{nurse}/cases/{boundary_case}").text
+    assert vi("Hand back") not in client.get(f"/staff/{nurse}/cases/{boundary_case}").text
     assert client.post(f"/staff/{nurse}/cases/{boundary_case}/hand-back").status_code == 303
     page = client.get(f"/staff/{nurse}/cases/{boundary_case}").text
     assert vi("Hand back") not in page and 'data-blocked="taken"' in page
@@ -288,7 +289,7 @@ def test_case_page_shows_the_owner_chip_and_what_was_done(client, db, staff_id, 
     assert r.headers["location"] == f"{base}?done=take"
     page = client.get(r.headers["location"]).text
     assert 'owner-chip mine' in page and ui.t("Assigned to you") in page and 'data-acknowledged="1"' in page
-    assert 'data-done="take"' in page and "data-undo" in page                # undo = hand back
+    assert 'data-done="take"' in page and "data-undo" not in page            # D-164: no hand back, so no undo
     r = client.post(f"{base}/hand-back")
     page = client.get(r.headers["location"]).text
     assert 'data-done="hand_back"' in page and "data-undo" not in page       # it went to another nurse: no undo
@@ -320,7 +321,10 @@ def test_list_tabs_split_mine_and_free(client, db, staff_id, user_id, boundary_c
     assert all(r["claimed_by"] is None and r["status"] in ("Not viewed", "Viewed")
                for r in queue.list_cases(db, None, viewer=nurse, scope=queue.FREE))
     page = client.get(f"/staff/{nurse}/cases", params={"scope": "free", "status": "All"}).text
-    assert 'data-scope="free"' in page and "data-row-take" in page
+    assert "case-tabs" not in page and "data-row-take" not in page          # D-164: a nurse's list is hers only
+    head = staff_id("Hoàng Thị Yến")
+    page = client.get(f"/staff/{head}/cases", params={"scope": "free", "status": "All"}).text
+    assert 'data-scope="free"' in page and "data-row-take" in page          # the head nurse keeps the tabs
 
 
 def test_assign_page_is_the_head_nurses_and_stays_after_assigning(client, db, staff_id, boundary_case):

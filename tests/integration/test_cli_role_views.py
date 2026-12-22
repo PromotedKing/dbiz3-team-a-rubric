@@ -15,9 +15,10 @@ def case_order(page: str, staff: str) -> list[str]:
 # ---------------------------------------------------------------- S-061 nurse: Priority, Waiting, Home (n)
 
 def test_nurse_list_opens_sorted_by_priority(client, db, staff_id, boundary_case):
-    """D-104 / SR-006: the above-threshold case not yet viewed comes first, although it is the newest."""
+    """D-104 / SR-006: the above-threshold case not yet viewed comes first, although it is the newest. D-164 opens the
+    list on "Due soonest"; "Priority" stays one choice away."""
     nurse = staff_id("Trần Thị B")
-    page = client.get(f"/staff/{nurse}/cases").text
+    page = client.get(f"/staff/{nurse}/cases", params={"status": "Not viewed", "sort": "Priority"}).text
     assert 'data-sort="Priority"' in page and ui.t("Sort: Priority") in page
     order = case_order(page, nurse)
     rows = queue.list_cases(db, "Not viewed", viewer=nurse, order=queue.PRIORITY)
@@ -64,13 +65,13 @@ def test_waiting_minutes_is_not_stored_and_has_no_limit():
     assert queue.waiting_minutes("2026-09-26 07:30", "Resolved", NOW) is None
 
 
-def test_nurse_has_the_not_viewed_count_on_her_chip_and_next_to_the_case_list(client, db, staff_id):
+def test_nurse_has_the_to_handle_count_on_her_chip_and_next_to_the_case_list(client, db, staff_id):
+    """D-104 counted "Not viewed"; D-164 (proposed) counts "To handle", her cases not yet escalated or closed."""
     nurse = staff_id("Trần Thị B")
-    n = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed'").fetchone()[0]
+    n = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN ('Not viewed', 'Viewed')", (nurse,)).fetchone()[0]
     page = client.get(f"/staff/{nurse}/cases").text
-    assert f"{ui.t('Not viewed')} ({n})" in page
+    assert f"{ui.t('To handle')} ({n})" in page
     assert f"data-home-count>{n}</span>" in page
-    assert 'class="bell' not in page                               # D-105
 
 
 def test_nurse_list_has_no_responsible_doctor_column(client, staff_id):
@@ -80,11 +81,12 @@ def test_nurse_list_has_no_responsible_doctor_column(client, staff_id):
 
 # ---------------------------------------------------------------- S-061D doctor
 
-def test_doctor_keeps_the_bell_and_sorts_newest_only(client, staff_id):
+def test_doctor_keeps_the_bell_and_sorts_by_due_or_newest(client, staff_id):
+    """D-105 gave the doctor "Newest" only; D-164 (proposed) adds "Due soonest", the default. "Priority" stays the nurse's."""
     doctor = staff_id("Nguyễn Văn A")
     page = client.get(f"/staff/{doctor}/cases", params={"sort": "Priority"}).text
     assert 'class="bell' in page and f'href="/staff/{doctor}/notifications"' in page
-    assert "data-sort=" not in page and ui.t("Sort: Newest") in page
+    assert 'data-sort="Due soonest"' in page and ui.t("Sort: Newest") in page and ui.t("Sort: Priority") not in page
     assert f"<th>{ui.t('Waiting')}</th>" not in page
     assert "data-home-count" not in page
 

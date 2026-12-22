@@ -7,18 +7,25 @@
 <h1>{{ _("Roster") }}</h1>
 <p class="caption">{{ _("Who works which shift this week, and who is working now. Read only.") }}</p>
 <div class="roster-layout">
-<section class="card roster-week" data-roster-week>
+<section class="roster-week" data-roster-week aria-label="{{ _('Week {from} – {to}', **{'from': week['from'] | dmy, 'to': week['to'] | dmy}) }}">
   <h2>{{ _("Week {from} – {to}", **{"from": week["from"] | dmy, "to": week["to"] | dmy}) }}</h2>
-  <div class="roster-scroll">
-  <table class="roster-table">
-    <thead><tr><th scope="col"></th>{% for d in week.days %}<th scope="col" data-day="{{ d.weekday }}"{% if d.today %} class="today" aria-current="date"{% endif %}>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d/%m") }}{% if d.today %}<br><span class="tag status">{{ _("Today") }}</span>{% endif %}</th>{% endfor %}</tr></thead>
-    <tbody>{% for r in week.rows %}
-      <tr data-shift-row="{{ r.start }}-{{ r.end }}"><th scope="row">{{ r.start }} – {{ r.end }}</th>
-      {%- for cell in r.cells %}<td{% if week.days[loop.index0].today %} class="today"{% endif %}>
-        {%- for n in cell %}<div data-roster-nurse="{{ n.staff_id }}">{{ n.full_name | display_name }}{% if n.is_head_nurse %} <span class="caption">· {{ _("Head nurse") }}</span>{% endif %}</div>
-        {%- else %}<span class="caption">{{ _("No nurse on this shift") }}</span>{% endfor %}</td>{% endfor %}</tr>
-    {% endfor %}</tbody>
-  </table>
+  {#- D-164 (proposed): as the team's design "ĐDT v2 — Lịch trực": one card per day, each shift with its nurses; the head
+      nurse in a yellow border; on today's card an orange dot for a nurse Away, a red dot for one who has not started -#}
+  {% set states = {} %}{% for n in panel.nurses %}{% set ignored = states.update({n.staff_id: n.state}) %}{% endfor %}
+  <p class="roster-key caption"><span class="rchip head">{{ _("Head nurse") }}</span> <span><i class="dot away"></i> {{ _("Away") }}</span> <span><i class="dot not-started"></i> {{ _("Not started") }}</span></p>
+  <div class="roster-days">
+  {% for d in week.days %}{% set i = loop.index0 %}
+  <article class="roster-day{% if d.today %} today{% endif %}" data-roster-day="{{ d.weekday }}"{% if d.today %} aria-current="date"{% endif %}>
+    <h3>{{ _(DAYS[d.weekday - 1]) }} {{ d.date.strftime("%d/%m") }}{% if d.today %} <span class="tag status">{{ _("Today") }}</span>{% endif %}</h3>
+    {% for r in week.rows %}
+    <div class="rd-shift" data-shift-row="{{ r.start }}-{{ r.end }}"><span class="caption">{{ r.start }} – {{ r.end }}</span>
+      <div class="rd-names">{% for n in r.cells[i] %}<span class="rchip{% if n.is_head_nurse %} head{% endif %}" data-roster-nurse="{{ n.staff_id }}">{{ n.full_name | display_name }}
+        {%- if d.today and states.get(n.staff_id) == "Away" %} <i class="dot away" data-dot="away" title="{{ _('Away') }}"></i>
+        {%- elif d.today and states.get(n.staff_id) == "Not started" %} <i class="dot not-started" data-dot="not-started" title="{{ _('Not started') }}"></i>{% endif %}</span>
+      {%- else %}<span class="caption">{{ _("No nurse on this shift") }}</span>{% endfor %}</div></div>
+    {% endfor %}
+  </article>
+  {% endfor %}
   </div>
 </section>
 <section class="card roster-now" data-roster-now>
