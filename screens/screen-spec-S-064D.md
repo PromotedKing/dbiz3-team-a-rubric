@@ -12,6 +12,8 @@
 
 > **Split of the Nurse and Doctor screens (17/11/2026, D-103 – D-106, proposed):** this file was split out of `screen-spec-S-064.md`, which now describes the Nurse only. Rules come from `spec-CLI.md` v1.9.0-draft (BR-004, BR-010 – BR-013).
 
+> **Doctor's canvas (23/12/2026, D-184, proposed, built):** three columns: his open cases; the next step, the report, the nurse's note, the answer and the instruction; and the tabs Pregnancy, Measures, Course. The steps are accept (or pass on), answer, wait until the mother opens it, close. "Close case" stays off until a doctor has answered. The answer is free text (≤ 1000 characters) without templates (#15), and the instruction form has no above-threshold guidance (#10); an edited instruction keeps the one it has. See `spec-CLI.md` §7.8. The mockup and the element inventory below still show the version of 17/11/2026; Ánh + Chi redraw them.
+
 ## 1. Purpose
 
 Quick profile of one mother together with the handling block for a case that reached the doctor: enough context for the doctor to send guidance and close the case, and to assign the metrics the mother must monitor (Doctor's instructions).

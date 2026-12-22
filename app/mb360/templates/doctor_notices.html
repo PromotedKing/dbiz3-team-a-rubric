@@ -1,0 +1,40 @@
+{#- S-059 for a doctor (D-184, proposed), as frame "Thông báo" of the canvas "Ref UI Bác sĩ": who passed which mother's case on, as
+    sentences grouped by day, one button for what to do next. Read from the cases; nothing stored, no read state (DM-32). -#}
+{% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_doctor_parts.html" as dp %}
+{% block content %}
+{% set url = "/staff/" ~ me.staff_id ~ "/notifications" %}
+{% set person = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' %}
+<div class="nurse-page list-page notice-page">
+<h1>{{ _("Notifications") }}</h1>
+<p class="ns">{{ _("Cases passed or given to you, newest first.") }}</p>
+<nav class="ntabs" aria-label="{{ _('Show') }}">
+  <a class="ntab{% if not show %} on{% endif %}" href="{{ url }}" data-tab="all"{% if not show %} aria-current="page"{% endif %}>{{ _("All") }} <span class="n">{{ hers | length }}</span></a>
+  <a class="ntab{% if show %} on{% endif %}" href="{{ url }}?show=todo" data-tab="todo"{% if show %} aria-current="page"{% endif %}>{{ _("Not answered") }} <span class="n">{{ badge }}</span></a>
+</nav>
+{% if groups %}
+<section class="card nn">
+  {% for day, items in groups %}
+  <h2 class="nn-day">{{ _(day) }}</h2>
+  {% for e in items %}
+  {% set hot = e.level == "Urgent" and e.new %}
+  <div class="nn-row k-{{ 'closed' if e.kind == 'done' else 'overdue' if hot else 'given' if e.level == 'High' else 'routine' }}" data-event="{{ e.kind }}" data-case="{{ e.case_id }}" data-new="{{ 1 if e.new else 0 }}">
+    <span class="nn-icon">{{ icon.o('<path d="m6 12.5 4 4L18 8"/>' if e.kind == "done" else '<path d="M12 4 3 20h18z"/><path d="M12 10v5M12 17.5h.01"/>' if hot else person, 20, "currentColor", 1.9) }}</span>
+    <p class="nn-text">{% if e.new %}<i class="nn-new" title="{{ _('Not answered') }}"><span class="sr">{{ _("Not answered") }}</span></i> {% endif %}
+    {%- if e.kind == "done" and e.mine %}{{ rich("You answered and closed the case of {mother}.", mother=e.mother) }}
+    {%- elif e.kind == "done" %}{{ rich("The case of {mother} was closed by {who}", mother=e.mother, who=_("Dr. {name}", name=e.closed_name | display_name)) }}
+    {%- elif e.by_name %}{{ rich("Urgent case: {who} passed the case of {mother} to you.", who=dp.who(e, full=True) | string, mother=e.mother) if hot else rich("{who} passed the case of {mother} to you.", who=dp.who(e, full=True) | string, mother=e.mother) }}
+    {%- else %}{{ rich("The urgent case of {mother} was given to you: {why}.", plain=("why",), mother=e.mother, why=_(doctor_why[e.why])) if e.level == "Urgent" else rich("The case of {mother} was given to you: {why}.", plain=("why",), mother=e.mother, why=_(doctor_why[e.why])) }}{% endif %}
+    {%- if e.covering and e.new %} {{ _("You are on duty for Dr. {name}.", name=e.responsible.name | display_name) }}{% endif %}</p>
+    <time class="ns" datetime="{{ e.at | replace(' ', 'T') }}">{{ e.at | short_time(today) }}</time>
+    {{ dp.action(me, e) }}
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
+{% else %}
+<section class="card empty"><p>{{ _("No notifications.") }}</p></section>
+{% endif %}
+</div>
+{% endblock %}

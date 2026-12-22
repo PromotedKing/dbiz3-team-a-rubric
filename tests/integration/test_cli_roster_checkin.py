@@ -151,7 +151,7 @@ def test_an_unknown_staff_member_gets_no_roster(client):
 
 
 def test_every_clinical_page_links_to_the_roster(client, b, staff_id):
-    for who in (b, staff_id("Vũ Minh Hải")):
-        page = client.get(f"/staff/{who}/cases").text
+    for who, where in ((b, "cases"), (staff_id("Vũ Minh Hải"), "dashboard")):         # D-184: the doctor's link is on "My work"
+        page = client.get(f"/staff/{who}/{where}").text
         assert f'href="/staff/{who}/roster"' in page and vi("Roster") in page
     assert 'aria-current="page"' in client.get(f"/staff/{b}/roster").text.split(f'href="/staff/{b}/roster"')[1][:40]

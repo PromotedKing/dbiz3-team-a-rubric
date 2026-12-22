@@ -12,6 +12,8 @@
 
 > **Split of the Nurse and Doctor screens (17/11/2026, D-103 – D-106, proposed):** this file was split out of `screen-spec-S-061.md`, which now describes the Nurse only. Rules come from `spec-CLI.md` v1.9.0-draft (BR-004, BR-010, BR-011).
 
+> **Doctor's canvas (23/12/2026, D-184, proposed, built):** the doctor now lands on "My work"; this list opens on the tab "To handle", then "Waiting to be closed", "Resolved", "All", and holds the cases passed or given to him. Columns: level, mother, problem, passed on by, status, answer by, one button ("Accept case", "Reply to the mother", "Open and close", "View case"). The "Responsible doctor" column is gone; the tag "For Dr. …" marks a case he covers. This replaces #4, #6 – #16 of §3. See `spec-CLI.md` §7.8. The mockup and the element inventory below still show the version of 17/11/2026; Ánh + Chi redraw them.
+
 ## 1. Purpose
 
 Web home page for doctors: one table with the cases a doctor is allowed to see (BR-010), opened on the filter "Escalated to doctor", showing for each case who the mother's responsible doctor is and whether he is Available or Away, so that a doctor on duty knows whose mothers he is covering. The doctor receives escalated cases here and opens them on `S-064D`. The shared clinical header includes a language button for Vietnamese / English (FR-028, D-110 proposed).

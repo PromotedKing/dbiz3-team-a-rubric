@@ -1,0 +1,43 @@
+{#- D-184 (proposed): the parts shared by the doctor's screens of the team's canvas "Ref UI Bác sĩ" — who passed the case on,
+    the time left to accept or to answer, whether the mother has seen the answer, and the one button of a row. No rule here:
+    every value comes from doctor_view.py (RESPONSE_RULE, CASE_ASSIGNMENT, CASE_STATUS_HISTORY, STAFF_RESPONSE). -#}
+{% import "_nurse_parts.html" as np %}
+
+{#- "nurse Hạnh", "Dr. Phạm Quốc Dũng" -#}
+{% macro who(line, full=False) %}{% if line.by_role == "Doctor" %}{{ _("Dr. {name}", name=line.by_name | display_name) }}{% elif line.by_head %}{{ _("Head nurse {name}", name=line.by_name | display_name if full else line.by_name | given_name) }}{% else %}{{ _("Nurse {name}", name=line.by_name | display_name if full else line.by_name | given_name) }}{% endif %}{% endmacro %}
+
+{#- under a name of "My work": "nurse Hạnh passed it on 20:31" or "given to you (doctor on duty)" -#}
+{% macro came(line, today) %}{% if line.by_name %}{% set w = who(line) | string %}{{ w[:1] | lower ~ w[1:] if line.by_role == "Nurse" else w }} {{ _("passed it on") }} {{ line.moved_at | short_time(today) }}{% elif line.why == "All doctors" %}{{ _("every doctor can take it") }}{% else %}{{ _("given to you ({why})", why=_(assign_reasons[line.why] if line.why in assign_reasons else line.why) | lower) }}{% endif %}{% endmacro %}
+
+{% macro left(line, short=False) %}{% if line.kind == "accept" %}{{ _("Waiting for you to accept") if line.left is none else _("Past the time to accept") if line.left <= 0 else _("{t} left to accept", t=line.left | waited) }}
+  {%- elif line.kind == "close" %}{{ _("Answered, not closed yet") }}
+  {%- elif line.kind == "done" %}{{ _("Resolved") }}
+  {%- elif line.late or (line.left is not none and line.left <= 0) %}{{ _("Past the time to answer") }}
+  {%- elif line.left is none %}{{ _("Waiting for a reply") }}
+  {%- elif short %}{{ _("Left: {t}", t=line.left | waited) }}{% else %}{{ _("{t} left to answer", t=line.left | waited) }}{% endif %}{% endmacro %}
+
+{% macro tone(line) %}{% if line.kind == "close" %}doc{% elif line.kind == "done" %}green{% elif line.level == "Urgent" or line.late or (line.left is not none and line.left <= 0) %}red{% elif line.bar == "soon" %}amber{% else %}ink{% endif %}{% endmacro %}
+
+{#- the time column: a case that waits for him (`sub`: the line under it), one the mother has or has not seen, a closed one -#}
+{% macro due(line, me, today, sub="", short=False) %}
+{%- if line.kind == "close" %}
+  {%- set by = _("you sent it") ~ " " ~ line.answer.sent_at | short_time(today) if line.answer.responder_id == me.staff_id else _("Dr. {name} sent it {time}", name=line.answer.full_name | display_name, time=line.answer.sent_at | short_time(today)) %}
+  {%- if short %}<b class="nd nd-doc" data-seen="{{ line.seen }}">{{ _("Waiting for the mother to open it") if line.seen == "unseen" else _("Waiting for you to close it") }}</b><span class="ns">{{ _("the mother opened it") ~ " " ~ line.seen_at | short_time(today) if line.seen == "seen" else by }}</span>
+  {%- else %}<b class="nd nd-{{ 'green' if line.seen == 'seen' else 'amber' if line.seen == 'unseen' else 'doc' }}" data-seen="{{ line.seen }}">{{ _("The mother opened it") ~ " " ~ line.seen_at | short_time(today) if line.seen == "seen" else _("Not opened by the mother yet") if line.seen == "unseen" else _("Answered") }}</b><span class="ns">{{ by }}</span>{% endif %}
+{%- elif line.kind == "done" %}<b class="nd nd-green">{{ _("Finished") ~ " " ~ line.closed_at | short_time(today) if line.closed_at else _("Resolved") }}</b><span class="ns">{{ _("you closed it") if line.closed_by == me.staff_id else _("Dr. {name} closed it", name=line.closed_name | display_name) if line.closed_name else "" }}</span>
+{%- else %}<b class="nd nd-{{ tone(line) }}"{% if line.left is not none %} data-left="{{ [line.left, 0] | max }}"{% endif %}>{{ left(line, short) }}</b><span class="ns">{% if line.late and line.head_name %}{{ _("with the head nurse now") }}{% else %}{{ sub }}{% endif %}</span>{% endif %}
+{%- endmacro %}
+
+{% macro accept(me, line, tone="red") %}<form class="inline" method="post" action="/staff/{{ me.staff_id }}/cases/{{ line.case_id }}/take-over"><button class="btn nb {{ tone }}" data-take-over>{{ _("Accept case") }}</button></form>{% endmacro %}
+
+{% macro action(me, line, light=False) %}
+{%- set url = "/staff/" ~ me.staff_id ~ "/cases/" ~ line.case_id %}
+{%- set colour = "light" if light else "red" if line.level == "Urgent" else "" %}
+{%- if line.kind == "accept" %}{{ accept(me, line, colour) }}
+{%- elif line.kind == "reply" %}<a class="btn nb {{ colour }}" href="{{ url }}#guidance" data-reply>{{ _("Reply to the mother") }}</a>
+{%- elif line.kind == "close" and line.seen != "unseen" %}<a class="btn nb outline doc" href="{{ url }}">{{ _("Open and close") }}</a>
+{%- else %}<a class="btn nb outline{{ ' doc' if line.kind == 'close' else ' grey' }}" href="{{ url }}">{{ _("View case") }}</a>{% endif %}
+{%- endmacro %}
+
+{#- FR-027, BR-010: he has the case because the mother's doctor is away -#}
+{% macro cover(line, long=False) %}{% if line.covering %}<span class="cov" data-covering>{{ _("On duty for Dr. {name}", name=line.responsible.name | display_name) if long else _("For Dr. {name}", name=line.responsible.name | display_name) }}</span>{% endif %}{% endmacro %}

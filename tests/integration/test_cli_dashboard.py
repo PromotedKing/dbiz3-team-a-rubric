@@ -18,31 +18,23 @@ def test_staff_page_opens_the_dashboard(client, staff_id):
     assert client.post("/staff/sign-in", data={"staff_id": "no-such-staff"}).status_code == 404
 
 
-def test_dashboard_counts_match_the_cases(client, db, staff_id):
-    doctor = staff_id("Nguyễn Văn A")                          # D-182, D-183 (proposed): the nurses have their own overviews
-    rows = dashboard.cases(db, NOW, viewer=doctor)
+def test_a_doctors_overview_counts_the_cases_that_wait_for_him(client, db, staff_id):
+    doctor = staff_id("Nguyễn Văn A")                          # D-184 (proposed): "My work" replaces the overview of the team
+    mine = {r[0] for r in db.execute("SELECT case_id FROM CARE_CASE WHERE status = 'Escalated to doctor' AND assigned_doctor_id = ?", (doctor,))}
     page = client.get(f"/staff/{doctor}/dashboard").text
-    for t in (vi("Overview"), vi("Open cases"), vi("Where cases stand"), vi("Needs attention")):
-        assert t in page, t
-    for label, n in (("Open cases", sum(r["status"] != "Resolved" for r in rows)), ("Not viewed", sum(r["status"] == "Not viewed" for r in rows))):
-        assert re.search(rf'{vi(label)}</span><span class="kpi-num">{n}<', page)
-    for status in dashboard.STATUSES:
-        assert f'data-status="{status}"' in page
+    assert f"<h1>{vi('My work')}</h1>" in page
+    now, todo, close = (int(re.search(rf'data-work-{k}="(\d+)"', page).group(1)) for k in ("now", "todo", "close"))
+    assert now + todo + close == len(mine) == 1
+    assert set(re.findall(r'data-(?:urgent-row|row-case)="([^"]+)"', page)) == mine
     assert "Cảnh báo" not in page                              # the word Alert stays on S-028 (ALR BR-010)
 
 
-def test_filters_by_source_and_date(client, db, staff_id):
+def test_a_doctor_filters_his_list_by_source(client, db, staff_id):
     doctor = staff_id("Nguyễn Văn A")
-    chat = sum(r["case_source"] == "Chatbot" for r in dashboard.cases(db, NOW, viewer=doctor))
-    page = client.get(f"/staff/{doctor}/dashboard", params={"source": "Chatbot"}).text
-    assert vi("{n} cases in this view", n=chat) in page
-    assert vi("{n} cases in this view", n=0) in client.get(f"/staff/{doctor}/dashboard", params={"from": "2030-01-01"}).text
-
-
-def test_doctor_sees_cases_assigned_to_them(client, db, staff_id):
-    doctor = staff_id("Nguyễn Văn A")
-    mine = db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Escalated to doctor' AND assigned_doctor_id = ?", (doctor,)).fetchone()[0]
-    assert vi("{n} assigned to me", n=mine) in client.get(f"/staff/{doctor}/dashboard").text
+    mine = [r for r in dashboard.cases(db, NOW, viewer=doctor) if r["status"] == "Escalated to doctor"]
+    for source in dashboard.SOURCES:
+        page = client.get(f"/staff/{doctor}/cases", params={"source": source, "status": "All", "days": 0}).text
+        assert page.count("data-row-case=") == sum(r["case_source"] == source for r in mine), source
 
 
 def test_unknown_flag_shows_every_case(client, staff_id):

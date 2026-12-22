@@ -83,18 +83,18 @@ def test_doctor_keeps_the_bell_and_sorts_by_due_or_newest(client, staff_id):
     """D-105 gave the doctor "Newest" only; D-171 (proposed) adds "Due soonest", the default. "Priority" stays the nurse's."""
     doctor = staff_id("Nguyễn Văn A")
     page = client.get(f"/staff/{doctor}/cases", params={"sort": "Priority"}).text
-    assert 'class="bell' in page and f'href="/staff/{doctor}/notifications"' in page
+    assert f'href="/staff/{doctor}/notifications"' in page
     assert 'data-sort="Due soonest"' in page and ui.t("Sort: Newest") in page and ui.t("Sort: Priority") not in page
     assert f"<th>{ui.t('Waiting')}</th>" not in page
     assert "data-home-count" not in page
 
 
-def test_doctor_chip_counts_escalated_cases_and_shows_the_responsible_doctor(client, staff_id):
+def test_doctor_tab_counts_his_cases_and_the_table_names_who_passed_them_on(client, staff_id):
     doctor = staff_id("Nguyễn Văn A")
-    page = client.get(f"/staff/{doctor}/cases").text
-    assert f"{ui.t('Escalated to doctor')} (1)" in page            # seed: Mai's case, escalated to him
-    assert f"<th>{ui.t('Responsible doctor')}</th>" in page
-    assert ui.t("Dr. {name}", name="Nguyễn Văn A") + " · <strong>" + ui.t("Available") + "</strong>" in page
+    page = client.get(f"/staff/{doctor}/cases?status=All").text
+    assert re.search(r'data-tab="Waiting to be closed"[^>]*>[^<]*<span class="n">1<', page)      # seed: Mai's case, answered by him
+    for column in ("Passed on by", "Answer by"):                                # D-184 (proposed)
+        assert f"<th>{ui.t(column)}</th>" in page
     assert "data-covering" not in page
 
 
@@ -104,8 +104,7 @@ def test_doctor_on_duty_sees_covering_for_an_away_doctor(client, db, staff_id, b
     assert on_duty == staff_id("Vũ Minh Hải")
     page = client.get(f"/staff/{on_duty}/cases").text
     assert boundary_case in page
-    assert ui.t("Dr. {name}", name="Phạm Quốc Dũng") + " · <strong>" + ui.t("Away") + "</strong>" in page
-    assert "data-covering" in page and ui.t("Covering") in page
+    assert "data-covering" in page and ui.t("For Dr. {name}", name="Phạm Quốc Dũng") in page
 
 
 # ---------------------------------------------------------------- S-064 / S-064D
@@ -136,8 +135,7 @@ def test_doctor_page_has_no_nurse_actions_and_shows_the_covering_banner(client, 
     assert f"/cases/{boundary_case}/view" not in page and f"/cases/{boundary_case}/escalate" not in page
     assert 'class="caption routing' not in page and "data-medicine-hint" not in page
     assert f"/cases/{boundary_case}/close" in page and "data-instruction-form" in page
-    assert ui.t("This case was routed to you as the doctor on duty — the responsible doctor, Dr. {name}, is Away.",
-                name="Phạm Quốc Dũng") in page
+    assert "data-covering" in page and ui.t("On duty for Dr. {name}", name="Phạm Quốc Dũng") in page
 
 
 def test_responsible_doctor_sees_no_covering_banner(client, db, staff_id):

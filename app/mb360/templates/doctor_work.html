@@ -1,0 +1,59 @@
+{#- "My work" of a doctor (D-184, proposed), as frame "Việc của tôi" of the canvas "Ref UI Bác sĩ": the urgent cases in the
+    red frame (`_doctor_urgent.html`), three tiles, the cases to answer, the answered ones to close, what is done today. -#}
+{% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_nurse_parts.html" as np %}
+{% import "_doctor_parts.html" as dp %}
+{% block content %}
+{% set base = "/staff/" ~ me.staff_id ~ "/cases" %}
+<div class="nurse-page work-page">
+<div class="nhead"><h1>{{ _("My work") }}</h1><a class="link work-roster" href="/staff/{{ me.staff_id }}/roster" data-roster-link>{{ _("Roster") }}</a></div>
+<div class="nks" data-summary>
+  <a class="nk now{% if not w.now %} none{% endif %}" href="{{ base }}?level=Urgent" data-work-now="{{ w.now | length }}"><b class="nk-n">{{ w.now | length }}</b><span class="nk-t">{{ _("Do now") }}</span><span class="ns">
+    {%- if w.to_accept and w.to_reply %}{{ _("{a} urgent cases to accept, {b} to answer", a=w.to_accept, b=w.to_reply) }}{% elif w.to_accept %}{{ _("{n} urgent cases to accept", n=w.to_accept) }}{% elif w.to_reply %}{{ _("{n} urgent cases to answer", n=w.to_reply) }}{% else %}{{ _("No urgent case is waiting") }}{% endif %}</span></a>
+  <a class="nk todo" href="#can" data-work-todo="{{ w.todo | length }}"><b class="nk-n">{{ w.todo | length }}</b><span class="nk-t">{{ _("Yours to answer") }}</span><span class="ns">{{ _("High and Routine cases") }}
+    {%- if w.late %} · <b class="nd-red">{{ _("{n} cases overdue", n=w.late) }}</b>{% elif w.soon %} · <b class="nd-red">{{ _("{n} cases with {t} left", n=w.soon | length, t=w.soon[0].left | waited) }}</b>{% endif %}</span></a>
+  <a class="nk doc" href="#dong" data-work-close="{{ w.close | length }}"><b class="nk-n">{{ w.close | length }}</b><span class="nk-t">{{ _("Yours to close") }}</span><span class="ns">{{ _("Answered") }} · {{ _("{n} mothers have opened it", n=w.close_seen) }}</span></a>
+</div>
+
+<section class="card nl" id="can" data-work-list="todo">
+  <div class="nl-head"><h2>{{ _("Yours to answer") }} · {{ _("{n} cases", n=w.todo | length) }}</h2><span class="ns">{{ _("Newest case first.") }}</span>
+    <a class="link" href="{{ base }}">{{ _("Open the case list") }} ›</a></div>
+  {% for line in w.todo[:w.limit] %}
+  <div class="nl-row" data-row-case="{{ line.case_id }}" data-kind="{{ line.kind }}">
+    <div class="nl-who"><b>{{ line.mother }}</b><span class="ns">{{ np.week(line) }}</span></div>
+    <div class="nl-what">{{ np.level(line.level, line) }}<a class="np" href="{{ base }}/{{ line.case_id }}">{{ line | problem }}</a>{{ dp.cover(line, long=True) }}</div>
+    <div class="nl-due">{{ dp.due(line, me, today, dp.came(line, today)) }}</div>
+    {{ dp.action(me, line) }}
+  </div>
+  {% else %}<p class="nl-none">{{ _("No case is waiting for your answer.") }}</p>{% endfor %}
+  {% if w.todo | length > w.limit %}<a class="nl-more link" href="{{ base }}">{{ _("See {n} more cases", n=w.todo | length - w.limit) }} ›</a>{% endif %}
+</section>
+
+{% if w.close %}
+<section class="card nl doc" id="dong" data-work-list="close">
+  <div class="nl-head"><h2>{{ _("Yours to close") }} · {{ _("{n} cases", n=w.close | length) }}</h2><span class="ns">{{ _("You have answered the mother. The ones the mother has opened come first.") }}</span></div>
+  {% for line in w.close[:w.limit] %}
+  <div class="nl-row" data-row-case="{{ line.case_id }}" data-kind="close">
+    <div class="nl-who"><b>{{ line.mother }}</b><span class="ns">{{ np.week(line) }}</span></div>
+    <div class="nl-what"><a class="np" href="{{ base }}/{{ line.case_id }}">{{ line | problem }}</a></div>
+    <div class="nl-due">{{ dp.due(line, me, today) }}</div>
+    {{ dp.action(me, line) }}
+  </div>
+  {% endfor %}
+  {% if w.close | length > w.limit %}<a class="nl-more link" href="{{ base }}?status=Waiting%20to%20be%20closed">{{ _("See {n} more cases", n=w.close | length - w.limit) }} ›</a>{% endif %}
+</section>
+{% endif %}
+
+<section class="card nl-done" data-work-done="{{ w.done | length }}">
+  {{ icon.o('<path d="m7 12.5 3.2 3.2L17 9"/>', 22, "#fff", 2.6) }}
+  <b>{{ _("Done today") }} · {{ _("{n} cases", n=w.done | length) }}</b>
+  {% if w.done %}{% set last = w.done[0] %}
+  <span class="ns">{{ _("Latest: {name}", name=last.mother) }}, {{ _("closed by you at {time}", time=last.closed_at[11:16]) if last.closed_by == me.staff_id else _("closed by the doctor at {time}", time=last.closed_at[11:16]) }}</span>
+  <a class="link" href="{{ base }}?status=Resolved">{{ _("See {n} cases", n=w.done | length) }} ›</a>
+  {% else %}<span class="ns">{{ _("No case closed yet today.") }}</span>{% endif %}
+</section>
+{#- FR-048 (D-175): the canvas has no menu entry for this page, so it opens from here -#}
+<p class="ns work-foot"><a class="link" href="/staff/{{ me.staff_id }}/mothers" data-mothers-link>{{ _("Mothers after a visit") }} ›</a></p>
+</div>
+{% endblock %}

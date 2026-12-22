@@ -1,0 +1,59 @@
+{#- S-061D "Case list" (D-184, proposed), as frames "Danh sách ca" and "Tất cả" of the canvas "Ref UI Bác sĩ": every case passed
+    or given to this doctor, a tab per step, three filters, one table with who passed it on and the time left to answer. -#}
+{% extends "staff_base.html" %}
+{% import "_nurse_parts.html" as np %}
+{% import "_doctor_parts.html" as dp %}
+{% block content %}
+{% set base = "/staff/" ~ me.staff_id ~ "/cases" %}
+<div class="nurse-page list-page">
+<h1>{{ _("Case list") }}</h1>
+<p class="ns">{{ _("Every case passed or given to you.") }}</p>
+<nav class="ntabs" aria-label="{{ _('Status') }}">
+  {% for key, n, query in tabs %}<a class="ntab{% if key == active %} on{% endif %}" href="{{ base }}?{{ query }}" data-tab="{{ key }}"{% if key == active %} aria-current="page"{% endif %}>{{ _(key) }} <span class="n">{{ n }}</span></a>{% endfor %}
+</nav>
+<form class="nfilters" method="get" action="{{ base }}" data-sort="{{ order }}">
+  <input type="hidden" name="status" value="{{ active }}">
+  <select name="source" aria-label="{{ _('Source') }}" onchange="this.form.submit()">
+    <option value="">{{ _("Source: {x}", x=_("All")) }}</option>{% for s in sources %}<option value="{{ s }}"{% if s == source %} selected{% endif %}>{{ _("Source: {x}", x=_(s)) }}</option>{% endfor %}
+  </select>
+  <select name="level" aria-label="{{ _('Level') }}" onchange="this.form.submit()">
+    <option value="">{{ _("Level: {x}", x=_("All")) }}</option>{% for l in levels %}<option value="{{ l }}"{% if l == level %} selected{% endif %}>{{ _("Level: {x}", x=_(l)) }}</option>{% endfor %}
+  </select>
+  <select name="days" aria-label="{{ _('Day the case was closed') }}" title="{{ _('Cases that are not closed always show.') }}" onchange="this.form.submit()">
+    {% for d in periods %}<option value="{{ d }}"{% if d == days %} selected{% endif %}>{{ _("Day: {x}", x=_("All") if d == 0 else _("Today") if d == 1 else _("Last 7 days") if d == 7 else _("Last 30 days")) }}</option>{% endfor %}
+  </select>
+  <select name="sort" class="nsort" aria-label="{{ _('Sort') }}" onchange="this.form.submit()">
+    {% for o in sorts %}<option value="{{ o }}"{% if o == order %} selected{% endif %}>{{ _("Sort: Due soonest") if o == "Due soonest" else _("Sort: Newest") }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn sm outline">{{ _("Sort") }}</button></noscript>
+</form>
+{% if rows %}
+<div class="card ntable-wrap">
+<table class="ntable role-doctor" data-active-filter="{{ active }}">
+  <thead><tr><th>{{ _("Level") }}</th><th>{{ _("Mother") }}</th><th>{{ _("Problem") }}</th><th>{{ _("Status") }}</th><th>{{ _("Passed on by") }}</th><th>{{ _("Answer by") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for line in rows %}
+  <tr class="nrow lv-{{ line.level | lower }}{% if line.level == 'Urgent' and line.kind in ('accept', 'reply') %} hot{% endif %}" data-row-case="{{ line.case_id }}" data-kind="{{ line.kind }}">
+    <td class="c-level">{{ np.level(line.level, line) }}</td>
+    <td class="c-who"><b>{{ line.mother }}</b><span class="ns">{{ np.week(line, code=True) }}</span></td>
+    <td class="c-what"><a class="np" href="{{ base }}/{{ line.case_id }}">{{ line | problem }}</a></td>
+    <td class="c-status"><span class="tag status k-{{ line.kind }}">{{ _(doctor_status[line.kind]) }}</span></td>
+    <td class="c-by">{% if line.by_name %}{{ dp.who(line) }}{% else %}{% set why = _(doctor_why[line.why]) %}{{ why[:1] | upper }}{{ why[1:] }}{% endif %}{{ dp.cover(line) }}</td>
+    <td class="c-due">{% set sub = (_("passed on") if line.by_name else _("given")) ~ " " ~ (line.moved_at | short_time(today)) %}{{ dp.due(line, me, today, sub ~ (" · " ~ _("{n} reminders", n=line.reminded) if line.reminded else ""), short=True) }}</td>
+    <td class="c-act">{{ dp.action(me, line) }}{% if line.can_pass %}<form class="inline" method="post" action="{{ base }}/{{ line.case_id }}/pass-on"><button class="pas" data-pass-on>{{ _("Pass to another doctor") }}</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if active in ("To handle", "Waiting to be closed") %}
+{#- BR-028: the limits of RESPONSE_RULE, never a number written here -#}
+<p class="ntable-foot" data-rule-line><b>{{ _("Answer by") }}:</b> {{ _("Urgent {u} min · High {h} min · Routine {r} min. Past it, the case goes to the head nurse.", u=act_limits.Urgent, h=act_limits.High, r=act_limits.Routine) }}</p>
+{% else %}<p class="ntable-foot">{{ _("Showing {a} of {b} cases.", a=rows | length, b=total) }}{% if more %} <a class="link" href="{{ base }}?{{ more }}" data-more>{{ _("Show more") }}</a>{% endif %}</p>{% endif %}
+</div>
+{% if more and active in ("To handle", "Waiting to be closed") %}<p class="ns"><a class="link" href="{{ base }}?{{ more }}" data-more>{{ _("Show more") }}</a></p>{% endif %}
+{% else %}
+<div class="card empty" data-active-filter="{{ active }}"><p>{{ _("No cases to handle.") if active == "To handle" else _("No case in this tab.") }}</p>
+  {% if active == "To handle" and open_total %}<p class="ns" data-other-status="{{ open_total }}">{{ _("{n} open cases do not match these filters.", n=open_total) }} <a class="link" href="{{ base }}">{{ _("Show all") }} ›</a></p>{% endif %}</div>
+{% endif %}
+</div>
+{% endblock %}

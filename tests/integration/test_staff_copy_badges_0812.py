@@ -43,7 +43,9 @@ def test_nurse_guidance_form_copy(client, db, staff_id):
 def test_doctor_guidance_form_copy(client, db, staff_id):
     doctor = staff_id("Nguyễn Văn A")
     case_id = queue.list_cases(db, "Escalated to doctor", viewer=doctor)[0]["case_id"]
-    _check_guidance_form(client.get(f"/staff/{doctor}/cases/{case_id}").text)
+    page = client.get(f"/staff/{doctor}/cases/{case_id}").text
+    assert vi("The mother is notified at once") in page and "S-026" not in page                     # D-184 (proposed)
+    assert vi("Say clearly what she should do and when she must come to the hospital.") in page
 
 
 def test_case_list_source_tags_and_one_flag_per_case(client, db, staff_id, user_id):
@@ -69,7 +71,7 @@ def test_alarm_flag_follows_the_alarm_list_for_every_case_source(client, db, sta
 def test_case_list_role_views(client, staff_id):
     nurse_page = client.get(f"/staff/{staff_id('Hoàng Thị Yến')}/cases?status=All").text
     doctor_page = client.get(f"/staff/{staff_id('Nguyễn Văn A')}/cases?status=All").text
-    assert 'role-nurse"' in nurse_page and 'class="role-doctor"' in doctor_page
+    assert 'role-nurse"' in nurse_page and 'role-doctor"' in doctor_page
     rows = _rows(doctor_page)
-    assert rows and all('<td class="source-cell">' in r for r in rows)
+    assert rows and all('class="c-by"' in r for r in rows)
     assert not any("data-danger" in r and "data-alarm" in r for r in rows)

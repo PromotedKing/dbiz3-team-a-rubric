@@ -1801,6 +1801,129 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Head nurse screens per canvas 22/12 (proposed D-183) | An urgent case is overdue | Ca khẩn đã quá hạn |
 | Head nurse screens per canvas 22/12 (proposed D-183) | {name} has not started this shift, {n} min late. | {name} chưa vào ca này, trễ {n} phút. |
 | Head nurse screens per canvas 22/12 (proposed D-183) | Last {n} days | {n} ngày |
+| Doctor screens per canvas 23/12 (proposed D-184) | Add instruction | Thêm chỉ dẫn |
+| Doctor screens per canvas 23/12 (proposed D-184) | Answer within {n} min. Past it, the case goes to the head nurse. | Trả lời trong {n} phút. Quá hạn, ca chuyển lên điều dưỡng trưởng. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Answered | Đã trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Answered, waiting to be closed | Đã trả lời, chờ đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | Cases passed or given to you, newest first. | Ca được chuyển hoặc giao cho bạn. Mới nhất ở trên. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Cases that are not closed always show. | Ca chưa đóng luôn hiện. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Day the case was closed | Ngày đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | Closing the case takes away the mother's red flag. | Đóng ca sẽ gỡ cờ đỏ của mẹ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Course | Diễn biến |
+| Doctor screens per canvas 23/12 (proposed D-184) | Finished | Xong |
+| Doctor screens per canvas 23/12 (proposed D-184) | Every case passed or given to you. | Mọi ca chuyển đến bạn. |
+| Doctor screens per canvas 23/12 (proposed D-184) | For Dr. {name} | Thay BS. {name} |
+| Doctor screens per canvas 23/12 (proposed D-184) | Guidance sent. Close the case when no more follow-up is needed | Đã gửi hướng dẫn. Đóng ca khi không cần theo dõi thêm |
+| Doctor screens per canvas 23/12 (proposed D-184) | Head nurse {name} gives the case to another doctor. Until then, you can still answer the mother. | Điều dưỡng trưởng {name} sẽ giao ca cho bác sĩ khác. Trước lúc đó, bạn vẫn trả lời mẹ được. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Instructions for the mother to follow | Chỉ dẫn theo dõi cho mẹ |
+| Doctor screens per canvas 23/12 (proposed D-184) | Minute {n}: the case goes to the head nurse. | Phút {n}, ca chuyển lên điều dưỡng trưởng. |
+| Doctor screens per canvas 23/12 (proposed D-184) | No case in this tab. | Không có ca nào ở mục này. |
+| Doctor screens per canvas 23/12 (proposed D-184) | No case is waiting for your answer. | Không có ca nào chờ bạn trả lời. |
+| Doctor screens per canvas 23/12 (proposed D-184) | No head nurse is on shift: you answer for the ward | Không có điều dưỡng trưởng trong ca: bạn phụ trách cả khoa |
+| Doctor screens per canvas 23/12 (proposed D-184) | Not answered | Chưa trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Not opened by the mother yet | Mẹ chưa xem |
+| Doctor screens per canvas 23/12 (proposed D-184) | Not the doctor on duty | Không phải bác sĩ trực |
+| Doctor screens per canvas 23/12 (proposed D-184) | Note for the mother (how to measure, how often) | Ghi chú cho mẹ (cách đo, bao lâu một lần) |
+| Doctor screens per canvas 23/12 (proposed D-184) | Nothing to do here | Không cần làm gì ở đây |
+| Doctor screens per canvas 23/12 (proposed D-184) | Nurse passed it on | Y tá chuyển |
+| Doctor screens per canvas 23/12 (proposed D-184) | On duty for Dr. {name} | Trực thay BS. {name} |
+| Doctor screens per canvas 23/12 (proposed D-184) | Open and close | Xem và đóng |
+| Doctor screens per canvas 23/12 (proposed D-184) | Optional. The app reminds the mother to report this metric. | Không bắt buộc. Mẹ được nhắc báo chỉ số này trong app. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Passed on by | Ai chuyển |
+| Doctor screens per canvas 23/12 (proposed D-184) | Past the time to answer | Quá hạn trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Past visits | Các lần khám |
+| Doctor screens per canvas 23/12 (proposed D-184) | Read the report, then accept the case to answer the mother. | Đọc báo cáo, rồi nhận ca để trả lời mẹ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Reminder {k} · This case has waited {gone} | Nhắc lần {k} · Ca này đã chờ {gone} |
+| Doctor screens per canvas 23/12 (proposed D-184) | Reply to the mother | Trả lời mẹ |
+| Doctor screens per canvas 23/12 (proposed D-184) | Reply to the mother now | Trả lời mẹ ngay |
+| Doctor screens per canvas 23/12 (proposed D-184) | Say clearly what she should do and when she must come to the hospital. | Viết rõ mẹ cần làm gì và khi nào phải đến bệnh viện. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Send more guidance | Gửi thêm hướng dẫn |
+| Doctor screens per canvas 23/12 (proposed D-184) | Sent at {time} · {t} ago. This page updates by itself when she opens it. | Gửi lúc {time} · {t} trước. Trang này tự cập nhật khi mẹ mở. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The app will remind the mother to report this metric. | Mẹ sẽ được nhắc báo chỉ số này trong app. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The case goes to the head nurse. Until it is given to another doctor, you can still answer the mother. | Ca chuyển lên điều dưỡng trưởng. Trước khi ca được giao cho bác sĩ khác, bạn vẫn trả lời mẹ được. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The case of {mother} was given to you: {why}. | Ca của {mother} được giao cho bạn vì {why}. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The case was given to you {gone} ago. | Ca được giao cho bạn {gone} trước. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The chatbot marked a danger sign, so the case had to go to a doctor. | Chatbot thấy dấu hiệu nguy hiểm nên bắt buộc chuyển bác sĩ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The head nurse gives the case to another doctor. Until then, you can still answer the mother. | Điều dưỡng trưởng sẽ giao ca cho bác sĩ khác. Trước lúc đó, bạn vẫn trả lời mẹ được. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The mother has an alarm symptom, so the case had to go to a doctor. | Mẹ có triệu chứng báo động nên bắt buộc chuyển bác sĩ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The mother has not opened the guidance | Mẹ chưa mở hướng dẫn |
+| Doctor screens per canvas 23/12 (proposed D-184) | The mother has not opened the guidance: wait until she has seen it before you close. | Mẹ chưa mở hướng dẫn, nên chờ mẹ xem trước khi đóng. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The mother is notified at once | Mẹ nhận thông báo ngay |
+| Doctor screens per canvas 23/12 (proposed D-184) | The mother opened it | Mẹ đã xem |
+| Doctor screens per canvas 23/12 (proposed D-184) | The mother's report | Báo cáo của mẹ |
+| Doctor screens per canvas 23/12 (proposed D-184) | The nurse has not written to the mother. | Y tá chưa gửi gì cho mẹ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The nurse passed the case to you at {time}; after {t} no guidance was sent to the mother. | Y tá chuyển ca cho bạn lúc {time}, đã {t} chưa có hướng dẫn gửi mẹ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The nurse passed the case to you {gone} ago. | Y tá chuyển ca cho bạn {gone} trước. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The nurse wrote to the mother before the case came to you | Y tá đã nhắn mẹ trước khi ca đến bạn |
+| Doctor screens per canvas 23/12 (proposed D-184) | The nurse wrote to the mother: “{words}” | Y tá đã gửi cho mẹ: “{words}” |
+| Doctor screens per canvas 23/12 (proposed D-184) | The urgent case of {mother} was given to you: {why}. | Ca khẩn của {mother} được giao cho bạn vì {why}. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The value is above the threshold, so the case had to go to a doctor. | Chỉ số vượt ngưỡng nên bắt buộc chuyển bác sĩ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | The value is below the threshold, so the case had to go to a doctor. | Chỉ số dưới ngưỡng nên bắt buộc chuyển bác sĩ. |
+| Doctor screens per canvas 23/12 (proposed D-184) | This case is closed | Ca đã đóng |
+| Doctor screens per canvas 23/12 (proposed D-184) | This case is with other staff now: you can only view it. | Ca đang do người khác phụ trách, bạn chỉ xem được. |
+| Doctor screens per canvas 23/12 (proposed D-184) | This case went to the head nurse | Ca đã báo lên điều dưỡng trưởng |
+| Doctor screens per canvas 23/12 (proposed D-184) | Guidance already sent | Hướng dẫn đã gửi |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} reminders | nhắc {n} lần |
+| Doctor screens per canvas 23/12 (proposed D-184) | Reported by the mother | Mẹ tự báo |
+| Doctor screens per canvas 23/12 (proposed D-184) | Doctor in charge | BS phụ trách |
+| Doctor screens per canvas 23/12 (proposed D-184) | No reading of this metric yet. | Chưa có số đo nào của chỉ số này. |
+| Doctor screens per canvas 23/12 (proposed D-184) | All cases | Tất cả ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | High and Routine cases | Ca Cao và Thường |
+| Doctor screens per canvas 23/12 (proposed D-184) | You are the doctor on duty | Bạn là bác sĩ trực |
+| Doctor screens per canvas 23/12 (proposed D-184) | Threshold | Ngưỡng |
+| Doctor screens per canvas 23/12 (proposed D-184) | Answer by | Hạn trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Urgent case not answered yet | Ca khẩn chưa được trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Urgent case: {who} passed the case of {mother} to you. | Ca khẩn: {who} chuyển ca của {mother} cho bạn. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Waiting for a reply | Chờ trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Waiting for the mother to open it | Chờ mẹ xem |
+| Doctor screens per canvas 23/12 (proposed D-184) | Waiting for you to close it | Chờ bạn đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | Waiting to be accepted | Chờ nhận |
+| Doctor screens per canvas 23/12 (proposed D-184) | Waiting to be closed | Chờ đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | Weeks pregnant | Tuần thai |
+| Doctor screens per canvas 23/12 (proposed D-184) | Write the guidance for the mother… | Nhập nội dung hướng dẫn cho mẹ… |
+| Doctor screens per canvas 23/12 (proposed D-184) | Write the guidance in the box below. The case can be closed once it is sent. | Viết hướng dẫn ở ô bên dưới. Gửi xong mới đóng được ca. |
+| Doctor screens per canvas 23/12 (proposed D-184) | You are on duty for Dr. {name}. | Bạn đang trực thay BS. {name}. |
+| Doctor screens per canvas 23/12 (proposed D-184) | You are reminded in {next}. | Nhắc lại sau {next}. |
+| Doctor screens per canvas 23/12 (proposed D-184) | You answered and closed the case of {mother}. | Bạn đã trả lời và đóng ca của {mother}. |
+| Doctor screens per canvas 23/12 (proposed D-184) | You have answered the mother. The ones the mother has opened come first. | Bạn đã trả lời mẹ. Ca mẹ đã xem ở trên. |
+| Doctor screens per canvas 23/12 (proposed D-184) | Yours to answer | Cần bạn trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | Yours to close | Chờ bạn đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | every doctor can take it | mọi bác sĩ đều nhận được |
+| Doctor screens per canvas 23/12 (proposed D-184) | given to you ({why}) | giao cho bạn ({why}) |
+| Doctor screens per canvas 23/12 (proposed D-184) | given | giao |
+| Doctor screens per canvas 23/12 (proposed D-184) | No nurse accepted it | Chưa có y tá nhận |
+| Doctor screens per canvas 23/12 (proposed D-184) | no nurse accepted it in time | chưa có y tá nhận kịp |
+| Doctor screens per canvas 23/12 (proposed D-184) | passed on | chuyển |
+| Doctor screens per canvas 23/12 (proposed D-184) | the mother opened it | mẹ đã xem |
+| Doctor screens per canvas 23/12 (proposed D-184) | threshold {v} | ngưỡng {v} |
+| Doctor screens per canvas 23/12 (proposed D-184) | with the head nurse now | đang ở điều dưỡng trưởng |
+| Doctor screens per canvas 23/12 (proposed D-184) | you are the backup doctor on duty | bạn là bác sĩ trực phụ |
+| Doctor screens per canvas 23/12 (proposed D-184) | you are the doctor on duty | bạn là bác sĩ trực |
+| Doctor screens per canvas 23/12 (proposed D-184) | you are the responsible doctor | bạn là bác sĩ phụ trách |
+| Doctor screens per canvas 23/12 (proposed D-184) | you closed it | bạn đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | you sent it | bạn gửi |
+| Doctor screens per canvas 23/12 (proposed D-184) | Dr. {name} sent it {time} | BS. {name} gửi {time} |
+| Doctor screens per canvas 23/12 (proposed D-184) | Dr. {name} closed it | BS. {name} đóng ca |
+| Doctor screens per canvas 23/12 (proposed D-184) | {a} urgent cases to accept, {b} to answer | {a} ca khẩn chờ nhận, {b} ca chờ trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | {left} left to answer the mother. What you are typing is kept. | Còn {left} để trả lời mẹ. Nội dung đang gõ được giữ nguyên. |
+| Doctor screens per canvas 23/12 (proposed D-184) | {left} left. Past it, the case goes to the head nurse. | Còn {left}. Quá hạn, ca chuyển lên điều dưỡng trưởng. |
+| Doctor screens per canvas 23/12 (proposed D-184) | {metric} — {n} weeks | {metric} — {n} tuần |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} of {max} characters | {n} / {max} ký tự |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} away | {n} tạm vắng |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} cases not taken in time | {n} ca không nhận kịp |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} cases with {t} left | {n} ca còn {t} |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} min after the nurse passed it on | {n} phút sau khi y tá chuyển |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} mothers have opened it | {n} mẹ đã xem |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} open cases do not match these filters. | {n} ca đang mở không khớp bộ lọc này. |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} urgent cases wait for you | {n} ca khẩn chờ bạn |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} urgent cases left for you to answer | Còn {n} ca khẩn chờ bạn trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} urgent cases to accept | {n} ca khẩn chờ nhận |
+| Doctor screens per canvas 23/12 (proposed D-184) | {n} urgent cases to answer | {n} ca khẩn chờ trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | {t} left to answer | Còn {t} để trả lời |
+| Doctor screens per canvas 23/12 (proposed D-184) | {t} without an answer to the mother | {t} chưa trả lời mẹ |
+| Doctor screens per canvas 23/12 (proposed D-184) | passed it on | chuyển |
+| Doctor screens per canvas 23/12 (proposed D-184) | {who} passed the case of {mother} to you. | {who} chuyển ca của {mother} cho bạn. |
+| Doctor screens per canvas 23/12 (proposed D-184) | {who} passed the case to you · {time} | {who} chuyển ca cho bạn · {time} |
 
 ## Proposed S-106 labels
 

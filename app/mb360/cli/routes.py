@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
 from .. import audit, clock, kpi, ui
-from . import actions, case_detail, dashboard, duty, head_view, instructions, notices, nurse_view, queue
+from . import actions, case_detail, dashboard, doctor_view, duty, head_view, instructions, notices, nurse_view, queue
 from . import assign as assigning     # D-167: `assign` below is the head nurse's route
 from . import roster as rostering     # D-168: FR-043, the roster page
 
@@ -65,10 +65,10 @@ def rich(label: str, plain: tuple = (), **fields) -> Markup:
 
 TEMPLATES.env.filters.update(ago=ago, short_time=short_time, problem=nurse_view.problem)
 TEMPLATES.env.globals["rich"] = rich
+TEMPLATES.env.filters["given_name"] = doctor_view.given_name
+TEMPLATES.env.globals.update(doctor_status=doctor_view.STATUS, doctor_why=doctor_view.WHY)
 
 # 19/12/2026 (UI): after an action the case page says what was done (`?done=`), in the staff member's language
-TAKEOVER = "takeover"     # D-134 (proposed): the doctor on duty's tab of urgent cases no nurse took (BR-020)
-
 DONE = {"view": "Case taken.", "take": "Case taken.", "acknowledge": "Case taken.",
         "hand_back": "Case handed back: other nurses can take it now.",
         "take_over": "You took over this case.", "pass_on": "Passed to another doctor", "give_doctor": "Given to another doctor",
@@ -107,7 +107,13 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             if name in ("case.html", "staff_mother.html") or name in audit.PAGES:      # D-174 (proposed), D-175
                 audit.viewed(conn, me["staff_id"], at, ctx["case"] if name == "case.html" else
                              {"case_id": None, "user_id": ctx["r"]["user_id"]} if name == "staff_mother.html" else None)
-            ctx.setdefault("reminders", reminders(me["staff_id"], at))                 # FR-047, BR-029 (D-171)
+            if me["role"] == "Doctor":     # D-184 (proposed): his cases, for the red frame, the two numbers of the menu and the reminders
+                rows = ctx.setdefault("hers", doctor_view.hers(conn, me, at))
+                ctx["doctor_now"] = [r for r in doctor_view.urgent(rows) if name != "case.html" or r["case_id"] != ctx["case"]["case_id"]]
+                ctx["doctor_urgent"], ctx["badge"] = len(doctor_view.urgent(rows)), len(doctor_view.waiting(rows))
+                ctx["moved_up"] = doctor_view.moved_up(rows)
+                ctx["act_limits"] = {lvl: r["act_within_min"] for lvl, r in duty.rules(conn).items()}
+            ctx.setdefault("reminders", reminders(me, at))                             # FR-047, BR-029 (D-171)
             ctx.setdefault("now_iso", at.strftime("%Y-%m-%dT%H:%M:%S"))
             if me["role"] == "Nurse":
                 head = bool(me["is_head_nurse"])
@@ -134,19 +140,19 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         status = ctx.pop("status_code", 200)
         return TEMPLATES.TemplateResponse(request, name, ctx, status_code=status)
 
-    def reminders(staff_id: str, at) -> list[dict]:
+    def reminders(me: dict, at) -> list[dict]:
         """FR-047, BR-029 (D-171, proposed): the cases this staff member holds and has not handled, with the mother's name
         and the reminder times, for the page script (nothing is stored)."""
-        out = []
-        for r in assigning.reminders(conn, staff_id, at):
-            row = queue.find(conn, r["case_id"])
+        out, doctor = [], me["role"] == "Doctor"
+        for r in assigning.reminders(conn, me["staff_id"], at):
+            row = doctor_view.for_case(conn, [], r["case_id"], me, at) if doctor else queue.find(conn, r["case_id"])
             if row is not None:
-                out.append(dict(r, **nurse_view.reminder_words(r, row)))
+                out.append(dict(r, **(doctor_view if doctor else nurse_view).reminder_words(r, row)))
         return out
 
     def plain_nurse(me: dict) -> bool:
-        """D-182 (proposed): the screens of the team's template of 22/12/2026 are the nurse's; the head nurse and the
-        doctors keep theirs."""
+        """D-182 (proposed): the screens of the team's template of 22/12/2026 are the nurse's; the head nurse (D-183) and
+        the doctors (D-184) have theirs."""
         return me["role"] == "Nurse" and not me["is_head_nurse"]
 
     def head_nurse(me: dict) -> bool:
@@ -221,16 +227,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return RedirectResponse(landing(staff(staff_id)), status_code=303)
 
     def landing(me: dict) -> str:
-        """D-144 (proposed): a doctor lands on the cases escalated to him (S-061D); a nurse on her overview, as before."""
-        return f"/staff/{me['staff_id']}/{'cases' if me['role'] == 'Doctor' else 'dashboard'}"
+        """Everyone lands on "My work" (the head nurse: the ward overview); a doctor too since D-184 (was the case list, D-144)."""
+        return f"/staff/{me['staff_id']}/dashboard"
 
     def side_queue(me: dict, current: str) -> list[dict]:
         """D-144 (proposed): on a wide screen the case page keeps the queue beside it (R2 of cli-flow-ui-handover.md):
         the staff member's open cases in the list's default tab, by priority; the open case is marked, never left out."""
-        scope = queue.EVERYONE if me["role"] == "Doctor" or me["is_head_nurse"] else queue.MINE
+        scope = queue.EVERYONE if me["is_head_nurse"] else queue.MINE
         rows = [r for r in queue.list_cases(conn, None, viewer=me["staff_id"], order=queue.PRIORITY, scope=scope) if r["status"] != "Resolved"]
-        if me["role"] == "Doctor":
-            rows = [r for r in rows if r["status"] == "Escalated to doctor"]
         top = rows[:20]
         if current not in {r["case_id"] for r in top}:          # another nurse's or a closed case: still shown, on top
             mine = next((r for r in rows if r["case_id"] == current), None) or queue.find(conn, current)
@@ -267,8 +271,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return RedirectResponse(landing(staff(staff_id)), status_code=303)
 
     @app.get("/staff/{staff_id}/dashboard", response_class=HTMLResponse)
-    def staff_dashboard(request: Request, staff_id: str, source: str = "", start: str = Query("", alias="from"), end: str = Query("", alias="to")):
-        """D-85: overview of the cases, every number opens the cases behind it."""
+    def staff_dashboard(request: Request, staff_id: str):
+        """The first page of each role (D-182, D-183, D-184, proposed); every number opens the cases behind it (D-85)."""
         me = staff(staff_id)
         if plain_nurse(me):                # D-182 (proposed): "My work" — what she does now, then what she waits for
             return page(request, "nurse_work.html", me=me, w=nurse_view.work(conn, staff_id, clock.now()), nav="dashboard",
@@ -278,11 +282,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             need = head_view.needs(conn, staff_id, at)
             return page(request, "head_overview.html", me=me, need=need, o=head_view.overview(conn, staff_id, at, need), mine=rostering.mine(conn, staff_id, at),
                         badge=notices.count(conn, staff_id, me["role"]), nav="dashboard")
-        f = filters(source, start, end)
-        rows = dashboard.cases(conn, clock.now(), viewer=staff_id, **f)          # BR-010
-        mine = dashboard.cases(conn, clock.now(), doctor_id=staff_id, viewer=staff_id, **f) if me["role"] == "Doctor" else None
-        return page(request, "staff_dashboard.html", me=me, s=dashboard.summary(rows, mine), f=f, sources=dashboard.SOURCES,
-                    badge=notices.count(conn, staff_id, me["role"]), nav="dashboard", updated=clock.now())
+        at = clock.now()                   # D-184 (proposed): "My work" of a doctor
+        rows = doctor_view.hers(conn, me, at)
+        return page(request, "doctor_work.html", me=me, hers=rows, w=doctor_view.work(rows, at), nav="dashboard", today=at.strftime("%Y-%m-%d"))
 
     INTENT_LABELS = {"general": "General answer", "lookup": "Data in the app", "needs_nurse": "Nurse offer",
                      "out_of_scope": "Out of scope", "small_talk": "Greetings and help", "hospital_info": "Hospital information"}
@@ -315,8 +317,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             found = nurse_view.events(conn, staff_id, at, open_only=show != "all")
             return page(request, "nurse_notices.html", me=me, groups=nurse_view.by_day(found, at), show="all" if show == "all" else "open",
                         badge=notices.count(conn, staff_id, me["role"]), nav="notifications", today=at.strftime("%Y-%m-%d"))
-        return page(request, "staff_notices.html", me=me, rows=notices.lines(conn, staff_id, me["role"], clock.now()),
-                    badge=notices.count(conn, staff_id, me["role"]), nav="notifications", updated=clock.now())
+        at = clock.now()              # D-184 (proposed): the cases passed or given to the doctor, as sentences
+        rows = doctor_view.hers(conn, me, at)
+        found = doctor_view.events(rows, me)
+        return page(request, "doctor_notices.html", me=me, hers=rows, groups=nurse_view.by_day([e for e in found if e["new"] or show != "todo"], at),
+                    show="todo" if show == "todo" else "", nav="notifications", today=at.strftime("%Y-%m-%d"))
 
     @app.get("/staff/{staff_id}/board", response_class=HTMLResponse)
     def staff_board(request: Request, staff_id: str, source: str = "", start: str = Query("", alias="from"), end: str = Query("", alias="to")):
@@ -337,63 +342,27 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             return nurse_cases(request, me, status, flag, sort, source, level, days, done)
         if head_nurse(me):
             return head_cases(request, me, status, flag, sort, scope, holder, level, days, done, show)
-        # D-104: the nurse sorts by "Priority" (default) or "Newest"; the doctor only "Newest" (S-061D #7, §9 Q1 open)
-        # D-171 (proposed, research R4): "Due soonest" is the default for both roles; the doctor may also sort by "Newest"
-        sorts = (queue.DUE, queue.PRIORITY, queue.NEWEST) if me["role"] == "Nurse" else (queue.DUE, queue.NEWEST)
-        order = sort if sort in sorts else queue.DUE
-        # Default filter: doctor "Escalated to doctor" (CLI-02); nurse "To handle" (D-171; was "Not viewed", D-102)
-        filters_shown = NURSE_FILTERS if me["role"] == "Nurse" else FILTERS
-        active = status if status in filters_shown else ("Escalated to doctor" if me["role"] == "Doctor" else TO_HANDLE)
-        flag = flag if flag in dashboard.FLAGS else ""
-        if flag:                               # opened from "Needs attention" on the dashboard: every open case of that group
-            active = "All"
-            ids = dashboard.flagged_ids(dashboard.cases(conn, clock.now(), viewer=staff_id), flag)
-        # BR-014 (D-125, proposed): a nurse sees her own cases and the free ones; the head nurse sees everyone's by default
-        if me["role"] == "Nurse" and not me["is_head_nurse"]:
-            scope = queue.OWN                  # D-171 (proposed): a nurse's list holds the cases assigned to her (BR-023)
-        elif me["role"] == "Nurse":
-            scope = scope if scope in (queue.MINE, queue.OWN, queue.FREE, queue.EVERYONE) else queue.EVERYONE
-        elif scope == TAKEOVER:
-            active = "All"                     # D-134: the take-over tab (BR-020); D-169: also the cases given to him
-        else:
-            scope = queue.EVERYONE
-        if scope == TAKEOVER:
-            rows = [r for r in queue.list_cases(conn, None, viewer=staff_id, order=queue.PRIORITY) if queue.can_take_over(conn, r, me, clock.now())]
-        else:
-            rows = queue.list_cases(conn, None if active in ("All", TO_HANDLE) else active, viewer=staff_id, order=order, scope=scope)
-            if active == TO_HANDLE:
-                rows = [r for r in rows if r["status"] in queue.OPEN]
-        if flag:
-            rows = [r for r in rows if r["case_id"] in ids]
-        rows = queue.sort_cases(queue.with_limits(conn, rows, clock.now()), order)       # D-171: time left, doctor, order
-        # the count sits on the role's own chip: nurse "Not viewed (n)" (S-061 #6), doctor "Escalated to doctor (n)" (S-061D #6)
-        counted = "Escalated to doctor" if me["role"] == "Doctor" else TO_HANDLE
-        badge = notices.count(conn, staff_id, me["role"])
-        # D-134 (proposed): each tab shows how many open cases it holds
-        open_rows = [r for r in queue.list_cases(conn, None, viewer=staff_id) if r["status"] != "Resolved"]
-        if me["role"] == "Nurse" and not me["is_head_nurse"]:
-            tabs = []                          # D-171 (proposed): no shared queue — every case reaches a nurse (BR-023)
-        elif me["role"] == "Nurse":
-            tabs = [(queue.MINE, "Mine and free", sum(r["claimed_by"] in (None, staff_id) for r in open_rows)),
-                    (queue.OWN, "Only mine", sum(r["claimed_by"] == staff_id for r in open_rows)),
-                    (queue.FREE, "Nobody has taken", sum(r["claimed_by"] is None and r["status"] in ("Not viewed", "Viewed") for r in open_rows)),
-                    (queue.EVERYONE, "Whole ward", len(open_rows))]
-        else:
-            given = sum(queue.can_take_over(conn, r, me, clock.now()) for r in open_rows)
-            tabs = [(queue.EVERYONE, "My cases", None), (TAKEOVER, "Urgent, no nurse took it", given)] if me["on_duty"] or given else []
-        # D-144 (proposed): a strip of the open cases in this tab by level, and how many are past their limit (R1)
-        in_tab = [r for r in (queue.list_cases(conn, None, viewer=staff_id, scope=scope) if scope != TAKEOVER else rows) if r["status"] != "Resolved"]
-        rules, at = duty.rules(conn), clock.now()
-        summary = {"Urgent": sum(r["level"] == queue.URGENT for r in in_tab), "High": sum(r["level"] == queue.HIGH for r in in_tab),
-                   "Routine": sum(r["level"] == queue.ROUTINE for r in in_tab),
-                   "late": sum(queue.late(conn, r, at, rules) is not None for r in in_tab)}
-        counted_rows = queue.list_cases(conn, None if counted == TO_HANDLE else counted, viewer=staff_id, scope=scope)
-        if counted == TO_HANDLE:
-            counted_rows = [r for r in counted_rows if r["status"] in queue.OPEN]
-        return page(request, "cases.html", me=me, rows=rows, active=active, filters=filters_shown, counted=counted, tabs=tabs, summary=summary,
-                    open_in_tab=len(in_tab), acts={lvl: r["act_within_min"] for lvl, r in rules.items()},
-                    count=len(counted_rows), badge=badge, order=order, scope=scope,
-                    sorts=sorts, flag=flag, flag_label=dashboard.FLAGS[flag][0] if flag else None, nav="cases")
+        return doctor_cases(request, me, status, sort, source, level, days, show)
+
+    def doctor_cases(request: Request, me: dict, status: str, sort: str, source: str, level: str, days: str, show: str):
+        """S-061D (D-184, proposed; the canvas "Ref UI Bác sĩ"): every case passed or given to this doctor as one table — a tab
+        per step with its count, filters by source, level and day, who passed it on, the time left to answer, one action."""
+        at, tabs = clock.now(), dict(doctor_view.TABS)
+        order = sort if sort in (queue.DUE, queue.NEWEST) else queue.DUE
+        source = source if source in dashboard.SOURCES else ""
+        level = level if level in queue.LEVEL_ORDER else ""
+        days = next((d for d in nurse_view.DAYS if str(d) == days), 1)              # as the canvas: "Day: Today"
+        active = status if status in tabs else doctor_view.TODO
+        limit = int(show) if show.isdigit() and int(show) > 0 else doctor_view.PAGE_ROWS
+        rows = doctor_view.hers(conn, me, at)
+        found = doctor_view.filtered(rows, at, source, level, days)
+        shown = doctor_view.in_order([r for r in found if r["kind"] in tabs[active]], order)
+        asked = {k: v for k, v in (("source", source), ("level", level), ("days", days if days != 1 else ""), ("sort", order if order != queue.DUE else "")) if v != ""}
+        return page(request, "doctor_cases.html", me=me, hers=rows, rows=shown[:limit], total=len(shown), active=active, order=order,
+                    more=urlencode({"status": active, **asked, "show": limit + doctor_view.PAGE_ROWS}) if len(shown) > limit else "",
+                    tabs=[(key, sum(r["kind"] in kinds for r in found), urlencode({"status": key, **asked})) for key, kinds in doctor_view.TABS],
+                    sorts=(queue.DUE, queue.NEWEST), source=source, sources=dashboard.SOURCES, level=level, levels=tuple(queue.LEVEL_ORDER), days=days,
+                    periods=nurse_view.DAYS, open_total=len(doctor_view.waiting(rows)), nav="cases", today=at.strftime("%Y-%m-%d"))
 
     def nurse_cases(request: Request, me: dict, status: str, flag: str, sort: str, source: str, level: str, days: str, done: str):
         """S-061 for a nurse who is not the head nurse (D-182, proposed; the team's template): every case assigned to her
@@ -503,8 +472,16 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             return page(request, "staff_given.html", me=me, given=given, badge=notices.count(conn, staff_id, me["role"]),
                         nav="cases", status_code=403)
         editing = next((f for f in data["flags"] if f["flag_id"] == edit), None) if me["role"] == "Doctor" else None
+        his = {}
+        if me["role"] == "Doctor":                                             # D-184 (proposed)
+            at = clock.now()
+            rows = doctor_view.hers(conn, me, at)
+            line = doctor_view.for_case(conn, rows, case_id, me, at)
+            his = {"hers": rows, "line": line, "note": doctor_view.nurse_note(conn, line), "today": at.strftime("%Y-%m-%d"),
+                   "readings": doctor_view.readings(conn, data["history"], data["history_metric"]), "chart_weeks": doctor_view.weeks(data["history"]),
+                   "side": doctor_view.side(rows, line)}
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id),
-                    templates=guidance_templates({editing["template_id"]} if editing else set()),
+                    templates=guidance_templates(set()),
                     to_review=me["role"] == "Doctor" and instructions.may_review(conn, staff_id, case_row["user_id"], clock.now().date())
                     and instructions.review(conn, case_row["user_id"], clock.now().date()),                  # BR-030 (D-175)
                     error=error, editing=editing, group2=instructions.GROUP2, updated=updated,
@@ -526,10 +503,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     her_nurse=queue.her_nurse(conn, queue.find(conn, case_id)),                                  # BR-022 (D-132)
                     timeline=case_detail.timeline(conn, case_id),                                                # D-134
                     level=(queue.find(conn, case_id) or {}).get("level"),                                        # D-141: level in the case head
-                    covering=me["role"] == "Doctor" and case_row["assigned_doctor_id"] == staff_id   # S-064D 4B
-                    and actions.responsible_doctor(conn, case_row["user_id"], clock.now().date()) not in (None, staff_id),
-                    side=side_queue(me, case_id), spark=spark(data["history"], data["record"]),                     # D-144
-                    badge=notices.count(conn, staff_id, me["role"]), **data)
+                    spark=spark(data["history"], data["record"]),                                                # D-144
+                    badge=notices.count(conn, staff_id, me["role"]), **(his or {"side": side_queue(me, case_id)}), **data)
 
     def in_care(staff_id: str, case_id: str):
         """BR-010: the case's mother is in this staff member's care (or the case waits, unassigned, for any doctor —
@@ -737,7 +712,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         try:
             instructions.save_instruction(conn, case["user_id"], staff_id, clock.now(), form.get("metric") or "",
                                           note=form.get("note"), template_id=form.get("template_id") or None,
-                                          custom_text=form.get("custom_text"))
+                                          custom_text=form.get("custom_text"), keep="template_id" not in form and "custom_text" not in form)
         except actions.ActionError as e:
             raise HTTPException(e.status, e.message)
         audit.acted(conn, staff_id, "instruction", case_id, clock.now())       # D-174 (proposed)

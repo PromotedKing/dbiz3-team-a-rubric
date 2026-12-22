@@ -64,11 +64,12 @@ def urgent_of(db, nurse):
 def test_only_a_nurse_who_is_not_the_head_nurse_has_the_new_screens(client, b, yen, hai):
     mine = client.get(f"/staff/{b}/dashboard").text
     assert f"<h1>{vi('My work')}</h1>" in mine and "data-work-now" in mine and vi("My work") in mine.split("</nav>", 1)[0]
-    for who in (yen, hai):
+    assert vi("Yours to close") in client.get(f"/staff/{hai}/dashboard").text                # D-184: the doctor has his own
+    for who in (yen,):
         page = client.get(f"/staff/{who}/dashboard").text
         assert "data-work-now" not in page and "body class=\"staff has-side nurse" not in page
     assert vi("What is new on your cases, newest first.") in client.get(f"/staff/{b}/notifications").text   # D-183: the head nurse has hers
-    assert vi("Cases a nurse escalated to you.") in client.get(f"/staff/{hai}/notifications").text
+    assert vi("Cases passed or given to you, newest first.") in client.get(f"/staff/{hai}/notifications").text
 
 
 def test_the_word_alert_and_unknown_labels_stay_off_the_pages(client, b):

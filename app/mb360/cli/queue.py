@@ -198,7 +198,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "waiting": waiting_minutes(row["submitted_at"] or row["created_at"], row["status"], at),
             "overdue": row["status"] != "Resolved" and actions.unanswered(row["answered_at"], row["created_at"], at),   # D-122
             "claimed_by": held, "owner": row["owner"] if held else None,                                        # BR-014
-            "claimed_at": row["claimed_at"] if held else None, "user_id": row["user_id"], "created_at": row["created_at"],
+            "claimed_at": row["claimed_at"] if held else None, "assigned_doctor_id": row["assigned_doctor_id"], "user_id": row["user_id"], "created_at": row["created_at"],
             # BR-024 (D-167): the current assignment is accepted; a case from before D-167 (no row) once viewed
             "acknowledged": row["ack"] is not None if row["last_reason"] else row["status"] != "Not viewed",
             # BR-025: her shift ended while nobody was present to take her case over

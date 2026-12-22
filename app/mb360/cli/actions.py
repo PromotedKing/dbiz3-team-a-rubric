@@ -99,9 +99,11 @@ def must_escalate(conn: sqlite3.Connection, case_id: str) -> str | None:
     return "above" if label == thresholds.ABOVE else "below" if label == thresholds.BELOW else None   # "below": D-123
 
 
-def answered(conn: sqlite3.Connection, case_id: str) -> bool:
-    """D-123 (proposed, QA BUG-33): the mother got at least one response in this case."""
-    return conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ?", (case_id,)).fetchone() is not None
+def answered(conn: sqlite3.Connection, case_id: str, role: str = "Nurse") -> bool:
+    """D-123 (proposed, QA BUG-33): the mother got at least one response in this case. D-184 (proposed): for a doctor, one
+    from a doctor — what the nurse wrote before she passed the case on is not the doctor's answer."""
+    return conn.execute("SELECT 1 FROM STAFF_RESPONSE WHERE case_id = ? AND (? <> 'Doctor' OR responder_role = 'Doctor')",
+                        (case_id, role)).fetchone() is not None
 
 
 CLOSE_REFUSED = {   # BR-012 reasons (D-98; "alarm" and "below" from D-123, proposed)
@@ -239,11 +241,11 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
                 can = can | {"hand_back"}                                       # BR-019 (D-167): another nurse present (R6)
     if role == "Doctor" and _takeover_due(conn, case_id, me):
         can = can | {"take_over"}                                               # BR-020 (D-131, D-167, D-169)
-    if role == "Doctor" and _named(conn, case, staff_id):
-        can = can | {"pass_on"}                                                 # FR-045 (D-169, proposed)
+    if role == "Doctor" and can_pass(conn, case, staff_id):
+        can = can | {"pass_on"}                                                 # FR-045 (D-169, D-184, proposed)
     if role == "Nurse" and "close" in can and must_escalate(conn, case_id):   # BR-012: escalating is the only way on
         can = can - {"close"}
-    if "close" in can and not answered(conn, case_id):                       # D-123: never closed without a reply to her
+    if "close" in can and not answered(conn, case_id, role):                     # D-123: never closed without a reply to her
         can = can - {"close"}
     return can | give
 
@@ -270,7 +272,7 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
         if action == "close" and action in _by_status(role, case["status"]):
             if role == "Nurse" and (why := must_escalate(conn, case_id)):
                 raise ActionError(403, CLOSE_REFUSED[why])                                     # BR-012, D-98, D-123
-            if not answered(conn, case_id):
+            if not answered(conn, case_id, role):
                 raise ActionError(409, NO_REPLY_YET)                                           # D-123 (QA BUG-33)
         if role == "Doctor":
             raise ActionError(403, "A doctor acts only on cases escalated to a doctor")
@@ -352,6 +354,12 @@ def _named(conn, case, staff_id: str) -> bool:
         last["staff_id"] == staff_id
 
 
+def can_pass(conn: sqlite3.Connection, case, staff_id: str) -> bool:
+    """FR-045 (D-184, proposed): only an Urgent case given to this doctor by name and not accepted yet."""
+    from .queue import URGENT, level           # local import: queue imports this module
+    return _named(conn, case, staff_id) and level(conn, case["case_id"]) == URGENT
+
+
 def given_to(conn: sqlite3.Connection, case, staff_id: str) -> bool:
     """BR-020 as amended by D-169 (proposed, research R5): the open case is given to this doctor — by name, or to every
     doctor ("All doctors") while he is Available."""
@@ -413,6 +421,8 @@ def pass_on(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime
         raise ActionError(409, f"Not possible while the case is {case['status']}")
     if not _named(conn, case, staff_id):
         raise ActionError(403, "This case is not given to you")
+    if not can_pass(conn, case, staff_id):
+        raise ActionError(403, "Only an urgent case can be passed to another doctor")
     last = assign_mod.latest(conn, case_id)
     to, why = assign_mod._doctor_next(conn, case, staff_id, last["reason"], now)
     _run(conn, lambda: assign_mod.record(conn, case_id, to, now, why, by=staff_id))
