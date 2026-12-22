@@ -46,7 +46,8 @@ def test_first_opening_goes_consent_guide_setup_home(app_client, db):
                                                            "first_visit_date": edited})
     assert db.execute("SELECT first_visit_date FROM PREGNANCY_PROFILE WHERE user_id=?", (persona.USER,)).fetchone()[0] == edited
     page = app_client.get(home.headers["location"]).text
-    assert ">108<" in page and vi("Next appointment") in page and "12/11/2026 · 08:30" in page and vi("{n} days left", n=10) in page
+    # D-181 (proposed): the doctor asked her to come in earlier, so the booked visit is the short "Booked visit" row
+    assert ">108<" in page and vi("Booked visit") in page and "12/11/2026 · 08:30" in page and "data-requested-visit" in page
     assert "data-flagged-report" in page          # D-166: her above-threshold report is the red card; the notice is on the bell
 
 

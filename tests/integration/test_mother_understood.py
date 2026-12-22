@@ -42,8 +42,11 @@ def test_the_served_demo_has_no_sample_report_above_the_threshold(db):
 
     persona.install(db, clock.now(), sample_alerts=False)
     codes = {r[0] for r in db.execute("SELECT report_code FROM METRIC_REPORT")}
-    assert not codes & {"BC-M030", "BC-0926-015"}
+    assert "BC-0926-015" not in codes
+    from mb360.acc.notices import requested_visits
     from mb360.alr.my_reports import open_alert
+    mai = db.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = ?", (persona.TCI_REF,)).fetchone()[0]
+    assert requested_visits(db, mai, clock.now())                       # Mai keeps the visit her doctor asked for
     marks = ", ".join("?" * len(persona.DEMO_MOTHERS))
     for uid, in db.execute(f"SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks})", persona.DEMO_MOTHERS).fetchall():
         assert open_alert(db, uid) is None                              # no red card on any demo mother's Home

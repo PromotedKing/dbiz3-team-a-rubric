@@ -12,12 +12,9 @@
   <input type="hidden" name="facility" value="{{ facility }}"><input type="hidden" name="specialty" value="{{ specialty }}">
   <div class="fld"><label for="doctor">Bác sĩ sản khoa</label><select class="inp" id="doctor" name="doctor"><option value="">Bác sĩ sản khoa bất kỳ</option>{% for doctor in doctors %}<option value="{{ doctor.staff_id }}"{% if form.get("doctor") == doctor.staff_id %} selected{% endif %}>{{ doctor.full_name }}</option>{% endfor %}</select>{{ err("doctor") }}</div>
   <div class="fld"><label for="reason">Lý do khám</label><textarea class="inp" id="reason" name="reason" required maxlength="200">{{ form.get("reason", "") }}</textarea>{{ err("reason") }}</div>
-  {#- D-181 (proposed): days and 30-minute slots as chips, the ones taken struck out (reference doctor-app layout) -#}
-  {% set chosen_day = form.get("day", "") %}{% set chosen_time = form.get("time", "") %}
-  <fieldset class="fld slot-days"><legend>Ngày khám</legend>
-    <div class="chip-row" role="radiogroup">
-    {% for d in picker.days %}<label class="day-chip"><input type="radio" name="day" value="{{ d.iso }}" required{% if d.iso == chosen_day %} checked{% endif %}><span><small>{{ d.dow }}</small><b>{{ d.day }}</b>{% if asked_day and d.iso == asked_day %}<em>BS hẹn</em>{% endif %}</span></label>{% endfor %}
-    </div>{{ err("day") }}</fieldset>
+  {#- D-181 (proposed): the day from the calendar, then the free 30-minute slots of that day as chips (taken ones struck out) -#}
+  {% set chosen_time = form.get("time", "") %}
+  <div class="fld"><label for="day">Ngày khám</label><input class="inp" type="date" id="day" name="day" min="{{ today }}" max="{{ picker.last_day }}" value="{{ form.get('day', '') }}" required>{{ err("day") }}</div>
   <fieldset class="fld slot-times"><legend>Giờ khám <span class="t-cap" data-slot-count></span></legend>
     <div class="slot-grid">
     {% for t in picker.times %}<label class="slot-chip"><input type="radio" name="time" value="{{ t }}" required{% if t == chosen_time %} checked{% endif %}><span>{{ t }}</span></label>{% endfor %}
@@ -27,7 +24,7 @@
   (function () {
     var data = JSON.parse(document.getElementById("slot-taken").textContent), form = document.currentScript.closest("form");
     function update() {
-      var day = (form.querySelector("input[name=day]:checked") || {}).value, doc = form.doctor.value, open = 0;
+      var day = form.day.value, doc = form.doctor.value, open = 0;
       var busy = data.taken.mine.concat(doc ? data.taken.doctors[doc] || [] : []);
       form.querySelectorAll("input[name=time]").forEach(function (r) {
         var at = day + " " + r.value, off = !day || at <= data.now || busy.indexOf(at) >= 0;
@@ -36,16 +33,12 @@
       form.querySelector("[data-slot-count]").textContent = day ? "· còn " + open + " khung trống" : "· chọn ngày trước";
     }
     form.addEventListener("change", function (e) { if (e.target.name === "day" || e.target.name === "doctor") update(); });
-    update();
-    // no day picked yet: start on the first day that still has a free slot, not a grid of struck-out times
-    var days = form.querySelectorAll("input[name=day]");
-    for (var i = 0; i < days.length && !form.querySelector("input[name=day]:checked"); i++) {
-      days[i].checked = true; update();
-      if (!form.querySelector("input[name=time]:not(:disabled)")) days[i].checked = false;
+    // no day yet: start on the first day that still has a free slot, not a grid of struck-out times
+    for (var i = 0; i < data.days.length && !form.day.value; i++) {
+      form.day.value = data.days[i].iso; update();
+      if (!form.querySelector("input[name=time]:not(:disabled)")) form.day.value = "";
     }
     update();
-    var on = form.querySelector(".day-chip input:checked"), row = form.querySelector(".chip-row");
-    if (on) row.scrollLeft = on.closest("label").offsetLeft - row.offsetLeft - row.clientWidth / 2 + 32;
   })();
   </script>
   <p class="booking-fee">Phí khám dự kiến <strong>{{ "{:,}".format(fee).replace(",", ".") }} đ</strong></p>

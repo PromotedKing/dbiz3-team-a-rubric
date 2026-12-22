@@ -5,12 +5,13 @@
 {% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã xác nhận", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
 {% block content %}
 <div class="mother-schedule">
-{% if not history and requested_visits %}<section class="card home-visit">{% include "_requested_visit.html" %}</section>{% endif %}
+{% if not history %}{% include "_requested_visit.html" %}{% endif %}
 {% set is_tci = false %}
 {% include "_appointment_list.html" %}
 <div class="schedule-actions">
-  {% include "_appointment_book_link.html" %}
-  <a class="lnk t-cap" href="/tci/appointments?source=mb360">Quản lý lịch ở TCI ↗</a>
+  {#- D-181 (proposed), Hải Anh's mock-up 23/12: two full-width buttons, both saying they open the TCI app -#}
+  <a class="btn full" href="/tci/booking?source=mb360" aria-label="{{ _('Book appointment in TCI') }}">{{ _("Book in the TCI app ↗") }}</a>
+  <a class="btn o full schedule-manage" href="/tci/appointments?source=mb360">{{ _("See and manage your visits in the TCI app ↗") }}</a>
 </div>
 </div>
 {% endblock %}

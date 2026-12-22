@@ -28,13 +28,13 @@
       <stop offset="1" stop-color="#effbf2" stop-opacity=".65"/>
     </radialGradient>
   </defs>
-  <circle cx="84" cy="86" r="72" fill="url(#home-mom-halo)"/>
-  <path fill="url(#home-mom-mint)" d="M74 35c-8-4-9-14-2-20 8-8 25-5 31 3 4 5 3 11 6 15l4 5-5 3c0 6-4 10-10 10l-4 6c6 5 15 11 16 20 1 5-1 9 4 14 12 11 15 23 10 36-3 8-10 14-17 18l-4 13H68c-6-12-5-27 3-40l4-9-22-13c-4-3-5-8-2-12l20-29c4-6 5-12 3-20zm0 59 7 9c4-8 2-17-1-24L66 90z"/>
+  <circle class="halo" cx="84" cy="86" r="72" fill="url(#home-mom-halo)"/>
+  <path class="mom-body" fill="url(#home-mom-mint)" d="M74 35c-8-4-9-14-2-20 8-8 25-5 31 3 4 5 3 11 6 15l4 5-5 3c0 6-4 10-10 10l-4 6c6 5 15 11 16 20 1 5-1 9 4 14 12 11 15 23 10 36-3 8-10 14-17 18l-4 13H68c-6-12-5-27 3-40l4-9-22-13c-4-3-5-8-2-12l20-29c4-6 5-12 3-20zm0 59 7 9c4-8 2-17-1-24L66 90z"/>
   <circle cx="73" cy="22" r="10" fill="#bfdaa9"/>
-  <path fill="#76bfa4" d="M134 65c-13-8-11-16-5-17 3-1 5 1 6 3 4-6 11-4 12 1 1 5-5 10-13 13z"/>
-  <path d="M48 145q-17-13-23-35" fill="none" stroke="#8fbea4" stroke-width="2" stroke-linecap="round"/>
-  <path fill="#8fbea4" d="M34 128c-12-1-17-7-18-13 10 0 16 5 18 13zm-7-12c-7-6-9-13-5-19 7 4 9 11 5 19zm12 18c-1-9 1-15 7-18 3 8 0 14-7 18z"/>
-  <path d="M135 91v10m-5-5h10M39 57v12m-6-6h12" stroke="#a2cdb3" stroke-width="3" stroke-linecap="round"/>
+  <path class="float" fill="#76bfa4" d="M134 65c-13-8-11-16-5-17 3-1 5 1 6 3 4-6 11-4 12 1 1 5-5 10-13 13z"/>
+  <g class="leaf"><path d="M48 145q-17-13-23-35" fill="none" stroke="#8fbea4" stroke-width="2" stroke-linecap="round"/>
+  <path fill="#8fbea4" d="M34 128c-12-1-17-7-18-13 10 0 16 5 18 13zm-7-12c-7-6-9-13-5-19 7 4 9 11 5 19zm12 18c-1-9 1-15 7-18 3 8 0 14-7 18z"/></g>
+  <path class="spark" d="M135 91v10m-5-5h10M39 57v12m-6-6h12" stroke="#a2cdb3" stroke-width="3" stroke-linecap="round"/>
 </svg>
 <div class="home-scene-copy">
 <h1 class="home-greeting" aria-label="{{ greeting }}"><span class="hello-text">{% if comma %}<span>{{ intro }},</span> {{ name }}{% else %}{{ greeting }}{% endif %}</span>
@@ -89,21 +89,29 @@
 {% set routine = routine_visit if days_left >= 0 else none %}
 <section class="card home-visit"{% if not appointment %} data-empty-appointment{% endif %}>
   {#- D-163 (proposed): a visit asked for earlier sits in the same card as the booked one, not in a card of its own -#}
-  {% include "_requested_visit.html" %}
-  {% if appointment %}
+  {#- D-181 (proposed), Hải Anh's mock-up 23/12: the asked-for visit on top; the booked one then shrinks to a row -#}
+  {% for v in requested_visits %}
+  <div class="req-visit" data-requested-visit="{{ v.day }}">
+    <span class="visit-ic">{{ icon.cal() }}</span>
+    <span class="req-text"><b>{{ _("Your doctor asked you to come in earlier") if v.role == "Doctor" else _("Clinical staff asked you to come in earlier") }}</b>
+      <span>{{ v.at.strftime("%d/%m/%Y · %H:%M") }} <em>{{ _("Not booked yet") }}</em></span></span>
+    <a class="req-book" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+  </div>
+  {% endfor %}
+  {% if appointment and requested_visits %}
+  <a href="/m/{{ user.user_id }}/appointments" class="booked-row" data-appointment>{{ _("Booked visit") }} <b>{{ appointment.at }}</b>{{ icon.chev() }}</a>
+  {% elif appointment %}
   {% set day, separator, hour = appointment.at.partition(" · ") %}
   <a href="/m/{{ user.user_id }}/appointments" class="next-visit" data-appointment
      aria-label="{{ _('Next appointment') }}, {{ _(appointment.long_day) }}, {{ appointment.at }}, {{ _('Today') if appointment.days == 0 else _('{n} days left', n=appointment.days) }}">
-    <span class="next-heading">{{ _("Next appointment") }}
-      <span class="next-count{% if appointment.days <= 1 %} soon{% endif %}">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span>
+    <span class="visit-ic">{{ icon.cal() }}</span>
+    <span class="next-text">
+      <span class="next-heading">{{ _("Next appointment") }}<span class="next-count{% if appointment.days <= 1 %} soon{% endif %}">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span></span>
+      <span class="next-details"><span>{{ _(appointment.long_day) }}, {{ day }}</span>{% if hour %}<span>{{ icon.clock(18) }}{{ hour }}</span>{% endif %}</span>
+      {#- who sees her, when the TCI app names the doctor (Hải Anh 22/12: only the day before) -#}
+      {% if appointment.doctor and appointment.days <= 1 %}<span class="next-doctor">{{ _("Dr. {name}", name=appointment.doctor | display_name) }}</span>{% endif %}
     </span>
-    {#- D-181 (proposed): who sees her, when the TCI app names the doctor — only the day before, or when no earlier visit is asked for -#}
-    {% if appointment.doctor and (appointment.days <= 1 or not requested_visits) %}<span class="next-doctor"><span class="avatar">{{ initials(appointment.doctor) }}</span><span><b>{{ _("Dr. {name}", name=appointment.doctor | display_name) }}</b>{% if appointment.specialty %}<small>{{ appointment.specialty }} · {{ appointment.place }}</small>{% endif %}</span></span>{% endif %}
-    <span class="next-details">
-      <span>{{ icon.cal() }}{{ _(appointment.long_day) }}, {{ day }}</span>
-      {% if hour %}<span>{{ icon.clock(18) }}{{ hour }}</span>{% endif %}
-      {{ icon.chev() }}
-    </span>
+    {{ icon.chev() }}
   </a>
   {% else %}
   <div class="visit-status">
@@ -159,9 +167,9 @@
     {% set r = rows | selectattr("metric", "eq", metric) | first %}
     {% set newest = (r.reported or r) if r else none %}
     <a href="/m/{{ user.user_id }}/history?metric={{ metric | urlencode }}&amp;single=1" class="tile"{% if r and r.reported %} data-reported{% endif %}>
-      {% set show_ecg = metric == "Fetal heart rate" and newest and newest.value %}
+      {% set show_ecg = metric == "Fetal heart rate" and newest and newest.value %}{% set beat = show_ecg %}
       <div class="metric-heading">
-        <span class="metric-icon" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
+        <span class="metric-icon{% if beat %} beat{% endif %}" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
         {{ metric | t }}
       </div>
       {% if newest and newest.value %}
