@@ -1519,3 +1519,6 @@ details.when[open] summary{margin-bottom:10px}
 @keyframes heart-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(.95)}45%{transform:scale(1.1)}}
 @keyframes ecg-run{to{transform:translateX(-50%)}}
 @keyframes badge-ring{50%{transform:scale(1.3)}}
+/* D-02 rejected (22/12/2026): the week's size comparison under the illustration */
+.size-of{justify-self:center;margin-top:-6px;padding:6px 14px;border-radius:99px;background:#ffffffc8;backdrop-filter:blur(8px);font-size:15px;font-weight:600;color:#103e30;box-shadow:0 8px 18px -14px #0b3d2a88}
+@media(prefers-reduced-motion:no-preference){html:not(.same) .size-of{animation:pop-in .45s .3s cubic-bezier(.2,.9,.3,1.4) both}}

@@ -2220,3 +2220,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Tests**: `test_report_form.py`, `test_app_shell.py`, `test_lecturer_review_1209.py` updated; a mother without instructions sends a blood pressure report, which has no watch-flag; full suite.
 - **Checks**: local server at 375 × 812: An Nhiên sees and can fill blood pressure; guide swipe left and right with touch events.
 - **To do by others**: the Spec Kit snapshot `specs/001-alr-core/spec.md` was not edited by hand and needs a refresh by the team (the active feature 012 already reports drift for spec-APT, from before this change); PRD MVP v8 §4 wording (Trung); spec-ALR review (Tâm).
+
+## 22/12/2026: the "Size of" comparison on the Timeline (D-165, Hải Anh, with Claude Code)
+
+- **User request**: the Client approved the fruit comparison; put it on the Timeline under the baby illustration, from a reputable source.
+- **Source**: BabyCenter, What to Expect and The Bump refused automated fetching, Healthline and Vinmec errored, Cleveland Clinic has only four monthly comparisons; Hải Anh gave an eva.vn article, whose 13 pictures were read in the built-in browser for weeks 4–40.
+- **Changes**: `tml/weeks.py` (`SIZE_OF`, `size_of`), `tml/routes.py`, `timeline.html`, `tci.css`, 38 labels; spec-TML v1.8.0, S-048 note, D-165.
+- **Tests**: new test in `test_lecturer_review_1209.py`; full suite.
+- **Not done**: hospital review of the list; weekly tips (FR-001, FR-007) stay out, D-02 still pending for them.

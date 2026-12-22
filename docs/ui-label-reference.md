@@ -1248,6 +1248,44 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Home and report labels (proposed D-163) | If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply. | Nếu thấy nặng, mẹ gọi 115 hoặc tới cơ sở y tế gần nhất, đừng chờ phản hồi. |
 | Home and report labels (proposed D-163) | Recorded at {time} | Ghi lúc {time} |
 | Home and report labels (proposed D-163) | Edit | Sửa |
+| Timeline size comparison (D-02 rejected) | About the size of {item} | Bé to cỡ {item} |
+| Timeline size comparison (D-02 rejected) | Poppy seed | hạt anh túc |
+| Timeline size comparison (D-02 rejected) | Sesame seed | hạt vừng |
+| Timeline size comparison (D-02 rejected) | Lentil | hạt đậu lăng |
+| Timeline size comparison (D-02 rejected) | Blueberry | quả việt quất |
+| Timeline size comparison (D-02 rejected) | Kidney bean | hạt đậu thận |
+| Timeline size comparison (D-02 rejected) | Grape | quả nho |
+| Timeline size comparison (D-02 rejected) | Kumquat | quả quất |
+| Timeline size comparison (D-02 rejected) | Fig | quả sung |
+| Timeline size comparison (D-02 rejected) | Lime | quả chanh |
+| Timeline size comparison (D-02 rejected) | Pea pod | quả đậu Hà Lan |
+| Timeline size comparison (D-02 rejected) | Lemon | quả chanh vàng |
+| Timeline size comparison (D-02 rejected) | Apple | quả táo |
+| Timeline size comparison (D-02 rejected) | Avocado | quả bơ |
+| Timeline size comparison (D-02 rejected) | Turnip | củ cải |
+| Timeline size comparison (D-02 rejected) | Bell pepper | quả ớt chuông |
+| Timeline size comparison (D-02 rejected) | Tomato | quả cà chua |
+| Timeline size comparison (D-02 rejected) | Banana | quả chuối |
+| Timeline size comparison (D-02 rejected) | Carrot | củ cà rốt |
+| Timeline size comparison (D-02 rejected) | Spaghetti squash | quả bí mì sợi |
+| Timeline size comparison (D-02 rejected) | Large mango | quả xoài lớn |
+| Timeline size comparison (D-02 rejected) | Ear of corn | bắp ngô |
+| Timeline size comparison (D-02 rejected) | Rutabaga | củ cải Thụy Điển |
+| Timeline size comparison (D-02 rejected) | Scallion | cọng hành lá |
+| Timeline size comparison (D-02 rejected) | Cauliflower | cây súp lơ |
+| Timeline size comparison (D-02 rejected) | Large eggplant | quả cà tím lớn |
+| Timeline size comparison (D-02 rejected) | Butternut squash | quả bí ngô |
+| Timeline size comparison (D-02 rejected) | Large cabbage | bắp cải lớn |
+| Timeline size comparison (D-02 rejected) | Coconut | sọ dừa |
+| Timeline size comparison (D-02 rejected) | Jicama | củ đậu to |
+| Timeline size comparison (D-02 rejected) | Pineapple | quả dứa |
+| Timeline size comparison (D-02 rejected) | Cantaloupe | quả dưa vàng nhỏ |
+| Timeline size comparison (D-02 rejected) | Honeydew melon | quả dưa lê to |
+| Timeline size comparison (D-02 rejected) | Romaine lettuce | cây rau diếp romaine |
+| Timeline size comparison (D-02 rejected) | Swiss chard | bó củ cải Thụy Sĩ |
+| Timeline size comparison (D-02 rejected) | Leek | cây tỏi tây |
+| Timeline size comparison (D-02 rejected) | Mini watermelon | quả dưa hấu mini |
+| Timeline size comparison (D-02 rejected) | Small pumpkin | quả bí ngô nhỏ |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng là y tá thấy ngay. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
 | Reference review UI 19/12 (proposed D-141) | Assigned to you · not taken yet | Được giao cho bạn · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |

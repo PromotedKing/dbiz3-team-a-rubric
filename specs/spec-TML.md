@@ -4,7 +4,7 @@
 |---|---|
 | Module ID | `TML` |
 | Module name | Pregnancy Timeline & Baby Memory Journal |
-| Spec version | v1.7.2 (22/12/2026: BR-005 diary entries follow a changed due date — D-161 proposed) — v1.7.1 (21/12/2026: BR-003 the baby's values apart from the mother's on the visit day, with the report date and the weight difference — D-146 proposed) — v1.7.0 (19/12/2026: BR-009 the diary takes today's light metrics and ends on a feedback page — D-136 proposed, lecturer review 09/12/2026) — v1.6.1 (07/11/2026: v1.0.0 app — S-048 layout after the UI package, differences §7.3) — v1.6.0 (14/10/2026: PRD alignment — D-75 integrated journey: daily indicators on S-048 (FR-012), journey review by stage and PDF album on S-105 (FR-013, FR-014)) — v1.5.4 (30/09/2026: Family Message `patient_id` declared — DM-33; gestational_week 0–42 per the data-model review; review 29/09/2026: TML-01 – TML-05, HLT-06, X-07 / DM-25 data types; Messages to Baby = Must item, pending Client approval, per the latest MVP Scope) |
+| Spec version | v1.8.0 (22/12/2026: the "Size of" comparison is kept on S-048 — Client answer on D-02 part, relayed by Hải Anh) — v1.7.2 (22/12/2026: BR-005 diary entries follow a changed due date — D-161 proposed) — v1.7.1 (21/12/2026: BR-003 the baby's values apart from the mother's on the visit day, with the report date and the weight difference — D-146 proposed) — v1.7.0 (19/12/2026: BR-009 the diary takes today's light metrics and ends on a feedback page — D-136 proposed, lecturer review 09/12/2026) — v1.6.1 (07/11/2026: v1.0.0 app — S-048 layout after the UI package, differences §7.3) — v1.6.0 (14/10/2026: PRD alignment — D-75 integrated journey: daily indicators on S-048 (FR-012), journey review by stage and PDF album on S-105 (FR-013, FR-014)) — v1.5.4 (30/09/2026: Family Message `patient_id` declared — DM-33; gestational_week 0–42 per the data-model review; review 29/09/2026: TML-01 – TML-05, HLT-06, X-07 / DM-25 data types; Messages to Baby = Must item, pending Client approval, per the latest MVP Scope) |
 | Author (team member) | Tâm (drafted 16/09/2026) — diagrams checked node by node by Ánh, 17/09/2026 (verifier ≠ converter) |
 | Date | 07/11/2026 |
 | Status | Draft |
@@ -33,7 +33,7 @@ Per D-30, the pregnancy timeline screen (S-048) and the diary form (S-051) belon
 
 **Out of scope**
 
-- **Weekly tips / reference educational content** (and the "Size of" card) — removed from S-048 and replaced by content tied to actual visits (D-02) `[PENDING CLIENT: D-02]`. As a consequence, the link to library content (FR-001) and detailed weekly educational content (FR-007) are not built in the MVP if the Client approves D-02.
+- **Weekly tips / reference educational content** — removed from S-048 and replaced by content tied to actual visits (D-02) `[PENDING CLIENT: D-02]`. As a consequence, the link to library content (FR-001) and detailed weekly educational content (FR-007) are not built in the MVP if the Client approves D-02. **The "Size of" line is not part of this removal:** the Client asked to keep it (22/12/2026, relayed by Hải Anh); S-048 shows "About the size of {item}" under the week illustration for weeks 4–40, a fixed comparison (source: eva.vn, 05/10/2024, from arttimes.vn; hospital review pending), not a measurement of her baby.
 - **System-generated weekly fetal measurements** (standard fetal size/weight by gestational week, not taken from a visit report) — not displayed (D-04).
 - **Day-of-week selection** (the Monday–Friday selector in the DBIZ2 mockup) — removed; navigation is by week only (D-04). The days of the week appear only as the headings of the daily indicator listing (D-75).
 - Storing, sharing or printing the PDF album from the sub-app — the file is handed to the device; what the mother does with it afterwards is outside the sub-app (D-75).
@@ -436,4 +436,4 @@ sequenceDiagram
 
 ### S-048 stage illustration proposal (21/12/2026)
 
-A tappable week selector without a dropdown icon and previous and next arrows retain the existing bounds and swipe. Weeks 4–40 show a decorative stage illustration. No personalised estimate, clinical assessment, measurement, or stored data. BR-003 continues to apply to all clinical values. D-02 remains pending.
+A tappable week selector without a dropdown icon and previous and next arrows retain the existing bounds and swipe. Weeks 4–40 show a decorative stage illustration and the fixed "About the size of {item}" line (Client, 22/12/2026). No personalised estimate, clinical assessment, measurement, or stored data. BR-003 continues to apply to all clinical values. D-02 remains pending.

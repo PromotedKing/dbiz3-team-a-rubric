@@ -159,3 +159,14 @@ def test_mother_without_instructions_sees_every_metric(client, db, user_id):
     u = user_id("tci-000133")
     form = client.get(f"/m/{u}/report").text
     assert 'value="Blood pressure"' in form and 'value="Urine protein"' in form   # D-164 (proposed)
+
+
+def test_timeline_shows_the_size_of_the_week():
+    """D-165: a fixed comparison for weeks 4 to 40 only."""
+    from mb360.tml import weeks
+    assert all(weeks.size_of(w) for w in range(4, 41)) and weeks.size_of(3) is None and weeks.size_of(41) is None
+
+
+def test_timeline_page_has_the_size_line(client, user_id):
+    page = client.get(f"/m/{user_id('tci-000126')}/timeline").text
+    assert "data-size-of" in page

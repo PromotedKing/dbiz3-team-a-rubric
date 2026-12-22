@@ -20,6 +20,28 @@ def illustration(week: int):
     return {"x": (stage % 3) * 50, "y": (stage // 3) * 50}
 
 
+# D-02 rejected by the Client (22/12/2026, relayed by Hải Anh): the "Size of" line stays on S-048.
+# Source: eva.vn, "So sánh sinh động về kích thước của thai nhi qua từng tuần thai..." (05/10/2024, from arttimes.vn),
+# read week by week from its 13 pictures on 22/12/2026. A comparison only, not a measurement; content still to be reviewed
+# by the hospital. Vietnamese names in docs/ui-label-reference.md.
+SIZE_OF: dict[int, str] = {
+    4: "Poppy seed", 5: "Sesame seed", 6: "Lentil", 7: "Blueberry",
+    8: "Kidney bean", 9: "Grape", 10: "Kumquat", 11: "Fig",
+    12: "Lime", 13: "Pea pod", 14: "Lemon", 15: "Apple",
+    16: "Avocado", 17: "Turnip", 18: "Bell pepper", 19: "Tomato",
+    20: "Banana", 21: "Carrot", 22: "Spaghetti squash", 23: "Large mango",
+    24: "Ear of corn", 25: "Rutabaga", 26: "Scallion", 27: "Cauliflower",
+    28: "Large eggplant", 29: "Butternut squash", 30: "Large cabbage", 31: "Coconut",
+    32: "Jicama", 33: "Pineapple", 34: "Cantaloupe", 35: "Honeydew melon",
+    36: "Romaine lettuce", 37: "Swiss chard", 38: "Leek", 39: "Mini watermelon",
+    40: "Small pumpkin",
+}
+
+
+def size_of(week: int) -> str | None:
+    return SIZE_OF.get(week)
+
+
 def current_week(edd: date, today: date) -> int:
     return (PREGNANCY_DAYS - (edd - today).days) // 7
 
