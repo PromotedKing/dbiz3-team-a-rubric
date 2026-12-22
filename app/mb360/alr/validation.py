@@ -9,10 +9,11 @@ from .thresholds import URINE_SCALE
 
 GROUP2 = ("Blood pressure", "Blood glucose", "Urine protein")
 NO_SYMPTOMS = "No symptoms"
+FEVER = "Fever of 38 °C or higher"
 SYMPTOMS = [NO_SYMPTOMS, "Vaginal bleeding", "Severe abdominal pain", "Waters breaking or fluid leakage",
             "Severe headache, dizziness or blurred vision", "Absence of fetal movement",
             # D-123 (proposed, QA BUG-13): CDC Hear Her urgent warning signs, WHO PCPNC danger signs, RCOG GTG 57, ACOG PB 222
-            "Fewer fetal movements than usual", "Contractions before 37 weeks", "Fever of 38 °C or higher", "Fits or fainting",
+            "Fewer fetal movements than usual", "Contractions before 37 weeks", FEVER, "Fits or fainting",
             "Difficulty breathing or chest pain", "Sudden swelling of the face or hands", "Pain in the upper abdomen or under the ribs",
             "Palpitations", "Other"]
 GLUCOSE_CONTEXTS = ("fasting", "post_1h", "post_2h")
@@ -76,7 +77,7 @@ def validate(form: dict, active_metrics: set[str], now: datetime | None = None, 
     if metric == "Blood pressure":
         for field in ("systolic", "diastolic"):
             text = (form.get(field) or "").strip()
-            if not (text.isascii() and text.isdigit()):
+            if not (text.isascii() and text.isdigit() and len(text) <= 4):      # int() fails on thousands of digits (review 22/12/2026)
                 errors[field] = "Enter a whole number (mmHg)."
             elif int(text) == 0:                            # QA BUG-31: 0 is not a reading
                 errors[field] = numbers.NOT_POSITIVE

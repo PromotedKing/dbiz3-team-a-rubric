@@ -120,3 +120,4 @@ spec-TML BR-009.
 ## Proposed D-176 — fever hint (22/12/2026)
 
 - Feedback page, temperature that meets the fever "Advice" row: the amber card has "Send to a nurse" (→ `S-025A`, filled in) in place of "Report a symptom", and says to call 115 or go to the nearest hospital if it feels serious. The heart-rate and low-temperature hints are unchanged (`spec-ALR.md` BR-018).
+- *(D-179, proposed:)* once the reading is sent, the card says "You already sent this reading to a nurse." with "View report" (→ `S-026`) in place of "Send to a nurse".

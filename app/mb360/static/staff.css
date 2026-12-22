@@ -7,16 +7,16 @@
   --color-hero-from: #D3EDD2;
   --color-hero-to: #C3EAD5;
   --color-accent: #F66A0B;
-  --color-avatar: #009788;
+  --color-avatar: #007A6E;
   --color-bg: #F5F5F5;
   --color-surface: #FFFFFF;
   --color-text-primary: #212121;
   --color-text-secondary: #6F6F6F;
   --color-text-disabled: #B4B4B4;
   --color-border: #E0E0E0;
-  --status-normal-bg: #E6F6EC;  --status-normal-fg: #00873F;
-  --status-alert-bg: #FEEDE1;   --status-alert-fg: #C4520A;
-  --status-unrated-bg: #EEEEEE; --status-unrated-fg: #6F6F6F;
+  --status-normal-bg: #E6F6EC;  --status-normal-fg: #00733A;
+  --status-alert-bg: #FEEDE1;   --status-alert-fg: #A3440A;
+  --status-unrated-bg: #EEEEEE; --status-unrated-fg: #666666;
   --color-error: #D64545;
   --color-info: #3B7DD8;
   --space-screen-x: 16px;
@@ -526,7 +526,7 @@ form.inline { display: inline; }
   --urgent-bg: #FDECEC; --urgent-fg: #B3261E; --urgent-strip: #D32F2F;
   --nurse-bg: #FFF4DB;  --nurse-fg: #8A5300;  --nurse-strip: #E3A008;
   --doctor-bg: #E7F0FB; --doctor-fg: #1F5FBF; --doctor-strip: #3B7DD8;
-  --done-bg: #E6F6EC;   --done-fg: #00873F;   --done-strip: #00A651;
+  --done-bg: #E6F6EC;   --done-fg: #00733A;   --done-strip: #00A651;
 }
 .staff .tag.above { background: var(--urgent-bg); color: var(--urgent-fg); }
 .staff .tag.status.s-new, .staff .tag.status.s-seen { background: var(--nurse-bg); color: var(--nurse-fg); }
@@ -1250,7 +1250,7 @@ body.staff .staff-side .staff-nav .nav-count.zero, body.staff .staff-side .staff
 .staff-side .who { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 14px;
   background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 13px; }
 .staff-side .who-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.staff-side .who .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #009788; color: #fff; font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+.staff-side .who .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #007A6E; color: #fff; font-size: 13px; font-weight: 600; display: grid; place-items: center; }
 .staff-side .who-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 body.staff .staff-side .who .role-name { display: block; padding: 0; background: none; color: #fff; font-weight: 600; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
 .staff-side .who .shift { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: #BFD8CA; }
@@ -1434,7 +1434,7 @@ body.cases-page tr[class] td.mother-cell strong { font-size: 15px; font-weight: 
 /* ---------- the case page (frames 2a – 2c) ---------- */
 body.staff .case-head { background: #fff; border: 1px solid var(--v8-line); border-radius: 14px; margin: 0 0 14px; padding: 14px 18px; top: 64px; }
 @media (max-width: 1099px) { body.staff .case-head { top: 56px; } }
-body.staff .case-head .case-av { width: 46px; height: 46px; background: #009788; color: #fff; font-size: 15px; font-weight: 600; }
+body.staff .case-head .case-av { width: 46px; height: 46px; background: #007A6E; color: #fff; font-size: 15px; font-weight: 600; }
 body.staff .case-head h1 { font: 600 26px/32px var(--v8-serif); }
 /* the next step: a green panel, its main button first */
 body.staff .case-actbar { background: #EAF6EE; border: 1px solid #BFE5CB; border-radius: 14px; padding: 14px 18px; }

@@ -3,6 +3,7 @@ import sqlite3
 from datetime import datetime, timedelta
 
 from ..alr import thresholds
+from ..alr.validation import FEVER
 
 VISIT_ORDER = ("Blood pressure", "Fetal heart rate", "Weight", "Blood glucose", "Urine protein")   # S-023 #7 – #11
 GROUP1 = ("Weight", "Temperature", "Heart rate", "Sleep")
@@ -61,6 +62,11 @@ def load(conn: sqlite3.Connection, user_id: str, now: datetime) -> dict:
             if hit:
                 self_tracked[-1]["advice"] = {"fever": metric == "Temperature" and hit[0]["operator"] == "≥",
                                               "limit": hit[0]["threshold_values"].replace(".", ","), "unit": hit[0]["unit"]}
+                if self_tracked[-1]["advice"]["fever"]:      # D-179: this reading already reached a nurse, so it is not sent twice
+                    sent = conn.execute("""SELECT m.report_id FROM METRIC_REPORT m JOIN REPORT_SYMPTOM y ON y.report_id = m.report_id
+                                           WHERE m.user_id = ? AND y.symptom = ? AND m.submitted_at >= ?
+                                           ORDER BY m.submitted_at DESC, m.rowid DESC LIMIT 1""", (user_id, FEVER, r["created_at"])).fetchone()
+                    self_tracked[-1]["advice"] |= {"sent": sent[0] if sent else None, "from_38": float(r["value"]) >= 38}
             if metric == "Weight":
                 self_tracked[-1]["changes"] = weight_changes(conn, user_id, r)
 

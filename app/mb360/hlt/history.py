@@ -3,7 +3,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from ..alr import thresholds
-from .dashboard import GROUP1, GROUP2, sleep_duration
+from .dashboard import GROUP2, sleep_duration
 
 ULTRASOUND = {"Estimated weight": ("estimated_fetal_weight", "g"), "Fetal length": ("fetal_length", "cm")}
 BABY = ("Fetal heart rate", *ULTRASOUND)

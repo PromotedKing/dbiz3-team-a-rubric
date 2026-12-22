@@ -46,10 +46,10 @@ The scenario numbers are those of §3 in each Spec Document. All tests named her
 | TML | US-4 Journey and keepsake album | 1 – 4 | `test_tml_journey_pages.py` | Pass; "PDF" is the browser's print sheet, the server makes no PDF file |
 | BOT | US-1 Ask a common question | 1, 3 – 5 (2 removed) | `test_bot_pages.py`, `test_bot_knowledge_pages.py` (5) | Pass |
 | BOT | US-2 Routed to a person | 1 – 4 | `test_bot_pages.py` | Pass |
-| APT | US-1 Book a visit | 1 – 3 | `test_tci_booking.py`, `test_lecturer_review_1209.py` | Pass for 2; 1 was changed by D-108 (below); 3 is not part of this module |
-| APT | US-2 Appointment reminder | 1 – 3 | `test_appointment_demo.py`, `test_tci_booking.py` | Pass for 1 – 2; 3 was changed by D-108 (below) |
+| APT | US-1 Book a visit | 1 – 3 | `test_tci_booking.py`, `test_lecturer_review_1209.py` | Pass for 2; 1 was changed by D-177 (below); 3 is not part of this module |
+| APT | US-2 Appointment reminder | 1 – 3 | `test_appointment_demo.py`, `test_tci_booking.py` | Pass for 1 – 2; 3 was changed by D-177 (below) |
 
-ALR US-3 and ACC US-4 are "Won't" and have no test. D-108 (proposed) shows a calendar card with a booking link when there is no appointment, while APT US-1 #1 and US-2 #3 still say there is none. The tests follow D-108.
+ALR US-3 and ACC US-4 are "Won't" and have no test. D-177 (proposed) shows a calendar card with a booking link when there is no appointment, while APT US-1 #1 and US-2 #3 still say there is none. The tests follow D-177.
 
 ## 4. Walk through the running app, 21/12/2026
 

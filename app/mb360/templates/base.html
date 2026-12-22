@@ -18,7 +18,7 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261222glass5">
+  <link rel="stylesheet" href="/static/tci.css?v=20261222mintmerge">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
   <script src="/static/app.js?v=20261222d" defer></script>
@@ -35,7 +35,7 @@
     {% if show_close | default(false) %}<button type="button" class="ib" aria-label="{{ _('Close Mother & Baby 360?') }}" data-close-app onclick="document.getElementById('close-sheet').showModal()">{{ icon.close() }}</button>{% endif %}
   </div>
   {% endblock %}
-  {% block main %}<div class="body">{% block content %}{% endblock %}</div>{% endblock %}
+  <main>{% block main %}<div class="body">{% block content %}{% endblock %}</div>{% endblock %}</main>
   {% if active_tab and in_app %}
   <nav class="tabs" data-tabbar>
     {% for key, label, path in TABS %}

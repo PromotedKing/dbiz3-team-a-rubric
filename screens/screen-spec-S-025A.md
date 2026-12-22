@@ -146,3 +146,4 @@ Note: the mockup boxes "[Input fields per metric]", "Symptom report: numeric fie
 ## Proposed D-176 — opened from the fever hint (22/12/2026)
 
 - Symptom mode opens with "Fever of 38 °C or higher" ticked and the note "Temperature 38.5 °C, measured at dd/mm/yyyy · HH:mm", from the mother's newest temperature of the last 24 hours. Everything can be changed; nothing is sent until "Submit report". Opened any other way, the form stays empty.
+- *(D-179, proposed:)* opened again for a reading already sent, the page goes to that report (S-026). A reading below 38 °C (possible only if the THRESHOLD_RULE limit is lowered) ticks "Other" with the reading as its text.

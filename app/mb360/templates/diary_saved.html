@@ -20,9 +20,11 @@
     <p class="t-body b">{{ _("A temperature of {limit} {unit} or higher is a fever in pregnancy.", limit=r.advice.limit, unit=r.advice.unit) if r.advice.fever
         else _("This value is outside the usual range at rest.") }}</p>
     {% if r.advice.fever %}{#- D-176: fever is on the "Needs a check now" list, so the hint does not ask her to wait -#}
-    <p class="t-body">{{ _("Send it to a nurse: the form is already filled in, you only check it and send.") }}</p>
+    {% if r.advice.sent %}<p class="t-body" data-already-sent>{{ _("You already sent this reading to a nurse.") }}</p>
+    {% else %}<p class="t-body">{{ _("Send it to a nurse: the form is already filled in, you only check it and send.") }}</p>{% endif %}
     <p class="t-body">{{ _("If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply.") }}</p>
-    <a class="btn full" href="/m/{{ user.user_id }}/report?metric=Symptom&amp;fever=1">{{ _("Send to a nurse") }}</a>
+    {% if r.advice.sent %}<a class="btn full" href="/m/{{ user.user_id }}/reports/{{ r.advice.sent }}">{{ _("View report") }}</a>
+    {% else %}<a class="btn full" href="/m/{{ user.user_id }}/report?metric=Symptom&amp;fever=1">{{ _("Send to a nurse") }}</a>{% endif %}
     {% else %}
     <p class="t-body">{{ _("Rest and measure again. If it stays the same, report a symptom or call the hospital.") }}</p>
     <a class="btn full" href="/m/{{ user.user_id }}/report?metric=Symptom">{{ _("Report a symptom") }}</a>
