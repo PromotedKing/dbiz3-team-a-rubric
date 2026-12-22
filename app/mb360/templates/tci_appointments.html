@@ -2,7 +2,8 @@
 {% set tci_tab = "appointments" %}
 {% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã xác nhận", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
 {% block content %}
-{% if return_path %}<a class="lnk" href="{{ return_path }}">Về Mẹ & Bé 360</a>{% endif %}
+{#- D-181 (proposed): the way back to the sub-app looks like a way back (APT-04 still open on when she returns) -#}
+{% if return_path %}<a class="back-mb360" href="{{ return_path }}"><span aria-hidden="true">←</span><img src="/static/icon.svg" alt="" width="24" height="24">Về Mẹ & Bé 360</a>{% endif %}
 <h1 class="t-title booking-title">Lịch hẹn</h1>
 {% set path = "/tci/appointments" %}
 {% set is_tci = true %}

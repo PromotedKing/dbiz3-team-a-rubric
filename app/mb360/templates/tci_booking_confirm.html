@@ -1,11 +1,17 @@
 {% extends "tci_base.html" %}
 {% block content %}
 <h1 class="t-title booking-title">Xác nhận đặt lịch</h1>
-<div class="card bd">
-  <strong>{{ account.full_name }}</strong>
-  <p>{{ facility }} · {{ specialty }}</p><p>{{ doctor.full_name }}</p>
-  <p>{{ when.strftime('%d/%m/%Y · %H:%M') }}</p><p>{{ reason }}</p>
-  <p class="booking-fee">Phí khám dự kiến <strong>{{ "{:,}".format(fee).replace(",", ".") }} đ</strong></p>
+{#- D-181 (proposed): who, when and why on labelled rows with room between them, so the summary reads at a glance -#}
+{% set dows = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"] %}
+<div class="card booking-summary">
+  <div class="bs-doctor"><span class="avatar">{{ initials(doctor.full_name) }}</span>
+    <span><b>BS. {{ doctor.full_name | display_name }}</b><small>{{ specialty }} · {{ facility }}</small></span></div>
+  <div class="bs-when"><span>{{ icon.cal() }}{{ dows[when.weekday()] }}, {{ when.strftime('%d/%m/%Y') }}</span><span>{{ icon.clock(18) }}{{ when.strftime('%H:%M') }}</span></div>
+  <dl class="bs-rows">
+    <div><dt>Người khám</dt><dd>{{ account.full_name }}</dd></div>
+    <div><dt>Lý do khám</dt><dd>{{ reason }}</dd></div>
+    <div class="bs-fee"><dt>Phí khám dự kiến</dt><dd>{{ "{:,}".format(fee).replace(",", ".") }} đ</dd></div>
+  </dl>
 </div>
 <form action="/tci/booking/confirm" method="post" class="bl">
   <input type="hidden" name="payload" value="{{ payload }}"><input type="hidden" name="signature" value="{{ signature }}">

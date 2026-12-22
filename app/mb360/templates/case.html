@@ -180,7 +180,7 @@
 <section class="card">
   {% if responses %}
   <h2>{{ _("Responses sent") }}</h2>
-  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br><span class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</span></p>{% endfor %}
+  {% for r in responses %}<p><span class="caption">{{ r.sent_at | show_time }} · {{ r.responder_role | t }} {{ r.full_name | display_name }}</span><br><span class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</span>{% if r.understood_at %}<br><span class="tag ok" data-mother-understood>✓ {{ _("Mother understood · {time}", time=r.understood_at | show_time) }}</span>{% endif %}</p>{% endfor %}
   {% endif %}
 
   {% if "guidance" in can %}

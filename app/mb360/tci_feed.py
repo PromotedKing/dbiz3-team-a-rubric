@@ -62,4 +62,4 @@ def next_appointment(conn, user_id, now):
     row = current[0]
     when = datetime.fromisoformat(row["appointment_at"])
     return {"long_day": LONG_DAYS[when.weekday()], "at": when.strftime("%d/%m/%Y · %H:%M"),
-            "days": (when.date() - now.date()).days, "place": row["facility"]}
+            "days": (when.date() - now.date()).days, "place": row["facility"], "doctor": row["doctor"], "specialty": row["specialty"]}

@@ -512,7 +512,7 @@ Checked by `tools/check_data_model.py` (run from the repository root). The numbe
 | Check | Catalogue (§2 / §6) | ERD (§4) | Schema (`schema-MB360.sql`) | Agree? |
 |---|---|---|---|---|
 | Stored entities / tables | 30 | 30 | 30 | Yes |
-| Attributes / columns | 213 | — (conceptual) | 213 | Yes |
+| Attributes / columns | 214 | — (conceptual) | 214 | Yes |
 | Relationships / foreign keys | 46 (foreign-key columns) | 46 | 46 | Yes |
 | Relationships read both ways (§4.1) | — | 46 of 46 | — | Yes |
 | Marker agrees with its forward and reverse sentence | — | 46 of 46 | — | Yes |
@@ -787,6 +787,7 @@ Owner: ALR. At least one of `template_id` / `custom_text` (ALR §6).
 | `template_id` | `template_id` | UUID | TEXT | No | FK → GUIDANCE_TEMPLATE | ALR §6 Staff Response |
 | `custom_text` | `custom_text` | TEXT, ≤ 1000 characters | TEXT | No |  | ALR §6 Staff Response; D-46 |
 | `sent_at` | `sent_at` | DATETIME | TEXT | Yes |  | ALR §6 Staff Response |
+| `understood_at` | `understood_at` | DATETIME | TEXT | No |  | ALR FR-018a; D-181 (proposed) — the mother tapped "Understood" while the case was open; not before `sent_at` |
 
 Natural key: none — `response_id` is used.
 
@@ -1251,6 +1252,7 @@ erDiagram
         uuid template_id FK
         text custom_text
         datetime sent_at
+        datetime understood_at
     }
     GUIDANCE_TEMPLATE {
         uuid template_id PK

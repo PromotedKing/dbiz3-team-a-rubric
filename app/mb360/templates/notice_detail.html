@@ -41,10 +41,18 @@
     <div><p class="t-cap" style="color:#212121">{{ _("Your doctor booked an earlier visit") }}</p><p class="t-body b">{{ d.follow_up }}</p></div>
   </div>
   {% endif %}
+  {% if d.resp.understood_at %}<p class="notice-understood" data-understood>✓ {{ _("You told the care team you understood · {time}", time=d.resp.understood_at | show_time) }}</p>{% endif %}
   <a class="lnk notice-status-link" href="{{ target }}">{{ _("View status") }} ›</a>
 </div>
 <div class="foot notice-actions">
   {{ bits.hotline(_("Call the hospital"), "btn o") }}
-  <a href="/m/{{ user.user_id }}/notices" class="btn" data-back>{{ _("Understood") }}</a>
+  {#- D-181 (proposed): on an open case "Understood" is sent to the staff member; afterwards, or on a closed case, it only goes back -#}
+  {% if d.open and not d.resp.understood_at %}
+  <form method="post" action="/m/{{ user.user_id }}/notices/{{ d.n.notification_id }}/understood" style="display:contents">
+    <button class="btn" type="submit" data-understood-button>{{ _("Understood") }}</button>
+  </form>
+  {% else %}
+  <a href="/m/{{ user.user_id }}/notices" class="btn" data-back>{{ _("Back to notifications") if d.resp.understood_at else _("Understood") }}</a>
+  {% endif %}
 </div>
 {% endblock %}

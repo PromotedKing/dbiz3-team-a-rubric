@@ -34,7 +34,7 @@ def _open():
             return dbmod.open_file(str(DB_FILE))           # otherwise start again from the sample data
     conn = dbmod.build(str(DB_FILE))
     ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began
-    persona.install(conn, clock.now())
+    persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
     persona.onboard(conn, clock.now())     # D-100: a restart must not send her through consent and setup again
     return conn
 
@@ -107,6 +107,8 @@ async def public_internet(request: Request, call_next):
         async with serial.LOCK:      # one SQLite connection: parallel requests must not mix their transactions
             response = await call_next(request)
     response.headers["X-Robots-Tag"] = "noindex"
+    if request.url.path.startswith("/static/"):      # D-181 (proposed): a page change no longer fetches the CSS and JS again
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if "v=" in request.url.query else "public, max-age=3600"
     if HOSTED:                                       # QA BUG-20: HTTPS only, on the hosted app
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return response
@@ -136,7 +138,7 @@ def reset_sample_data():
     finally:
         conn.execute("PRAGMA foreign_keys = ON")
     dbmod.load_seed(conn)
-    persona.install(conn, clock.now())
+    persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
     persona.forget_onboarding(conn)
     response = RedirectResponse("/tci", status_code=303)
     response.delete_cookie(entry.COOKIE)

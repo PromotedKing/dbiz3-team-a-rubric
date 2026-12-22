@@ -365,11 +365,13 @@ CREATE TABLE STAFF_RESPONSE (
     template_id TEXT CHECK (length(template_id) = 36),  -- UUID
     custom_text TEXT CHECK (length(custom_text) <= 1000),  -- TEXT, ≤ 1000 characters
     sent_at TEXT NOT NULL CHECK (sent_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME
+    understood_at TEXT CHECK (understood_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- DATETIME — the mother tapped "Understood" (ALR FR-018a, D-181 proposed)
     PRIMARY KEY (response_id),
     FOREIGN KEY (case_id) REFERENCES CARE_CASE (case_id),
     FOREIGN KEY (responder_id) REFERENCES STAFF (staff_id),
     FOREIGN KEY (template_id) REFERENCES GUIDANCE_TEMPLATE (template_id),
-    CONSTRAINT ck_response_content CHECK (template_id IS NOT NULL OR custom_text IS NOT NULL)  -- ALR §6 Staff Response
+    CONSTRAINT ck_response_content CHECK (template_id IS NOT NULL OR custom_text IS NOT NULL),  -- ALR §6 Staff Response
+    CONSTRAINT ck_response_understood CHECK (understood_at IS NULL OR understood_at >= sent_at)  -- ALR FR-018a (D-181 proposed)
 );
 
 CREATE TABLE RESPONSE_RULE (

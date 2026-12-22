@@ -94,14 +94,24 @@
     c.querySelectorAll(".dt-show, .zoom, .toast, script").forEach(function (x) { x.remove(); });
     return c.textContent.replace(/\s+/g, " ").trim();
   }
-  window.addEventListener("pageshow", function (e) {
-    if (!e.persisted || location.pathname.indexOf("/m/") !== 0) return;
+  function recheck() {
+    if (location.pathname.indexOf("/m/") !== 0) return;
     fetch(location.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.ok && !r.redirected ? r.text() : "";
     }).then(function (html) {
-      var fresh = html && new DOMParser().parseFromString(html, "text/html").querySelector(".scr .body");
-      if (!fresh || words(fresh) !== words(document.querySelector(".scr .body"))) location.reload();
-    }, function () { location.reload(); });
+      var fresh = html && new DOMParser().parseFromString(html, "text/html");
+      var body = fresh && fresh.querySelector(".scr .body"), tabs = fresh && fresh.querySelector(".tabs");
+      if (!body || words(body) !== words(document.querySelector(".scr .body")) || words(tabs) !== words(document.querySelector(".tabs"))) location.reload();
+    }, function () {});
+  }
+  window.addEventListener("pageshow", function (e) { if (e.persisted) recheck(); });
+  /* D-181 (proposed): back on the app (another tab or app in front while the nurse or doctor acted): the same check, so
+     the status and the unread badge are current without the mother reloading. Not while she is typing. */
+  document.addEventListener("visibilitychange", function () {
+    var typed = [].some.call(document.querySelectorAll(".scr input, .scr textarea"), function (x) {
+      return /checkbox|radio/.test(x.type) ? x.checked !== x.defaultChecked : x.type !== "hidden" && x.value !== x.defaultValue;
+    });
+    if (!document.hidden && !typed) recheck();
   });
   window.addEventListener("pagereveal", function (e) {
     var x = store(SWIPEX);
