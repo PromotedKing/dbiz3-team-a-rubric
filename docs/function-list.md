@@ -12,8 +12,8 @@
 | TML | 14 | 2 | 4 |
 | BOT | 18 | 0 | 13 |
 | APT | 10 | 7 | 0 |
-| CLI | 46 | 5 | 23 |
-| **Total** | **151** | **24** | **52** |
+| CLI | 48 | 5 | 25 |
+| **Total** | **153** | **24** | **54** |
 
 *Updated 29/09/2026 (review against the MVP Scope): 7 new FRs (ALR-FR-020 – 022, BOT-FR-006 – 009); 13 more Won't (HLT-FR-006, ALR-FR-017, APT-FR-002 – 004 / 006 – 008 / 010, CLI-FR-011 / 018 / 022 / 023). Won't rows are kept for traceability.*
 
@@ -30,6 +30,8 @@
 *Updated 19/12/2026 (D-116 – D-118 and D-119, proposed): 4 new FRs — BOT-FR-013 (companion talk), BOT-FR-014 (next steps), BOT-FR-015 (check-in, daily since D-150), BOT-FR-016 (answers from the sourced knowledge base); the rows after them are renumbered, which also ends the duplicate number 88 (BOT-FR-012 and APT-FR-001).*
 
 *Updated 19/12/2026 (CLI spec v1.10 – v1.12, D-96 – D-97, D-110, D-125, D-130 – D-132, proposed): 12 new FRs — CLI-FR-026 – 028 (receiving doctor, responsible doctor's availability, language switch) were in the spec but missing here; CLI-FR-029 – 031 (take a case, head nurse assigns, urgent cases on every page); CLI-FR-032 – 037 (time limits by level, hand back, shifts from the roster, accountable person and the doctor on duty's take-over, workload, interrupt only for flagged levels). The BOT row of this summary now counts BOT-FR-013 – 016.*
+
+*Updated 22/12/2026 (CLI spec v1.19.0, D-175, proposed, not built): 1 new FR — CLI-FR-048 (mothers after a visit, BR-030); CLI-FR-025 gains Continue and Stop, ALR-FR-022 the notice of a change. The summary now also counts CLI-FR-047, which it had left out.*
 
 *Updated 22/12/2026 (CLI spec v1.17.0, D-171, proposed): 1 new FR — CLI-FR-047 (in-page reminders from RESPONSE_RULE and the nurse's notifications, BR-029).*
 
@@ -225,6 +227,7 @@
 | 150 | — (new FR, no DBIZ2 row) | `CLI-FR-045` (new) | Pass to another doctor *(team-named)* | The system MUST let the doctor an Urgent case is given to pass it to another doctor before he takes it over: it goes at once to the mother's responsible doctor when available, else to every doctor (CLI BR-024). | Process *(team)* | Doctor | Case ID (UUID; Required); Staff ID (UUID; Required) | CASE_ASSIGNMENT row, reason Responsible doctor or All doctors | Must (D-169, proposed) |
 | 151 | — (new FR, no DBIZ2 row) | `CLI-FR-046` (new) | Give to another doctor *(team-named)* | The system MUST let the head nurse give to another doctor an escalated case that the doctor holding it did not answer in time: the doctor on duty, the backup doctor on duty, the responsible doctor, else every doctor (CLI BR-028). | Process *(team)* | Nurse (head nurse) | Case ID (UUID; Required); Staff ID (UUID; Required) | CASE_ASSIGNMENT row, reason Doctor on duty, Backup doctor, Responsible doctor or All doctors; CARE_CASE.assigned_doctor_id | Must (D-170, proposed) |
 | 152 | — (new FR, no DBIZ2 row) | `CLI-FR-047` (new) | Remind the holder of a case *(team-named)* | The system SHOULD remind the staff member who holds a case, on the page she has open, every take limit of its level until its act limit (RESPONSE_RULE), and list on a nurse's Notifications page the cases given to her (CLI BR-029). | Display *(team)* | Nurse / Doctor | Staff ID (UUID; Required); now (DATETIME; Required) | Reminders on the open page; the nurse's assignments of open cases | Should (D-171, proposed) |
+| 153 | — (new FR, no DBIZ2 row) | `CLI-FR-048` (new) | List mothers after a visit *(team-named)* | The system SHOULD list for a doctor the mothers in his care by latest visit, mark those whose Doctor's instructions are to review, and open the review without needing a case (CLI BR-030). | Screen *(team)* | Doctor | Staff ID (UUID; Required); today (DATE; Required) | Mothers with latest visit, active instructions, newest values and "to review" (LIST; Required) | Should (D-175, proposed; not built) |
 
 
 ## Proposed D-88

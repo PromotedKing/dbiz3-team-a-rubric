@@ -1,5 +1,12 @@
 # Build Log
 
+## 22/12/2026 — Proposal: Doctor's instructions follow each visit (D-175 proposed, Sang, with Claude Code)
+
+- **User request**: after asking how the metrics a mother must watch are chosen, make the proposal. Documents only; no code, schema, seed, screen or label changed.
+- **Specs**: spec-HLT v1.11.0 (BR-010; BR-007 aligned with D-164), spec-CLI v1.19.0 (FR-048, BR-030, Q41; FR-008, FR-025), spec-ALR v1.10.1 (BR-006 aligned with D-164; FR-011, FR-020, FR-022). HLT Q19, DM-15 and DM-21 stay open, with a proposed answer.
+- **Also**: `docs/decisions.md` D-175, `docs/build/adr-instructions-per-visit.md` (options, impact, risks, order of work), function list row 153; its summary had left out CLI-FR-047.
+- **Not updated yet**: screens S-023, S-025, S-025A, S-027, S-029, S-064, S-064D, the label reference and the data-model text, until the owners agree.
+
 ## 22/12/2026 — Fixes from the audit of `main` (D-172 – D-174 proposed, Sang, with Claude Code)
 
 - **User request**: fix High 1, 2, 4, Medium 1 – 4 and all Low items of the audit of `main` at `2316a71`. Not asked, not done: individual staff sign-in (spec-CLI Q11) and the hotline number.
