@@ -1,20 +1,21 @@
 # Test report — Mother & Baby 360°
 
-Date: 22/12/2026 (first version 21/12/2026) · Tested: branch `sang/stage1-submission` = `main` at `cfcd550` + pull request 101 (onboarding, D-180) + these documents · Run by Claude Code for Sang, who signed the reported results (§8); **no member has run the checks again yet**.
+Date: 23/12/2026 (first version 21/12/2026) · Tested: branch `sang/update-packages-docs` = `main` at `ee1784b` (up to D-184) + the package versions of 23/12/2026 (`uv.lock`) + these documents · Run by Claude Code for Sang, who signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12/2026, and no member has run the checks again yet**.
 
 ## 1. Result
 
-| Check | Command | Result on 22/12/2026 |
+| Check | Command | Result on 23/12/2026 (another date is named) |
 |---|---|---|
-| Automated tests | `uv run python -m pytest` | **1612 passed, 1 expected failure, 0 failed** |
-| The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`cfcd550`) and on pull request 101 (`11b19af`) |
+| Automated tests | `uv run python -m pytest` | **1670 passed, 1 expected failure, 0 failed**, on Python 3.13 and on 3.11 |
+| The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`ee1784b`, before the package update): 1670 passed, 1 expected failure |
+| Packages | `uv lock --upgrade`, `uv audit` | 17 packages updated, none added or removed; no known vulnerability in 26 packages |
 | Seed data | `uv run data/seed/generate_seed.py --check` | OK: 30 tables, 186 rows, all rules passed |
-| Data model and ERD against the schema | `uv run tools/check_data_model.py` | OK: 30 tables, 213 columns, 46 relationships = 46 foreign keys |
-| Spec snapshots against the Spec Documents | `uv run tools/start_feature.py --check`, one slice at a time | 18 of 18 match |
+| Data model and ERD against the schema | `uv run tools/check_data_model.py` | OK: 30 tables, 214 columns, 46 relationships = 46 foreign keys |
+| Spec snapshots against the Spec Documents | `uv run tools/start_feature.py --check`, one slice at a time | 18 of 18 match, after 001 and 003 were refreshed to `spec-ALR.md` v1.11.0 |
 | Repository check | `uv run tools/check_env.py --repo` | 26 PASS, 0 WARN, 0 FAIL |
-| README on a fresh clone (Windows) | the commands of `README.md` | Clone and install in 44 s; `/tci`, `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200 |
-| Production link | <https://mother-baby-360.onrender.com>, about 22:30 | `/tci`, `/livez`, `/readyz` answer 200; `/staff` and the account list ask for the password (401), as designed |
-| Walk through the running app | §4 | The main flow works from first opening to a closed case |
+| README on a fresh clone (Windows) | the commands of `README.md` | 22/12/2026: clone and install in 44 s; `/tci`, `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200 |
+| Production link | <https://mother-baby-360.onrender.com>, after the deploy of `ee1784b` | `/tci`, `/livez`, `/readyz` answer 200; `/staff` asks for the password (401), as designed |
+| Walk through the running app | §4 | 22/12/2026: the main flow works from first opening to a closed case |
 
 The expected failure (`xfail`) is a known gap of the chatbot question set (`tests/unit/test_bot_eval_set.py`), kept visible on purpose.
 
@@ -57,7 +58,7 @@ The scenario numbers are those of §3 in each Spec Document (`specs/spec-<module
 
 ALR US-3 and ACC US-4 are "Won't" and have no test. D-177 (proposed) shows a calendar card with a booking link when there is no appointment; `spec-APT.md` says that it supersedes APT US-1 #1 and US-2 #3, and the tests follow it.
 
-Tests of rules that cut across the stories: fever sent to a nurse (D-176) `test_fever_to_nurse.py`; audit and review of 22/12 (D-172 – D-174, D-178 – D-179) `test_audit_2212.py`, `test_review_2212.py`; clinical web screens (D-171, slice `017-cli-canvas-ui`) `test_cli_canvas_ui.py`; the whole path mother → nurse → doctor `test_cli_loop.py`.
+Tests of rules that cut across the stories: fever sent to a nurse (D-176) `test_fever_to_nurse.py`; audit and review of 22/12 (D-172 – D-174, D-178 – D-179) `test_audit_2212.py`, `test_review_2212.py`; clinical web screens (D-171, slice `017-cli-canvas-ui`) `test_cli_canvas_ui.py`; the mother's "Understood" (D-181, ALR FR-018a) `test_mother_understood.py`; the screens of the nurse (D-182) `test_nurse_template_2212.py`, of the head nurse (D-183) `test_head_nurse_canvas_2212.py` and of the doctor (D-184) `test_doctor_canvas_2312.py`; the whole path mother → nurse → doctor `test_cli_loop.py`.
 
 ## 4. Walk through the running app
 
@@ -89,6 +90,14 @@ Done over HTTP against a local server with fresh sample data: a script opened ev
 | Booking | Past day, no reason, 09:17, 23:00; a valid slot | Refused; booked and shown on Home |
 
 ## 5. Defects found and fixed
+
+### 22 – 23/12/2026, after D-180
+
+| Found by | Defect | Fix |
+|---|---|---|
+| Work on the nurse's screens (D-182) | `?days=²` broke the case list | The value is ignored; `test_nurse_template_2212.py` |
+| Work on the head nurse's screens (D-183) | A case the system moved to the head nurse was missing from her page | `queue.needs_head` reads the reason "Late"; `test_head_nurse_canvas_2212.py` |
+| Update of the documents | The `spec.md` of slices 001 and 003 did not follow `spec-ALR.md` v1.11.0; the user guide named cases that Mai and Lan no longer have since D-181 | Snapshots refreshed, guide corrected |
 
 ### 22/12/2026
 
@@ -132,6 +141,7 @@ Earlier rounds: `docs/build/qa-report-1217.md` (34 findings of the QA report of 
 
 ## 7. Not tested
 
+- The screens of D-181 – D-184 on the hosted app, and the walk of §4 again after them.
 - A real phone, a screen reader, loss of network, many users at once.
 - Clicking through the hosted app behind the team password; only its open pages were requested.
 - The chatbot with a live model in this round.
@@ -142,5 +152,5 @@ Earlier rounds: `docs/build/qa-report-1217.md` (34 findings of the QA report of 
 
 | Member | Checked what | Date |
 |---|---|---|
-| Sang | Accepts the results of §1 – §5 as reported by Claude Code; was shown the new onboarding before approving it. Did not run the tests again | 22/12/2026 |
+| Sang | Accepts the results of §1 – §5 of the version of 22/12/2026 as reported by Claude Code; was shown the new onboarding before approving it. Did not run the tests again | 22/12/2026 |
 | *other members: to fill in* | | |

@@ -37,8 +37,8 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 
 | Họ tên | Mã tài khoản TCI | Ngày sinh | Số điện thoại | Mã hồ sơ khám | Dùng để xem |
 |---|---|---|---|---|---|
-| **Nguyễn Thị Mai** (mặc định) | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca (có 1 ca đã chuyển bác sĩ), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
-| Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, 3 ca (1 đã xử lý, 2 chưa xem), nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
+| **Nguyễn Thị Mai** (mặc định) | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca đều đã xử lý (từ D-181 không có sẵn ca vượt ngưỡng; muốn xem thì tự báo cáo như mục 3.2), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
+| Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, chưa có ca nào, nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
 | Phạm Ngọc Mai | `tci-000126` | 14/02/1990 | 0900000104 | TC-00126 | 2 lần khám, theo dõi huyết áp, 2 ca (1 đã chuyển bác sĩ, 1 từ chatbot). Bác sĩ phụ trách: BS. Nguyễn Văn A. |
 | Đỗ Thị Hương | `tci-000128` | 09/01/1986 | +84 (0)900 000 1060 | TC-00128 | 9 lần khám, theo dõi huyết áp, 2 ca. Phân công BS. Phạm Quốc Dũng đã hết hạn ngày 27/09/2026. Số điện thoại có định dạng quốc tế. |
 | Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. |
@@ -71,7 +71,7 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 Menu theo vai trò:
 - **Y tá**: Việc của tôi · Danh sách ca · Thông báo; bấm vào **thẻ tên** ở cuối menu để mở **Lịch trực**, **Tạm vắng** và **Kết thúc ca** (D-182, đề xuất).
 - **Bác sĩ**: Việc của tôi · Danh sách ca · Thông báo; **Lịch trực** và **Các mẹ sau khám** mở từ trang Việc của tôi (D-184, đề xuất).
-- **Điều dưỡng trưởng**: Phân công ca · Tổng quan · Lịch trực · Danh sách ca · Chỉ số · Thông báo.
+- **Điều dưỡng trưởng**: Giao ca · Tổng quan khoa · Lịch trực · Danh sách ca · Chỉ số · Thông báo (D-183, đề xuất).
 
 ### 2.3 Mật khẩu nhóm trên bản host
 
@@ -132,7 +132,7 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 2. **Việc của tôi** → bấm **Nhận ca** ở ca vừa gửi (ca khẩn nằm trong khung đỏ); app mở luôn trang ca. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
 4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Việc của tôi**: ca khẩn nằm trong khung đỏ, các ca khác ở **Cần bạn trả lời** → bấm **Trả lời mẹ** (ca khẩn giao thẳng cho bác sĩ thì bấm **Nhận ca** trước, hoặc **Chuyển bác sĩ khác**).
-5. Viết hướng dẫn → **Gửi hướng dẫn**. Trang ca báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
+5. Viết hướng dẫn → **Gửi hướng dẫn**. Bên app của mẹ, mở thông báo rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
 7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
 
@@ -141,7 +141,7 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 - Ca mới tự giao cho một y tá đang trực: ưu tiên người đang theo dõi mẹ, rồi người ít việc nhất. Y tá không nhận kịp thì hệ thống chuyển ca cho người khác; bác sĩ không trả lời kịp thì ca về điều dưỡng trưởng.
 - Y tá bắt đầu ca trực ngay khi mở trang đầu tiên trong giờ trực. **Tạm vắng** để không nhận ca mới; **Kết thúc ca** thì viết ghi chú bàn giao cho từng ca còn mở.
 - **Lịch trực** cho mọi nhân viên xem ai làm ca nào trong tuần và ai đang trực, tạm vắng hay chưa vào ca hôm nay. Bấm vào một ca để xem chi tiết; lọc theo ca đêm, ca ngày; xem tuần trước, tuần sau.
-- **Phân công ca** (điều dưỡng trưởng) để giao hoặc giao lại ca. Các mốc thời gian là bản nháp của nhóm, chờ bệnh viện xác nhận.
+- **Giao ca** (điều dưỡng trưởng) để giao hoặc giao lại ca: các ca quá hạn được xếp theo nhóm, bấm **Giao người khác** để chọn y tá. Các mốc thời gian là bản nháp của nhóm, chờ bệnh viện xác nhận.
 
 ### 3.6 Bác sĩ xem lại chỉ dẫn sau mỗi lần khám
 

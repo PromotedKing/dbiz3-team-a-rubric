@@ -83,6 +83,21 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 
 The roster page `/staff/{id}/roster` ("Roster" / "Lịch trực", `specs/spec-CLI.md` FR-043, US-6) is built as a proposal of D-168 (20/12/2026): every staff member, read only — the week grid of the nurses' shifts (STAFF_SHIFT) and "Working now" (each nurse on shift with her state and open cases, the doctor on duty); no mother's data. It has no mockup and no Screen ID yet: `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, for the screens owner (Chi) to decide. The "Start shift" button and its notice belong to the shared clinical header, not to a screen of their own (FR-044). *(D-169, proposed:)* the "Start shift" button and its notice are removed: the start of shift is recorded at the nurse's first request; the roster page shows the load in points and how late a nurse started; the doctor's case page (S-064D) gains "Pass to another doctor" (FR-045) — for Chi to add to the S-064D Screen Spec. *(D-170, proposed:)* the head nurse's case page (S-064) gains "Give to another doctor" with the minutes left (FR-046), her banner lists the escalated cases a doctor did not answer in time, and the roster page names the backup doctor on duty — for Chi to add to the S-064 Screen Spec.
 
+### Screens changed on 22 – 23/12/2026 (D-181 – D-184, proposed)
+
+No Screen ID is added. The rows above keep the DBIZ2 text; what is built now is:
+
+| Screen | What changed | Source |
+|---|---|---|
+| S-008, S-106 | Visit cards after the mock-ups; the detail of an answer has "Understood" while the case is open | D-181; ALR FR-018a |
+| S-061 (nurse) | "My work" is her first page; the Case list has a tab per status and filters | D-182; CLI §7.7 |
+| S-061 (head nurse) | "Give cases" ("Giao ca"), "Ward overview", Case list with six tabs, Measures | D-183 |
+| S-061D, S-064D (doctor) | "My work" is his first page; the case page leads him through accept, answer, wait until the mother opens it, close | D-184; CLI §7.8 |
+| S-059 | Notifications are sentences grouped by day, one page per role | D-182 – D-184 |
+| Roster (no ID yet, CLI Q37) | One row per nurse, today's cell instead of the "Working now" panel | D-182 |
+
+Mockups of these screens are still to be drawn (Ánh, Chi).
+
 ### DBIZ2 IDs `S-025`–`S-027`
 
 DBIZ2's `ST` sheet assigns `S-025`–`S-027` to "Health History", "Sync Loading" and "Sync Success Screen" — three `HLT` screens without a DBIZ2 mockup.

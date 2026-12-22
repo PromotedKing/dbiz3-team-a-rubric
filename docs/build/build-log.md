@@ -1,5 +1,15 @@
 # Build Log
 
+## 23/12/2026 — Packages and documents brought up to date (Sang, with Claude Code)
+
+- **User request**: "cập nhật các package và tài liệu trên repo mới nhất" (update the packages and the documents on the newest repository), from `main` at `ee1784b`.
+- **Packages**: `uv lock --upgrade`; 17 updated, none added or removed, `pyproject.toml` unchanged. Main ones: fastapi 0.143.0 → 0.168.4, starlette 1.8.0 → 1.11.2, uvicorn 0.54.0 → 0.58.0, python-multipart 0.0.32 → 0.0.37, pydantic 2.14.1 → 2.14.4, pytest 9.1.1 → 9.2.0, httpx 0.28.1 → 0.29.0. jinja2 and the two GitHub Actions were already at their newest version. Spec Kit stays on v1.0.1 (hard rule 6).
+- **Not taken**: Starlette asks tests to use `httpx2` instead of `httpx`; that is a new package, so the warning stays until the team decides.
+- **Documents**: test report, AI use log, team sheet (pull requests merged after the confirmations), README, user guide (head nurse menu of D-183, "Mẹ đã hiểu", the cases Mai and Lan have since D-181), data model header, function list, screen list, usage flow of the doctor (D-184).
+- **Spec snapshots**: `specs/001-alr-core/spec.md` and `specs/003-alr-status/spec.md` had not followed `spec-ALR.md` v1.11.0 (D-181); refreshed with `start_feature.py --refresh`. The only new rule there is FR-018a, already built and tested, so their plans and tasks are unchanged.
+- **Tests**: none changed. 1670 passed, 1 xfailed on Python 3.13 (as on Render and GitHub) and on 3.11.
+- **Checked**: seed, data model, 18 of 18 snapshots, `check_env.py --repo`, `uv audit` (no known vulnerability); the app started on the new packages and its open pages answered 200.
+
 ## 23/12/2026 — The doctor's screens and steps after the team's canvas (D-184 proposed, Sang, with Claude Code)
 
 - **User request**: fix the doctor's flow and keep exactly the look of the canvas "Ref UI Bác sĩ" (12 frames); both are final.
