@@ -38,8 +38,9 @@ def test_agree_then_guide_then_setup(client, db):
     uid = db.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = 'tci-test-001'").fetchone()[0]
     assert r.headers["location"] == f"/m/{uid}/guide"
     guide = client.get(r.headers["location"]).text
-    assert vi("Skip") in guide and vi("Next") in guide and 'data-guide-pages="4"' in guide    # D-138 (proposed): four pages
-    assert vi("Get started") in client.get(f"/m/{uid}/guide", params={"page": 4}).text
+    assert vi("Skip") in guide and vi("Next") in guide and 'data-guide-pages="3"' in guide    # D-180 (proposed): three pages
+    assert "data-example" in guide and vi("Example") in guide                    # nothing from Thu Cuc yet: a labelled example
+    assert vi("Enter your due date") in client.get(f"/m/{uid}/guide", params={"page": 3}).text
     done = client.get(f"/m/{uid}/guide/done")
     assert done.status_code == 303 and done.headers["location"] == f"/m/{uid}/setup"
 

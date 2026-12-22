@@ -23,18 +23,17 @@ IDENTITY = ("tci_account_ref", "full_name", "date_of_birth", "sex", "phone", "re
 TEMPLATES.env.globals["identity_sig"] = lambda values, **over: webguard.sign_identity(
     IDENTITY, {**{k: (values[k] if k in values.keys() else "") for k in IDENTITY}, **over})
 TOUR_COOKIE = "mb360_tour"   # D-158 (proposed): the Home tour is shown once after setup, or again from Profile
-TOUR_STEPS = (   # (what it points at on Home, title, text) — FR-030
-    ("[data-week-card]", "Your pregnancy week", "Counted from your due date. Tap it to see your pregnancy week by week, with your visits and your diary."),
-    ("[data-daily-mood]", "How you feel today", "Choose one face a day. Only you see it, unless you share it in Profile."),
-    ("[data-report-cta]", "Report metric / symptom", "Something feels wrong? Send it here and a nurse at Thu Cuc sees it. In an emergency, call 115 first."),
-    ("[data-baby-values]", "Results from your visits", "Blood pressure, fetal heart rate and ultrasound results from Thu Cuc appear here on their own. You do not type them again."),
-    ('[data-tab="chatbot"]', "Chatbot", "Ask general questions about pregnancy at any time. The chatbot does not replace your doctor's advice."),
-    ('[data-tab="doctor"]', "From doctor", "Answers to your reports, new visit results and reminders arrive here."),
+TOUR_STEPS = (   # FR-030, D-180 (proposed): (what it points at on Home, title, text, how to use it)
+    ("[data-report-cta]", "Report metric / symptom", "Something feels wrong? Send it here and a nurse at Thu Cuc sees it. In an emergency, call 115 first.",
+     ("Tick the symptom or enter the value you measured.", "Send the report.", "The nurse's answer arrives in the notifications tab.")),
+    ('[data-tab="chatbot"]', "Chatbot", "Ask general questions about pregnancy at any time. The chatbot does not replace your doctor's advice.",
+     ("Tap a suggested question or type your own.", "When you ask about your own health, the chatbot offers to send it to a nurse.")),
+    ('[data-tab="doctor"]', "From doctor", "Answers to your reports, new visit results and reminders arrive here.",
+     ("The red number counts what you have not read.", "To see this guide again, open Profile.")),
 )
 
-GUIDE_PAGES = [   # D-138 (proposed, lecturer review 09/12): one page per thing the sub-app does for her (spec-ACC §10 Q20)
-    ("Mother & Baby 360 is part of your TCI app", "Your visit results at Thu Cuc arrive here on their own: blood pressure, fetal heart rate, ultrasound images. You do not type them again."),
-    ("Never miss a check-up", "The app reminds you of routine check-ups for your pregnancy week and of the visits your doctor asks for. Book in one tap."),
+GUIDE_PAGES = [   # BR-008, D-180 (proposed): what the sub-app does for her, each page beside a real piece of the app (guide.html)
+    ("Results and check-ups come to you", "Blood pressure, fetal heart rate, ultrasound images and check-up reminders come from Thu Cuc. You do not type them again."),
     ("Your diary and your metrics", "Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention."),
     ("When something feels wrong", "Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time."),
 ]
@@ -43,6 +42,8 @@ GUIDE_PAGES = [   # D-138 (proposed, lecturer review 09/12): one page per thing 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def page(request: Request, name: str, status: int = 200, **ctx) -> HTMLResponse:
         return TEMPLATES.TemplateResponse(request, name, ctx, status_code=status)
+
+    page_of = page     # guide() has a query parameter called "page"
 
     def mother(user_id: str) -> sqlite3.Row:
         row = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id = ?", (user_id,)).fetchone()
@@ -111,8 +112,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def guide(request: Request, user_id: str, page_no: int = 1, page: int = 0):
         n = min(max(page or page_no, 1), len(GUIDE_PAGES))
         title, text = GUIDE_PAGES[n - 1]
-        return TEMPLATES.TemplateResponse(request, "guide.html", {"user": mother(user_id), "n": n, "total": len(GUIDE_PAGES),
-                                                                  "title": title, "text": text})
+        user = mother(user_id)
+        mine = {}
+        if n == 1:   # D-180 (proposed): her own latest visit and next appointment when Thu Cuc has them, else an example
+            health = dashboard.load(conn, user_id, clock.now())
+            mine = {"visit_date": health["visit_date"], "rows": [r for r in health["visit_rows"] if r["value"]][:3],
+                    "appointment": tci_feed.next_appointment(conn, user_id, clock.now())}
+        return page_of(request, "guide.html", user=user, n=n, total=len(GUIDE_PAGES), title=title, text=text, mine=mine,
+                       setup_next=entry.next_step(conn, user_id) == "setup")
 
     @app.get("/m/{user_id}/guide/done")
     def guide_done(user_id: str):
@@ -128,7 +135,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     card = None
             except ValueError:
                 card = None
-        return page(request, "setup.html", status, user=user, form=form, errors=errors, card=card, today=clock.now().date(), trimester_of=weeks.trimester)
+        from_hospital = form.get("date_type") == "EDD" and bool(form.get("date")) and form["date"] == tci_feed.hospital_edd(conn, user["user_id"])
+        return page(request, "setup.html", status, user=user, form=form, errors=errors, card=card, today=clock.now().date(),
+                    trimester_of=weeks.trimester, from_hospital=from_hospital)
 
     @app.get("/m/{user_id}/setup", response_class=HTMLResponse)
     def setup_get(request: Request, user_id: str, date_type: str = "EDD", date: str = ""):
@@ -147,6 +156,13 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         if entry.next_step(conn, user_id) == "home":
             return go(user_id, "home")
         form = {k: v for k, v in (await request.form()).items()}
+        # D-180 (proposed): the week is worked out again, or the kind of date changed, without saving; a POST, so that her
+        # height and weight are kept and never appear in the address
+        preview = form.pop("preview", None)
+        if preview in ("EDD", "LMP"):
+            form |= {"date_type": preview, "date": (tci_feed.hospital_edd(conn, user_id) or "") if preview == "EDD" else ""}
+        if preview:
+            return setup_page(request, user, form, {})
         try:
             setup.save(conn, user_id, form, clock.now())
         except setup.SetupError as e:
@@ -160,9 +176,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     @app.get("/m/{user_id}/tour")
     def tour_again(user_id: str):
-        """FR-030: "Show the app tour again" on S-103."""
+        """FR-030: "Show the app tour again" on S-103: the guide pages (S-104), then the Home tour (D-180 proposed)."""
         mother(user_id)
-        return with_tour(go(user_id, "home"))
+        return with_tour(go(user_id, "guide"))
 
     @app.get("/m/{user_id}/home", response_class=HTMLResponse)
     def home(request: Request, user_id: str, saved: int = 0):

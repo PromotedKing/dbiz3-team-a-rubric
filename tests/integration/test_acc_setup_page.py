@@ -40,3 +40,22 @@ def test_setup_is_skipped_when_a_due_date_exists(client, user_id):
     lan = user_id("tci-000123")
     r = client.get(f"/m/{lan}/setup")
     assert r.status_code == 303 and r.headers["location"] == f"/m/{lan}/home"
+
+
+def test_working_out_the_week_again_keeps_what_she_typed_and_saves_nothing(client, db):
+    """D-180 (proposed): changing the date used to reload the page by GET: height and weight were lost and in the address."""
+    uid = _new_mother(db)
+    form = {"date_type": "EDD", "date": "2026-12-20", "height_cm": "158", "weight_kg": "52.5"}
+    r = client.post(f"/m/{uid}/setup", data={**form, "preview": "week"})
+    assert r.status_code == 200 and vi("Week {n} + {d} days", n=28, d=0) in r.text
+    assert 'value="158"' in r.text and 'value="52.5"' in r.text
+    lmp = client.post(f"/m/{uid}/setup", data={**form, "preview": "LMP"}).text
+    assert vi("First day of last period *") in lmp and 'name="date" value=""' in lmp and 'value="158"' in lmp
+    assert count(db, "PREGNANCY_PROFILE", "user_id = ?", (uid,)) == 0
+
+
+def test_optional_fields_are_folded_until_one_has_a_value_or_an_error(client, db):
+    uid = _new_mother(db)
+    assert '<details class="setup-group">' in client.get(f"/m/{uid}/setup").text
+    r = client.post(f"/m/{uid}/setup", data={"date_type": "EDD", "date": "2026-12-20", "height_cm": "abc"})
+    assert r.status_code == 422 and '<details class="setup-group" open>' in r.text and 'data-error-for="height_cm"' in r.text

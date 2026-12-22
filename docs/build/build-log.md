@@ -1,5 +1,14 @@
 # Build Log
 
+## 22/12/2026 — Onboarding again: consent, guide, setup, Home tour (D-180 proposed, Sang, with Claude Code)
+
+- **User request**: redo the mother's onboarding and the guide inside the app; of two sketches Sang chose the one with real pieces of the app. No video. Shown to Sang before any commit.
+- **Code**: `acc/routes.py` (`GUIDE_PAGES`, `TOUR_STEPS`, setup preview, `/tour` opens the guide), `consent.html`, `guide.html`, `setup.html`, `_tour.html`, `tour.js`, `tci.css` (old drawings and their motion removed). No schema, seed, route or package change.
+- **Bug fixed**: on S-007, changing the date reloaded the page by GET: height and weight were lost and appeared in the address.
+- **Docs**: spec-ACC v1.15.0; S-001, S-007, S-008, S-046, S-103, S-104; function list row 29; label reference (25 labels added, 10 removed); snapshots refreshed. S-104 is still not drawn.
+- **Tests**: 4 new (own visit or example, guide in both languages, preview keeps the fields, folded fields); tests of the four pages and six steps changed with them. Full suite 1612 passed, 1 xfailed; seed, data-model and snapshot checks OK. Looked at on a local server at 390 and 360 px, a new mother and a mother with visits. Not tried on Render.
+
+
 ## 22/12/2026 — Space the appointment result divider (Tâm, with Codex)
 
 - Added space above the result divider and below it before the link text in tci.css. Updated the stylesheet version in base.html.

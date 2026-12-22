@@ -396,7 +396,6 @@ a.tile{color:var(--t1)}
 
 /* Onboarding */
 .guide-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 24px;text-align:center}
-.guide-ill{width:240px;height:240px;border-radius:50%;background:var(--ps);display:flex;align-items:center;justify-content:center;animation:rise .4s both}
 .dotp{width:6px;height:6px;border-radius:3px;background:var(--bd);transition:width .2s}
 .dotp.on{width:20px;background:var(--p)}
 .center-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 32px;text-align:center}
@@ -1286,12 +1285,9 @@ body.app[data-mother]{
 .connect-sheet{border-radius:28px 28px 0 0;gap:14px}
 .connect-sheet>*{flex-shrink:0}
 .connect-intro{display:grid;justify-items:center;gap:10px;text-align:center}
-.connect-intro .fe{border-radius:22px;background:#dcf6eb}
 .connect-intro .t-title,.setup-intro h2{font-size:24px;line-height:1.3;letter-spacing:-.025em;margin:0;color:#103e30}
 .connect-intro .t-body,.setup-intro p{font-size:17px;line-height:1.5;color:#38564c}
 .connect-sheet .card.bd{border:0;background:#f0f8f4;box-shadow:none}
-.connect-sheet .kv{gap:12px;font-size:17px;line-height:1.4;padding-block:11px}
-.connect-sheet .kv svg{flex:none}
 .connect-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .connect-actions .btn{min-width:0;padding-inline:8px}
 [data-mother] .scr:has(.guide-page){
@@ -1304,16 +1300,11 @@ body.app[data-mother]{
 }
 [data-mother] .scr:has(.guide-top[data-slide="2"]){--peach:4% 10%;--mint:100% 42%;--glow:10% 100%}
 [data-mother] .scr:has(.guide-top[data-slide="3"]){--peach:100% 49%;--mint:12% 5%;--glow:0% 85%}
-[data-mother] .scr:has(.guide-top[data-slide="4"]){--peach:0% 45%;--mint:94% 8%;--glow:95% 86%}
 .guide-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 20px}
 .guide-top .lnk{justify-self:end;margin:0;font-weight:700;font-size:17px;color:#124c38}
 .guide-top .t-cap{font-weight:700;color:var(--pp)}
 .guide-top .dotp:not(.on){background:#164e3836}
 .guide-page{min-height:0;overflow-y:auto;justify-content:flex-start;gap:0;padding:0}
-.guide-brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;color:#10372b;padding-top:clamp(0px,4dvh - 20px,24px)}
-.guide-page .guide-ill{position:relative;width:100%;height:auto;flex:1 0 clamp(165px,29dvh,280px);background:none}
-.guide-ill::before{content:"";position:absolute;width:min(65%,32dvh,290px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 12%,#ffffffbd,transparent 50%),linear-gradient(145deg,#ffffff40,#ffffff14);box-shadow:inset 1px 2px 5px #ffffffb3,inset -5px -8px 18px #ffffff70,0 20px 34px #30675112}
-.guide-ill svg{width:clamp(122px,23dvh,205px);height:auto;filter:drop-shadow(0 12px 14px #145e4426)}
 .guide-copy,.guide-actions{background:#ffffffad}
 .guide-copy{flex:none;width:100%;padding:clamp(24px,4dvh,36px) clamp(22px,6vw,42px) 12px;border-radius:34px 34px 0 0;box-shadow:inset 0 1px #fffe}
 .guide-copy .t-title{font-size:24px;line-height:1.22;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:#10372b}
@@ -1326,8 +1317,6 @@ body.app[data-mother]{
 .setup-intro{background:var(--welcome-wash)}
 .setup-intro p{margin-top:6px;color:#204739}
 .setup-group{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;background:white;box-shadow:0 5px 20px #174b360a}
-.setup-group .seg label span{min-height:46px}
-.setup-group .seg input:focus-visible+span{outline:2px solid var(--p)}
 .setup-group .fld,.setup-group .unit,.setup-group .inp{min-width:0}
 .setup-group .fld label{font-size:17px;font-weight:700}
 .setup-group .opt{display:block;font-size:14px;font-weight:400}
@@ -1413,14 +1402,11 @@ body.app[data-mother]{
 /* FR-030, D-158 (proposed): the Home tour */
 .tour{position:fixed;inset:0;z-index:60}
 .tour[hidden]{display:none}
+[data-report-cta]{scroll-margin-top:16px}
 .tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(15,30,22,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
 .tour-card{position:fixed;display:grid;gap:8px;padding:16px 22px 22px;border-radius:24px;background:linear-gradient(155deg,#e5f8f0,transparent 48%),#fff;color:#173e34;box-shadow:0 10px 32px rgba(12,52,42,.18);transition:top .3s ease,left .3s ease}
 .tour-header,.tour-actions{display:flex;align-items:center;gap:12px}
 .tour-count{margin:0;white-space:nowrap;color:var(--p);font-weight:600}
-.tour-header progress{appearance:none;border:0;border-radius:8px;overflow:hidden;width:30%;height:6px;background:#def1ea;color:var(--p)}
-.tour-header progress::-webkit-progress-bar{background:#def1ea}
-.tour-header progress::-webkit-progress-value{background:var(--p);border-radius:8px}
-.tour-header progress::-moz-progress-bar{background:var(--p)}
 .tour-header .tour-skip{margin:0 0 0 auto;min-height:44px;padding:0 4px;background:none;border:0;color:#506860;font:inherit;font-size:15px;cursor:pointer}
 .tour-title{margin:0;font-size:20px;line-height:26px;font-weight:700}
 .tour-text{margin:0;font-size:16px;line-height:24px;color:#415951}
@@ -1464,34 +1450,16 @@ body.app[data-mother]{
   .growth-halo span{animation:rise .32s ease-out}
 }
 
-/* D-162 (proposed): the onboarding guide refined, with motion — bigger illustration, two labels, no "1 / 4" and no logo row */
+/* D-162 (proposed): the onboarding guide, no "1 / 4" and no logo row */
 .guide-top{grid-template-columns:auto 1fr;padding:14px 20px 0}
 .guide-dots{display:flex;gap:6px}
 .guide-top .dotp{transition:width .35s cubic-bezier(.32,.72,0,1),background-color .35s}
 .guide-top .dotp.on{width:24px;background:var(--p)}
 .guide-top .lnk{font-size:16px;font-weight:600}
-.guide-page .guide-ill{flex-basis:clamp(200px,40dvh,340px)}
-.guide-ill svg{position:relative;width:clamp(140px,26dvh,200px)}
-.guide-chip{position:absolute;z-index:1;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#ffffffe8;color:#10372b;font-size:14px;font-weight:600;box-shadow:0 6px 16px #1b4a3a1f;white-space:nowrap}
-.guide-chip b{font-weight:800}
-.guide-chip i{width:8px;height:8px;border-radius:50%;background:var(--p)}
-.guide-chip.o i{background:#F66A0B}.guide-chip.t i{background:#009788}.guide-chip.r{color:#a32d2d}.guide-chip.r i{background:#C62828}
-.guide-chip.c1{left:max(14px,calc(50% - 160px));top:12%}
-.guide-chip.c2{right:max(14px,calc(50% - 160px));bottom:8%}
 @media(prefers-reduced-motion:no-preference){
-  .guide-ill::before{animation:guide-breathe 6s ease-in-out infinite}
-  .guide-ill svg{animation:guide-in .6s cubic-bezier(.2,.8,.2,1) both,guide-float 5s .6s ease-in-out infinite}
-  .guide-chip{animation:guide-chip .5s cubic-bezier(.2,.9,.3,1.3) both,guide-bob 4s ease-in-out infinite}
-  .guide-chip.c1{animation-delay:.35s,1s}
-  .guide-chip.c2{animation-delay:.5s,1.6s}
   .guide-copy .t-title{animation:rise .45s .1s cubic-bezier(.2,.8,.2,1) both}
   .guide-copy .t-body{animation:rise .45s .18s cubic-bezier(.2,.8,.2,1) both}
 }
-@keyframes guide-in{from{opacity:0;transform:scale(.85) translateY(14px)}}
-@keyframes guide-float{50%{transform:translateY(-8px)}}
-@keyframes guide-bob{50%{translate:0 -5px}}
-@keyframes guide-chip{from{opacity:0;scale:.6}}
-@keyframes guide-breathe{50%{scale:1.04}}
 
 /* D-162 (proposed): small motion across the mother's app. Only what changes or arrives moves; a screen shown again after
    a form (html.same) plays no entrance motion, so nothing blinks (the 19/12/2026 rule above still holds for whole blocks) */
@@ -1571,3 +1539,43 @@ details.when[open] summary{margin-bottom:10px}
 .alert-card .em-tag{display:flex;gap:6px;align-items:center;font-weight:700}
 .alert-card .em-title{font-size:22px;line-height:28px;font-weight:700}
 [data-assigned]::first-letter{text-transform:uppercase}
+
+/* D-180 (proposed): onboarding again — the guide shows real pieces of the app, the setup asks one thing first, the tour says how */
+.guide-show{flex:1 0 auto;width:100%;max-width:440px;display:grid;align-content:center;gap:12px;padding:20px 24px;text-align:left}
+.guide-show .card{border:0;padding:14px 16px;box-shadow:0 10px 26px -12px #1b4a3a4d}
+.guide-show .kv:last-child{padding-bottom:0}
+.guide-metric,.guide-row{display:flex;align-items:center;gap:10px}
+.guide-metric svg,.guide-row>svg{flex:none;width:22px;height:22px;color:var(--p)}
+.guide-row.red,.guide-row.red>svg{color:#C62828}
+.guide-show .mood-picker{margin-block:12px}
+.guide-show .mood-picker div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:18px;text-align:center}
+.guide-show .mood-picker .on{font-weight:700;color:var(--pp)}
+.guide-show .mood-picker .on span{box-shadow:0 0 0 2px white,0 0 0 4px var(--p)}
+.guide-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:10px}
+.guide-steps li{counter-increment:step;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:16px;line-height:24px;color:#173e34}
+.guide-steps li::before{content:counter(step);width:24px;height:24px;border-radius:50%;background:#dcf6eb;color:var(--pp);font-size:14px;font-weight:700;text-align:center}
+ul.guide-steps li{grid-template-columns:8px 1fr}
+ul.guide-steps li::before{content:"";width:6px;height:6px;margin-top:9px;background:var(--p)}
+.guide-show .guide-steps{margin-top:12px}
+.connect-uses{margin:0}
+.connect-sheet .connect-uses{padding:4px 16px}
+.connect-uses div{padding-block:9px}
+.connect-uses div+div{border-top:1px solid var(--bd)}
+.connect-uses dt{font-size:17px;font-weight:600;line-height:1.35}
+.connect-uses dd{margin:0;font-size:15px;line-height:1.4;color:#48665b}
+.setup-week{color:var(--pp)}
+.setup-week .week{margin:2px 0;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.02em}
+.setup-week p{color:inherit}
+.setup-switch{justify-self:start;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+details.setup-group{gap:0}
+details.setup-group>*+*{margin-top:16px}
+details.setup-group>summary{display:flex;align-items:center;gap:6px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;font-weight:600}
+details.setup-group>summary::-webkit-details-marker{display:none}
+details.setup-group>summary .opt{white-space:nowrap}
+details.setup-group>summary .chev{margin-left:auto;transform:rotate(90deg)}
+details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.same) .guide-show .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+  html:not(.same) .guide-show .card+.card{animation-delay:.12s}
+}
+@media(max-height:700px){.guide-show{padding-block:12px;gap:10px}}

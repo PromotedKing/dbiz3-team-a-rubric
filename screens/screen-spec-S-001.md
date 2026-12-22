@@ -141,3 +141,7 @@ Note: the annotation boxes "[New] …", "[After agreeing] …", "[Later] …" on
 - [x] All five states are filled in, or marked "not applicable"/`[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List (`S-007`/`S-046`, `S-008`, `S-083`) or the TCI app; the Terms link is marked `[NEEDS CLARIFICATION]`.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-180 — what each item is used for (22/12/2026)
+
+State 2: the "⇄" icon (#10) and the ticks (#13) are gone. Each item of the permission list has a line under it: "so that you do not register again", "so that your profile is right", "to find your own record", "to show your blood pressure, fetal heart rate and ultrasound images". The items, the AI notice, the tick box and the buttons do not change.

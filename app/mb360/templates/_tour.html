@@ -4,20 +4,20 @@
   <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
     <div class="tour-header">
       <p class="t-cap tour-count" data-tour-count aria-live="polite"></p>
-      <progress aria-hidden="true" max="{{ tour_steps|length }}" value="1"></progress>
       <button type="button" class="lnk tour-skip" data-tour-skip>{{ _("Skip") }}</button>
     </div>
     <h2 class="tour-title" id="tour-title" data-tour-title></h2>
     <p class="tour-text" id="tour-text" data-tour-text></p>
+    <div data-tour-how></div>
     <div class="tour-actions">
       <button type="button" class="btn o tour-back" data-tour-back>{{ _("Back") }}</button>
       <button type="button" class="btn tour-next" data-tour-next data-next="{{ _('Next') }}" data-done="{{ _('Got it') }}">{{ _("Next") }}</button>
     </div>
   </section>
   <ol hidden>
-    {% for target, title, text in tour_steps %}
-    <li data-tour-step data-target="{{ target }}" data-count="{{ _('Step {n} of {total}', n=loop.index, total=loop.length) }}"><b>{{ _(title) }}</b><span>{{ _(text) }}</span></li>
+    {% for target, title, text, how in tour_steps %}
+    <li data-tour-step data-target="{{ target }}" data-count="{{ _('Step {n} of {total}', n=loop.index, total=loop.length) }}"><b>{{ _(title) }}</b><span>{{ _(text) }}</span>{% set list = "ol" if loop.first else "ul" %}<{{ list }} class="guide-steps">{% for line in how %}<li>{{ _(line) }}</li>{% endfor %}</{{ list }}></li>
     {% endfor %}
   </ol>
 </div>
-<script src="/static/tour.js?v=20261222" defer></script>
+<script src="/static/tour.js?v=20261222c" defer></script>

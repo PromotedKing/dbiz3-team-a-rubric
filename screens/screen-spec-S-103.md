@@ -135,3 +135,7 @@ Note: the boxes "[Support] … [Edit profile] … [Link] …" and "[Pending link
 - [x] All states are filled in (including Pending link; the Link error state is removed — seed data).
 - [x] Every navigation target is a Screen ID that exists in the Screen List, or marked as a handoff to the TCI app.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-180 — see the guide again (22/12/2026)
+
+"Show the app tour again" opens the guide (`S-104`), then the Home tour (`S-008`).

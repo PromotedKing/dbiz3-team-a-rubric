@@ -114,14 +114,30 @@ def test_watched_metric_is_red_when_its_newest_value_is_outside(client, user_id)
 
 # ---------------------------------------------------------------- D-138 onboarding
 
-def test_onboarding_has_four_pages_one_per_feature(client, user_id):
-    u = user_id("tci-000126")
-    titles = ("Mother & Baby 360 is part of your TCI app", "Never miss a check-up", "Your diary and your metrics",
-              "When something feels wrong")
+def test_onboarding_guide_covers_every_service_in_three_pages(client, user_id):
+    u = user_id("tci-000126")                          # D-180 (proposed) amends D-138: same services, three pages
+    titles = ("Results and check-ups come to you", "Your diary and your metrics", "When something feels wrong")
     for n, title in enumerate(titles, start=1):
         page = client.get(f"/m/{u}/guide", params={"page": n}).text
-        assert vi(title) in page and f"{n} / 4" in page
-    assert vi("Get started") in page
+        assert vi(title) in page and f"{n} / 3" in page
+    assert vi("Get started") in page and vi("Emergency: call 115") in page
+
+
+def test_guide_follows_the_language_of_each_reader(client, user_id):
+    u = user_id("tci-000126")
+    for language, weight, symptom in (("vi", "Cân nặng", "Hồi hộp"), ("en", "Weight", "Palpitations"), ("vi", "Cân nặng", "Hồi hộp")):
+        client.cookies.set("mb360_language", language)
+        assert weight in client.get(f"/m/{u}/guide", params={"page": 2}).text
+        assert symptom in client.get(f"/m/{u}/guide", params={"page": 3}).text
+
+
+def test_guide_shows_her_own_latest_visit_and_never_mixes_it_with_the_example(client, db, user_id):
+    u = user_id("tci-000123")
+    page = client.get(f"/m/{u}/guide").text
+    bp = db.execute("""SELECT r.value FROM HEALTH_METRIC_RECORD r JOIN VISIT v ON v.visit_id = r.visit_id
+                       WHERE v.user_id = ? AND r.metric = 'Blood pressure' ORDER BY v.visit_date DESC LIMIT 1""", (u,)).fetchone()[0]
+    assert "data-own-visit" in page and bp in page
+    assert "data-example" not in page and vi("Reminder the day before") not in page
 
 
 # ---------------------------------------------------------------- D-139, D-140

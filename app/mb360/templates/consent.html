@@ -20,16 +20,16 @@
   <input type="hidden" name="sig" value="{{ identity_sig(ident) }}">
   <div class="grab"></div>
   <div class="connect-intro">
-    <div class="fe" style="width:64px;height:64px">{{ icon.link2() }}</div>
     <h2 id="ttl" class="t-title">{{ _("Connect to your TCI account") }}</h2>
     <p class="t-body">{{ _("Mother & Baby 360 will use the following information from the TCI app, with no need to sign in again:") }}</p>
   </div>
-  <div class="card bd np" style="padding:0 16px">
-    <div class="kv"><span>{{ _("Full name, phone number") }}</span>{{ icon.tick() }}</div>
-    <div class="kv"><span>{{ _("Date of birth, sex") }}</span>{{ icon.tick() }}</div>
-    <div class="kv"><span>{{ _("Medical record number at Thu Cuc") }}</span>{{ icon.tick() }}</div>
-    <div class="kv"><span>{{ _("Results of your prenatal visits") }}</span>{{ icon.tick() }}</div>
-  </div>
+  <dl class="card bd np connect-uses">{#- D-180 (proposed): each item says what it is used for -#}
+    {% for what, why in [("Full name, phone number", "so that you do not register again"), ("Date of birth, sex", "so that your profile is right"),
+                         ("Medical record number at Thu Cuc", "to find your own record"),
+                         ("Results of your prenatal visits", "to show your blood pressure, fetal heart rate and ultrasound images")] %}
+    <div><dt>{{ _(what) }}</dt><dd>{{ _(why) }}</dd></div>
+    {% endfor %}
+  </dl>
   <p class="t-cap" data-ai-notice>{{ _("What you type to the AI assistant may be sent, with your pregnancy week, to an outside AI service (Groq or Google) to write the reply. Your name and medical record are not sent; please do not type them.") }}</p>
   <label class="chk"><input type="checkbox" name="agree" value="on" style="width:22px;height:22px;accent-color:#00A651;flex:none;margin:0"><span>{{ _("I agree to the Terms and the Privacy Policy") }}</span></label>
   {% if error %}<p class="err" data-error-for="{{ error.field }}">⚠ {{ error.message | t }}</p>{% endif %}

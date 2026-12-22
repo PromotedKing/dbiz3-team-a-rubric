@@ -9,37 +9,41 @@
 <form class="fw" method="post" action="/m/{{ user.user_id }}/setup" id="setup">
   <div class="body">
     <div class="setup-intro"><h2>{{ _("Hello, {name}!", name=user.full_name.split()[-1]) }}</h2><p>{{ _("Tell Mother & Baby 360 your pregnancy date so it can work out your week.") }}</p></div>
+    {#- D-180 (proposed): one required question first, its answer at once, the optional ones folded -#}
+    {% set lmp = form.get('date_type') == 'LMP' %}
     <section class="setup-group">
-    <div class="seg" aria-label="{{ _('Pregnancy information') }}">
-      <label><input type="radio" name="date_type" value="EDD" {% if form.get('date_type', 'EDD') == 'EDD' %}checked{% endif %} onchange="this.form.date.value='';this.form.method='get';this.form.submit()"><span>{{ _("I know my due date") }}</span></label>
-      <label><input type="radio" name="date_type" value="LMP" {% if form.get('date_type') == 'LMP' %}checked{% endif %} onchange="this.form.date.value='';this.form.method='get';this.form.submit()"><span>{{ _("I know the first day of my last period") }}</span></label>
-    </div>
+    <button hidden></button>{#- Enter in a field saves; the two buttons below only work the week out again -#}
+    <input type="hidden" name="date_type" value="{{ 'LMP' if lmp else 'EDD' }}">
     {{ err("date_type") }}
     <div class="fld">
-      <label for="date">{{ _("First day of last period *") if form.get('date_type') == 'LMP' else _("Due date *") }}</label>
-      <input id="date" class="inp{% if errors.get('date') %} er{% endif %}" type="date" name="date" value="{{ form.get('date', '') }}" onchange="this.form.method='get';this.form.submit()">
-      {% if form.get('date_type', 'EDD') == 'EDD' %}<p class="t-cap">{{ _("The due date your doctor set after an ultrasound (if any).") }}</p>{% endif %}
+      <label for="date">{{ _("First day of last period *") if lmp else _("Due date *") }}</label>
+      <input id="date" class="inp{% if errors.get('date') %} er{% endif %}" type="date" name="date" value="{{ form.get('date', '') }}" onchange="if(+this.value.slice(0,4)>2000)this.form.requestSubmit(document.getElementById('recount'))">
+      <button hidden id="recount" name="preview" value="week"></button>
+      {% if from_hospital %}<p class="t-cap" data-from-hospital>{{ _("From your record at Thu Cuc. Check that it is right.") }}</p>
+      {% elif not lmp %}<p class="t-cap">{{ _("The due date your doctor set after an ultrasound (if any).") }}</p>{% endif %}
       {{ err("date") }}
     </div>
     {% if card %}
-    <div class="okbox">
-      {{ icon.ok(24, "#00A651") }}
+    <div class="okbox setup-week">
       <div>
-        <p class="t-cap" style="color:#00873F">{{ _("Calculated by the system") }}</p>
-        <p class="t-body b" style="color:#00873F">{{ _("Week {n} + {d} days", n=card.week, d=card.day) }} · {{ _(trimester_of(card.week)) }}</p>
-        <p class="t-cap" style="color:#00873F">{{ _("Today {today} · Due {edd}", today=today | dmy, edd=card.edd | dmy) }}</p>
+        <p class="t-cap">{{ _("Calculated by the system") }}</p>
+        <p class="week">{{ _("Week {n} + {d} days", n=card.week, d=card.day) }}</p>
+        <p class="t-body">{{ _(trimester_of(card.week)) }}</p>
+        <p class="t-cap">{{ _("Today {today} · Due {edd}", today=today | dmy, edd=card.edd | dmy) }}</p>
       </div>
     </div>
     {% endif %}
+    <button class="lnk setup-switch" name="preview" value="{{ 'EDD' if lmp else 'LMP' }}">{{ _("I know my due date") if lmp else _("I do not know it: use my last period") }}</button>
     </section>
-    <section class="setup-group">
+    <details class="setup-group"{% if form.get('height_cm') or form.get('weight_kg') or errors.get('height_cm') or errors.get('weight_kg') or errors.get('first_visit_date') %} open{% endif %}>
+    <summary>{{ _("Add height and weight") }} <span class="opt">{{ _("(optional)") }}</span>{{ icon.chev() }}</summary>
     <div class="grid2">
-      <div class="fld"><label for="h">{{ _("Height") }} <span class="opt">{{ _("(optional)") }}</span></label><div class="unit"><input id="h" class="inp" name="height_cm" inputmode="decimal" placeholder="{{ _('e.g. {value}', value='158') }}" value="{{ form.get('height_cm', '') }}"><span>cm</span></div>{{ err("height_cm") }}</div>
-      <div class="fld"><label for="w">{{ _("Weight") }} <span class="opt">{{ _("(optional)") }}</span></label><div class="unit"><input id="w" class="inp" name="weight_kg" inputmode="decimal" placeholder="{{ _('e.g. {value}', value='52.0') }}" value="{{ form.get('weight_kg', '') }}"><span>kg</span></div>{{ err("weight_kg") }}</div>
+      <div class="fld"><label for="h">{{ _("Height") }}</label><div class="unit"><input id="h" class="inp" name="height_cm" inputmode="decimal" placeholder="{{ _('e.g. {value}', value='158') }}" value="{{ form.get('height_cm', '') }}"><span>cm</span></div>{{ err("height_cm") }}</div>
+      <div class="fld"><label for="w">{{ _("Weight") }}</label><div class="unit"><input id="w" class="inp" name="weight_kg" inputmode="decimal" placeholder="{{ _('e.g. {value}', value='52.0') }}" value="{{ form.get('weight_kg', '') }}"><span>kg</span></div>{{ err("weight_kg") }}</div>
     </div>
-    <div class="fld"><label for="f">{{ _("Date of first antenatal check-up") }} <span class="opt">{{ _("(optional)") }}</span></label><input id="f" class="inp" type="date" name="first_visit_date" value="{{ form.get('first_visit_date', '') }}">{{ err("first_visit_date") }}</div>
-    </section>
+    <div class="fld"><label for="f">{{ _("Date of first antenatal check-up") }}</label><input id="f" class="inp" type="date" name="first_visit_date" value="{{ form.get('first_visit_date', '') }}">{{ err("first_visit_date") }}</div>
+    </details>
   </div>
-  <div class="foot"><button class="btn" onclick="this.form.method='post'">{{ _("Get started") }}</button></div>
+  <div class="foot"><button class="btn">{{ _("Get started") }}</button></div>
 </form>
 {% endblock %}

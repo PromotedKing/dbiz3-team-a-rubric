@@ -110,3 +110,12 @@ Not part of S-046 (described in `screen-spec-S-007.md`): the description line un
 - [x] All five states are filled in, or marked "not applicable" / `[NEEDS CLARIFICATION]` with a reason.
 - [x] Every navigation target is a Screen ID that exists in the Screen List.
 - [x] Every element that displays data names the field it displays, matching the module spec.
+
+## Proposed D-180 — one question first (22/12/2026)
+
+- "Due date *" is the first field, prefilled from the hospital record when there is one ("From your record at Thu Cuc. Check that it is right.").
+- The two tabs become one link under the week card: "I do not know it: use my last period" / "I know my due date". Switching clears the date.
+- "Calculated by the system" shows as soon as the date is complete, before saving.
+- Height, weight and first visit date are folded under "Add height and weight (optional)"; open when one of them has a value or an error.
+- Changing the date or the kind of date keeps every other field and saves nothing. The form is sent by POST only: height and weight are never in the address.
+- Validation and messages do not change (`spec-ACC.md` FR-004).

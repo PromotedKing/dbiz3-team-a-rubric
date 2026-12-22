@@ -47,7 +47,7 @@ tests/integration/test_acc_onboarding_flow.py, test_acc_setup_page.py, test_acc_
 | ACC §10 Q11 — valid ranges for height and weight (D-16) | FR-004 | Only "is a number" is checked; no range |
 | ACC §10 Q14 — "Agree & continue" with the box unticked | US-1 #2 | The sheet comes back with an error at the checkbox; nothing is stored (the scenario states only "does not record consent and does not let her continue") |
 | ACC §10 Q17 — terms versions | CONSENT_RECORD.`terms_version` | Left empty |
-| ACC §10 Q20 — guide pages and text | S-104 | The 4 pages proposed in the S-104 screen spec (Health dashboard, Report a metric or symptom, Pregnancy timeline & diary, Health chatbot), placeholder text; the guide is shown only right after the first agreement, so nothing needs to be stored to "not show it again" |
+| ACC §10 Q20 — guide pages and text | S-104 | Three pages (D-180 proposed: results and check-ups; diary and metrics; when something feels wrong); the guide is shown only right after the first agreement, so nothing needs to be stored to "not show it again" |
 | ACC §10 Q21 — notice wording for a non-female account | BR-007 | "Mother & Baby 360 is for expectant mothers." + "Back to TCI app"; wording to confirm |
 | DM-41 default values of NOTIFICATION_PREFERENCE | FR-011 | The values the seed marks as "defaults written with the account (DM-41)": report responses on, new visit results on, appointment reminders on, Doctor's-instruction reminders off |
 | DM-18 default — refresh of the TCI copy | FR-015 | Full name, phone, date of birth and medical record number are refreshed from the TCI identity at every opening |
@@ -62,4 +62,4 @@ Added on 21/12/2026. The plan above is kept as it was approved for the first bui
 |---|---|---|---|
 | D-100, D-121 | Opened again from the signed-in TCI account; the simulated host signs the identity | `acc/entry.py`, `webguard.py` | `test_server_restart.py`, `test_two_devices.py`, `test_qa_report_1217.py` |
 | D-122 – D-123 | Past-due pregnancies accepted; weight checked against the valid range | `acc/setup.py`, `acc/notices.py` | `test_acc_setup.py`, `test_qa_report_group_b.py` |
-| BR-008, D-138 | Onboarding guide in four pages, one per service | `acc/routes.py`, `guide.html` | `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` |
+| BR-008, D-138, D-180 | Onboarding guide in three pages, each beside a real piece of the app | `acc/routes.py`, `guide.html` | `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` |

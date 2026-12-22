@@ -194,3 +194,7 @@ This supersedes the shared selector and Home tile destinations above (S-008, S-0
 - Fetal heart rate tile: beating heart icon and a moving trace, decoration only; the value and date stay those of the visit.
 
 - 22/12/2026 (mockup v4 option D): a decorative mother-waiting scene sits to the right of the greeting and countdown; it carries no data.
+
+## Proposed D-180 — Home tour in three steps (22/12/2026)
+
+FR-030. "Report metric / symptom", the Chatbot tab, the From doctor tab. Each step says what it is for and, in two or three lines, how to use it. "Step n of 3"; no progress bar. The part of Home it talks about is scrolled to the top so that the card never covers it.
