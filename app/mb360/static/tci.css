@@ -210,7 +210,6 @@ dialog.dlg-n::backdrop{background:rgba(0,0,0,.45)}
 dialog.dlg-n .inner{display:flex;flex-direction:column;gap:16px}
 .sheet{max-height:92%;overflow-y:auto}
 
-
 /* ---------- v1.0.0: one mobile app (phone frame on a desktop, full screen on a phone; screen transitions; press feedback) ---------- */
 @view-transition{navigation:auto}
 html{-webkit-text-size-adjust:100%}
@@ -387,15 +386,11 @@ a.tile{color:var(--t1)}
 .tci-banner{height:150px;border-radius:12px;background:linear-gradient(135deg,#CCF6D2,#E6F6EC);display:flex;align-items:center;justify-content:space-between;padding:16px 12px 16px 20px;overflow:hidden}
 .feat-new{background:none;border:0;font-family:inherit;cursor:pointer;outline:2px solid var(--p);outline-offset:-2px;position:relative}
 .feat-new .tag{position:absolute;top:-12px;height:18px;padding:0 6px}
-.guide-card{height:120px;border-radius:12px;display:flex;align-items:flex-end;padding:10px}
-.guide-card .t-cap{color:var(--t1)}
-.guide-card.g1{background:linear-gradient(160deg,#E7F0FB,#CFE3F8)}
-.guide-card.g2{background:linear-gradient(160deg,#FEEDE1,#FBD9C2)}
 .call-fab{position:absolute;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:26px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(246,106,11,.4);z-index:3}
 .call-fab svg{width:24px;height:24px}
 
 /* Onboarding */
-.guide-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 24px;text-align:center}
+
 .dotp{width:6px;height:6px;border-radius:3px;background:var(--bd);transition:width .2s}
 .dotp.on{width:20px;background:var(--p)}
 .center-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:0 32px;text-align:center}
@@ -1290,28 +1285,6 @@ body.app[data-mother]{
 .connect-sheet .card.bd{border:0;background:#f0f8f4;box-shadow:none}
 .connect-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .connect-actions .btn{min-width:0;padding-inline:8px}
-[data-mother] .scr:has(.guide-page){
-  --peach:96% 18%;--mint:0% 48%;--glow:84% 96%;
-  background:
-    radial-gradient(ellipse 75% 48% at var(--peach),#ffb987,transparent),
-    radial-gradient(ellipse 85% 58% at var(--mint),#93e0be,transparent),
-    radial-gradient(ellipse 95% 55% at var(--glow),#a8ead7,transparent),
-    linear-gradient(155deg,#e2faf1,#fff7e9 48%,#ffccaa)
-}
-[data-mother] .scr:has(.guide-top[data-slide="2"]){--peach:4% 10%;--mint:100% 42%;--glow:10% 100%}
-[data-mother] .scr:has(.guide-top[data-slide="3"]){--peach:100% 49%;--mint:12% 5%;--glow:0% 85%}
-.guide-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 20px}
-.guide-top .lnk{justify-self:end;margin:0;font-weight:700;font-size:17px;color:#124c38}
-.guide-top .t-cap{font-weight:700;color:var(--pp)}
-.guide-top .dotp:not(.on){background:#164e3836}
-.guide-page{min-height:0;overflow-y:auto;justify-content:flex-start;gap:0;padding:0}
-.guide-copy,.guide-actions{background:#ffffffad}
-.guide-copy{flex:none;width:100%;padding:clamp(24px,4dvh,36px) clamp(22px,6vw,42px) 12px;border-radius:34px 34px 0 0;box-shadow:inset 0 1px #fffe}
-.guide-copy .t-title{font-size:24px;line-height:1.22;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:#10372b}
-.guide-copy .t-body{margin-top:12px;color:#425f55;line-height:1.55;text-wrap:pretty}
-.guide-actions{padding-inline:24px}
-.guide-actions .btn.o{flex:0 0 50px;padding:0}
-.guide-actions .btn:not(.o){flex:1}
 #setup .body{background:#f1f8f5;gap:14px}
 .setup-intro,.setup-group{border-radius:22px;padding:18px 16px}
 .setup-intro{background:var(--welcome-wash)}
@@ -1323,7 +1296,7 @@ body.app[data-mother]{
 .setup-group .inp{background-color:#f7fbf9;border-radius:14px}
 @media(max-width:360px){
   .setup-group .grid2,.connect-actions{grid-template-columns:1fr}
-  .guide-copy .t-body{font-size:17px}
+}
 }
 
 /* Shared TCI and Mẹ & Bé appointment list */
@@ -1375,7 +1348,6 @@ body.app[data-mother]{
 }
 .mother-schedule .schedule-actions{gap:4px}
 
-
 /* FR-030, D-158 (proposed): the Home tour */
 .tour{position:fixed;inset:0;z-index:60}
 .tour[hidden]{display:none}
@@ -1425,17 +1397,6 @@ body.app[data-mother]{
 .growth-halo [data-stage-row="2"]{width:75%;aspect-ratio:418/484;background-size:300% 259.09%;background-position-y:100%}
 @media(prefers-reduced-motion:no-preference){
   .growth-halo span{animation:rise .32s ease-out}
-}
-
-/* D-162 (proposed): the onboarding guide, no "1 / 4" and no logo row */
-.guide-top{grid-template-columns:auto 1fr;padding:14px 20px 0}
-.guide-dots{display:flex;gap:6px}
-.guide-top .dotp{transition:width .35s cubic-bezier(.32,.72,0,1),background-color .35s}
-.guide-top .dotp.on{width:24px;background:var(--p)}
-.guide-top .lnk{font-size:16px;font-weight:600}
-@media(prefers-reduced-motion:no-preference){
-  .guide-copy .t-title{animation:rise .45s .1s cubic-bezier(.2,.8,.2,1) both}
-  .guide-copy .t-body{animation:rise .45s .18s cubic-bezier(.2,.8,.2,1) both}
 }
 
 /* D-162 (proposed): small motion across the mother's app. Only what changes or arrives moves; a screen shown again after
@@ -1511,23 +1472,12 @@ details.when[open] summary{margin-bottom:10px}
 .alert-card .em-title{font-size:22px;line-height:28px;font-weight:700}
 [data-assigned]::first-letter{text-transform:uppercase}
 
-/* D-180 (proposed): onboarding again — the guide shows real pieces of the app, the setup asks one thing first, the tour says how */
-.guide-show{flex:1 0 auto;width:100%;max-width:440px;display:grid;align-content:center;gap:12px;padding:20px 24px;text-align:left}
-.guide-show .card{border:0;padding:14px 16px;box-shadow:0 10px 26px -12px #1b4a3a4d}
-.guide-show .kv:last-child{padding-bottom:0}
-.guide-metric,.guide-row{display:flex;align-items:center;gap:10px}
-.guide-metric svg,.guide-row>svg{flex:none;width:22px;height:22px;color:var(--p)}
-.guide-row.red,.guide-row.red>svg{color:#C62828}
-.guide-show .mood-picker{margin-block:12px}
-.guide-show .mood-picker div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:18px;text-align:center}
-.guide-show .mood-picker .on{font-weight:700;color:var(--pp)}
-.guide-show .mood-picker .on span{box-shadow:0 0 0 2px white,0 0 0 4px var(--p)}
+/* D-180 (proposed): onboarding again — the setup asks one thing first, the tour says how */
 .guide-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:10px}
 .guide-steps li{counter-increment:step;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:16px;line-height:24px;color:#173e34}
 .guide-steps li::before{content:counter(step);width:24px;height:24px;border-radius:50%;background:#dcf6eb;color:var(--pp);font-size:14px;font-weight:700;text-align:center}
 ul.guide-steps li{grid-template-columns:8px 1fr}
 ul.guide-steps li::before{content:"";width:6px;height:6px;margin-top:9px;background:var(--p)}
-.guide-show .guide-steps{margin-top:12px}
 .connect-uses{margin:0}
 .connect-sheet .connect-uses{padding:4px 16px}
 .connect-uses div{padding-block:9px}
@@ -1545,11 +1495,6 @@ details.setup-group>summary::-webkit-details-marker{display:none}
 details.setup-group>summary .opt{white-space:nowrap}
 details.setup-group>summary .chev{margin-left:auto;transform:rotate(90deg)}
 details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
-@media(prefers-reduced-motion:no-preference){
-  html:not(.same) .guide-show .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
-  html:not(.same) .guide-show .card+.card{animation-delay:.12s}
-}
-@media(max-height:700px){.guide-show{padding-block:12px;gap:10px}}
 /* D-181 (proposed): the baby's heart on a whole row, so the trace runs long; weight and length side by side under it */
 .metric-grid[data-baby-values]>.tile:first-child{grid-column:1/-1}
 .metric-grid[data-baby-values]>.tile.tile:last-child:nth-child(odd):not(:first-child){grid-column:auto}
@@ -1658,4 +1603,82 @@ details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
   .home-visit .next-visit{gap:10px;padding:12px}
   .next-details{font-size:14px;column-gap:10px}
   .next-count{padding:2px 9px}
+}
+
+/* D-186 (proposed): the onboarding guide S-104, one moving picture in the colours of the mother on Home; guide.js turns the pages */
+main:has(>.guide){flex:1;min-height:0;display:flex}
+.guide{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.guide-sky{position:absolute;inset:0;overflow:hidden;background:#fdf7ef}
+.guide-sky i{position:absolute;width:120%;aspect-ratio:1;left:50%;top:50%;margin:-60% 0 0 -60%;transition:transform 1.2s cubic-bezier(.32,.72,0,1)}
+.guide-sky b{display:block;width:100%;height:100%;animation:g-drift 11s ease-in-out infinite alternate}
+.guide-sky i:nth-child(1) b{background:radial-gradient(closest-side,#ffb58a,#ffb58a00)}
+.guide-sky i:nth-child(2) b{background:radial-gradient(closest-side,#8fdcb6,#8fdcb600);animation-duration:14s;animation-delay:-5s}
+.guide-sky i:nth-child(3) b{background:radial-gradient(closest-side,#ffe39a,#ffe39a00);animation-duration:9s;animation-delay:-3s}
+.guide[data-p="0"] .guide-sky i:nth-child(1){transform:translate(-46%,-44%)}
+.guide[data-p="0"] .guide-sky i:nth-child(2){transform:translate(44%,8%)}
+.guide[data-p="0"] .guide-sky i:nth-child(3){transform:translate(34%,-74%) scale(.8)}
+.guide[data-p="1"] .guide-sky i:nth-child(1){transform:translate(26%,-26%) scale(1.25)}
+.guide[data-p="1"] .guide-sky i:nth-child(2){transform:translate(-60%,46%)}
+.guide[data-p="1"] .guide-sky i:nth-child(3){transform:translate(-44%,-70%)}
+.guide[data-p="2"] .guide-sky i:nth-child(1){transform:translate(-62%,18%) scale(.9)}
+.guide[data-p="2"] .guide-sky i:nth-child(2){transform:translate(-20%,-62%) scale(1.15)}
+.guide[data-p="2"] .guide-sky i:nth-child(3){transform:translate(48%,-6%) scale(1.15)}
+.guide[data-p="3"] .guide-sky i:nth-child(1){transform:translate(40%,-66%) scale(1.1)}
+.guide[data-p="3"] .guide-sky i:nth-child(2){transform:translate(0,40%) scale(1.3)}
+.guide[data-p="3"] .guide-sky i:nth-child(3){transform:translate(-30%,-40%) scale(1.2)}
+.guide-top{position:relative;z-index:2;flex:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:calc(8px + env(safe-area-inset-top)) 10px 0 20px}
+.guide-dots{display:flex;gap:6px}
+.guide-top .dotp{background:#006b3438;transition:width .5s cubic-bezier(.32,.72,0,1),background-color .5s}
+.guide-top .dotp.on{width:24px;background:var(--p)}
+.guide-top .lnk{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0 10px;font-size:16px;font-weight:600;color:#1f4f3f}
+.guide[data-p="3"] .lnk{visibility:hidden}
+.guide-scene{position:relative;flex:1 1 0;min-height:0;width:100%;margin-bottom:-3px;overflow:visible;pointer-events:none}
+.guide-scene text{font-weight:700;text-anchor:middle}
+.guide-scene [class]{transform-box:fill-box;transform-origin:center}
+.guide-sheet{position:relative;z-index:1;flex:none;padding:30px 0 calc(28px + env(safe-area-inset-bottom));border-radius:34px 34px 0 0;background:linear-gradient(#fffdfa,#fff)}
+.guide-copy{position:relative;margin-bottom:26px;overflow:hidden;text-align:center}
+.guide-copy section{padding:0 23px}
+.guide-copy section:not(.on){display:none}
+.guide.live .guide-copy{transition:height .5s cubic-bezier(.32,.72,0,1)}
+.guide.live .guide-copy section{display:block;position:absolute;inset:0 0 auto}
+.guide-copy h1{margin:0;font-size:24px;line-height:1.22;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:#10372b}
+.guide-copy p{margin:12px 0 0;font-size:17px;line-height:1.55;text-wrap:balance;color:#425f55}
+.guide-copy .sos{display:block;font-weight:700;color:#b3261e}
+.guide-actions{display:flex;gap:12px;padding:0 24px}
+.guide-actions .btn.o{flex:0 0 50px;padding:0}
+.guide-actions .btn[hidden]{display:none}
+@keyframes g-drift{from{transform:translate(-5%,-4%) scale(.94)}to{transform:translate(6%,5%) scale(1.08)}}
+@keyframes g-breathe{50%{transform:scale(1.022,1.012)}}
+@keyframes g-nod{0%,18%{transform:rotate(-2deg)}45%,72%{transform:rotate(5deg)}100%{transform:rotate(-2deg)}}
+@keyframes g-halo{50%{transform:scale(1.05)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-beat{0%,55%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(.97)}36%{transform:scale(1.1)}}
+@keyframes g-bob{50%{transform:translateY(-10px) rotate(var(--r,3deg))}}
+@keyframes g-leaf{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+@keyframes g-spark{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.4) rotate(45deg);opacity:.35}}
+@keyframes g-kick{0%,62%,100%{transform:none}70%{transform:rotate(-9deg) translateY(-1px)}78%{transform:rotate(5deg)}86%{transform:rotate(-3deg)}}
+@keyframes g-run{to{stroke-dashoffset:-1}}
+@keyframes g-write{0%,8%{stroke-dashoffset:1}45%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+@keyframes g-needle{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(30deg)}}
+@keyframes g-pop{0%{transform:scale(0)}10%{transform:scale(1.08)}16%,86%{transform:scale(1)}94%,100%{transform:scale(0)}}
+@keyframes g-dot{0%,60%,100%{transform:none}30%{transform:translateY(-7px)}}
+@keyframes g-rise{0%{transform:translateY(20px) scale(.3);opacity:0}25%{opacity:.9}100%{transform:translateY(-150px) scale(1);opacity:0}}
+.g-breathe{animation:g-breathe 4s ease-in-out infinite;transform-origin:50% 100%!important}.g-breathe.g-n{animation-delay:-1.6s;animation-duration:4.6s}
+.g-nod{animation:g-nod 7s ease-in-out infinite;transform-origin:45% 88%!important}.g-nod.g-n{animation-delay:-3.5s}
+.g-halo{animation:g-halo 5s ease-in-out infinite}.g-spin{animation:g-spin 60s linear infinite}
+.g-beat{animation:g-beat 1.1s ease-in-out infinite}.g-kick{animation:g-kick 4.2s ease-in-out infinite}
+.g-bob{animation:g-bob 4s ease-in-out infinite}.g-bob.g-b{animation-delay:-1.4s;--r:-4deg}.g-bob.g-c{animation-delay:-2.7s;animation-duration:4.8s}
+.g-leaf{animation:g-leaf 3.6s ease-in-out infinite alternate;transform-origin:var(--o,100% 100%)!important}.g-leaf.g-b{animation-delay:-2s;animation-duration:4.4s}
+.g-spark{animation:g-spark 2.6s ease-in-out infinite}.g-spark.g-b{animation-delay:-1.3s}
+.g-run{stroke-dasharray:.3 .7;animation:g-run 2.4s linear infinite}
+.g-write{stroke-dasharray:1;animation:g-write 5s ease-in-out infinite}.g-write.g-b{animation-delay:.35s}.g-write.g-c{animation-delay:.7s}
+.g-needle{animation:g-needle 3s ease-in-out infinite;transform-origin:50% 100%!important}
+.g-pop{animation:g-pop 7s cubic-bezier(.3,1.3,.5,1) infinite both;transform-origin:var(--o,20% 100%)!important}.g-pop.g-b{animation-delay:1.3s}
+.g-dot{animation:g-dot 1.2s ease-in-out infinite}.g-dot.g-b{animation-delay:.16s}.g-dot.g-c{animation-delay:.32s}
+.g-rise{animation:g-rise 5s ease-in infinite}.g-rise.g-b{animation-delay:-1.8s;animation-duration:6s}.g-rise.g-c{animation-delay:-3.4s}
+@media(prefers-reduced-motion:reduce){
+  .guide-scene *,.guide-sky b{animation:none!important}
+  .guide-sky i,.guide-top .dotp,.guide.live .guide-copy{transition:none}
+  .g-rise{opacity:0}
+  .g-write,.g-run{stroke-dasharray:none}
 }

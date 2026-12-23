@@ -2685,3 +2685,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Tests**: new `tests/integration/test_head_nurse_canvas_2212.py`; 21 earlier tests that read the head nurse's old markup now read the new one (or the doctor's page, which keeps the old one).
 - **Readings for the reviewer**: (1) an overdue case is already the head nurse's, so the text says who let it run late, not who holds it; (2) "Done today … in time" = first response, escalation or closing within `act_within_min`; (3) the case list opens on every day, not on today, so an older open case is never hidden.
 - **Checks**: full suite 1658 passed, 1 xfailed; every page in Chrome at 1440 and 390 px; giving a case, Undo and "Đã nhận" clicked through.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): onboarding guide with one moving picture (D-186 proposed)
+
+- **Asked**: an onboarding that does not give the inside of the app away, moves, has four pages, in the gradient style of the mother on Home; mock-ups first. The mock-up was approved ("đẹp r, căn mẹ vào giữa khung … là xong"), then "Làm vào app".
+- **Code**: `guide.html` rewritten (four pages in one document, inline SVG, places of every part in `POSE`), new `static/guide.js` (turns the pages in place, swipe, arrow keys, browser back), `tci.css` (old guide styles removed, new block at the end, `?v=20261223f`), `app.js` (the guide's old swipe removed, `?v=20261223b`), `acc/routes.py` (`GUIDE_PAGES`; the guide no longer reads her visits).
+- **Docs**: D-186; spec-ACC v1.16.0 (BR-008, §10 Q20) and its snapshots; screen spec S-104; 10 labels added, 14 no longer used removed.
+- **Tests**: `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` (four pages with links that work without script, both languages, no data of the mother in the picture).
+- **Checked** in Edge (headless) at 390 × 844, 375 × 667, 360 × 560 and 1366 × 634: Next, Back, swipe, browser back, refresh, finish, "reduce motion", no script. Not tried on a real phone.
