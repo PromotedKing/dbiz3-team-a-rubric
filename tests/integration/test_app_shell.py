@@ -162,7 +162,7 @@ def test_profile_tab(client, user_id):
 def test_theme_tokens_are_served(client):
     css = client.get("/static/tci.css")
     assert css.status_code == 200
-    for token in (".chips label{position:relative", "--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
+    for token in (".chips label{position:relative", "dialog.dlg-n{translate:170px}", "--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
         assert token in css.text, token
     assert client.get("/static/staff.css").status_code == 200
 

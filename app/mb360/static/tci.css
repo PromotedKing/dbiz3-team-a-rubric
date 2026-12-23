@@ -405,6 +405,8 @@ a.tile{color:var(--t1)}
 .ovl{animation:fade .2s both;z-index:4}
 .sheet{animation:sheet-up .3s cubic-bezier(.2,.8,.2,1) both;z-index:5;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 dialog.dlg-n[open]{animation:rise .2s both}
+/* On a computer the app is one column beside the 300 px demo panel (gap 40 px): a dialog is centred on the app, not on the window */
+@media(min-width:1000px){html:not([data-panel=off]) body.app:has(>.showcase) dialog.dlg-n{translate:170px}}
 .gl{display:flex;gap:10px;align-items:flex-start}
 .gl i{width:6px;height:6px;border-radius:3px;background:var(--p);flex:none;margin-top:7px}
 @keyframes toast-in{from{opacity:0;transform:translateY(-8px)}}
