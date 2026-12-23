@@ -107,11 +107,24 @@ def parse_response(text: str | None) -> dict:
 VISIT_AT = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s*[·,]?\s*(\d{1,2}):(\d{2}))?")
 
 
+def _came_earlier(rows: list, asked: datetime, sent_at: str) -> bool:
+    """D-190 (proposed): after the doctor asked, she booked another visit that is before the asked one, or before the
+    visit she already had. One she booked before the doctor asked does not count: the doctor knew of it."""
+    return any(a["created_at"][:16] >= sent_at[:16] and
+               (datetime.fromisoformat(a["appointment_at"]) <= asked or
+                any(b["created_at"] < a["created_at"] and b["appointment_at"] > a["appointment_at"] for b in rows))
+               for a in rows)
+
+
 def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
     """QA BUG-11 (D-122 proposed): a visit a doctor asked for in an answer ("Hẹn khám: dd/mm/yyyy · HH:MM", U9) that is
     still ahead and not yet booked on that day in the TCI app. Appointments stay in the TCI app (spec-APT, D-88), so the
     sub-app does not create one: it shows the request on Home and Appointments with a booking link filled in."""
-    booked = {row["appointment_at"][:10] for row in tci_feed.appointments(conn, user_id, now)[0]}
+    rows = tci_feed.appointments(conn, user_id, now)[0]
+    booked = {row["appointment_at"][:10] for row in rows}
+    # D-190 (proposed): her booked visit is at most 2 days away, so the earlier one is no longer offered
+    if rows and (datetime.fromisoformat(rows[0]["appointment_at"]).date() - now.date()).days <= 2:
+        return []
     out, seen = [], set()
     for case_id, in conn.execute("SELECT case_id FROM CARE_CASE WHERE user_id = ? ORDER BY created_at DESC", (user_id,)):
         resp = latest_response(conn, case_id)
@@ -124,12 +137,12 @@ def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> l
         except ValueError:
             continue
         day = at.date().isoformat()
-        if at <= now or day in booked or day in seen:
+        if at <= now or day in booked or day in seen or _came_earlier(rows, at, resp["sent_at"]):
             continue
         seen.add(day)
         doctor = conn.execute("SELECT r.responder_id FROM STAFF_RESPONSE r WHERE r.case_id = ? ORDER BY r.sent_at DESC, r.rowid DESC LIMIT 1",
                               (case_id,)).fetchone()[0]
-        out.append({"at": at, "day": day, "time": at.strftime("%H:%M"), "text": follow_up, "by": ui.display_name(resp["full_name"]),
+        out.append({"id": resp["response_id"], "at": at, "day": day, "time": at.strftime("%H:%M"), "text": follow_up, "by": ui.display_name(resp["full_name"]),
                     "role": resp["responder_role"], "doctor_id": doctor if resp["responder_role"] == "Doctor" else ""})
     return sorted(out, key=lambda r: r["at"])
 

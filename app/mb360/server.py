@@ -142,6 +142,7 @@ def reset_sample_data():
     persona.forget_onboarding(conn)
     response = RedirectResponse("/tci", status_code=303)
     response.delete_cookie(entry.COOKIE)
+    response.delete_cookie("mb360_skipped_visits")
     return response
 
 

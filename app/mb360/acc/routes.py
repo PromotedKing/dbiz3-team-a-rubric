@@ -18,6 +18,12 @@ from . import entry, notices, profile, setup, tour
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
+SKIPPED = "mb360_skipped_visits"   # D-190 (proposed): the visits a doctor asked for that she chose not to book
+
+
+def skip_key(response_id: str) -> str:
+    """The demo data keeps its IDs when the server starts again: a choice made on the earlier data must not hide the new card."""
+    return response_id + "".join(c for c in ui.DATA_SINCE or "" if c.isdigit())
 IDENTITY = ("tci_account_ref", "full_name", "date_of_birth", "sex", "phone", "record_code")
 # BUG-32 (D-121 proposed): the forms of the simulated TCI app carry a signature of the identity they post
 TEMPLATES.env.globals["identity_sig"] = lambda values, **over: webguard.sign_identity(
@@ -185,15 +191,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         appointment = tci_feed.next_appointment(conn, user_id, clock.now())
         routine = visit_plan.next_routine_visit(week, visit_plan.appointment_week(edd, today, appointment, gestational_week),
                                                 visit_plan.visit_weeks(conn, user_id, today))   # D-129, D-160
+        hidden = request.cookies.get(SKIPPED, "").split(".")
         response = page(request, "home.html", user=user, baby=weeks.latest_baby(conn, user_id), given_name=user["full_name"].split()[-1], saved=saved, today_iso=today.isoformat(),
                     routine_visit=routine, moods=diary.MOODS, saved_mood=moods.saved(conn, user_id, today),
                     week=week, week_day=weeks.day_of_week(edd, today), edd=profile["edd"], days_left=(edd - today).days,
-                    progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
+                    stage=weeks.illustration(week), progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
                     flags=[m for m in GROUP2 if m in {f["metric"] for f in flags}], handling=handling, unread_count=ui.unread(user_id),
                     appointment=appointment, latest_notice=notices.home_notice(conn, user_id),
-                    requested_visits=notices.requested_visits(conn, user_id, clock.now()), open_alert=my_reports.open_alert(conn, user_id),
-                    diary_today=conn.execute("SELECT 1 FROM DIARY_ENTRY WHERE user_id = ? AND entry_date = ?",
-                                             (user_id, today.isoformat())).fetchone() is not None,
+                    requested_visits=[v for v in notices.requested_visits(conn, user_id, clock.now()) if skip_key(v["id"]) not in hidden], open_alert=my_reports.open_alert(conn, user_id),
                     d=health, trends=history.previews(conn, user_id, clock.now()), last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)
         if tour.COOKIE in request.cookies:
             response.delete_cookie(tour.COOKIE)
@@ -304,6 +309,18 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return page(request, "appointments.html", user=user, rows=past if history else current,
                     history=history, today=clock.now().date().isoformat(),
                     requested_visits=notices.requested_visits(conn, user_id, clock.now()))
+
+    @app.post("/m/{user_id}/requested-visits/{response_id}/skip")
+    def skip_requested_visit(request: Request, user_id: str, response_id: str):
+        """D-190 (proposed): "Do not book" takes the card off Home; the visit stays in S-106 until its day has passed."""
+        mother(user_id)
+        if response_id not in {v["id"] for v in notices.requested_visits(conn, user_id, clock.now())}:
+            raise HTTPException(404, "Visit not found")
+        ids = [i for i in request.cookies.get(SKIPPED, "").split(".") if i and i != skip_key(response_id)]
+        response = RedirectResponse(f"/m/{user_id}/home", status_code=303)
+        # shortcut: remembered on this phone only, store it with the mother once the hospital wants to see who declined
+        response.set_cookie(SKIPPED, ".".join([*ids, skip_key(response_id)][-20:]), max_age=31536000, httponly=True, samesite="lax", secure=entry.SECURE_COOKIE)
+        return response
 
     @app.get("/m/{user_id}/appointments/{appointment_id}", response_class=HTMLResponse)
     def appointment_detail(request: Request, user_id: str, appointment_id: str):

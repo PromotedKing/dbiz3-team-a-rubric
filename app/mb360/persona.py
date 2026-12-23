@@ -42,8 +42,7 @@ GUIDANCE_TITLE = "Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lạ
 BP_RESPONSE = ("Chỉ số vượt ngưỡng theo dõi. Mẹ chưa có dấu hiệu nguy hiểm, nhưng cần theo dõi sát 3 ngày tới và khám lại sớm hơn lịch.\n"
                "- Nằm nghỉ nghiêng trái 15 phút rồi đo lại, báo kết quả ở Trang chủ.\n"
                "- Đo sáng và tối mỗi ngày đến buổi khám.\n"
-               "- Đến viện ngay nếu đau đầu dữ dội, mờ mắt hoặc đau vùng thượng vị.\n"
-               "Hẹn khám: {follow_up}")
+               "- Đến viện ngay nếu đau đầu dữ dội, mờ mắt hoặc đau vùng thượng vị.")
 
 
 def onboard(conn: sqlite3.Connection, now: datetime) -> None:
@@ -220,29 +219,31 @@ def install(conn: sqlite3.Connection, now: datetime, sample_alerts: bool = True)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)""", (_id(f"n/{key}"), USER, kind, title, subtitle, when, read, cid, visit))
 
     # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread) and asked for a visit.
-    # D-181 (proposed): in the served demo the doctor has also closed it, so Home has no red card but keeps the visit
-    # the doctor asked for; the tests keep it open
-    follow_up = today + timedelta(days=2)
-    submitted_at = at(1, "08:42")
-    # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
-    # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
-    rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
-    closed = {} if sample_alerts else {"closed": at(1, "09:12"), "closed_by": DOCTOR}
-    cid = case("bp-high", "Metric report", "Escalated to doctor" if sample_alerts else "Resolved", submitted_at, report_id=rep, doctor=DOCTOR, **closed)
-    history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
-    history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
-    if not sample_alerts:
-        history(cid, "Resolved", at(1, "09:12"), DOCTOR, "Doctor")
-    respond("bp-high", cid, DOCTOR, "Doctor", BP_RESPONSE.format(follow_up=f"{follow_up:%d/%m/%Y} · 08:00"), at(1, "09:12"))
-    notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
+    # D-190 (proposed): only for the tests; the served demo has no trace of this report, so Mai opens without a notice
+    follow_up = f"Hẹn khám: {today + timedelta(days=2):%d/%m/%Y} · 08:00"
+    if sample_alerts:
+        submitted_at = at(1, "08:42")
+        # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
+        # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
+        rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
+        cid = case("bp-high", "Metric report", "Escalated to doctor", submitted_at, report_id=rep, doctor=DOCTOR)
+        history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
+        history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
+        respond("bp-high", cid, DOCTOR, "Doctor", f"{BP_RESPONSE}\n{follow_up}", at(1, "09:12"))
+        notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
     notice("visit", "Visit result", "Khám thai tuần 24: ổn định", "Tiếp tục đo huyết áp, đường huyết và protein niệu tại nhà, báo cáo ở Trang chủ.", at(2, "11:40"), read=at(2, "12:10"), visit=latest_visit)
 
-    # Six days ago: fetal movement symptom, closed by the nurse without a doctor
+    # Six days ago: fetal movement symptom, closed by the nurse without a doctor. D-190 (proposed): in the served demo the
+    # doctor closes it and asks for the earlier visit in that answer, which she has read
+    closer, role = (NURSE, "Nurse") if sample_alerts else (DOCTOR, "Doctor")
     sym = report("sym", "BC-M031", "Symptom", None, None, 6, "14:20", ["Absence of fetal movement"])
-    sid = case("sym", "Symptom", "Resolved", at(6, "14:20"), report_id=sym, closed=at(6, "15:05"), closed_by=NURSE)
+    sid = case("sym", "Symptom", "Resolved", at(6, "14:20"), report_id=sym, doctor=None if sample_alerts else DOCTOR, closed=at(6, "15:05"), closed_by=closer)
     history(sid, "Viewed", at(6, "14:30"), NURSE, "Nurse")
-    history(sid, "Resolved", at(6, "15:05"), NURSE, "Nurse")
-    respond("sym", sid, NURSE, "Nurse", "Đã gọi tư vấn, bé cử động bình thường trở lại. Mẹ tiếp tục đếm cử động mỗi tối.", at(6, "15:05"))
+    if not sample_alerts:
+        history(sid, "Escalated to doctor", at(6, "14:35"), NURSE, "Nurse")
+    history(sid, "Resolved", at(6, "15:05"), closer, role)
+    respond("sym", sid, closer, role, "Đã gọi tư vấn, bé cử động bình thường trở lại. Mẹ tiếp tục đếm cử động mỗi tối."
+            + ("" if sample_alerts else f"\n{follow_up}"), at(6, "15:05"))
     notice("sym", "Report", "Về báo cáo thai máy giảm", "Đã gọi tư vấn, bé cử động bình thường trở lại.", at(6, "15:05"), read=at(6, "15:30"), cid=sid)
 
     # Chatbot: one question passed to the nurse, then an ordinary question

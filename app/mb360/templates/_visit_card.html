@@ -7,10 +7,23 @@
 {% endmacro %}
 
 {#- QA BUG-11 (D-122 proposed): a visit asked for in a clinical answer and not yet booked in the TCI app (D-88) -#}
-{% macro asked(v) %}
+{% macro asked(v, skip="") %}
 <div class="vis ask" data-requested-visit="{{ v.day }}">
   {{ top(_("Your doctor asks for an earlier visit") if v.role == "Doctor" else _("The hospital asks for an earlier visit"), v.at.strftime("%d/%m/%Y · %H:%M"), _("Not booked yet")) }}
+  {% if skip %}<div class="vis-two"><button type="button" class="vis-btn quiet" onclick="this.closest('.vis').querySelector('dialog').showModal()">{{ _("Do not book") }}</button>{% endif %}
   <a class="vis-btn" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+  {% if skip %}</div>
+  <dialog class="dlg-n" aria-labelledby="skip-{{ v.id }}" onclick="if (event.target === this) this.close()">
+    <div class="inner">
+      <h2 id="skip-{{ v.id }}" class="t-title">{{ _("Not booking this visit?") }}</h2>
+      <p class="t-body">{{ _("The card leaves Home. You can still book it in All visits until {day}.", day=v.at.strftime("%d/%m")) }}</p>
+      <p class="t-body">{{ _("If you feel unwell, call the hospital.") }}</p>
+      <div class="vis-two even">
+        <form method="dialog"><button class="btn o">{{ _("Back") }}</button></form>
+        <form method="post" action="{{ skip }}/{{ v.id }}/skip"><button class="btn">{{ _("Do not book") }}</button></form>
+      </div>
+    </div>
+  </dialog>{% endif %}
   {% if caller %}{{ caller() }}{% endif %}
 </div>
 {% endmacro %}
