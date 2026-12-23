@@ -15,7 +15,7 @@
 {% endblock %}
 {% block overlay %}
 <div class="ovl"></div>
-<div class="sheet{% if alarm %} sheet-emergency{% endif %}" role="alertdialog" aria-labelledby="alert-title" style="gap:14px">
+<div class="sheet al-sheet{% if alarm %} sheet-emergency{% endif %}" role="alertdialog" aria-labelledby="alert-title" style="gap:14px">
   <div class="grab"></div>
   {#- D-123 (QA BUG-08) and D-137 level 3 (proposed): a severe-range value (THRESHOLD_RULE "Severe check") or an alarm
       symptom fills the sheet in red, the 115 call first; the label stays "Above threshold" -#}
@@ -28,16 +28,19 @@
     <div class="sec"><p class="t-body b">{{ hmr.metric | t }}: {{ hmr.value | t_known }}{% if hmr.unit %} {{ hmr.unit }}{% endif %}</p><span class="tag al">{{ _("Above threshold") }}</span></div>
     <p class="t-cap">{{ _("Measured") }} {{ hmr.measured_at | show_time }} · {{ card | t }}{% set real = symptoms | reject("eq", "No symptoms") | list %}{% if real %} · {{ _("With:") }} {{ real | map("symptom_label") | map("t") | join(", ") }}{% endif %}</p>
   </div>
-  <div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Your report has been sent to clinical staff.") }} <a href="/m/{{ user.user_id }}/my-reports" style="color:inherit;font-weight:700">{{ _("Track progress in My reports.") }}</a></p></div>
-  <div class="bl8">
+  <div class="okbox">{{ icon.ok() }}<p class="t-body" style="color:inherit">{{ _("Your report has been sent to clinical staff.") }}</p></div>
+  <div class="bl8 al-guide">
     <p class="t-body b">{{ _("Above-threshold guidance") }}</p>
     {% for g in guidance %}<div class="gl"><i></i><p class="t-body">{{ g }}</p></div>{% endfor %}
     {%- if guidance_pending %}<div class="gl" data-guidance-pending><i></i><p class="t-body">{{ _("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") }}</p></div>{% endif %}
   </div>
-  <div style="display:flex;flex-direction:column;gap:10px">
-    <a href="/m/{{ user.user_id }}/reports/{{ rep.report_id }}" class="btn full">{{ _("View status") }}</a>
-    {{ bits.hotline(_("Call hotline / nurse")) }}
-    <a href="/m/{{ user.user_id }}/home" class="lnk" data-back style="align-self:center;min-height:36px;display:flex;align-items:center">{{ _("Close") }}</a>
+  {#- D-191 (proposed): the calls are in the red block; without it, one hotline button here -#}
+  <div class="al-foot">
+    {% if not alarm %}{{ bits.hotline(_("Call hotline / nurse"), "btn o") }}{% endif %}
+    <div class="vis-two">
+      <a href="/m/{{ user.user_id }}/home" class="btn o" data-back>{{ _("Close") }}</a>
+      <a href="/m/{{ user.user_id }}/reports/{{ rep.report_id }}" class="btn">{{ _("View status") }}</a>
+    </div>
   </div>
 </div>
 {% endblock %}

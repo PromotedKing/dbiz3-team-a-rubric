@@ -97,8 +97,13 @@ def test_level_3_fills_the_screen_with_the_115_call_first(client, db, user_id):
     alert_page = client.get(r.headers["location"]).text
     assert "sheet-emergency" in alert_page and 'href="tel:115"' in alert_page
     assert alert_page.index('href="tel:115"') < alert_page.index(vi("Call the emergency hotline"))
+    assert alert_page.count("data-hotline-pending=") == 1 and vi("View status") in alert_page       # D-191: 115 and one hotline, no third call
+    mild = client.post(f"/m/{u}/report", data=bp_form(142, 88, ["No symptoms"]))
+    mild_page = client.get(mild.headers["location"]).text
+    assert 'href="tel:115"' not in mild_page and mild_page.count("data-hotline-pending=") == 1
     home = client.get(f"/m/{u}/home").text
     assert '<details class="em-description" open>' in home
+    assert 'class="em-status"' in home.split("data-emergency", 1)[1].split("</section>", 1)[0]       # D-192: inside the red block
     content = home.split('class="em-description" open>', 1)[1].split('</details>', 1)[0]
     assert content.index('</summary>') < content.index('class="em-title"') < content.index('href="tel:115"') < content.index('em-hot')
     assert 'data-open-alert="3"' in home and 'href="tel:115"' in home
@@ -173,4 +178,4 @@ def test_a_report_shows_when_the_latest_visit_did_not_measure_the_metric(db, mon
 def test_home_has_one_way_into_the_diary(client, user_id):
     u = user_id("tci-000126")
     home = client.get(f"/m/{u}/home").text
-    assert home.count("data-diary-metrics-link") == 1
+    assert home.count("/diary/new") == 1 and "data-mood-diary" in home      # D-192: the mood card is the only one

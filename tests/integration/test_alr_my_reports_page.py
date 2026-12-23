@@ -34,7 +34,7 @@ def test_report_navigation_without_duplicate_instructions_link(client, user_id):
     target = f'href="/m/{u09}/my-reports"'
     assert target not in client.get(f"/m/{u09}/instructions").text
     alert = client.post(f"/m/{u09}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]
-    assert target in client.get(alert).text
+    assert f'href="{alert.removesuffix("/alert")}"' in client.get(alert).text       # D-191: "View status" is the only way on
     status = client.post(f"/m/{u09}/report", data=bp_form(120, 80, ["Palpitations"])).headers["location"]
     assert target in client.get(status).text
 
