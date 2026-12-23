@@ -469,6 +469,39 @@
       if (input.showPicker) wrap.addEventListener("click", function () { try { input.showPicker(); } catch (e) { input.focus(); } });
     });
 
+    // S-007 (D-187): the two tabs change in place and each keeps its own date; the server still works the week out
+    var setup = document.getElementById("setup");
+    if (setup) {
+      var tabs = setup.querySelectorAll(".ways [role=tab]"), asked = 0;
+      var choose = function (tab) {
+        tabs.forEach(function (t) {
+          var on = t === tab, panel = document.getElementById("way-" + t.value);
+          t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+          panel.hidden = !on; panel.querySelector("input").disabled = !on;
+        });
+        setup.elements.date_type.value = tab.value;
+      };
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function (e) { e.preventDefault(); choose(t); });
+        t.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); choose(tabs[1 - i]); tabs[1 - i].focus(); }
+        });
+      });
+      setup.querySelectorAll(".way input").forEach(function (input) {
+        input.addEventListener("change", function () {
+          if (input.value && +input.value.slice(0, 4) < 2000) return;   // the year is still being typed
+          var body = new FormData(setup), mine = ++asked, id = input.closest(".way").id, recount = document.getElementById("recount");
+          body.set("preview", "week");
+          fetch(setup.action, { method: "POST", body: new URLSearchParams(body) }).then(function (r) { if (!r.ok) throw r; return r.text(); }).then(function (html) {
+            var next = new DOMParser().parseFromString(html, "text/html").getElementById(id);
+            if (mine !== asked) return;
+            input.classList.toggle("er", next.querySelector("input").classList.contains("er"));
+            document.querySelector("#" + id + " .answer").innerHTML = next.querySelector(".answer").innerHTML;
+          }).catch(function () { if (mine === asked) setup.requestSubmit(recount); });
+        });
+      });
+    }
+
     /* Installable app, offline notice */
     if ("serviceWorker" in navigator && document.documentElement.dataset.sw) navigator.serviceWorker.register("/sw.js");
   });

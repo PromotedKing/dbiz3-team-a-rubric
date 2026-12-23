@@ -2693,3 +2693,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Docs**: D-186; spec-ACC v1.16.0 (BR-008, §10 Q20) and its snapshots; screen spec S-104; 10 labels added, 14 no longer used removed.
 - **Tests**: `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` (four pages with links that work without script, both languages, no data of the mother in the picture).
 - **Checked** in Edge (headless) at 390 × 844, 375 × 667, 360 × 560 and 1366 × 634: Next, Back, swipe, browser back, refresh, finish, "reduce motion", no script. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): consent sheet and pregnancy setup (D-187 proposed)
+
+- **Asked**: the text of the TCI consent sheet looked messy and heavy on the left; due date and last period should be two tabs side by side, not a link that loads the page again. Mock-ups first; Hải Anh chose the version with the list, then asked to commit and merge.
+- **Code**: `setup.html` (two tabs, one panel each), `acc/routes.py` (`setup_page` gives both panels; a wrong date is named on preview), `app.js` (tabs in place, week by POST; `?v=20261223c`), `tci.css` (`?v=20261223g`).
+- **Docs**: D-187; spec-ACC v1.17.0 and its snapshots; screen specs S-001, S-007, S-046; labels: 3 added, 2 reworded, 1 removed.
+- **Tests**: `test_acc_setup_page.py` (both tabs on the page, only the chosen date is sent, a wrong date is named at once and nothing is saved).
+- **Checked** in Edge (headless) at 390 × 844, 375 × 667, 360 × 560 and 1366 × 634: tabs by click and arrow key, future and too early period, empty date, own due date, saving, no script. Not tried on a real phone.

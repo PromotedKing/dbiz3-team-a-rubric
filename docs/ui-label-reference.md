@@ -804,7 +804,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Mother app v1.0.0 (D-81) | Getting ready for birth | Chuẩn bị đi sinh |
 | Mother app v1.0.0 (D-81) | Highlights | Kỷ niệm nổi bật |
 | Mother app v1.0.0 (D-81) | Week by week | Xem theo từng tuần |
-| Mother app v1.0.0 (D-81) | Mother & Baby 360 will use the following information from the TCI app, with no need to sign in again: | Mẹ & Bé 360 sẽ dùng các thông tin sau từ app TCI, không cần đăng nhập lại: |
+| Mother app v1.0.0 (D-81) | Mother & Baby 360 will use the following information from the TCI app, with no need to sign in again: | Mẹ & Bé 360 dùng các thông tin sau từ app TCI, mẹ không cần đăng nhập lại. |
 | Mother app v1.0.0 (D-81) | Next appointment | Lịch khám kế tiếp |
 | Proposed S-106 | Appointment schedule | Lịch khám |
 | Proposed Home empty state | No upcoming appointment | Chưa có lịch khám sắp tới |
@@ -1510,8 +1510,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Onboarding 22/12 (proposed D-180) | so that your profile is right | để hồ sơ của mẹ đúng thông tin |
 | Onboarding 22/12 (proposed D-180) | to find your own record | để tìm đúng hồ sơ của mẹ |
 | Onboarding 22/12 (proposed D-180) | to show your blood pressure, fetal heart rate and ultrasound images | để hiện huyết áp, tim thai và ảnh siêu âm |
-| Onboarding 22/12 (proposed D-180) | From your record at Thu Cuc. Check that it is right. | Lấy từ hồ sơ khám ở Thu Cúc. Mẹ kiểm tra lại giúp nhé. |
-| Onboarding 22/12 (proposed D-180) | I do not know it: use my last period | Mẹ không biết? Tính từ kỳ kinh cuối |
+| Onboarding 22/12 (proposed D-180, D-187) | From your record at Thu Cuc. Check that it is right. | Theo hồ sơ khám ở Thu Cúc, mẹ xem lại nhé. |
 | Onboarding 22/12 (proposed D-180) | Add height and weight | Thêm chiều cao, cân nặng |
 | Onboarding 22/12 (proposed D-180) | Tick the symptom or enter the value you measured. | Tích triệu chứng hoặc nhập số vừa đo. |
 | Onboarding 22/12 (proposed D-180) | Send the report. | Bấm gửi báo cáo. |
@@ -1530,6 +1529,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Onboarding guide 23/12 (proposed D-186) | Ask about pregnancy at any time. The chatbot does not replace your doctor's advice. | Hỏi về thai kỳ bất cứ lúc nào. Chatbot không thay lời khuyên của bác sĩ. |
 | Onboarding guide 23/12 (proposed D-186) | A pregnant mother and her baby | Mẹ bầu và em bé |
 | Onboarding guide 23/12 (proposed D-186) | Hi, Mom! | Chào mẹ! |
+| Consent and setup 23/12 (proposed D-187) | Last period | Kỳ kinh cuối |
+| Consent and setup 23/12 (proposed D-187) | The first day of bleeding of your most recent period. | Ngày đầu tiên ra kinh của lần gần nhất. |
+| Consent and setup 23/12 (proposed D-187) | Choose the date and your week shows here. | Mẹ chọn ngày, tuần thai sẽ hiện ở đây. |
 | Understood 22/12 (proposed D-181) | You told the care team you understood · {time} | Mẹ đã báo đã hiểu · {time} |
 | Understood 22/12 (proposed D-181) | Back to notifications | Về Thông báo |
 | Understood 22/12 (proposed D-181) | Mother understood · {time} | Mẹ đã hiểu · {time} |

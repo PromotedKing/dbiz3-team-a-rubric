@@ -120,17 +120,17 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return go(user_id, entry.next_step(conn, user_id))
 
     def setup_page(request: Request, user, form: dict, errors: dict, status: int = 200):
-        card = None
-        if form.get("date_type") in ("EDD", "LMP") and form.get("date"):
-            try:
-                card = setup.calculate(form["date_type"], date.fromisoformat(form["date"]), clock.now().date())
-                if "date" in setup.validate({**form, "height_cm": "", "weight_kg": "", "first_visit_date": ""}, clock.now().date()):
-                    card = None
-            except ValueError:
-                card = None
-        from_hospital = form.get("date_type") == "EDD" and bool(form.get("date")) and form["date"] == tci_feed.hospital_edd(conn, user["user_id"])
-        return page(request, "setup.html", status, user=user, form=form, errors=errors, card=card, today=clock.now().date(),
-                    trimester_of=weeks.trimester, from_hospital=from_hospital)
+        today, hospital_edd = clock.now().date(), tci_feed.hospital_edd(conn, user["user_id"]) or ""
+        active = "LMP" if form.get("date_type") == "LMP" else "EDD"
+
+        def way(date_type: str) -> dict:
+            value = (form.get("date") or "") if date_type == active else hospital_edd if date_type == "EDD" else ""
+            wrong = "date" in setup.validate({"date_type": date_type, "date": value}, today)
+            return {"type": date_type, "date": value, "from_hospital": date_type == "EDD" and bool(value) and value == hospital_edd,
+                    "card": None if wrong else setup.calculate(date_type, date.fromisoformat(value), today)}
+
+        return page(request, "setup.html", status, user=user, form=form, errors=errors, today=today, trimester_of=weeks.trimester,
+                    ways={"active": active, "list": [way("EDD"), way("LMP")]})
 
     @app.get("/m/{user_id}/setup", response_class=HTMLResponse)
     def setup_get(request: Request, user_id: str, date_type: str = "EDD", date: str = ""):
@@ -154,8 +154,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         preview = form.pop("preview", None)
         if preview in ("EDD", "LMP"):
             form |= {"date_type": preview, "date": (tci_feed.hospital_edd(conn, user_id) or "") if preview == "EDD" else ""}
-        if preview:
-            return setup_page(request, user, form, {})
+        if preview:                                    # D-187 (proposed): a wrong date is said at once, an empty one is not
+            errors = setup.validate(form, clock.now().date()) if form.get("date") else {}
+            return setup_page(request, user, form, {k: v for k, v in errors.items() if k == "date"})
         try:
             setup.save(conn, user_id, form, clock.now())
         except setup.SetupError as e:

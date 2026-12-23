@@ -119,3 +119,10 @@ Not part of S-046 (described in `screen-spec-S-007.md`): the description line un
 - Height, weight and first visit date are folded under "Add height and weight (optional)"; open when one of them has a value or an error.
 - Changing the date or the kind of date keeps every other field and saves nothing. The form is sent by POST only: height and weight are never in the address.
 - Validation and messages do not change (`spec-ACC.md` FR-004).
+
+## Proposed D-187 — two tabs side by side (23/12/2026)
+
+- Replaces the link of D-180: tabs "Due date" (first) and "Last period" above the date field; click or arrow keys. They change in place and each keeps its own date.
+- The box under the date is always there: "Choose the date and your week shows here." until the date is valid, then "Calculated by the system" with the week, trimester and due date.
+- A refused date shows its message (FR-004) under the field at once; an empty date shows no error until "Get started".
+- The server works the week out (POST, nothing saved). Without script the tabs load the page again, as in D-180.
