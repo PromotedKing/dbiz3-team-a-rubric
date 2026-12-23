@@ -2718,3 +2718,43 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Docs**: D-189; spec-APT v1.9.0 and its snapshot; screen specs S-008, S-106; function list; labels (10 no longer used removed, the new ones added).
 - **Tests**: new in `test_tci_booking.py` (detail only for its mother, chosen or typed reason, frames hold every slot once, any obstetrician is free); five older checks follow the new screens.
 - **Checked** in Edge (headless), An Nhiên, Lan and Mai, at 390 × 844 and 360 × 640: Home, list, history, detail, TCI list and detail, booking to the confirmation and back. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): the visit a doctor asked for, clean demo start (D-190 proposed)
+
+- **Asked**: the notice "Về huyết áp mẹ báo sáng …" still came up on Mai's Home; the asked visit needs a way to say no and must go away when she comes earlier anyway; the booked visit in green with the days left, in the same card. Mock-up shown first.
+- **Code**: `persona.py` (no 146/94 report in the served demo; the request is in the answer to the older report), `acc/notices.py` (`_came_earlier`, two-day rule), `acc/routes.py` (`POST …/requested-visits/{id}/skip`, a cookie), `server.py` (reset clears it), `_visit_card.html`, `home.html`, `tci.css`.
+- **Docs**: D-190; spec-APT v1.10.0 and its snapshot; S-008; labels.
+- **Tests**: new in `test_tci_booking.py` (five booking cases, "Do not book" hides Home only); `test_mother_understood.py` (Mai opens with no unread notice); the counts in `test_server_restart.py`.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): metric alert with two calls (D-191 proposed)
+
+- **Asked**: too many call buttons on the alert; keep 115 and the hospital hotline at the top, "View status" and "Close" below; the content leaned left. Mock-up shown first.
+- **Code**: `metric_alert.html`, `tci.css` (buttons stay at the bottom, no scroll bar pushing the content, the guidance in line with the text of the boxes above), labels.
+- **Docs**: D-191, S-028. **Tests**: one hotline button per alert in `test_mother_feedback_1209.py`.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): red block, moving faces, touch the baby (D-192 proposed)
+
+- **Asked**: “View status” inside the red block; the mood faces should move; remove the second diary card from Home; the shapes around the baby should move and the baby should react to a touch.
+- **Code**: `_bits.html`, `home.html`, `timeline.html`, `tci.css`, `app.js`, `acc/routes.py` (one query less). Only translate, rotate, scale and opacity are animated, so the picture is not repainted.
+- **Docs**: D-192, S-008, S-048, labels. **Tests**: `test_mother_feedback_1209.py`, `test_app_shell.py`, `test_tml_pages.py`.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): warmer Home, aligned rows (D-193 proposed)
+
+- **Asked**: Mai's suggested visit was gone; the baby's bubble was off to one side; uneven letters in the notice toolbar; profile rows not in line; a warmer and clearer countdown; a check-up card that makes her want to book; Lan's red block (a test report on the local copy, cleared).
+- **Code**: `acc/routes.py` (`skip_key`: “Do not book” is tied to the demo data it was tapped on; the browser kept it after a restart), `home.html`, `profile.html`, `_icons.html` (one icon), `tci.css`.
+- **Docs**: D-193, S-008, S-009, S-048, labels. **Tests**: new in `test_tci_booking.py` (the choice is forgotten with the old data); two checks follow the new wording.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): answers appear by themselves, visit details, text size (D-194 proposed)
+
+- **Asked**: a tester had to leave the report before the doctor's answer showed; the visit detail was squeezed at the top; some text too small; a better look for the metrics (mock-up only, no code yet).
+- **Code**: `app.js` (check every 10 seconds on four screens; the comparison uses what the server sent, so the app's own changes never cause a reload), `_appointment_detail.html`, `tci.css`.
+- **Docs**: D-194, S-026, S-106. **Tests**: `test_app_shell.py` (which screens check by themselves).
+- **Checked** in the browser: a report sent, the nurse on duty passed it on, the doctor answered; the mother's screen showed the answer with no touch, and did not reload while nothing changed.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): baby card, back from booking, sliding frame (D-195 proposed)
+
+- **Asked**: the baby's values as in the chosen mock-up, the mother's as before; a way out of the booking form; the report screen slid up after a tap on a symptom.
+- **Cause of the slide**: the hidden checkbox of a chip was positioned against the app frame, so the browser scrolled the frame to show it (measured: 224 px at 900 × 634; 0 after the change).
+- **Code**: `home.html`, `tci_booking.html`, `tci.css`. **Docs**: D-195, S-008, labels.
+- **Tests**: `test_app_shell.py`, `test_hlt_history_page.py`, `test_tci_booking.py` follow the new markup.
+- **Also**: on the consent sheet (S-001) the AI notice and the agreement line start where the text of the box above starts (`tci.css`).
