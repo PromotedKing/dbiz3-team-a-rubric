@@ -25,7 +25,7 @@
     </div>{{ err("time") }}</fieldset>
   <div class="bk-sum"><p><span>Giờ khám</span><b data-sum aria-live="polite">Chọn khung giờ</b></p><p><span>Phí khám dự kiến</span><b>{{ "{:,}".format(fee).replace(",", ".") }} đ</b></p></div>
   <script type="application/json" id="slot-taken">{{ {"days": picker.days, "taken": picker.taken, "now": picker.now, "asked": form.get("time", "")} | tojson }}</script>
-  <button class="btn full">Đặt lịch</button>
+  <div class="bk-go"><a class="btn o" href="/tci" data-booking-back>Quay lại</a><button class="btn">Đặt lịch</button></div>
   <script>
   (function () {
     var data = JSON.parse(document.getElementById("slot-taken").textContent), form = document.currentScript.closest("form");
@@ -53,6 +53,12 @@
       form.reason.required = form.why.value === "other";
     }
     form.addEventListener("change", update);
+    try {                                                   // "Quay lại": the screen she came from, also after an error or "Sửa thông tin"
+      var from = document.referrer ? new URL(document.referrer) : null, KEY = "mb360-booking-from";
+      if (!from) sessionStorage.removeItem(KEY);
+      else if (from.origin === location.origin && from.pathname.indexOf("/tci/booking") !== 0) sessionStorage.setItem(KEY, from.pathname + from.search);
+      form.querySelector("[data-booking-back]").href = sessionStorage.getItem(KEY) || "/tci";
+    } catch (e) { /* no storage: the TCI home */ }
     window.addEventListener("pageshow", update);            // the browser's Back may restore her choices after this script ran
     // no day yet: start on the first day that still has a free slot, not a grid of struck-out frames
     for (var i = 0; i < data.days.length && !form.day.value; i++) {

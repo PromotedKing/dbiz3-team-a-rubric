@@ -34,3 +34,7 @@ GET /m/{user_id}/appointments/{appointment_id} · APT FR-017
 | Bottom button | Upcoming: Đổi hoặc hủy trong app TCI ↗. Completed with a linked visit: Xem kết quả khám. Otherwise none. |
 
 A visit the doctor asked for and not booked yet is the peach card on top of Lịch hiện tại, with “Đặt lịch khám này”. Text sizes: 17 px and 14 px. The booking link is one button at the bottom of both tabs (this replaces the link at the top).
+
+## Proposed D-194 — visit details (23/12/2026)
+
+- Top card: calendar tile (month, day), time, weekday and date, status. Then one row per fact: icon, small label above, value in bold.

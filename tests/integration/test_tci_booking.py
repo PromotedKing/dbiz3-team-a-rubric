@@ -187,7 +187,7 @@ def test_home_empty_appointment_card_states(host, db, user_id):
     page = home("tci-000126")
     assert 'data-empty-appointment' in page
     assert 'aria-label="Đặt lịch khám, mở ứng dụng TCI"' in page
-    assert 'class="vis-btn" href="/tci/booking?source=mb360' in page
+    assert 'class="btn full" href="/tci/booking?source=mb360' in page
     visit = db.execute("SELECT MAX(visit_date) FROM VISIT WHERE user_id=?", (mother,)).fetchone()[0]
     edd = db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id=?", (mother,)).fetchone()[0]
     week = gestational_week(date.fromisoformat(edd), date.fromisoformat(visit))
@@ -202,7 +202,7 @@ def test_home_empty_appointment_card_states(host, db, user_id):
     anh = user_id("tci-000133")
     page = home("tci-000133")
     assert 'data-empty-appointment' in page
-    assert "Khám thai lần đầu" in page and "Lần khám gần nhất" not in page
+    assert "khám thai lần đầu" in page and "Lần khám gần nhất" not in page
     for tab in ("current", "history"):
         result = host.get(f"/m/{anh}/appointments?tab={tab}")
         assert result.text.count('aria-label="Đặt lịch khám, mở ứng dụng TCI"') == 1
@@ -279,3 +279,58 @@ def test_edit_details_gives_the_choices_back(host, db, user_id):
     assert host.post("/tci/booking/edit", data={**confirm, "signature": "x"}).status_code == 400
     sign_in(host, db, user_id("tci-000123"))
     assert host.post("/tci/booking/edit", data=confirm).status_code == 403
+
+
+# D-190: the earlier visit a doctor asked for ---------------------------------------------------------------------------
+
+def _book(db, at, created, ref):
+    db.execute(f"""INSERT INTO {tci_booking.TABLE} (appointment_id,user_id,facility,specialty,reason,appointment_at,status,created_at)
+                   VALUES (?,?,'F','S','r',?,'Confirmed',?)""", (ref, persona.USER, at, created))
+
+
+@pytest.mark.parametrize("at, created, asked_stays", [
+    ("2026-11-17 09:00", "2026-11-14 10:05", False),   # booked now, before the day the doctor asked for
+    ("2026-11-21 09:00", "2026-11-14 10:05", False),   # booked now, after that day but before the visit she had (24/11)
+    ("2026-12-20 09:00", "2026-11-14 10:05", True),    # booked now, but later than the one she had
+    ("2026-11-17 09:00", "2026-11-01 10:00", True),    # booked before the doctor asked: the doctor knew of it
+    ("2026-11-16 09:00", "2026-11-01 10:00", False),   # two days away
+])
+def test_the_asked_visit_goes_away_when_she_comes_earlier_anyway(host, db, at, created, asked_stays):
+    from mb360.acc import notices
+    # the demo asks for 16/11; asked for 19/11 here, so that every case is about another day
+    db.execute("UPDATE STAFF_RESPONSE SET custom_text = replace(custom_text, '16/11/2026', '19/11/2026')")
+    assert len(notices.requested_visits(db, persona.USER, NOW)) == 1
+    _book(db, at, created, "a-new")
+    assert bool(notices.requested_visits(db, persona.USER, NOW)) is asked_stays
+
+
+def test_do_not_book_takes_the_asked_visit_off_home_only(host, db):
+    from mb360.acc import entry, notices
+    persona.onboard(db, NOW)
+    host.cookies.set(entry.COOKIE, entry.reopen(db, persona.USER, NOW))
+    asked, = notices.requested_visits(db, persona.USER, NOW)
+    home = f"/m/{persona.USER}/home"
+    page = host.get(home).text
+    assert "data-requested-visit" in page and "vis-booked" in page and "Còn 10 ngày" in page
+    skip = f"/m/{persona.USER}/requested-visits/{{}}/skip"
+    assert host.post(skip.format("unknown")).status_code == 404
+    assert host.post(skip.format(asked["id"])).headers["location"] == home
+    page = host.get(home).text
+    assert "data-requested-visit" not in page and "24/11/2026 · 08:30" in page
+    assert "data-requested-visit" in host.get(f"/m/{persona.USER}/appointments").text
+    assert 'data-booking-back>Quay lại</a>' in host.get("/tci/booking").text      # D-195: a way out of the form
+
+
+def test_do_not_book_is_forgotten_with_the_old_demo_data(host, db, monkeypatch):
+    """D-193 (proposed): the demo data keeps its IDs, so a choice made before a restart must not hide the new card."""
+    from mb360 import ui
+    from mb360.acc import entry, notices
+    persona.onboard(db, NOW)
+    host.cookies.set(entry.COOKIE, entry.reopen(db, persona.USER, NOW))
+    asked, = notices.requested_visits(db, persona.USER, NOW)
+    home = f"/m/{persona.USER}/home"
+    monkeypatch.setattr(ui, "DATA_SINCE", "2026-11-14 08:00")
+    host.post(f"/m/{persona.USER}/requested-visits/{asked['id']}/skip")
+    assert "data-requested-visit" not in host.get(home).text
+    monkeypatch.setattr(ui, "DATA_SINCE", "2026-11-14 09:00")
+    assert "data-requested-visit" in host.get(home).text
