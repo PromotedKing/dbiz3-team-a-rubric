@@ -262,7 +262,6 @@ The wireframe images show on-screen text in Vietnamese. This table maps English 
 | Term | diary | nhật ký |
 | Screen text (S-029) | Type: All ▾ | Loại: Tất cả ▾ |
 | Screen text (S-023) | (reference range 110–160 bpm) | (tham chiếu 110–160 bpm) |
-| Screen text (S-028) | Track progress in My reports. | Theo dõi xử lý trong Báo cáo của tôi. |
 | Screen text (S-008, S-023) | 2 reports being handled | 2 báo cáo đang xử lý |
 | Screen text (S-009) | Reminder: measure and report Blood pressure | Nhắc đo và báo cáo Huyết áp |
 | Screen text (S-009) | Doctor's instructions · Dr. … | Chỉ dẫn của bác sĩ · BS. … |
@@ -449,7 +448,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | ALR screens (D-79) | Your report has been sent to clinical staff. | Đã gửi báo cáo tới nhân viên y tế. |
 | ALR screens (D-79) | Doctor's guidance | Hướng dẫn của bác sĩ |
 | ALR screens (D-79) | Hotline number pending | Số tổng đài đang chờ xác nhận |
-| ALR screens (D-79) | Call hotline / nurse | Gọi tổng đài / y tá |
+| ALR screens (D-79) | Call hotline / nurse | Gọi hotline bệnh viện |
 | ALR screens (D-79) | Your question: | Câu hỏi của mẹ: |
 | ALR screens (D-79) | Sent | Gửi lúc |
 | ALR screens (D-79) | Report code {code} | Mã báo cáo {code} |
@@ -657,7 +656,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | S-008 first-visit hint | Got it | Đã hiểu |
 | UI package (D-80) | You have {n} new notices | Mẹ có {n} thông báo mới |
 | UI package (D-80) | My metrics | Chỉ số của mẹ |
-| UI package (D-80) | No diary entry today yet | Hôm nay chưa có nhật ký |
 | UI package (D-80) | Note a feeling or a photo of your bump | Ghi lại cảm xúc hay một tấm ảnh bụng bầu |
 | UI package (D-80) | Write | Viết |
 | UI package (D-80) | Fill in what you have, not all 4 are needed. These metrics are not checked against a threshold. | Nhập chỉ số nào có thì điền, không cần đủ cả 4. Các chỉ số này không xét ngưỡng. |
@@ -792,7 +790,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | TML screens (specs/011, D-80) | Export keepsake album (PDF) | Xuất album kỷ niệm (PDF) |
 | Mother app v1.0.0 (D-81) | + Enter metrics | + Nhập chỉ số |
 | Mother app v1.0.0 (D-81) | Antenatal check-up process | Quy trình khám thai |
-| Mother app v1.0.0 (D-81) | Call the emergency hotline | Gọi khẩn cấp |
+| Mother app v1.0.0 (D-81) | Call the emergency hotline | Gọi hotline bệnh viện |
 | Mother app v1.0.0 (D-81) | Call the hospital | Gọi bệnh viện |
 | Mother app v1.0.0 (D-81) | Clinical staff will view your report. If your symptoms get worse, go to the nearest hospital. | Nhân viên y tế sẽ xem báo cáo của mẹ. Nếu triệu chứng nặng hơn, mẹ đến bệnh viện gần nhất nhé. |
 | Mother app v1.0.0 (D-81) | Clinical web (doctor, nurse) | Web nhân viên y tế (bác sĩ, y tá) |
@@ -1012,7 +1010,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group B (proposed D-122) | This date means more than 42 weeks of pregnancy. Check the date, or contact the hospital. | Ngày này cho thấy thai đã quá 42 tuần. Mẹ kiểm tra lại ngày, hoặc liên hệ bệnh viện. |
 | QA report group B (proposed D-122) | {n} days past the due date | Đã qua ngày dự sinh {n} ngày |
 | QA report group B (proposed D-122) | You are past your due date. Please contact the hospital for advice. | Mẹ đã qua ngày dự sinh. Mẹ hãy liên hệ bệnh viện để được hướng dẫn. |
-| QA report group B (proposed D-122) | Book this visit | Đặt lịch khám này |
+| QA report group B (proposed D-122) | Book this visit | Đặt lịch này |
 | QA report group C (proposed D-123) | Fewer fetal movements than usual | Thai máy ít hơn bình thường |
 | QA report group C (proposed D-123) | Contractions before 37 weeks | Bụng gò hoặc co thắt từng cơn trước 37 tuần |
 | QA report group C (proposed D-123) | Fever of 38 °C or higher | Sốt từ 38 °C trở lên |
@@ -1267,9 +1265,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Usual range | Trong khoảng thường gặp |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Keep an eye on this | Mẹ cần để ý |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Back to my diary | Về nhật ký |
-| Lecturer review 09/12, mother (proposed D-139 – D-140) | Diary and today's metrics | Nhật ký và chỉ số hôm nay |
 | Demo review 21/12 (proposed D-145) | Remove photo | Xóa ảnh |
-| Lecturer review 09/12, mother (proposed D-139 – D-140) | A feeling, a photo of your bump, your weight or temperature | Cảm xúc, ảnh bụng bầu, cân nặng hay nhiệt độ |
 | Lecturer review 09/12, mother (proposed D-139 – D-140) | You told the chatbot about signs that need a medical check. A nurse has your message. | Mẹ đã kể với chatbot về dấu hiệu cần được khám. Y tá đã nhận tin nhắn của mẹ. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Metrics your doctor asked you to watch | Chỉ số bác sĩ dặn theo dõi |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Not sent yet | Mẹ chưa gửi lần nào |
@@ -1282,7 +1278,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | You reported {what}. Clinical staff have your report. | Mẹ đã báo {what}. Nhân viên y tế đã nhận báo cáo của mẹ. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Sent to clinical staff | Đã gửi nhân viên y tế |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
-| Home and report labels (proposed D-163) | {n} days until you meet your baby | Còn {n} ngày nữa là gặp con |
+| Home and report labels (proposed D-163) | {n} days until you meet your baby | Còn {n} ngày nữa mẹ được ôm con rồi! |
 | Visits and booking 23/12 (proposed D-189) | Not booked yet | Chưa đặt |
 | Home and report labels (proposed D-163) | Needs a check now | Cần đi khám ngay |
 | Home and report labels (proposed D-163) | If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply. | Nếu thấy nặng, mẹ gọi 115 hoặc tới cơ sở y tế gần nhất, đừng chờ phản hồi. |
@@ -1553,14 +1549,27 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Visits and booking 23/12 (proposed D-189) | The hospital asks for an earlier visit | Bệnh viện hẹn khám sớm |
 | Visits and booking 23/12 (proposed D-189) | See visit details | Xem chi tiết |
 | Visits and booking 23/12 (proposed D-189) | All visits | Tất cả lịch khám |
-| Visits and booking 23/12 (proposed D-189) | First antenatal visit | Khám thai lần đầu |
-| Visits and booking 23/12 (proposed D-189) | By week {n} | Muộn nhất tuần {n} |
-| Visits and booking 23/12 (proposed D-189) | Suggested | Gợi ý |
 | Visits and booking 23/12 (proposed D-189) | Per the {source} | Theo {source} |
-| Visits and booking 23/12 (proposed D-189) | Go as early as possible, per the {source} | Nên đi sớm, theo {source} |
 | Visits and booking 23/12 (proposed D-189) | In {n} weeks | Còn {n} tuần |
 | Visits and booking 23/12 (proposed D-189) | Appointment details | Chi tiết lịch khám |
 | Visits and booking 23/12 (proposed D-189) | Change or cancel in the TCI app ↗ | Đổi hoặc hủy trong app TCI ↗ |
+| Home visit card 23/12 (proposed D-190) | Do not book | Không đặt |
+| Home visit card 23/12 (proposed D-190) | Not booking this visit? | Mẹ không đặt lịch này? |
+| Home visit card 23/12 (proposed D-190) | The card leaves Home. You can still book it in All visits until {day}. | Thẻ sẽ ẩn khỏi Trang chủ. Đến hết {day}, mẹ vẫn đặt được trong mục Lịch khám. |
+| Home visit card 23/12 (proposed D-190) | If you feel unwell, call the hospital. | Nếu thấy không khỏe, mẹ gọi bệnh viện nhé. |
+| Baby picture 23/12 (proposed D-192) | Touch the baby | Chạm vào em bé |
+| Baby picture 23/12 (proposed D-192) | Touch me, Mum! | Mẹ chạm vào con đi! |
+| Baby picture 23/12 (proposed D-192) | Hello Mum! | Con chào mẹ! |
+| Baby picture 23/12 (proposed D-192) | I love you, Mum! | Con yêu mẹ! |
+| Baby picture 23/12 (proposed D-192) | I am growing every day! | Con đang lớn từng ngày! |
+| Home, warmer (proposed D-193) | Today is your due date, you will meet your baby soon! | Hôm nay là ngày dự sinh, mẹ sắp được gặp con rồi! |
+| Home, warmer (proposed D-193) | Time for your first check-up, Mum! | Mẹ đi khám thai lần đầu nhé! |
+| Home, warmer (proposed D-193) | Go as early as you can, by week {n} at the latest | Nên đi sớm, muộn nhất là tuần {n} |
+| Baby's values on Home (proposed D-195) | History | Lịch sử |
+| Baby's values on Home (proposed D-195) | beats/min | nhịp/phút |
+| Baby's values on Home (proposed D-195) | Reference range | Khoảng tham khảo |
+| Baby's values on Home (proposed D-195) | {delta} g from {date} | {delta} g từ {date} |
+| Baby's values on Home (proposed D-195) | From the visit on {date} | Theo lần khám {date} |
 | Nurse screens per template 22/12 (proposed D-182) | My work | Việc của tôi |
 | Nurse screens per template 22/12 (proposed D-182) | My shift | Ca trực của tôi |
 | Nurse screens per template 22/12 (proposed D-182) | Sign out | Đăng xuất |
