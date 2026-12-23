@@ -46,7 +46,10 @@ def test_the_served_demo_has_no_sample_report_above_the_threshold(db):
     from mb360.acc.notices import requested_visits
     from mb360.alr.my_reports import open_alert
     mai = db.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = ?", (persona.TCI_REF,)).fetchone()[0]
-    assert requested_visits(db, mai, clock.now())                       # Mai keeps the visit her doctor asked for
+    asked, = requested_visits(db, mai, clock.now())                     # Mai keeps the visit her doctor asked for
+    assert asked["role"] == "Doctor"
+    assert "BC-M030" not in codes                                       # D-190: no trace of 146/94, so no notice when Home opens
+    assert not db.execute("SELECT 1 FROM NOTIFICATION WHERE user_id = ? AND read_at IS NULL", (mai,)).fetchone()
     marks = ", ".join("?" * len(persona.DEMO_MOTHERS))
     for uid, in db.execute(f"SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks})", persona.DEMO_MOTHERS).fetchall():
         assert open_alert(db, uid) is None                              # no red card on any demo mother's Home

@@ -31,7 +31,7 @@
 <div class="bl8">
   <p class="lab">{{ _("Monitor at home, as your doctor asked") }}</p>
   <a href="/m/{{ user.user_id }}/instructions" class="card" style="display:flex;flex-direction:column;gap:10px;color:#212121">
-    <div class="sec"><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="sec" style="flex-wrap:nowrap"><div style="display:flex;gap:8px;flex-wrap:wrap;min-width:0">
       {% for m in p.instructions %}<span class="tag ok">{{ m | t }}</span>{% else %}<span class="tag un">{{ _("None yet") }}</span>{% endfor %}</div>{{ icon.chev() }}</div>
     <p class="t-cap">{{ _("Doctor's instructions") }} · {{ _("See the instructions") }}</p>
   </a>
@@ -40,7 +40,7 @@
 <div class="bl8">
   <p class="lab">{{ _("Data & privacy") }}</p>
   <div class="card np">
-    <div class="row"><span class="profile-icon">{{ icon.lock() }}</span><span class="grow">{{ _("Data sharing consent") }}</span><span class="b" style="color:#00873F">{{ _("Agreed") if p.consent else _("Not agreed") }}</span></div>
+    <div class="row"><span class="profile-icon">{{ icon.lock() }}</span><span class="grow">{{ _("Data sharing consent") }}</span><span class="tag {{ 'ok' if p.consent else 'un' }}">{{ _("Agreed") if p.consent else _("Not agreed") }}</span></div>
     {% if p.link %}
     <details class="row" style="display:block">
       <summary style="display:flex;align-items:center;gap:12px;min-height:40px;cursor:pointer"><span class="profile-icon">{{ icon.link2() }}</span><span class="grow">{{ _("Hospital record link") }}</span>
@@ -59,6 +59,7 @@
     {#- BOT FR-018 (D-153 proposed): off until she turns it on; each change is a consent row -#}
     <form class="row" method="post" action="/m/{{ user.user_id }}/profile/mood-sharing" data-mood-sharing>
       <input type="hidden" name="value" value="{{ 0 if p.mood_sharing else 1 }}">
+      <span class="profile-icon">{{ icon.smile() }}</span>
       <div class="grow"><p class="t-body">{{ _("Share my mood with my nurse and doctor") }}</p>
         <p class="t-cap">{{ _("They see only the mood you choose each day, for the last 14 days, never your diary. You can turn it off at any time.") }}</p></div>
       <button class="sw{% if p.mood_sharing %} on{% endif %}" role="switch" aria-checked="{{ 'true' if p.mood_sharing else 'false' }}" aria-label="{{ _('Share my mood with my nurse and doctor') }}"></button>

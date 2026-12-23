@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
-{% set page_title = "My reports" %}
+{% set page_title = "My reports" %}{% set live = true %}
 {% set back_url = "/m/" ~ user.user_id ~ "/notices" %}{% set back_auto = true %}
 {% block main %}
 {% set filtered = active_status != 'All' or active_type != 'All' %}

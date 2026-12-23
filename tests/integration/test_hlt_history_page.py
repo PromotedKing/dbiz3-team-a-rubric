@@ -82,7 +82,7 @@ def test_home_trends_use_history_points(client, user_id):
     lan = user_id("tci-000123")
     page = client.get(f"/m/{lan}/home").text
     charts = re.findall(r'<svg class="trend".*?</svg>', page, re.S)
-    assert 'class="range-bar"' in page and not any(vi("Fetal heart rate") in svg for svg in charts)   # D-145: a range, not a plot
+    assert 'class="babyc-range"' in page and not any(vi("Fetal heart rate") in svg for svg in charts)   # D-145: a range, not a plot
     for metric in ("Blood pressure", "Weight"):
         preview = next(svg for svg in charts if vi(metric) in svg)
         detail = client.get(f"/m/{lan}/history", params={"metric": metric}).text

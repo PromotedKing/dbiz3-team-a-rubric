@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
-{% set page_title = "Report status" %}
+{% set page_title = "Report status" %}{% set live = true %}
 {% set back_url = "/m/" ~ user.user_id ~ "/my-reports" %}
 {% macro label_tag(l) %}<span class="tag {{ 'al' if l in ('Above threshold', 'Below threshold') else 'ok' if l == 'Normal' else 'un' }}">{{ l | t }}</span>{% endmacro %}
 {% block content %}

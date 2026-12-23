@@ -125,8 +125,8 @@ def test_reset_restores_all_five_mothers_and_foreign_keys(start, monkeypatch):
     monkeypatch.setattr(clock, "now", lambda: now)
     server, client = start()
     before = _demo_counts(server.conn)
-    # D-181 (proposed): the served demo has no report above the threshold (Mai 146/94, Lan 150/95): 2 records, 2 notices fewer
-    assert tuple(map(sum, zip(*before.values()))) == (22, 286, 108, 25, 19)
+    # D-181 (proposed): the served demo has no report above the threshold (Mai 146/94, D-190; Lan 150/95)
+    assert tuple(map(sum, zip(*before.values()))) == (22, 286, 107, 25, 18)
     for _ in range(2):
         assert client.post("/showcase/reset").status_code == 303
         assert _demo_counts(server.conn) == before

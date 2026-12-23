@@ -3,7 +3,7 @@
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
 {% import "_visit_card.html" as visit %}
-{% set active_tab = "home" %}
+{% set active_tab = "home" %}{% set live = true %}
 {% set show_close = true %}
 {% block header %}
 <div class="bhdr">
@@ -41,7 +41,8 @@
 <h1 class="home-greeting" aria-label="{{ greeting }}"><span class="hello-text">{% if comma %}<span>{{ intro }},</span> {{ name }}{% else %}{{ greeting }}{% endif %}</span>
 </h1>
 {#- D-163 (proposed): the countdown says what the mother waits for -#}
-{% if days_left >= 0 %}<p class="home-countdown" data-countdown>{{ _("{n} days until you meet your baby", n=days_left) }}</p>{% endif %}
+{% if days_left > 0 %}{% set before, after = _("{n} days until you meet your baby", n="|").split("|") %}<p class="home-countdown" data-countdown>{{ before }}<b>{{ days_left }}</b>{{ after }}</p>
+{% elif days_left == 0 %}<p class="home-countdown" data-countdown>{{ _("Today is your due date, you will meet your baby soon!") }}</p>{% endif %}
 </div>
 </div>
 <a href="/m/{{ user.user_id }}/timeline" class="hero hero-week" data-week-card>
@@ -62,8 +63,7 @@
 {% set flagged = open_alert and open_alert.level == 2 %}
 {% if open_alert and open_alert.level == 3 %}
 {% set what = (open_alert.metric | t) ~ ((": " ~ (open_alert.value | t_known)) if open_alert.value else "") %}
-{{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true) }}
-<a class="lnk" href="{{ open_alert.href }}" style="align-self:center">{{ _("View status") }} ›</a>
+{{ bits.emergency(_("You told the chatbot about signs that need a medical check. A nurse has your message.") if open_alert.chat else _("You reported {what}. Clinical staff have your report.", what=what), 'data-open-alert="3"', collapsible=true, status_href=open_alert.href) }}
 {% endif %}
 {#- D-166 (Hải Anh, 22/12/2026): any above-threshold report keeps a red card on Home until it is resolved; reminders and
     other notices only pop in once and then live on the bell -#}
@@ -92,8 +92,10 @@
 {% set visits = "/m/" ~ user.user_id ~ "/appointments" %}
 <section class="home-visit"{% if not appointment %} data-empty-appointment aria-label="{{ _('No upcoming appointment') }}"{% endif %}>
   {% for v in requested_visits %}
-  {% call visit.asked(v) %}
-    {% if loop.last and appointment %}<a class="vis-foot" href="{{ visits }}/{{ appointment.id }}" data-appointment>{{ _("Booked visit") }} <b>{{ appointment.at }}</b>{{ icon.chev() }}</a>
+  {% call visit.asked(v, "/m/" ~ user.user_id ~ "/requested-visits") %}
+    {% if loop.last and appointment %}<a class="vis-booked" href="{{ visits }}/{{ appointment.id }}" data-appointment>
+      <span class="vis-top"><span class="vis-ic">{{ icon.cal() }}</span><span class="vis-t"><b>{{ _("Booked visit") }}</b><span class="vis-when">{{ appointment.at }}</span></span>
+        <span class="vis-end"><span class="vis-st">{{ visit.days_left(appointment.days) }}</span>{{ icon.chev() }}</span></span></a>
     {% elif loop.last %}<a class="vis-foot" href="{{ visits }}">{{ _("All visits") }}{{ icon.chev() }}</a>{% endif %}
   {% endcall %}
   {% endfor %}
@@ -107,16 +109,21 @@
     {% else %}<a class="vis-foot" href="{{ visits }}">{{ _("All visits") }}{{ icon.chev() }}</a>{% endif %}
   </div>
   {% elif not appointment and not requested_visits %}
-  <div class="vis mint"{% if routine %} data-routine-visit="{{ routine.week }}"{% if routine.first %} data-first-visit{% endif %}{% endif %}>
+  {#- D-193 (proposed): an invitation to book, not one more grey row: her baby of the week, one sentence, one full button -#}
+  <div class="vis invite"{% if routine %} data-routine-visit="{{ routine.week }}"{% if routine.first %} data-first-visit{% endif %}{% endif %}>
     {% set latest %}{% if d.visit_date %}{{ _("Latest visit") }}: {{ d.visit_date | dmy }}{% if last_visit_week is not none %} · {{ _("Week {n}", n=last_visit_week) | lower }}{% endif %}{% endif %}{% endset %}
-    {% if routine and routine.first %}
-    {{ visit.top(_("First antenatal visit"), _("By week {n}", n=routine.week), _("Suggested"), [_("Go as early as possible, per the {source}", source=_(routine.source)), latest]) }}
-    {% elif routine %}
-    {{ visit.top(_("Week {n} check-up", n=routine.week), _("This week") if routine.weeks_left == 0 else _("In {n} weeks", n=routine.weeks_left), _("Suggested"), [_("Per the {source}", source=_(routine.source)), latest]) }}
-    {% else %}
-    {{ visit.top(_("No upcoming appointment"), small=[latest or _("No visits appointment context")]) }}
-    {% endif %}
-    <a class="vis-btn" href="/tci/booking?source=mb360{% if routine %}&amp;why=routine&amp;week={{ routine.week }}{% endif %}" aria-label="{{ _('Book appointment in TCI') }}">{{ _("Book a visit") }}</a>
+    <div class="inv-top">
+      <div class="inv-copy">
+        <span class="vis-st">{{ _("Week {n}", n=week) }}</span>
+        {% if routine and routine.first %}<b>{{ _("Time for your first check-up, Mum!") }}</b><p>{{ _("Go as early as you can, by week {n} at the latest", n=routine.week) }}</p>
+        {% elif routine %}<b>{{ _("Week {n} check-up", n=routine.week) }}</b><p>{{ _("This week") if routine.weeks_left == 0 else _("In {n} weeks", n=routine.weeks_left) }}</p>
+        {% else %}<b>{{ _("No upcoming appointment") }}</b>{% endif %}
+        {% if latest or not routine %}<small>{{ latest or _("No visits appointment context") }}</small>{% endif %}
+      </div>
+      {% if stage %}<span class="baby-orb" aria-hidden="true"><span data-stage-row="{{ stage.y // 50 }}" style="background-position-x:{{ stage.x }}%"></span></span>{% endif %}
+    </div>
+    {% if routine %}<small class="inv-src">{{ _("Per the {source}", source=_(routine.source)) }}</small>{% endif %}
+    <a class="btn full" href="/tci/booking?source=mb360{% if routine %}&amp;why=routine&amp;week={{ routine.week }}{% endif %}" aria-label="{{ _('Book appointment in TCI') }}">{{ icon.cal() }}{{ _("Book a visit") }}</a>
     <a class="vis-foot" href="{{ visits }}">{{ _("All visits") }}{{ icon.chev() }}</a>
   </div>
   {% endif %}
@@ -132,27 +139,48 @@
 </a>
 
 {#- D-148 (proposed): the baby's values first, apart from the mother's -#}
-{% for metrics in (("Fetal heart rate",), ("Blood pressure", "Blood glucose", "Weight")) %}
-{% set of_baby = loop.first %}
+{#- D-195 (proposed): one card, one main number; the visit's date is written once -#}
+{% macro num(x, plus=false) %}{% set s = ("{:+,.10g}" if plus else "{:,.10g}").format(x) %}{{ s | replace(",", "_") | replace(".", ",") | replace("_", ".") if language() == "vi" else s }}{% endmacro %}
+{% set heart = d.visit_rows | selectattr("metric", "eq", "Fetal heart rate") | selectattr("value") | first %}
+{% set v = baby.visit if baby.visit and (baby.visit.estimated_fetal_weight is not none or baby.visit.fetal_length is not none) else none %}
+<section class="babyc" data-baby-values aria-labelledby="baby-values">
+  <div class="babyc-top"><h2 id="baby-values"><a href="/m/{{ user.user_id }}/{{ 'timeline/day/' ~ d.visit_date ~ '?baby_only=1' if d.visit_date else 'metrics/baby' }}">{{ _("Baby's measurements") }}</a></h2><a href="/m/{{ user.user_id }}/metrics/baby">{{ _("History") }} ›</a></div>
+  <a class="babyc-heart" href="/m/{{ user.user_id }}/history?metric=Fetal%20heart%20rate&amp;single=1">
+    <span class="babyc-now"><small>{{ _("Fetal heart rate") }}</small>
+      {% if heart %}<span><b>{{ heart.value.split(" ")[0] }}</b> {{ _("beats/min") }}</span>
+      <span class="ecg" aria-hidden="true"><svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M0 12h22l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h15"/></svg></span>
+      {% else %}<span>{{ _("Not assessed") }}</span>{% endif %}</span>
+    {% if stage %}<span class="baby-orb" aria-hidden="true"><span data-stage-row="{{ stage.y // 50 }}" style="background-position-x:{{ stage.x }}%"></span></span>{% endif %}
+    {% if heart and heart.reference %}
+    {% set lo, hi = heart.reference.split(" ")[0].split("–") | map("float") %}
+    {% set edge = 20 / (hi - lo + 40) * 100 %}
+    <span class="babyc-range"><span><i style="left:{{ edge | round(1) }}%;right:{{ edge | round(1) }}%"></i><b style="left:{{ [[(heart.value.split(' ')[0] | float - lo + 20) / (hi - lo + 40) * 100, 3] | max, 97] | min | round(1) }}%"></b></span>
+      <em style="left:{{ edge | round(1) }}%">{{ lo | int }}</em><em style="left:{{ (100 - edge) | round(1) }}%">{{ hi | int }}</em><small>{{ _("Reference range") }}</small></span>
+    {% endif %}
+  </a>
+  {% if v %}
+  <div class="babyc-two">
+    {% if v.estimated_fetal_weight is not none %}<a href="/m/{{ user.user_id }}/history?metric=Estimated%20weight&amp;single=1"><small>{{ _("Estimated weight") }}</small><span><b>{{ num(v.estimated_fetal_weight) }}</b> g</span>{% if baby.previous %}<small class="up">{{ _("{delta} g from {date}", delta=num(v.estimated_fetal_weight - baby.previous.g, true), date=(baby.previous.at | dmy)[:5]) }}</small>{% endif %}</a>{% endif %}
+    {% if v.fetal_length is not none %}<a href="/m/{{ user.user_id }}/history?metric=Fetal%20length&amp;single=1"><small>{{ _("Fetal length") }}</small><span><b>{{ num(v.fetal_length) }}</b> cm</span>{% if v.gestational_week is not none %}<small>{{ _("Week {n}", n=v.gestational_week) }}</small>{% endif %}</a>{% endif %}
+  </div>
+  {% endif %}
+  {% if heart %}<p>{{ _("From the visit on {date}", date=d.visit_date | dmy) }}</p>{% endif %}
+  {% if v and not (heart and v.ultrasound_report_date == d.visit_date) %}<p>{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>{% endif %}
+</section>
+
 <div class="sec">
-  {% if of_baby %}
-  <a href="/m/{{ user.user_id }}/{{ 'timeline/day/' ~ d.visit_date ~ '?baby_only=1' if d.visit_date else 'metrics/baby' }}" class="t-title" style="color:#212121">{{ _("Baby's measurements") }} ›</a>
-  <a href="/m/{{ user.user_id }}/metrics/baby" class="lnk">{{ _("Metric history") }} ›</a>
-  {% else %}
   <a href="/m/{{ user.user_id }}/health?mother_only=1" class="t-title" style="color:#212121" data-health-link>{{ _("My metrics") }} ›</a>
   <a href="/m/{{ user.user_id }}/history" class="lnk">{{ _("Metric history") }} ›</a>
-  {% endif %}
 </div>
-<div class="grid2 metric-grid"{% if of_baby %} data-baby-values{% endif %}>
-  {% for metric in metrics %}
+<div class="grid2 metric-grid">
+  {% for metric in ("Blood pressure", "Blood glucose", "Weight") %}
     {% set weight = metric == "Weight" %}
     {% set rows = d.self_tracked if weight else d.visit_rows %}
     {% set r = rows | selectattr("metric", "eq", metric) | first %}
     {% set newest = (r.reported or r) if r else none %}
     <a href="/m/{{ user.user_id }}/history?metric={{ metric | urlencode }}&amp;single=1" class="tile"{% if r and r.reported %} data-reported{% endif %}>
-      {% set show_ecg = metric == "Fetal heart rate" and newest and newest.value %}{% set beat = show_ecg %}
       <div class="metric-heading">
-        <span class="metric-icon{% if beat %} beat{% endif %}" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
+        <span class="metric-icon" data-icon="{{ metric }}">{{ icon.metric(metric) }}</span>
         {{ metric | t }}
       </div>
       {% if newest and newest.value %}
@@ -160,8 +188,6 @@
         <div class="metric-reading"><strong>{{ parts[0] | t_known }}</strong>{% if parts | length > 1 %} <span>{{ parts[1] }}</span>{% endif %}</div>
         {% if newest.label %}<span class="tag {{ 'al' if newest.label in ('Above threshold', 'Below threshold') else 'ok' if newest.label == 'Normal' else 'un' }}">{{ newest.label | t }}</span>{% endif %}
         <p class="t-cap metric-source">{{ newest.source | t }} · {{ newest.at | show_time if newest.at else d.visit_date | dmy }}</p>
-        {#- D-163 (proposed): a moving trace for the baby's heart; decoration only, the value is the visit's -#}
-        {% if show_ecg %}<span class="ecg" aria-hidden="true"><svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M0 12h22l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h15"/></svg></span>{% endif %}
         {% include "_trend.html" %}
       {% else %}
         <div class="metric-reading"><strong>—</strong> <span>{{ _("Not assessed") }}</span></div>
@@ -170,24 +196,6 @@
       {% if r and r.reported and r.value %}<p class="t-cap" data-visit-value>{{ _("From visit") }} {{ d.visit_date | dmy }} <strong>{{ r.value.split(" ", 1)[0] | t_known }}</strong></p>{% endif %}
     </a>
   {% endfor %}
-  {% if of_baby and baby.visit %}
-  {% set v = baby.visit %}
-  {% for label, value, unit in (("Estimated weight", v.estimated_fetal_weight, "g"), ("Fetal length", v.fetal_length, "cm")) if value is not none %}
-    <a href="/m/{{ user.user_id }}/history?metric={{ label | urlencode }}&amp;single=1" class="tile">
-      <div class="metric-heading"><span class="metric-icon" data-icon="{{ 'Weight' if unit == 'g' else label }}">{{ icon.metric("Weight" if unit == "g" else label) }}</span>{{ label | t }}</div>
-      <div class="metric-reading"><strong>{{ "%g" | format(value) }}</strong> <span>{{ unit }}</span></div>
-      <p class="t-cap metric-source">{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>
-      {% if unit == "g" and baby.previous %}<p class="t-cap">{{ _("{delta} g since {date}", delta="%+g" | format(value - baby.previous.g), date=baby.previous.at | dmy) }}</p>{% endif %}
-    </a>
-  {% endfor %}
-  {% endif %}
 </div>
-{% endfor %}
-{#- D-140 (proposed): one way into the diary, where the light metrics are written too (D-136) -#}
-<a href="/m/{{ user.user_id }}/diary/new" class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px" data-diary-metrics-link>
-  <div class="ic40">{{ icon.pen() }}</div>
-  <div style="flex:1;min-width:0"><p class="t-body b">{{ _("Diary and today's metrics") if diary_today else _("No diary entry today yet") }}</p><p class="t-cap">{{ _("A feeling, a photo of your bump, your weight or temperature") }}</p></div>
-  {{ icon.chev() }}
-</a>
 </div>
 {% endblock %}

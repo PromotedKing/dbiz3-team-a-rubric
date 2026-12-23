@@ -15,13 +15,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mẹ &amp; Bé 360">
   <title>{% if page_title %}{{ _(page_title) }} · {% endif %}{{ _("Mother & Baby 360") }}</title>
+  {% if live | default(false) %}<meta name="mb360-live" content="10">{% endif %}
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261223k">
+  <link rel="stylesheet" href="/static/tci.css?v=20261223z">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
-  <script src="/static/app.js?v=20261223d" defer></script>
+  <script src="/static/app.js?v=20261223f" defer></script>
   {% include "_speculation.html" %}
 </head>
 <body class="app" data-mother>

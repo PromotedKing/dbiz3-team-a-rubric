@@ -162,7 +162,7 @@ def test_profile_tab(client, user_id):
 def test_theme_tokens_are_served(client):
     css = client.get("/static/tci.css")
     assert css.status_code == 200
-    for token in ("--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
+    for token in (".chips label{position:relative", "--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
         assert token in css.text, token
     assert client.get("/static/staff.css").status_code == 200
 
@@ -174,7 +174,7 @@ def test_the_app_starts_on_the_tci_home(client):
 
 def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
     page = client.get(f"/m/{user_id('tci-000133')}/home").text
-    grid = page.split('class="grid2 metric-grid"', 1)[1].split("data-diary-metrics-link", 1)[0]
+    grid = page.split("data-baby-values", 1)[1].split("data-tabbar", 1)[0]
     for metric in ("Blood pressure", "Blood glucose", "Fetal heart rate", "Weight"):
         assert vi(metric) in grid
     assert grid.count(vi("Not assessed")) == 4
@@ -185,3 +185,11 @@ def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
     visit = page.split("data-empty-appointment", 1)[1].split("</section>", 1)[0]
     assert "data-routine-visit" in visit
     assert visit.count('href="/tci/booking?source=mb360&amp;why=routine&amp;week=') == 1      # D-189
+
+def test_screens_that_show_an_answer_by_themselves(client, user_id):
+    """D-194 (proposed): the mother does not have to leave a screen to see an answer; a form is never reloaded under her hands."""
+    u = user_id("tci-000123")
+    for path in ("home", "notices", "my-reports"):
+        assert 'name="mb360-live"' in client.get(f"/m/{u}/{path}").text, path
+    for path in ("report", "diary/new", "profile"):
+        assert 'name="mb360-live"' not in client.get(f"/m/{u}/{path}").text, path

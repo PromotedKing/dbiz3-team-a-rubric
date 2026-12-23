@@ -147,3 +147,11 @@ View each gestational week, top to bottom (D-75): the week's health indicators l
 
 - Under the stage illustration, weeks 4–40: a glass pill "About the size of {item}" (vi: "Bé to cỡ {item}"), popping in when the week changes. Fixed list in `tml/weeks.py` (source eva.vn, 05/10/2024); not a measurement. Hidden for weeks outside 4–40.
 - Revised the same day: a card with the nearest emoji in a round badge, "Tuần này bé to cỡ" over the item name in bold (🌿 where no emoji exists).
+
+## Proposed D-192 — touch the baby (23/12/2026)
+
+The shapes around the illustration drift slowly and the baby floats. The illustration is a button: a touch makes the baby wiggle, sends hearts and shows one of “Con chào mẹ!”, “Con yêu mẹ!”, “Con đang lớn từng ngày!” in turn. Decoration only (SR-001 holds): no health content, nothing stored. With “reduce motion” only the greeting shows.
+
+## Proposed D-193 — the greeting bubble (23/12/2026)
+
+- The bubble sits above the baby, in the middle, with a small tail pointing to the baby.

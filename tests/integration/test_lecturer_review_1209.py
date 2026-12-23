@@ -99,7 +99,7 @@ def test_home_words_the_first_visit_as_early(client, db, user_id):
     db.commit()
     page = client.get(f"/m/{u}/home").text
     assert "data-appointment" not in page
-    assert "data-first-visit" in page and vi("By week {n}", n=12) in page and "Nên đi sớm" in page
+    assert "data-first-visit" in page and "Nên đi sớm, muộn nhất là tuần 12" in page
     assert vi("In {n} weeks", n=8) not in page
 
 

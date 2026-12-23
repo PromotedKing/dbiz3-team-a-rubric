@@ -1,16 +1,20 @@
 {#- D-189 (proposed): one appointment, read only; used by S-106 and by the simulated TCI app -#}
 {% import "_visit_card.html" as visit %}
+{% import "_icons.html" as icon %}
 {% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã đặt", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
 {% set soon = not row.history and row.days <= 1 %}
-<div class="vis {{ 'past' if row.history else 'soon' if soon else 'mint' }}" data-visit-detail="{{ row.status }}">
-  {{ visit.top(row.appointment_at[:10] | dmy ~ " · " ~ row.appointment_at[11:], small=[_(row.long_day), "Đã qua giờ hẹn, chưa ghi nhận lần khám." if row.missed],
-               status="Đã qua" if row.missed else visit.days_left(row.days) if soon else labels[row.status]) }}
+<div class="apd {{ 'past' if row.history else 'soon' if soon else 'mint' }}" data-visit-detail="{{ row.status }}">
+  <span class="apd-day" aria-hidden="true"><small>Tháng {{ row.appointment_at[5:7] | int }}</small><b>{{ row.appointment_at[8:10] }}</b></span>
+  <p><b>{{ row.appointment_at[11:] }}</b><span>{{ _(row.long_day) }}, {{ row.appointment_at[:10] | dmy }}</span></p>
+  <span class="vis-st">{{ "Đã qua" if row.missed else visit.days_left(row.days) if soon else labels[row.status] }}</span>
+  {% if row.missed %}<small class="apd-note">Đã qua giờ hẹn, chưa ghi nhận lần khám.</small>{% endif %}
 </div>
+{% macro fact(path, name, value) %}<div><i aria-hidden="true">{{ icon.o(path, 22) }}</i><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endmacro %}
 <dl class="vfacts">
-  {% if row.doctor %}<div><dt>Bác sĩ</dt><dd>{{ _("Dr. {name}", name=row.doctor | display_name) }}</dd></div>{% endif %}
-  <div><dt>Chuyên khoa</dt><dd>{{ row.specialty }}</dd></div>
-  <div><dt>Nơi khám</dt><dd>{{ row.facility }}</dd></div>
-  <div><dt>Lý do khám</dt><dd>{{ row.reason | t_known }}</dd></div>
-  {% if row.estimated_fee %}<div><dt>Phí dự kiến</dt><dd>{{ "{:,}".format(row.estimated_fee).replace(",", ".") }} đ</dd></div>{% endif %}
-  {% if row.reminder_enabled and row.reminder_at and not row.history %}<div><dt>Nhắc lịch</dt><dd>{{ row.reminder_at[:10] | dmy }}{% if row.reminder_at[11:] != "00:00" %} · {{ row.reminder_at[11:] }}{% endif %}</dd></div>{% endif %}
+  {% if row.doctor %}{{ fact('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', "Bác sĩ", _("Dr. {name}", name=row.doctor | display_name)) }}{% endif %}
+  {{ fact('<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>', "Chuyên khoa", row.specialty) }}
+  {{ fact('<path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>', "Nơi khám", row.facility) }}
+  {{ fact('<path d="M7 3h10v18H7zM10 8h4M10 12h4"/>', "Lý do khám", row.reason | t_known) }}
+  {% if row.estimated_fee %}{{ fact('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', "Phí dự kiến", "{:,}".format(row.estimated_fee).replace(",", ".") ~ " đ") }}{% endif %}
+  {% if row.reminder_enabled and row.reminder_at and not row.history %}{{ fact('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>', "Nhắc lịch", (row.reminder_at[:10] | dmy) ~ (" · " ~ row.reminder_at[11:] if row.reminder_at[11:] != "00:00" else "")) }}{% endif %}
 </dl>

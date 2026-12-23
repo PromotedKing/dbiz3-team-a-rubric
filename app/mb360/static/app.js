@@ -14,7 +14,7 @@
   function pathOf(u) { return u.split("?")[0]; }
 
   /* The same screen again (a form sent back to it, a refresh, a choice that reloads it): no slide, no jump to the top */
-  var LAST = "mb360-last", LASTY = "mb360-last-y", SWIPEX = "mb360-swipe-x";
+  var LAST = "mb360-last", LASTY = "mb360-last-y", SWIPEX = "mb360-swipe-x", REPLY = "mb360-reply";
   var same = store(LAST) === location.pathname;
   (function record() {
     /* A TCI host screen (booking, its appointment list) ends the sub-app's walk: "←" in Mẹ & Bé never leads back into TCI */
@@ -94,24 +94,37 @@
     c.querySelectorAll(".dt-show, .zoom, .toast, script").forEach(function (x) { x.remove(); });
     return c.textContent.replace(/\s+/g, " ").trim();
   }
-  function recheck() {
+  function state(doc) { return words(doc.querySelector(".scr .body")) + "|" + words(doc.querySelector(".tabs")) + "|" + !!doc.querySelector("[data-notice-toast]"); }
+  /* What the server sent, before this script changes any text (a greeting, an opened notice): never a reload for our own change */
+  var sent = state(document), replies = document.querySelectorAll("[data-response]").length;
+  function recheck(quiet) {
     if (location.pathname.indexOf("/m/") !== 0) return;
     fetch(location.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.ok && !r.redirected ? r.text() : "";
     }).then(function (html) {
       var fresh = html && new DOMParser().parseFromString(html, "text/html");
-      var body = fresh && fresh.querySelector(".scr .body"), tabs = fresh && fresh.querySelector(".tabs");
-      if (!body || words(body) !== words(document.querySelector(".scr .body")) || words(tabs) !== words(document.querySelector(".tabs"))) location.reload();
+      if (!fresh || !fresh.querySelector(".scr .body")) { if (!quiet) location.reload(); return; }
+      if (state(fresh) === sent || (quiet && busy())) return;
+      if (fresh.querySelectorAll("[data-response]").length > replies) store(REPLY, location.pathname);
+      location.reload();
     }, function () {});
   }
   window.addEventListener("pageshow", function (e) { if (e.persisted) recheck(); });
   /* D-181 (proposed): back on the app (another tab or app in front while the nurse or doctor acted): the same check, so
      the status and the unread badge are current without the mother reloading. Not while she is typing. */
-  document.addEventListener("visibilitychange", function () {
-    var typed = [].some.call(document.querySelectorAll(".scr input, .scr textarea"), function (x) {
+  function typed() {
+    return [].some.call(document.querySelectorAll(".scr input, .scr textarea"), function (x) {
       return /checkbox|radio/.test(x.type) ? x.checked !== x.defaultChecked : x.type !== "hidden" && x.value !== x.defaultValue;
     });
-    if (!document.hidden && !typed) recheck();
+  }
+  function busy() { return document.hidden || typed() || !!document.querySelector("dialog[open], .tour"); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !typed()) recheck(); });
+  /* D-194 (proposed): she stays on the screen while the nurse or doctor answers: the answer comes by itself */
+  if (document.querySelector("meta[name=mb360-live]")) setInterval(function () { if (!busy()) recheck(true); }, 10000);
+  window.addEventListener("load", function () {      /* after the last scroll place is put back: a new answer comes into view */
+    var all = document.querySelectorAll("[data-response]");
+    if (store(REPLY) === location.pathname && all.length) all[all.length - 1].scrollIntoView({ block: "center" });
+    store(REPLY, "");
   });
   window.addEventListener("pagereveal", function (e) {
     var x = store(SWIPEX);
@@ -285,6 +298,33 @@
     document.querySelectorAll("[data-reload-on-change]").forEach(function (el) {
       el.addEventListener("change", function () { location.href = el.dataset.reloadOnChange + encodeURIComponent(el.value); });
     });
+
+    /* D-192: the baby of the week wiggles, says hello and sends hearts when touched */
+    var baby = document.querySelector("[data-baby]");
+    if (baby) {
+      var says = document.querySelector("[data-baby-says]"), lines = baby.dataset.baby.split("|"), turn = 0, hush;
+      var still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      var quiet = function () { clearTimeout(hush); hush = setTimeout(function () { says.classList.add("off"); }, 3500); };
+      quiet();
+      baby.addEventListener("click", function () {
+        says.textContent = lines[turn++ % lines.length];
+        says.classList.remove("off");
+        quiet();
+        if (still) return;
+        baby.classList.remove("hi"); void baby.offsetWidth; baby.classList.add("hi");
+        if (baby.parentNode.querySelectorAll(".baby-heart").length > 12) return;   // fast tapping never piles up
+        for (var i = 0; i < 4; i++) {
+          var heart = document.createElement("span"), x = Math.random() * 150 - 75;
+          heart.className = "baby-heart"; heart.setAttribute("aria-hidden", "true"); heart.textContent = "\u2665";
+          heart.style.fontSize = 18 + Math.random() * 14 + "px";
+          baby.parentNode.appendChild(heart);
+          heart.animate([{ opacity: 0, transform: "translate(-50%,0) scale(.4)" }, { opacity: 1, offset: .25 },
+            { opacity: 0, transform: "translate(calc(-50% + " + x + "px),-130px) scale(1.1)" }],
+            { duration: 1300 + Math.random() * 600, delay: i * 90, easing: "ease-out", fill: "both" }).onfinish = heart.remove.bind(heart);
+        }
+      });
+      baby.addEventListener("animationend", function (event) { if (event.animationName === "baby-wiggle") baby.classList.remove("hi"); });
+    }
 
     // Share a draft only within this tab, mother and diary date.
     var moods = document.querySelector("[data-mood-day]");

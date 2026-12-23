@@ -143,3 +143,7 @@ Separate the instruction from the latest result with a thin divider. Show the me
 ## Proposed D-137 — same emergency block (19/12/2026)
 
 spec-ALR BR-018. The alarm card of D-122 becomes the red level-3 block with "Call emergency 115" first, then the hospital hotline.
+
+## Proposed D-194 — the answer appears by itself (23/12/2026)
+
+- While the screen is in front it checks every 10 seconds; when the status or an answer changed it loads again and brings the new answer into view.
