@@ -1,64 +1,100 @@
-{#- S-104; BR-008, D-180 (proposed): 3 pages, each beside a real piece of the app. Text pending (spec-ACC §10 Q20). -#}
+{#- S-104; BR-008, D-186 (proposed): 4 pages, one per service, one moving picture behind them. All pages are in the document:
+    guide.js turns them in place; without script "Next" and "Back" load ?page=n. -#}
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
-{% from "_face.html" import face %}
 {% set page_title = "Onboarding guide" %}
-{% set white = true %}
-{% macro example() %}<span class="tag src">{{ _("Example") }}</span>{% endmacro %}
-{% block header %}
-<div class="guide-top" data-slide="{{ n }}">
-  <div class="guide-dots" role="img" aria-label="{{ n }} / {{ total }}">
-    {% for i in range(1, total + 1) %}<span class="dotp{% if i == n %} on{% endif %}"></span>{% endfor %}
-  </div>
-  <a href="/m/{{ user.user_id }}/guide/done" class="lnk">{{ _("Skip") }}</a>
-</div>
-{% endblock %}
+{% set last = GUIDE_PAGES | length %}
+{% set guide = "/m/" ~ user.user_id ~ "/guide" %}
+{% set finish = _("Enter your due date") if setup_next else _("Get started") %}
+{#- Where each part of the picture stands on pages 1 - 4: x, y, size, turn, opacity; none = not on that page. guide.js moves between them.
+    The mother's x puts the middle of her outline (87.8 in her own drawing) in the middle of the picture (195) wherever she is alone. -#}
+{% set POSE = {
+  "halo": [[195, 300, 1], [195, 300, 0.96], [195, 330, 1.12], [195, 300, 1]],
+  "ring": [[195, 300, 1], none, none, none],
+  "hearts": [[195, 330, 1], none, [195, 250, 0.9], [180, 300, 1]],
+  "leafL": [[62, 546, 1.35], [44, 546, 1.1], [22, 546, 0.8], [48, 546, 1.3]],
+  "leafR": [[330, 546, 1.25], [352, 546, 1.35], [372, 546, 0.8], [346, 546, 1.35]],
+  "sparks": [[195, 270, 1], [195, 205, 1], [195, 200, 0.9, -10], [195, 196, 1, 8]],
+  "nurse": [[680, 186, -2.08, 0, 0], [680, 186, -2.08, 0, 0], [486, 182, -2.1], [680, 186, -2.08, 0, 0]],
+  "mom": [[-57.8, 48, 2.88], [-8.6, 146, 2.32], [-74, 186, 2.08], [-22.7, 118, 2.48]],
+  "week": [[76, 168, 1], none, none, none],
+  "hello": [[318, 214, 0.98], none, none, none],
+  "diary": [[60, 446, 1.08, -8], none, none, none],
+  "pulse": [none, [0, 402, 1], none, none],
+  "tHeart": [none, [66, 190, 1.08, -6], none, none],
+  "tGauge": [none, [322, 158, 1.08, 6], none, none],
+  "tCal": [none, [334, 300, 1.08, 4], none, none],
+  "arc": [none, none, [0, 0, 1], none],
+  "mail": [none, none, [0, 0, 1], none],
+  "ask": [none, none, none, [70, 122, 1]],
+  "answer": [none, none, none, [296, 120, 1.08]],
+  "orb": [none, none, none, [336, 236, 1.05]]
+} %}
+{% macro at(k) %}{% set p = POSE[k][n - 1] %} data-pose="{{ POSE[k] | tojson }}"
+  {%- if p and p[4] is not defined %} transform="translate({{ p[0] }} {{ p[1] }}) rotate({{ p[3] | default(0) }}) scale({{ p[2] }} {{ p[2] | abs }})"{% else %} style="display:none"{% endif %}{% endmacro %}
+{% block header %}{% endblock %}
 {% block main %}
-<div class="guide-page" data-guide-pages="{{ total }}" data-swipe>
-  <div class="guide-show">
-  {% if n == 1 %}
-    {% set own = mine.rows or mine.appointment %}
-    {% if mine.rows or not own %}
-    <div class="card" {{ "data-own-visit" if own else "data-example" }}>
-      <div class="sec"><p class="t-body b">{{ _("Your visit on {date}", date=mine.visit_date | dmy) if own else _("Latest visit results") }}</p>{% if not own %}{{ example() }}{% endif %}</div>
-      {% for r in (mine.rows if own else [{"metric": "Blood pressure", "value": "118/76 mmHg"}, {"metric": "Fetal heart rate", "value": "146 bpm"}]) %}
-      <div class="kv"><span class="guide-metric">{{ icon.metric(r.metric) }}{{ r.metric | t }}</span><b>{{ r.value | t_known }}</b></div>
+<div class="guide" data-guide data-p="{{ n - 1 }}">
+  <div class="guide-sky" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div class="guide-top">
+    <div class="guide-dots" role="img" aria-label="{{ n }} / {{ last }}" data-dots>{% for i in range(1, last + 1) %}<span class="dotp{% if i == n %} on{% endif %}"></span>{% endfor %}</div>
+    <a href="{{ guide }}/done" class="lnk">{{ _("Skip") }}</a>
+  </div>
+  <svg class="guide-scene" viewBox="0 0 390 540" preserveAspectRatio="xMidYMax meet" role="img" aria-label="{{ _('A pregnant mother and her baby') }}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gm" gradientUnits="userSpaceOnUse" x1="60" y1="5" x2="112" y2="172"><stop stop-color="#d3e8ae"/><stop offset=".45" stop-color="#8ccaa0"/><stop offset="1" stop-color="#3f9883"/></linearGradient>
+    <radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="128" cy="86" r="40"><stop stop-color="#ffd9b0" stop-opacity=".7"/><stop offset="1" stop-color="#ffd9b0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gn" gradientUnits="userSpaceOnUse" x1="70" y1="5" x2="100" y2="172"><stop stop-color="#ffdcae"/><stop offset=".45" stop-color="#ffb185"/><stop offset="1" stop-color="#ee7f62"/></linearGradient>
+    <linearGradient id="ga" gradientUnits="userSpaceOnUse" x1="70" y1="66" x2="126" y2="100"><stop stop-color="#ffba8d"/><stop offset="1" stop-color="#f7946f"/></linearGradient>
+    <radialGradient id="gh"><stop stop-color="#fffaea"/><stop offset=".7" stop-color="#fdfcef" stop-opacity=".85"/><stop offset="1" stop-color="#effbf2" stop-opacity=".45"/></radialGradient>
+    <radialGradient id="gb"><stop stop-color="#fff6d8"/><stop offset=".55" stop-color="#ffe6b8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe6b8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gc" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e9f7ee"/></linearGradient>
+    <linearGradient id="gk" x2=".6" y2="1"><stop stop-color="#ffc19a"/><stop offset="1" stop-color="#ee6f56"/></linearGradient>
+    <linearGradient id="gg" x2=".6" y2="1"><stop stop-color="#a7dcb0"/><stop offset="1" stop-color="#3f9883"/></linearGradient>
+    <linearGradient id="go" x2="1" y2="1"><stop stop-color="#ffe2a0"/><stop offset=".5" stop-color="#ff9f78"/><stop offset="1" stop-color="#57b394"/></linearGradient>
+    <linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="0" x2="390" y1="0" y2="0"><stop stop-color="#ff9f78" stop-opacity="0"/><stop offset=".2" stop-color="#ff8f6c"/><stop offset=".8" stop-color="#ee6f56"/><stop offset="1" stop-color="#ee6f56" stop-opacity="0"/></linearGradient>
+    <filter id="sh" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#1b5a45" flood-opacity=".2"/></filter>
+    <symbol id="hrt" viewBox="0 0 24 22" overflow="visible"><path d="M12 21C-3 12 0 1 7 1c3 0 4.500 2 5 3.500C12.500 3 14 1 17 1c7 0 10 11-5 20z"/></symbol>
+  </defs>
+  <g{{ at('halo') }}><circle class="g-halo" r="168" fill="url(#gh)"/></g>
+  <g{{ at('ring') }}><g class="g-spin"><g fill="#6fbf9c" data-ticks>{% for i in range(40) %}<rect x="-2.2" y="-187" width="4.4" height="13" rx="2.2" transform="rotate({{ i * 9 }})"/>{% endfor %}</g></g></g>
+  <g{{ at('hearts') }} fill="#f59a7c"><use class="g-rise" href="#hrt" x="-120" y="0" width="16" height="15"/><use class="g-rise g-b" href="#hrt" x="118" y="-30" width="22" height="20"/><use class="g-rise g-c" href="#hrt" x="70" y="30" width="13" height="12"/></g>
+  <g{{ at('leafL') }}><g class="g-leaf" style="--o:70% 100%"><path d="M0 0Q-34-40-46-96" stroke="#7fbb9d" stroke-width="4"/><path fill="#8fcaa5" d="M-28-42c-26-1-37-14-39-28 22 0 35 11 39 28zM-41-72c-16-13-20-28-11-42 15 9 19 25 11 42zM-19-26c-2-20 3-33 16-40 7 18 0 31-16 40z"/></g></g>
+  <g{{ at('leafR') }}><g class="g-leaf g-b" style="--o:30% 100%"><path d="M0 0Q30-34 38-84" stroke="#f3a98a" stroke-width="4"/><path fill="#ffbd98" d="M25-38c22-2 32-13 33-26-20 1-31 11-33 26zM35-62c13-12 15-26 7-37-13 9-16 23-7 37zM16-22c1-18-4-29-16-35-5 16 1 27 16 35z"/></g></g>
+  <g{{ at('sparks') }} stroke="#8cc9a6" stroke-width="5"><path class="g-spark" d="M-150-120v18m-9-9h18"/><path class="g-spark g-b" d="M150-150v14m-7-7h14"/><path class="g-spark g-b" d="M-128 40v12m-6-6h12" stroke="#ffb491"/></g>
+  <g{{ at('nurse') }}><g class="g-breathe g-n">
+    <g class="g-nod g-n"><path fill="url(#gn)" d="M74 35c-8-4-9-14-2-20 8-8 25-5 31 3 4 5 3 11 6 15l4 5-5 3c0 6-4 10-10 10l-3 3L76 51C77 45 76 40 74 35z"/><path fill="#e98a68" d="M100 16C90 6 74 8 69 19c-6 10-4 26-10 36 9 5 19 3 23-4 3-6 1-12 4-17 4-5 13-6 14-18z"/><path fill="#fffaf2" d="M68 15c4-9 22-15 32-7l-1 8c-10-4-22-2-30 5z"/><path d="M84 7v7m-3.500-3.500h7" stroke="#ee6f56" stroke-width="2"/></g><path fill="url(#gn)" d="M94 57c8 4 13 11 14 22l3 40c2 14 4 30 5 60H58c-2-34-4-66-2-88 1-17 7-27 18-33c3-6 3-15 0-23L98 47z"/>
+    <path d="M78 70c-1 18 10 30 44 25" stroke="url(#ga)" stroke-width="13"/><path d="M96 66c5 8 5 13 1 18" stroke="#fffaf2" stroke-width="2.200"/><circle cx="96" cy="87" r="3" fill="#fffaf2"/>
+    <g class="g-bob g-b"><rect x="112" y="72" width="24" height="31" rx="3.500" fill="#fffaf2"/><path d="M117 81h14M117 87h14M117 93h9" stroke="#a9d4bd" stroke-width="2.200"/></g>
+  </g></g>
+  <g{{ at('mom') }}><g class="g-breathe">
+    <g class="g-nod"><path fill="url(#gm)" d="M74 35c-8-4-9-14-2-20 8-8 25-5 31 3 4 5 3 11 6 15l4 5-5 3c0 6-4 10-10 10l-3 3L76 51C77 45 76 40 74 35z"/><circle cx="73" cy="22" r="10" fill="#cfe6ae"/></g><path fill="url(#gm)" fill-rule="evenodd" d="M94 57c6 5 15 11 16 20 1 5-1 9 4 14 12 11 15 23 10 36-3 8-10 14-17 18l-4 30H64c-2-18-3-39 7-57l4-9-22-13c-4-3-5-8-2-12l20-29c4-6 5-12 3-20L98 47zM74 94l7 9c4-8 2-17-1-24L66 90z"/><path fill="url(#gl)" fill-rule="evenodd" d="M94 57c6 5 15 11 16 20 1 5-1 9 4 14 12 11 15 23 10 36-3 8-10 14-17 18l-4 30H64c-2-18-3-39 7-57l4-9-22-13c-4-3-5-8-2-12l20-29c4-6 5-12 3-20L98 47zM74 94l7 9c4-8 2-17-1-24L66 90z"/>
+    <circle cx="79" cy="37" r="5.500" fill="url(#gm)"/><g data-baby><circle class="g-beat" cx="103" cy="110" r="21" fill="url(#gb)"/><g class="g-kick" fill="#fffdf2"><circle cx="106" cy="103" r="6.200"/><path d="M99 104c-7 3-9 12-3 16 6 4 14 1 15-5 0-3-3-4-6-3-1-3-2-6-6-8z"/><path d="M104 112l6-1" stroke="#ffe2b4" stroke-width="2.200"/></g></g>
+  </g></g>
+        <g{{ at('week') }}><g class="g-bob g-c" filter="url(#sh)"><rect x="-54" y="-21" width="108" height="42" rx="21" fill="#fff"/><text y="6.500" font-size="18" fill="#006b43" data-week="{{ _('Week {n}', n='{n}') }}">{{ _("Week {n}", n=24) }}</text></g></g>
+  <g{{ at('hello') }}><g class="g-bob"><path d="M-46-22h92a20 20 0 0 1 20 20v2a20 20 0 0 1-20 20h-74l-20 14 3-17a20 20 0 0 1-21-19 20 20 0 0 1 20-20z" fill="url(#gk)"/><text y="6" font-size="18" fill="#fff" data-hello>{{ _("Hi, Mom!") }}</text></g></g>
+  <g{{ at('diary') }}><g class="g-bob g-b" filter="url(#sh)"><rect x="-39" y="-49" width="78" height="98" rx="14" fill="url(#gc)"/><rect x="-29" y="-39" width="58" height="46" rx="8" fill="#2d6b5c"/><path d="M0-35l25 32a34 34 0 0 1-50 0z" fill="#8fcaa5" opacity=".55"/><circle cx="-6" cy="-14" r="6" fill="#fffdf2"/><ellipse cx="5" cy="-8" rx="9" ry="5.500" fill="#fffdf2"/><path class="g-write" pathLength="1" d="M-27 21h52" stroke="#ee7f62" stroke-width="4.500"/><path class="g-write g-b" pathLength="1" d="M-27 34h34" stroke="#9fd2b6" stroke-width="4.500"/></g></g>
+        <g{{ at('pulse') }}><path d="M-10 0h98l12-16 14 34 18-62 20 78 14-34h40l12-16 14 34 18-62 20 78 14-34h116" stroke="#ffb596" stroke-width="4" opacity=".35"/><path class="g-run" pathLength="1" d="M-10 0h98l12-16 14 34 18-62 20 78 14-34h40l12-16 14 34 18-62 20 78 14-34h116" stroke="url(#gw)" stroke-width="6"/></g>
+  <g{{ at('tHeart') }}><g class="g-bob" filter="url(#sh)"><rect x="-39" y="-39" width="78" height="78" rx="23" fill="url(#gc)"/><g class="g-beat"><use href="#hrt" x="-21" y="-18" width="42" height="38" fill="url(#gk)"/></g></g></g>
+  <g{{ at('tGauge') }}><g class="g-bob g-b" filter="url(#sh)"><rect x="-39" y="-39" width="78" height="78" rx="23" fill="url(#gc)"/><path d="M-22 13a23 23 0 1 1 44 0" stroke="#cfe9da" stroke-width="7"/><path d="M-22 13a23 23 0 0 1 26-31" stroke="#58ae90" stroke-width="7"/><path class="g-needle" d="M0 8v-19" stroke="#ee6f56" stroke-width="5"/><circle cy="9" r="5" fill="#ee6f56"/></g></g>
+  <g{{ at('tCal') }}><g class="g-bob g-c" filter="url(#sh)"><rect x="-39" y="-39" width="78" height="78" rx="23" fill="url(#gg)"/><rect x="-22" y="-19" width="44" height="42" rx="9" fill="#fff"/><path d="M-22-8h44v-3a8 8 0 0 0-8-8h-28a8 8 0 0 0-8 8z" fill="#ffb185"/><path d="M-11-25v10M11-25v10" stroke="#fff" stroke-width="5"/><path class="g-write" pathLength="1" d="M-10 6l7 7 14-14" stroke="#3f9883" stroke-width="6"/></g></g>
+        <g{{ at('arc') }}><path d="M112 176C140 66 250 66 278 176" stroke="#fff" stroke-width="4" stroke-dasharray=".1 12"/></g>
+  <g{{ at('mail') }}><g data-letter filter="url(#sh)"><rect x="-30" y="-21" width="60" height="42" rx="9" fill="url(#gc)"/><path d="M-26-16L0 5l26-21" stroke="#f3a98a" stroke-width="4"/><use href="#hrt" x="-8" y="-2" width="16" height="15" fill="#ee6f56"/></g><g data-reply style="display:none" filter="url(#sh)"><path d="M-14-22h28a18 18 0 0 1 0 36h-14L-14 26l2-12a18 18 0 0 1-2-36z" fill="url(#gg)"/><path d="M-9-4l6 6 12-12" stroke="#fff" stroke-width="5"/></g></g>
+        <g{{ at('ask') }}><g class="g-pop" style="--o:90% 100%" filter="url(#sh)"><path d="M-30-36h60a26 26 0 0 1 26 26v8a26 26 0 0 1-22 26l8 17-24-17h-48a26 26 0 0 1-26-26v-8a26 26 0 0 1 26-26z" fill="url(#gg)"/><text y="9" font-size="42" fill="#fff">?</text></g></g>
+  <g{{ at('answer') }}><g class="g-pop g-b" filter="url(#sh)"><path d="M-42-32h84a24 24 0 0 1 24 24v14a24 24 0 0 1-24 24h-66l-24 17 6-18a24 24 0 0 1-24-23v-14a24 24 0 0 1 24-24z" fill="url(#gc)"/><g fill="#58ae90"><circle class="g-dot" cx="-24" r="7.500"/><circle class="g-dot g-b" r="7.500" fill="#8ccaa0"/><circle class="g-dot g-c" cx="24" r="7.500" fill="#ffb185"/></g></g></g>
+  <g{{ at('orb') }}><g class="g-bob g-c"><circle class="g-halo" r="44" fill="url(#go)" opacity=".3"/><circle r="31" fill="url(#go)"/><path class="g-spark" d="M0-19c2 13 6 17 19 19-13 2-17 6-19 19-2-13-6-17-19-19 13-2 17-6 19-19z" fill="#fff"/></g></g>
+  </svg>
+  <div class="guide-sheet">
+    <div class="guide-copy" aria-live="polite">
+      {% for title, text, urgent in GUIDE_PAGES %}
+      <section{% if loop.index == n %} class="on"{% endif %}><h1>{{ title | t }}</h1><p>{{ text | t | replace("Thu C", "Thu\u00a0C") }}{% if urgent %} <b class="sos">{{ urgent | t }}.</b>{% endif %}</p></section>
       {% endfor %}
     </div>
-    {% endif %}
-    {% if mine.appointment %}
-    <div class="card guide-row" data-own-appointment>{{ icon.cal() }}<div><p class="t-body b">{{ _("Next check-up") }}</p><p class="t-cap">{{ mine.appointment.at }}</p></div></div>
-    {% elif not own %}
-    <div class="card guide-row">{{ icon.cal() }}<div><p class="t-body b">{{ _("Week {n} check-up", n=20) }}</p><p class="t-cap">{{ _("Reminder the day before") }}</p></div></div>
-    {% endif %}
-  {% elif n == 2 %}
-    <div class="card" data-example>
-      <div class="sec"><p class="t-body b">{{ _("How are you feeling today?") }}</p>{{ example() }}</div>
-      <div class="mood-picker" aria-hidden="true">{% for m in ["Worried", "Tired", "Nervous", "Calm", "Happy"] %}<div{% if m == "Calm" %} class="on"{% endif %}>{{ face(m) }}{{ m | t }}</div>{% endfor %}</div>
-      <p class="t-cap">{{ _("Only you see your mood, unless you share it in Profile.") }}</p>
+    <div class="guide-actions">
+      <a href="{{ guide }}?page={{ n - 1 }}" class="btn o" aria-label="{{ _('Back') }}" data-pop data-no-prefetch data-guide-back{% if n == 1 %} hidden{% endif %}>{{ icon.back() }}</a>
+      <a href="{{ guide ~ ("/done" if n == last else "?page=" ~ (n + 1)) }}" class="btn" data-no-prefetch data-guide-next data-next="{{ _('Next') }}" data-finish="{{ finish }}" data-done="{{ guide }}/done">{{ finish if n == last else _("Next") }}</a>
     </div>
-    <div class="card"><div class="kv"><span class="guide-metric">{{ _("Weight") }}</span><b>58,2 kg</b></div>
-      <div class="kv"><span class="guide-metric">{{ _("Temperature") }}</span><b>36,8 °C</b></div></div>
-  {% else %}
-    <div class="card" data-example>
-      <div class="sec"><p class="t-body b">{{ _("Your report") }}</p>{{ example() }}</div>
-      <ol class="guide-steps">
-        <li><b>{{ _("You report: {what}", what=_("Palpitations")) }}</b></li>
-        <li><b>{{ _("A nurse sees it") }}</b></li>
-        <li><b>{{ _("The answer arrives in your notifications") }}</b></li>
-      </ol>
-    </div>
-    <div class="card guide-row red">{{ icon.phone(22) }}<p class="t-body b">{{ _("Emergency: call 115") }}</p></div>
-  {% endif %}
-  </div>
-  <div class="guide-copy">
-    <h1 class="t-title">{{ title | t }}</h1>
-    <p class="t-body">{{ text | t }}</p>
   </div>
 </div>
-<div class="foot-plain guide-actions">
-  {% if n > 1 %}<a href="/m/{{ user.user_id }}/guide?page={{ n - 1 }}" class="btn o" aria-label="{{ _('Back') }}" data-pop data-swipe-prev>{{ icon.back() }}</a>{% endif %}
-  {% if n < total %}<a href="/m/{{ user.user_id }}/guide?page={{ n + 1 }}" class="btn" data-swipe-next>{{ _("Next") }}</a>
-  {% else %}<a href="/m/{{ user.user_id }}/guide/done" class="btn" data-swipe-next>{{ _("Enter your due date") if setup_next else _("Get started") }}</a>{% endif %}
-</div>
+<script src="/static/guide.js?v=20261223a" defer></script>
 {% endblock %}

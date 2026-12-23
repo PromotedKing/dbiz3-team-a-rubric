@@ -1292,11 +1292,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | You reported {what}. Clinical staff have your report. | Mẹ đã báo {what}. Nhân viên y tế đã nhận báo cáo của mẹ. |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Sent to clinical staff | Đã gửi nhân viên y tế |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
-| Lecturer review 09/12, mother (proposed D-135 – D-138) | Your diary and your metrics | Nhật ký và chỉ số của mẹ |
-| Lecturer review 09/12, mother (proposed D-135 – D-138) | Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention. | Mẹ ghi lại cảm nhận cùng cân nặng, nhiệt độ hay giấc ngủ. App sẽ báo khi có chỉ số cần chú ý. |
-| Lecturer review 09/12, mother (proposed D-135 – D-138) | When something feels wrong | Khi mẹ thấy bất thường |
-| Onboarding guide labels (proposed D-162) | Reminder the day before | Nhắc trước 1 ngày |
-| Onboarding guide labels (proposed D-162) | A nurse sees it | Y tá đã nhận |
 | Home and report labels (proposed D-163) | {n} days until you meet your baby | Còn {n} ngày nữa là gặp con |
 | Home and report labels (proposed D-163) | Not booked yet | Chưa đặt chỗ |
 | Home and report labels (proposed D-163) | Needs a check now | Cần đi khám ngay |
@@ -1341,7 +1336,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Timeline size comparison (D-02 rejected) | Leek | cây tỏi tây |
 | Timeline size comparison (D-02 rejected) | Mini watermelon | quả dưa hấu mini |
 | Timeline size comparison (D-02 rejected) | Small pumpkin | quả bí ngô nhỏ |
-| Lecturer review 09/12, mother (proposed D-135 – D-138) | Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time. | Mẹ báo chỉ số hoặc triệu chứng để y tá xem. Khi khẩn cấp, app hiện nút gọi 115 đầu tiên. Chatbot trả lời các câu hỏi chung bất cứ lúc nào. |
 | Reference review UI 19/12 (proposed D-141) | Assigned to you · not taken yet | Được giao cho bạn · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to a nurse | Đã giao cho y tá |
@@ -1509,14 +1503,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Fever hint 22/12 (proposed D-176) | Send it to a nurse: the form is already filled in, you only check it and send. | Mẹ gửi cho y tá nhé: phiếu đã điền sẵn, mẹ chỉ cần xem lại rồi gửi. |
 | Fever hint 22/12 (proposed D-176) | Temperature {value}, measured at {time} | Nhiệt độ {value}, đo lúc {time} |
 | Fever hint 22/12 (proposed D-179) | You already sent this reading to a nurse. | Mẹ đã gửi lần đo này cho y tá rồi. |
-| Onboarding 22/12 (proposed D-180) | Results and check-ups come to you | Kết quả và lịch khám tự về đây |
-| Onboarding 22/12 (proposed D-180) | Blood pressure, fetal heart rate, ultrasound images and check-up reminders come from Thu Cuc. You do not type them again. | Huyết áp, tim thai, ảnh siêu âm và lời nhắc khám đều từ Thu Cúc gửi về. Mẹ không cần nhập lại. |
-| Onboarding 22/12 (proposed D-180) | Your visit on {date} | Lần khám {date} của mẹ |
-| Onboarding 22/12 (proposed D-180) | Next check-up | Lần khám tới |
-| Onboarding 22/12 (proposed D-180) | Only you see your mood, unless you share it in Profile. | Chỉ mẹ thấy tâm trạng của mình, trừ khi mẹ bật chia sẻ trong Hồ sơ. |
 | Onboarding 22/12 (proposed D-180) | Your report | Báo cáo của mẹ |
-| Onboarding 22/12 (proposed D-180) | You report: {what} | Mẹ báo: {what} |
-| Onboarding 22/12 (proposed D-180) | The answer arrives in your notifications | Câu trả lời về mục Thông báo |
 | Onboarding 22/12 (proposed D-180) | Emergency: call 115 | Khẩn cấp: gọi 115 |
 | Onboarding 22/12 (proposed D-180) | Enter your due date | Nhập ngày dự sinh |
 | Onboarding 22/12 (proposed D-180) | so that you do not register again | để mẹ không phải đăng ký lại |
@@ -1533,7 +1520,16 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Onboarding 22/12 (proposed D-180) | When you ask about your own health, the chatbot offers to send it to a nurse. | Mẹ hỏi về sức khỏe của mình, chatbot sẽ đề nghị gửi cho y tá. |
 | Onboarding 22/12 (proposed D-180) | The red number counts what you have not read. | Số màu đỏ là số thông báo mẹ chưa đọc. |
 | Onboarding 22/12 (proposed D-180) | To see this guide again, open Profile. | Muốn xem lại hướng dẫn này, mẹ mở Hồ sơ. |
-| Onboarding 22/12 (proposed D-180) | Example | Ví dụ |
+| Onboarding guide 23/12 (proposed D-186) | Grow with your baby, week by week | Cùng con lớn từng tuần |
+| Onboarding guide 23/12 (proposed D-186) | See your week and ultrasound images, and write a diary for your baby. | Xem tuần thai, ảnh siêu âm và viết nhật ký cho con. |
+| Onboarding guide 23/12 (proposed D-186) | Visit results come to the app | Kết quả khám tự về app |
+| Onboarding guide 23/12 (proposed D-186) | Blood pressure, fetal heart rate, ultrasound images and check-up reminders come from Thu Cuc. You do not type them again. | Huyết áp, tim thai, siêu âm và nhắc lịch khám từ Thu Cúc. Mẹ không phải nhập lại. |
+| Onboarding guide 23/12 (proposed D-186) | Something feels wrong? Tell a nurse | Thấy không ổn, báo y tá |
+| Onboarding guide 23/12 (proposed D-186) | Send a symptom or a value you measured. A nurse at Thu Cuc sees it and answers you. | Gửi triệu chứng hoặc chỉ số mẹ đo được. Y tá Thu Cúc sẽ xem và trả lời. |
+| Onboarding guide 23/12 (proposed D-186) | Any question? Ask the chatbot | Thắc mắc gì, hỏi chatbot |
+| Onboarding guide 23/12 (proposed D-186) | Ask about pregnancy at any time. The chatbot does not replace your doctor's advice. | Hỏi về thai kỳ bất cứ lúc nào. Chatbot không thay lời khuyên của bác sĩ. |
+| Onboarding guide 23/12 (proposed D-186) | A pregnant mother and her baby | Mẹ bầu và em bé |
+| Onboarding guide 23/12 (proposed D-186) | Hi, Mom! | Chào mẹ! |
 | Understood 22/12 (proposed D-181) | You told the care team you understood · {time} | Mẹ đã báo đã hiểu · {time} |
 | Understood 22/12 (proposed D-181) | Back to notifications | Về Thông báo |
 | Understood 22/12 (proposed D-181) | Mother understood · {time} | Mẹ đã hiểu · {time} |

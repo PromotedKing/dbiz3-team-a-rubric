@@ -114,30 +114,31 @@ def test_watched_metric_is_red_when_its_newest_value_is_outside(client, user_id)
 
 # ---------------------------------------------------------------- D-138 onboarding
 
-def test_onboarding_guide_covers_every_service_in_three_pages(client, user_id):
-    u = user_id("tci-000126")                          # D-180 (proposed) amends D-138: same services, three pages
-    titles = ("Results and check-ups come to you", "Your diary and your metrics", "When something feels wrong")
+def test_onboarding_guide_has_four_pages_that_work_without_script(client, user_id):
+    u = user_id("tci-000126")                          # D-186 (proposed) amends D-180: one service per page
+    titles = ("Grow with your baby, week by week", "Visit results come to the app", "Something feels wrong? Tell a nurse", "Any question? Ask the chatbot")
     for n, title in enumerate(titles, start=1):
         page = client.get(f"/m/{u}/guide", params={"page": n}).text
-        assert vi(title) in page and f"{n} / 3" in page
+        assert f'<section class="on"><h1>{vi(title)}' in page and f"{n} / 4" in page
+        assert f'href="/m/{u}/guide' + (f"?page={n + 1}" if n < 4 else "/done") + '" class="btn"' in page
+        assert (f'href="/m/{u}/guide?page={n - 1}" class="btn o"' in page) and ("data-guide-back hidden" in page) == (n == 1)
     assert vi("Get started") in page and vi("Emergency: call 115") in page
 
 
 def test_guide_follows_the_language_of_each_reader(client, user_id):
     u = user_id("tci-000126")
-    for language, weight, symptom in (("vi", "Cân nặng", "Hồi hộp"), ("en", "Weight", "Palpitations"), ("vi", "Cân nặng", "Hồi hộp")):
+    vietnamese, english = ("vi", "Thắc mắc gì, hỏi chatbot", "Tuần {n}"), ("en", "Any question? Ask the chatbot", "Week {n}")
+    for language, title, week in (vietnamese, english, vietnamese):
         client.cookies.set("mb360_language", language)
-        assert weight in client.get(f"/m/{u}/guide", params={"page": 2}).text
-        assert symptom in client.get(f"/m/{u}/guide", params={"page": 3}).text
+        page = client.get(f"/m/{u}/guide").text
+        assert title in page and week in page
 
 
-def test_guide_shows_her_own_latest_visit_and_never_mixes_it_with_the_example(client, db, user_id):
+def test_guide_picture_shows_no_data_of_the_mother(client, db, user_id):
     u = user_id("tci-000123")
     page = client.get(f"/m/{u}/guide").text
-    bp = db.execute("""SELECT r.value FROM HEALTH_METRIC_RECORD r JOIN VISIT v ON v.visit_id = r.visit_id
-                       WHERE v.user_id = ? AND r.metric = 'Blood pressure' ORDER BY v.visit_date DESC LIMIT 1""", (u,)).fetchone()[0]
-    assert "data-own-visit" in page and bp in page
-    assert "data-example" not in page and vi("Reminder the day before") not in page
+    values = [r[0] for r in db.execute("SELECT value FROM HEALTH_METRIC_RECORD WHERE user_id = ? AND metric = 'Blood pressure'", (u,))]
+    assert values and not any(v in page for v in values) and "mmHg" not in page
 
 
 # ---------------------------------------------------------------- D-139, D-140

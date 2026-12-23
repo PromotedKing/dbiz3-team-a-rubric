@@ -32,11 +32,12 @@ TOUR_STEPS = (   # FR-030, D-180 (proposed): (what it points at on Home, title, 
      ("The red number counts what you have not read.", "To see this guide again, open Profile.")),
 )
 
-GUIDE_PAGES = [   # BR-008, D-180 (proposed): what the sub-app does for her, each page beside a real piece of the app (guide.html)
-    ("Results and check-ups come to you", "Blood pressure, fetal heart rate, ultrasound images and check-up reminders come from Thu Cuc. You do not type them again."),
-    ("Your diary and your metrics", "Write how you feel and note your weight, temperature or sleep. The app tells you when a value needs attention."),
-    ("When something feels wrong", "Report a metric or a symptom and a nurse sees it. In an emergency the app shows the 115 call first. The chatbot answers general questions at any time."),
-]
+GUIDE_PAGES = (   # BR-008, D-186 (proposed): what the sub-app does for her, one service per page (title, text, urgent line)
+    ("Grow with your baby, week by week", "See your week and ultrasound images, and write a diary for your baby.", None),
+    ("Visit results come to the app", "Blood pressure, fetal heart rate, ultrasound images and check-up reminders come from Thu Cuc. You do not type them again.", None),
+    ("Something feels wrong? Tell a nurse", "Send a symptom or a value you measured. A nurse at Thu Cuc sees it and answers you.", "Emergency: call 115"),
+    ("Any question? Ask the chatbot", "Ask about pregnancy at any time. The chatbot does not replace your doctor's advice.", None),
+)
 
 
 def register(app: FastAPI, conn: sqlite3.Connection) -> None:
@@ -111,15 +112,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/m/{user_id}/guide", response_class=HTMLResponse)
     def guide(request: Request, user_id: str, page_no: int = 1, page: int = 0):
         n = min(max(page or page_no, 1), len(GUIDE_PAGES))
-        title, text = GUIDE_PAGES[n - 1]
-        user = mother(user_id)
-        mine = {}
-        if n == 1:   # D-180 (proposed): her own latest visit and next appointment when Thu Cuc has them, else an example
-            health = dashboard.load(conn, user_id, clock.now())
-            mine = {"visit_date": health["visit_date"], "rows": [r for r in health["visit_rows"] if r["value"]][:3],
-                    "appointment": tci_feed.next_appointment(conn, user_id, clock.now())}
-        return page_of(request, "guide.html", user=user, n=n, total=len(GUIDE_PAGES), title=title, text=text, mine=mine,
-                       setup_next=entry.next_step(conn, user_id) == "setup")
+        return page_of(request, "guide.html", user=mother(user_id), n=n, GUIDE_PAGES=GUIDE_PAGES, setup_next=entry.next_step(conn, user_id) == "setup")
 
     @app.get("/m/{user_id}/guide/done")
     def guide_done(user_id: str):

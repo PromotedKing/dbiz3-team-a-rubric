@@ -375,7 +375,7 @@
       zoom.hidden = false;
     });
 
-    /* Timeline: swipe between weeks; the onboarding guide: swipe between its pages (D-162) */
+    /* Timeline: swipe between weeks */
     var swipe = document.querySelector("[data-swipe]");
     if (swipe) {
       var x0 = null;
@@ -383,7 +383,7 @@
       swipe.addEventListener("touchend", function (e) {
         if (x0 === null) return;
         var dx = e.changedTouches[0].clientX - x0;
-        var to = document.querySelector(dx > 0 ? "[data-week-prev],[data-swipe-prev]" : "[data-week-next],[data-swipe-next]");
+        var to = document.querySelector(dx > 0 ? "[data-week-prev]" : "[data-week-next]");
         if (Math.abs(dx) > 70 && to) to.click();
         x0 = null;
       });
