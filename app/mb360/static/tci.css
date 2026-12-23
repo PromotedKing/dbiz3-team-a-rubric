@@ -1482,15 +1482,28 @@ ul.guide-steps li::before{content:"";width:6px;height:6px;margin-top:9px;backgro
 .connect-sheet .connect-uses{padding:4px 16px}
 .connect-uses div{padding-block:9px}
 .connect-uses div+div{border-top:1px solid var(--bd)}
-.connect-uses dt{font-size:17px;font-weight:600;line-height:1.35}
-.connect-uses dd{margin:0;font-size:15px;line-height:1.4;color:#48665b}
+.connect-uses dt{font-size:17px;font-weight:700;line-height:1.35}
+.connect-uses dd{margin:0;font-size:14px;line-height:20px;color:#48665b}
 .setup-week{color:var(--pp)}
-.setup-week .week{margin:2px 0;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.02em}
+.setup-week .week{margin:2px 0;font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.02em}
 .setup-week p{color:inherit}
-.setup-switch{justify-self:start;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.setup-week.none{min-height:122px;display:grid;place-items:center;text-align:center;background:#f4f8f6;color:#5a7268}
+/* D-187: both ways to give the date side by side */
+.ways{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:#e6f1ec}
+.ways::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:#fff;box-shadow:0 2px 8px #174b3626;transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.ways:has(#tab-LMP[aria-selected=true])::before{transform:translateX(100%)}
+.ways button{position:relative;min-height:44px;padding:4px 6px;border:0;border-radius:12px;background:none;font:inherit;font-size:17px;color:#48665b;cursor:pointer}
+.ways [aria-selected=true]{color:var(--p);font-weight:700}
+.way:not([hidden]),.way .answer{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.connect-sheet{padding-inline:20px}
+.connect-sheet .connect-intro :is(.t-title,.t-body){text-wrap:balance}
+.way .dt-wrap::after{content:"";position:absolute;right:13px;top:50%;width:24px;height:24px;margin-top:-12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23006b43' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='4' y='5.500' width='16' height='14.500' rx='3'/%3E%3Cpath d='M4 10h16M8.500 3.500v4M15.500 3.500v4'/%3E%3C/svg%3E")}
+.connect-sheet .chk{align-items:center;gap:12px}
+.connect-sheet .chk input{width:22px;height:22px;margin:0;flex:none}
+@media(prefers-reduced-motion:reduce){.ways::before{transition:none}}
 details.setup-group{gap:0}
 details.setup-group>*+*{margin-top:16px}
-details.setup-group>summary{display:flex;align-items:center;gap:6px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;font-weight:600}
+details.setup-group>summary{display:flex;align-items:center;gap:6px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;line-height:22px;font-weight:700}
 details.setup-group>summary::-webkit-details-marker{display:none}
 details.setup-group>summary .opt{white-space:nowrap}
 details.setup-group>summary .chev{margin-left:auto;transform:rotate(90deg)}
