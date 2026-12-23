@@ -58,7 +58,7 @@ uv run python -m pytest          # all tests, about 3 minutes
 | 9 | Environment Readiness Report | `docs/env/readiness-report.md` | One row per member; T3 prompt and answer key |
 | 10 | AI use log | `docs/ai-use-log.md` | One row per AI-drafted artefact |
 
-Supporting documents: `docs/decisions.md` (decision log D-01 – D-187, open items, module scope), `docs/ui-label-reference.md` (UI conventions, English ↔ on-screen text), `docs/function-list.md`, `docs/screen-list.md`, `docs/architecture/`, `docs/data-model-freeze-worksheet.md` (7 structural questions for the team). Tools: `tools/check_env.py` (T1), `tools/check_data_model.py` (data model §5 and gate G3).
+Supporting documents: `docs/decisions.md` (decision log D-01 – D-188, open items, module scope), `docs/ui-label-reference.md` (UI conventions, English ↔ on-screen text), `docs/function-list.md`, `docs/screen-list.md`, `docs/architecture/`, `docs/data-model-freeze-worksheet.md` (7 structural questions for the team). Tools: `tools/check_env.py` (T1), `tools/check_data_model.py` (data model §5 and gate G3).
 
 ## Specification and data commands (from the repository root)
 

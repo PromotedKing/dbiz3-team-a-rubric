@@ -71,6 +71,8 @@
   <p class="lab">{{ _("Language") }}</p>
   <div class="card row"><span class="grow">{{ _("Display language") }}</span>{% include "_language_switch.html" %}</div>
 </div>
+<div style="display:grid;gap:inherit" data-tour-profile>
 <a href="/m/{{ user.user_id }}/tour" class="btn o full" data-tour-again>{{ icon.mb(20) }}{{ _("Show the app tour again") }}</a>
 <a href="/m/{{ user.user_id }}/journey" class="btn o full">{{ icon.download() }}{{ _("Export keepsake album (PDF)") }}</a>
+</div>
 {% endblock %}

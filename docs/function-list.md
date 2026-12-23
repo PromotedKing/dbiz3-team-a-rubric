@@ -21,7 +21,7 @@
 
 *Updated 15/11/2026 (D-89, proposed): 1 new FR — BOT-FR-012 (data lookup answered inside the app).*
 
-*Updated 21/12/2026 (D-158, proposed): 1 new FR — ACC-FR-030 (Home tour after pregnancy setup, row 29); the rows after it are renumbered. 22/12/2026 (D-180, proposed): the tour has three steps.*
+*Updated 21/12/2026 (D-158, proposed): 1 new FR — ACC-FR-030 (Home tour after pregnancy setup, row 29); the rows after it are renumbered. 22/12/2026 (D-180, proposed): the tour has three steps. 23/12/2026 (D-188, proposed): eight steps over the five tabs.*
 
 *Updated 21/12/2026 (D-153, proposed): 1 new FR — BOT-FR-018 (the mother agrees before the care team sees her mood, row 94); the rows after it are renumbered.*
 
@@ -75,7 +75,7 @@
 | 26 | — (new FR, no DBIZ2 row) | `ACC-FR-026` (new) | Mark notification as read *(team-named)* | The system MUST mark a notification as read when opened, and mark all as read on "Mark all as read". | Process *(team)* | Mom / System | Notification ID or "all" (UUID / EVENT; Required) | Read status updated (CONFIRMATION; Required) | Must (D-48, D-56) |
 | 27 | — (new FR, no DBIZ2 row) | `ACC-FR-027` (new) | Save notification settings *(team-named)* | The system MUST save the mother's notification settings (S-010) immediately when a toggle changes, and revert the toggle on error. | Process *(team)* | Mom / System | Preference key (ENUM (Report responses / New visit results / Appointment reminders / Doctor's-instruction reminders); Required); Enabled (BOOLEAN; Required) | Preference saved (CONFIRMATION; Required) | Must (D-48, D-56); "Appointment reminders" switch Could (D-77) |
 | 28 | — (new FR, no DBIZ2 row) | `ACC-FR-028` (new) | Show onboarding guide *(team-named)* | The system MUST show the onboarding guide (S-104) once, after the mother's first agreement on S-001 and before pregnancy setup, let her move through it or skip it, and not show it again afterwards (D-74). | Screen *(team)* | Mom / App | First agreement done (EVENT; Required); "Next" / "Skip" (EVENT; Required) | *(UI navigation target: S-007/S-046 or S-008)* | Must (D-74) |
-| 29 | — (new FR, no DBIZ2 row) | `ACC-FR-030` (new) | Show the Home tour *(team-named)* | The system SHOULD show a short tour of Home the first time Home opens after pregnancy setup, one step per part (report a metric or symptom, Chatbot, From doctor) saying how to use it, with Next / Back / Skip; it does not start again on a later visit, and Profile lets her see the guide and the tour again. | Screen *(team)* | Mom / App | First Home after setup, or "Show the app tour again" (EVENT; Required); "Next" / "Back" / "Skip" (EVENT; Required) | *(UI overlay on S-008)* | Should (D-158 proposed) |
+| 29 | — (new FR, no DBIZ2 row) | `ACC-FR-030` (new) | Show the Home tour *(team-named)* | The system SHOULD show a short tour of the app the first time Home opens after pregnancy setup: eight steps over the five tabs, saying when and how to use each part, and a last card with four things to remember, with Next / Back / Skip; it does not start again on a later visit, and Profile lets her see the guide and the tour again. | Screen *(team)* | Mom / App | First Home after setup, or "Show the app tour again" (EVENT; Required); "Next" / "Back" / "Skip" (EVENT; Required) | *(UI overlay on the five tabs)* | Should (D-158, D-188 proposed) |
 
 ## HLT — Health Visibility
 

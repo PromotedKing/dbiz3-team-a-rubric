@@ -395,7 +395,8 @@
     if (toast) {
       /* Into the app frame: fixed to the window, it sat off-centre beside the one-column app on a computer */
       (document.querySelector(".scr") || document.body).appendChild(toast);
-      setTimeout(function () { toast.remove(); }, 6500);
+      var later = function () { setTimeout(function () { toast.remove(); }, 6500); };
+      if (document.querySelector(".tour")) document.addEventListener("mb360-tour-end", later, { once: true }); else later();
     }
 
     /* Chat: newest message in view; the question appears at once while the answer is on its way */

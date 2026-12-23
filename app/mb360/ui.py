@@ -10,6 +10,8 @@ from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 
+from .acc import tour
+
 REF = Path(__file__).resolve().parents[2] / "docs" / "ui-label-reference.md"
 MISSING: set[str] = set()
 _TRAIL = re.compile(r"\s*\([^()]*\)\s*$")
@@ -231,6 +233,6 @@ def show_time(text: str | None) -> str:
 def install(templates) -> None:
     """Give a Jinja2Templates instance the label lookup, the shared formats and the shell helpers."""
     env = templates.env
-    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, showcase=lambda: SHOWCASE,
+    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, showcase=lambda: SHOWCASE, TOUR=tour,
                        data_since=lambda: DATA_SINCE, chatbot_engine=_chatbot_engine, language=language_name)
     env.filters.update(symptom_label=lambda s: SYMPTOM_LABELS.get(s, s), t=t, t_list=t_list, t_known=t_known, t_parts=t_parts, dmy=dmy, show_date=dmy, show_time=show_time, display_name=display_name)

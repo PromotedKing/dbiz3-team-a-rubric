@@ -138,4 +138,4 @@ Note: the boxes "[Support] … [Edit profile] … [Link] …" and "[Pending link
 
 ## Proposed D-180 — see the guide again (22/12/2026)
 
-"Show the app tour again" opens the guide (`S-104`), then the Home tour (`S-008`).
+"Show the app tour again" opens the guide (`S-104`), then the app tour, which starts on Home (`S-008`) and ends its steps here (D-188 proposed).
