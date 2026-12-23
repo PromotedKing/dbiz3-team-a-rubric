@@ -225,3 +225,24 @@ Last card, on Home: "Just remember 4 things" (diary, nurse, chatbot, 115) and "S
 | Booked appointment | Mint; mint to peach when it is today or tomorrow; days left, date · time, doctor | Xem chi tiết (S-106 detail) | Tất cả lịch khám, or the routine visit that comes before it |
 
 This replaces the look of D-177, D-129 and D-181 for this card; what is shown and when stays as in BR-005 and FR-016 (spec-APT).
+
+## Proposed D-190 — the visit a doctor asked for (23/12/2026)
+
+One card, two parts. Peach: “Bác sĩ hẹn khám sớm”, “Chưa đặt”, date · time, buttons “Không đặt” and “Đặt lịch này”. Mint, under it: “Lịch mẹ đã đặt”, date · time, “Còn n ngày”; it opens the S-106 detail. “Không đặt” opens a dialog (“Quay lại” / “Không đặt”); after it Home shows the booked-visit card. When the asked visit goes away by itself: BR-005 (spec-APT).
+
+## Proposed D-192 — red block, diary, faces (23/12/2026)
+
+- “Xem trạng thái” is the last line inside the red block and stays when the block is collapsed.
+- The diary card at the bottom (D-140) is removed; “Viết nhật ký hôm nay” in the mood card is the one way into S-051.
+- Each mood face moves in its own way; after a choice only the chosen one moves. Nothing moves with “reduce motion”.
+
+## Proposed D-193 — warmer Home (23/12/2026)
+
+- Countdown: “Còn {n} ngày nữa mẹ được ôm con rồi!”, 17 px, the number at 24 px; on the due date “Hôm nay là ngày dự sinh, mẹ sắp được gặp con rồi!”; hidden after it.
+- With no booked visit, the suggestion card is an invitation: the week, one sentence, the baby picture of the week (weeks 4 – 40), the source (WHO), one full button “Đặt lịch khám”, then “Tất cả lịch khám”.
+- “Không đặt” holds only for the demo data it was tapped on.
+
+## Proposed D-195 — the baby's values (23/12/2026)
+
+- One card “Chỉ số của con”: heart rate, a bar with the reference range from THRESHOLD_RULE (display only, no label), the baby picture of the week, estimated weight with the change since the earlier scan, length, “Theo lần khám {date}”. Each value opens its history. With no value yet: “Chưa đánh giá”.
+- The mother's tiles and charts are unchanged.
