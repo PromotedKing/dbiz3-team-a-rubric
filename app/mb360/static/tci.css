@@ -759,7 +759,7 @@ body.app[data-mother]{
 [data-mother] .tab.on svg{background:var(--ps);border-radius:14px;box-shadow:0 0 0 3px var(--ps);margin-bottom:4px}
 [data-mother] .day{border-radius:24px}
 [data-mother] .card[data-swipe]{background:linear-gradient(135deg,#fff,#e1f8eb)}
-.home-visit{display:grid;gap:10px}
+.home-visit{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .visit-status{display:flex;align-items:center;gap:8px}
 .visit-status svg{flex:none;width:22px;height:22px}
 .home-visit .visit-status .t-body{font-size:19px;line-height:24px;font-weight:700;letter-spacing:-.015em}
@@ -1348,25 +1348,51 @@ body.app[data-mother]{
 }
 .mother-schedule .schedule-actions{gap:4px}
 
-/* FR-030, D-158 (proposed): the Home tour */
-.tour{position:fixed;inset:0;z-index:60}
-.tour[hidden]{display:none}
-[data-report-cta]{scroll-margin-top:16px}
-.tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(15,30,22,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
-.tour-card{position:fixed;display:grid;gap:8px;padding:16px 22px 22px;border-radius:24px;background:linear-gradient(155deg,#e5f8f0,transparent 48%),#fff;color:#173e34;box-shadow:0 10px 32px rgba(12,52,42,.18);transition:top .3s ease,left .3s ease}
-.tour-header,.tour-actions{display:flex;align-items:center;gap:12px}
-.tour-count{margin:0;white-space:nowrap;color:var(--p);font-weight:600}
-.tour-header .tour-skip{margin:0 0 0 auto;min-height:44px;padding:0 4px;background:none;border:0;color:#506860;font:inherit;font-size:15px;cursor:pointer}
-.tour-title{margin:0;font-size:20px;line-height:26px;font-weight:700}
-.tour-text{margin:0;font-size:16px;line-height:24px;color:#415951}
-.tour-actions{justify-content:flex-end;margin-top:10px}
-.tour-actions .btn{flex:0 1 auto;min-height:44px;height:auto;padding:0 16px;font-size:16px}
-.tour-actions .tour-next{min-width:40%;gap:12px}
-.tour-actions .tour-next::after{content:"";width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
-@media(max-width:360px){.tour-card{padding-inline:16px}.tour-actions .btn{padding-inline:10px}}
-.tour-actions .tour-next:focus-visible{outline:2px solid #fff;outline-offset:-5px}
-.tour-actions .tour-back[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.tour-spot,.tour-card{transition:none}}
+/* FR-030, D-188 (proposed): the app tour */
+.tour{position:fixed;inset:0;z-index:60;view-transition-name:tour}
+.tour [hidden],.tour[hidden]{display:none}
+.touring .scr :is([data-daily-mood],.home-visit,[data-report-cta],.tile,.growth,.notice-card,.quiet-state){scroll-margin-top:22px}
+.tour-dim{position:absolute;inset:0;background:#0f1e16a8}
+.tour-spot{position:fixed;border-radius:26px;box-shadow:0 0 0 3px #fff;pointer-events:none}
+.tour-card{position:fixed;display:grid;gap:6px;padding:14px 18px 16px;border-radius:24px;background:linear-gradient(155deg,#e5f8f0,transparent 48%),#fff;color:#173e34;box-shadow:0 10px 32px #0c342a40}
+.tour-card::before{content:"";position:absolute;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:4px;background:#fff;transform:rotate(45deg)}
+.tour-card[data-side=below]::before{top:-7px;background:#ecf9f3}
+.tour-card[data-side=above]::before{bottom:-7px}
+.tour-header{display:flex;align-items:center;justify-content:space-between;min-height:32px}
+.tour-when{padding:3px 12px;border-radius:99px;background:#d6f1e4;color:#00593a;font-size:14px;line-height:20px;font-weight:700}
+.tour-skip,.tour-back{min-height:44px;padding:0 10px;border:0;border-radius:12px;background:none;font:inherit;cursor:pointer}
+.tour-skip{margin:-6px -8px -6px 0;font-size:14px;color:#506860}
+.tour-back{font-size:17px;font-weight:700;color:var(--p)}
+.tour-title{margin:0;font-size:19px;line-height:26px;font-weight:700}
+.tour-text,.tour-urgent{margin:0;font-size:17px;line-height:25px;color:#3d554c;text-wrap:pretty}
+.tour-urgent{color:#b3261e;font-weight:700}
+.tour-actions{display:flex;align-items:center;gap:8px;margin-top:6px}
+.tour-actions .btn{flex:none;min-height:44px;height:auto;padding:0 24px;font-size:17px}
+.tour-dots{display:flex;gap:5px;margin-right:auto}
+.tour-dots i{width:7px;height:7px;border-radius:9px;background:#c9ded5}
+.tour-dots i.on{width:20px;background:var(--p)}
+.tour-end{position:absolute;bottom:0;display:grid;gap:14px;padding:26px 20px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:linear-gradient(170deg,#e5f8f0,transparent 40%),#fff;color:#173e34;text-align:center}
+.tour-end h2{margin:0;font-size:24px;line-height:32px}
+.tour-end p{margin:0;font-size:14px;line-height:20px;color:#48665b;text-wrap:balance}
+.tour-end ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+.tour-end li{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:18px;background:#f4faf7;font-size:17px;line-height:24px}
+.tour-end li i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#e3f5ec;color:var(--p)}
+.tour-end li b{margin-left:auto;color:var(--p);text-align:right}
+.tour-end li svg{width:22px;height:22px}
+.tour-end .urgent i{background:#fdeae7}
+.tour-end .urgent :is(i,b){color:#b3261e}
+.tour section:focus{outline:0}
+body:has(.tour) .notice-toast{display:none}
+.tour button:focus-visible{outline:3px solid #0a5;outline-offset:2px}
+@media(max-width:360px){.tour-dots{gap:3px}.tour-dots i{width:5px}.tour-dots i.on{width:12px}.tour-actions .btn{padding-inline:18px}}
+@media(prefers-reduced-motion:no-preference){
+  .tour-card.fresh>*{animation:tour-up .34s cubic-bezier(.2,.8,.2,1)}
+  .tour-spot.fresh{animation:tour-pop .34s cubic-bezier(.2,.8,.2,1)}
+  .tour-end.fresh{animation:tour-sheet .42s cubic-bezier(.32,.72,0,1)}
+}
+@keyframes tour-up{from{opacity:0;transform:translateY(8px)}}
+@keyframes tour-pop{from{opacity:0;transform:scale(1.04)}}
+@keyframes tour-sheet{from{transform:translateY(100%)}}
 
 /* Baby history: one node per hospital visit. */
 .baby-visits{list-style:none;margin:0;padding:0 0 0 8px}
@@ -1473,11 +1499,6 @@ details.when[open] summary{margin-bottom:10px}
 [data-assigned]::first-letter{text-transform:uppercase}
 
 /* D-180 (proposed): onboarding again — the setup asks one thing first, the tour says how */
-.guide-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:10px}
-.guide-steps li{counter-increment:step;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:16px;line-height:24px;color:#173e34}
-.guide-steps li::before{content:counter(step);width:24px;height:24px;border-radius:50%;background:#dcf6eb;color:var(--pp);font-size:14px;font-weight:700;text-align:center}
-ul.guide-steps li{grid-template-columns:8px 1fr}
-ul.guide-steps li::before{content:"";width:6px;height:6px;margin-top:9px;background:var(--p)}
 .connect-uses{margin:0}
 .connect-sheet .connect-uses{padding:4px 16px}
 .connect-uses div{padding-block:9px}
@@ -1617,6 +1638,7 @@ details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
   .next-details{font-size:14px;column-gap:10px}
   .next-count{padding:2px 9px}
 }
+@media(max-width:360px){.next-heading{gap:4px;font-size:15px}.next-count{padding:2px 6px}}
 
 /* D-186 (proposed): the onboarding guide S-104, one moving picture in the colours of the mother on Home; guide.js turns the pages */
 main:has(>.guide){flex:1;min-height:0;display:flex}

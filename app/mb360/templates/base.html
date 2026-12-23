@@ -18,10 +18,10 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261223g">
+  <link rel="stylesheet" href="/static/tci.css?v=20261223j">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
-  <script src="/static/app.js?v=20261223c" defer></script>
+  <script src="/static/app.js?v=20261223d" defer></script>
   {% include "_speculation.html" %}
 </head>
 <body class="app" data-mother>
@@ -64,5 +64,6 @@
   </dialog>
   {% endif %}
 </div>
+{% set tour_at = TOUR.start(request, active_tab) if in_app else 0 %}{% if tour_at %}{% include "_tour.html" %}{% endif %}
 </body>
 </html>

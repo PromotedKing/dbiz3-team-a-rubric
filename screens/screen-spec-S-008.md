@@ -198,3 +198,20 @@ This supersedes the shared selector and Home tile destinations above (S-008, S-0
 ## Proposed D-180 — Home tour in three steps (22/12/2026)
 
 FR-030. "Report metric / symptom", the Chatbot tab, the From doctor tab. Each step says what it is for and, in two or three lines, how to use it. "Step n of 3"; no progress bar. The part of Home it talks about is scrolled to the top so that the card never covers it.
+
+## Proposed D-188 — app tour in eight steps (23/12/2026)
+
+FR-030. Replaces the three steps of D-180. Each card: when she needs it (chip), what she does (title), how (one or two sentences), dots for the place in the tour, "Back", "Next", "Skip".
+
+| Step | Tab | Lit | When | What |
+|---|---|---|---|---|
+| 1 | Home | mood and diary card | Every day | Write a diary for your baby |
+| 2 | Home | visit card | When you need a check-up | See and book your visits |
+| 3 | Home | report card | When something feels wrong | Tell a nurse (red line: 115 first in an emergency) |
+| 4 | Home | first box of the baby's values | After each visit | See your baby's values and yours |
+| 5 | Timeline | baby picture of the week | Every week | See how your baby grows |
+| 6 | Chatbot | question box | When you have a question | Ask the chatbot |
+| 7 | From doctor | newest notification, or "You have no notifications." | When you see a red number | Read what your doctor and nurse sent |
+| 8 | Profile | guide and album buttons | When you forget how | Open Profile |
+
+Last card, on Home: "Just remember 4 things" (diary, nurse, chatbot, 115) and "Start using the app"; "Skip" and Escape also lead here. From step 5 the tab itself is lit too. A part longer than the screen is lit from its top. The notice pop-up comes after the tour.

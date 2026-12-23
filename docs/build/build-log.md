@@ -2701,3 +2701,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Docs**: D-187; spec-ACC v1.17.0 and its snapshots; screen specs S-001, S-007, S-046; labels: 3 added, 2 reworded, 1 removed.
 - **Tests**: `test_acc_setup_page.py` (both tabs on the page, only the chosen date is sent, a wrong date is named at once and nothing is saved).
 - **Checked** in Edge (headless) at 390 × 844, 375 × 667, 360 × 560 and 1366 × 634: tabs by click and arrow key, future and too early period, empty date, own due date, saving, no script. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): app tour in eight steps (D-188 proposed)
+
+- **Asked**: the tour left most of the app out; choose the features and write them so that they are easy to understand and remember; mock-up first. Then: it must work for all three demo mothers.
+- **Code**: new `acc/tour.py` (steps, one list for every mother), `_tour.html` and `tour.js` rewritten (opens the other tabs, last card), included from `base.html`; `tci.css` (old tour styles removed), `app.js` (the notice pop-up waits for the tour), `profile.html` (one wrapper).
+- **Docs**: D-188; spec-ACC v1.18.0 (FR-030, §5.1) and its snapshots; screen specs S-008, S-103; function list row 29; labels: 10 no longer used removed, the new ones added.
+- **Tests**: `test_home_tour.py` (every step opens its tab and finds its part, for a mother without data and for the seed demo mothers).
+- **Checked** in Edge (headless), An Nhiên, Lan and Mai from the consent sheet to the last card: 390 × 780, 360 × 560 and 1366 × 634. Found and fixed: Lan's two-line notice pop-up covered the lit part; her next-visit box was wider than its card. Not tried on a real phone.
