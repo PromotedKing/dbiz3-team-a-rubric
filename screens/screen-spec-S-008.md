@@ -246,3 +246,7 @@ One card, two parts. Peach: “Bác sĩ hẹn khám sớm”, “Chưa đặt”
 
 - One card “Chỉ số của con”: heart rate, a bar with the reference range from THRESHOLD_RULE (display only, no label), the baby picture of the week, estimated weight with the change since the earlier scan, length, “Theo lần khám {date}”. Each value opens its history. With no value yet: “Chưa đánh giá”.
 - The mother's tiles and charts are unchanged.
+
+## Proposed D-196 — moving values (23/12/2026)
+
+- Each metric tile and the baby's card move once, when scrolled into view: the number counts up (under 1 s), the chart draws itself, then only the icon and the last point move. Off with reduced motion.

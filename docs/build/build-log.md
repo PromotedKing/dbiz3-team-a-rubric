@@ -2758,3 +2758,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code**: `home.html`, `tci_booking.html`, `tci.css`. **Docs**: D-195, S-008, labels.
 - **Tests**: `test_app_shell.py`, `test_hlt_history_page.py`, `test_tci_booking.py` follow the new markup.
 - **Also**: on the consent sheet (S-001) the AI notice and the agreement line start where the text of the box above starts (`tci.css`).
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): dialogs inside the app, moving values (D-196 proposed)
+
+- **Asked**: the “Do not book” dialog hung out of the app frame on a computer; motion for the values.
+- **Cause**: a dialog is centred on the window, while the app is one column beside the demo panel (170 px off). The chart motion already existed but ran at page load, before she scrolled to it.
+- **Code**: `tci.css`, `app.js`. **Docs**: D-196, S-008.
+- **Checked**: dialog and app centres are equal with the panel shown and hidden; the final numbers equal the server's; all tests pass.
