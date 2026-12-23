@@ -415,6 +415,38 @@
       zoom.hidden = false;
     });
 
+    /* D-196 (proposed): a value moves when she scrolls to it (at page load nobody saw it). The number on the page is always
+       the real one; it counts up once, for under a second, and is put back exactly as the server wrote it. */
+    if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      var countUp = function (el) {
+        var real = el.textContent, t0 = performance.now(), over = false;
+        var end = function () { over = true; el.textContent = real; };
+        setTimeout(end, 1000);
+        (function step(now) {
+          if (over) return;
+          var k = Math.min(1, Math.max(0, now - t0) / 900), part = 1 - Math.pow(1 - k, 3);
+          if (k === 1) return end();
+          el.textContent = real.replace(/\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?/g, function (n) {
+            var big = /^\d{1,3}([.,])\d{3}/.exec(n), dec = big ? null : /([.,])(\d+)$/.exec(n);
+            if (big) return String(Math.round(+n.replace(/[.,]/g, "") * part)).replace(/\B(?=(\d{3})+$)/g, big[1]);
+            return (+n.replace(",", ".") * part).toFixed(dec ? dec[2].length : 0).replace(".", dec ? dec[1] : ".");
+          });
+          requestAnimationFrame(step);
+        })(t0);
+      };
+      var seen = new IntersectionObserver(function (list) {
+        list.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          seen.unobserve(e.target);
+          e.target.classList.replace("mv-wait", "mv-in");
+          e.target.querySelectorAll(".metric-reading strong, .babyc-now b, .babyc-two b, .history-latest .t-disp, .watched .val, .history-stats .b").forEach(function (el) {
+            if (/\d/.test(el.textContent) && !el.children.length) countUp(el);
+          });
+        });
+      }, { threshold: .2 });
+      document.querySelectorAll(".metric-grid .tile, .babyc, .watched, .card:has(>.history-latest)").forEach(function (el) { el.classList.add("mv-wait"); seen.observe(el); });
+    }
+
     /* Timeline: swipe between weeks */
     var swipe = document.querySelector("[data-swipe]");
     if (swipe) {
