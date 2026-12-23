@@ -2059,3 +2059,9 @@ body.staff .doc-case .case-side.tabbed { border-radius: 16px; } body.staff .doc-
 @media (max-width: 1099px) { .doc-case { grid-template-columns: minmax(0, 1fr); } .doc-case > * { grid-column: 1 !important; grid-row: auto !important; } .doc-case .dc-mid { order: -1; } }
 @media (max-width: 900px) { .role-doctor .c-by { width: auto; } body.doctor .ntable .c-status { width: auto; } body.doctor .ntable .c-act { width: auto; } body.doctor .nl-row { grid-template-columns: minmax(0, 1fr) auto; } }
 @media (max-width: 700px) { body.staff.doctor h1 { font-size: 24px; line-height: 32px; } }
+
+/* 23/12/2026: on the case page "Assign" sits beside the nurse picker, at the same height; the picker is narrower. */
+.case-actbar form.assign { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.case-actbar form.assign .inline-label { max-width: 100%; min-width: 0; margin: 0; }
+.case-actbar form.assign select { width: 360px; max-width: 100%; min-width: 0; margin: 0; }
+.case-actbar form.assign .btn.sm { flex: none; width: auto; min-height: 48px; margin: 0; }

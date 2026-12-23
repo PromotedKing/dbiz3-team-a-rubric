@@ -2765,3 +2765,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Cause**: a dialog is centred on the window, while the app is one column beside the demo panel (170 px off). The chart motion already existed but ran at page load, before she scrolled to it.
 - **Code**: `tci.css`, `app.js`. **Docs**: D-196, S-008.
 - **Checked**: dialog and app centres are equal with the panel shown and hidden; the final numbers equal the server's; all tests pass.
+
+## 23/12/2026 — Ánh, Chi — Claude: "Assign" button beside the nurse picker on the case page
+
+- **Asked**: the button dropped under the picker and looked out of place.
+- **Code**: `staff.css` (picker 360px, button on the same line at the same height; it still wraps on a narrow screen).
+- **Checked**: screenshots of the case page on a local server, desktop and phone width. No flow, rule or label change.
