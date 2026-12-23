@@ -2709,3 +2709,12 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Docs**: D-188; spec-ACC v1.18.0 (FR-030, §5.1) and its snapshots; screen specs S-008, S-103; function list row 29; labels: 10 no longer used removed, the new ones added.
 - **Tests**: `test_home_tour.py` (every step opens its tab and finds its part, for a mother without data and for the seed demo mothers).
 - **Checked** in Edge (headless), An Nhiên, Lan and Mai from the consent sheet to the last card: 390 × 780, 360 × 560 and 1366 × 634. Found and fixed: Lan's two-line notice pop-up covered the lit part; her next-visit box was wider than its card. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): visits and booking (D-189 proposed)
+
+- **Asked**: the three kinds of visit card on Home looked like three designs; the two tabs of the list stood one above the other and a visit could not be opened; the booking screen was too long: time frames instead of single times, the reason chosen before typing. Mock-up first (four rounds), then for all three demo mothers.
+- **Code**: `_visit_card.html`, `_appointment_tabs.html`, `_appointment_detail.html`, `appointment_detail.html`, `tci_appointment_detail.html` new; `home.html`, `appointments.html`, `_appointment_list.html`, `tci_appointments.html`, `tci_booking.html` rewritten; three partials removed; `tci_booking.py` (frames, reasons, "any obstetrician" is one who is free, detail route), `tci_feed.py`, `acc/routes.py`, `tci.css`.
+- **Found and fixed**: a stray `}` in `tci.css` (left by D-187) had switched off the rule that puts the two tabs side by side. With frames, a second mother asking for "any obstetrician" in the same frame would always have been refused, because the first doctor of the list was always taken. "Edit details" used the browser's Back, which sometimes lost her choices; the server now gives them back (`/tci/booking/edit`).
+- **Docs**: D-189; spec-APT v1.9.0 and its snapshot; screen specs S-008, S-106; function list; labels (10 no longer used removed, the new ones added).
+- **Tests**: new in `test_tci_booking.py` (detail only for its mother, chosen or typed reason, frames hold every slot once, any obstetrician is free); five older checks follow the new screens.
+- **Checked** in Edge (headless), An Nhiên, Lan and Mai, at 390 × 844 and 360 × 640: Home, list, history, detail, TCI list and detail, booking to the confirmation and back. Not tried on a real phone.

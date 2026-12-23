@@ -99,8 +99,8 @@ def test_home_words_the_first_visit_as_early(client, db, user_id):
     db.commit()
     page = client.get(f"/m/{u}/home").text
     assert "data-appointment" not in page
-    assert "data-first-visit" in page and vi("First check-up: as early as possible, by week {n}").replace("{n}", "12") in page
-    assert vi("in {n} weeks").replace("{n}", "8") not in page
+    assert "data-first-visit" in page and vi("By week {n}", n=12) in page and "Nên đi sớm" in page
+    assert vi("In {n} weeks", n=8) not in page
 
 
 def test_weighed_recently(db, user_id):

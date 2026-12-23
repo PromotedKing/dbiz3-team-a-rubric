@@ -633,8 +633,6 @@ select.inp,.booking-title ~ form select.inp,[data-mother] select.inp,.notice-too
 .sentbox{background:#F4F4F5;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;color:#3F3F46}
 
 /* Lecturer review 09/12 (D-126, proposed): booking from Mẹ & Bé — fixed specialty card, large reminder switch, stacked actions */
-.fixed-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fixed-pick p{margin:0}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;border:1px solid var(--bd);border-radius:12px;background:#fff;font-weight:700;cursor:pointer}
 .toggle-row input{width:28px;height:28px;accent-color:var(--p)}
 .stack-actions{display:flex;flex-direction:column;gap:12px;margin-top:8px}
@@ -759,16 +757,7 @@ body.app[data-mother]{
 [data-mother] .tab.on svg{background:var(--ps);border-radius:14px;box-shadow:0 0 0 3px var(--ps);margin-bottom:4px}
 [data-mother] .day{border-radius:24px}
 [data-mother] .card[data-swipe]{background:linear-gradient(135deg,#fff,#e1f8eb)}
-.home-visit{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.visit-status{display:flex;align-items:center;gap:8px}
-.visit-status svg{flex:none;width:22px;height:22px}
-.home-visit .visit-status .t-body{font-size:19px;line-height:24px;font-weight:700;letter-spacing:-.015em}
-.home-visit>.t-cap{margin-top:-5px;text-wrap:pretty}
-.home-visit .routine-visit{display:grid;gap:3px;background:var(--mint-card);border-radius:16px;padding:12px 14px}
-.routine-visit .t-cap{color:#405c50;line-height:19px;text-wrap:pretty}
-.routine-visit .t-body{color:var(--pp);font-size:17px;line-height:22px;font-weight:700;text-wrap:balance}
-.home-visit>.btn{font-size:17px;font-weight:700}
-.home-visit>.lnk:not(.sec){display:grid;place-items:center;min-height:44px;margin-block:-6px -10px;padding:8px 0;font-size:17px;line-height:20px;font-weight:400}
+.home-visit{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border-radius:24px}
 [data-mother] .metric-grid{gap:12px}
 .metric-grid .tile{min-width:0;gap:6px;padding:14px;overflow-wrap:anywhere}
 .metric-grid .tag{white-space:normal;height:auto}
@@ -1255,20 +1244,14 @@ body.app[data-mother]{
 .booking-person{display:flex;align-items:center;gap:12px}
 .booking-person>span{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:#dcf6e8;color:#007748}
 .booking-title ~ form{gap:16px}
-.booking-title ~ form .fixed-pick{background:#ecf8f1;box-shadow:none;border-radius:14px;padding:12px;font-size:17px}
-.booking-title ~ form .fixed-pick p+p{border-left:1px solid #cbe4d6;padding-left:12px}
-.booking-title ~ form .fixed-pick span:last-child{display:inline-block;white-space:nowrap}
 .booking-title ~ form .fld{min-width:0}
 .booking-title ~ form label{font-size:17px;font-weight:700}
 .booking-title ~ form .inp{min-width:0;width:100%;max-width:100%;background-color:#f8fbfa;border-color:#d4e5dc;border-radius:14px;font-size:17px}
 .booking-title ~ form .inp:focus{outline:2px solid #008351;outline-offset:1px}
 .booking-title ~ form textarea.inp{height:84px}
-.booking-fee{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid #dcebe3;padding-top:14px;font-size:17px}
-.booking-fee strong{color:#006c42;font-size:19px}
 .booking-title ~ form .btn{border-radius:999px}
 @media(max-width:380px){
-  .booking-title ~ form .grid2,.booking-title ~ form .fixed-pick{grid-template-columns:1fr}
-  .booking-title ~ form .fixed-pick p+p{border:0;padding:0}
+  .booking-title ~ form .grid2{grid-template-columns:1fr}
 }
 .booking-person>span svg{width:24px;height:24px}
 
@@ -1297,7 +1280,6 @@ body.app[data-mother]{
 @media(max-width:360px){
   .setup-group .grid2,.connect-actions{grid-template-columns:1fr}
 }
-}
 
 /* Shared TCI and Mẹ & Bé appointment list */
 .schedule-switch{
@@ -1309,44 +1291,11 @@ body.app[data-mother]{
   border-radius:16px;font-size:17px;font-weight:700;text-decoration:none;color:#345849
 }
 .schedule-switch a[aria-current]{background:#006b45;color:white;box-shadow:0 3px 8px #00513422}
-.body .card:is(.schedule-entry,.schedule-empty){
-  display:flex;flex-direction:column;gap:10px;padding:18px;background:#fff;
-  border-radius:20px;box-shadow:0 4px 18px #154d3410;color:#15362b;overflow-wrap:anywhere
-}
-.schedule-entry header,.schedule-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.schedule-entry header{color:#006b45;font-size:19px}
-.schedule-entry header svg,.schedule-empty svg{width:24px;height:24px}
-.schedule-entry p,.schedule-empty p{margin:0;font-size:17px;line-height:1.45}
-.body .card.schedule-empty{align-items:center;text-align:center;padding:32px 16px}
+.body .card.schedule-empty{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:32px 16px;background:#fff;border-radius:24px;box-shadow:0 4px 18px #154d3410;color:#15362b}
+.schedule-empty svg{width:24px;height:24px}
+.schedule-empty p{margin:0;font-size:17px;line-height:24px}
 .schedule-empty .ic40{display:grid;place-items:center;background:#e1f6eb;color:#006b45;width:56px;height:56px;border-radius:50%}
-.schedule-actions{display:grid;gap:8px;text-align:center}
-.schedule-actions .lnk{display:grid;place-items:center;min-height:44px}
-.body .btn.schedule-book,[data-mother] .schedule-actions .btn.o{
-  background:#006b45;color:white;border:0;border-radius:999px;min-height:48px
-}
-
-.schedule-date{display:inline-flex;align-items:center;gap:8px;font-weight:700}
-.schedule-details{display:grid;gap:3px}
-.mother-schedule{display:grid;gap:14px;min-width:0}
-.mother-schedule .schedule-switch{background:#d8ece4;border-radius:18px}
-.mother-schedule .schedule-switch a{border-radius:14px;font-size:16px}
-.mother-schedule .schedule-entry{border:1px solid #d7ebe2;gap:11px}
-.mother-schedule .schedule-entry header{justify-content:space-between;gap:8px 12px}
-.mother-schedule .schedule-date{font-size:18px;font-variant-numeric:tabular-nums}
-.mother-schedule .schedule-date svg{
-  flex:none;width:36px;height:36px;padding:8px;border-radius:12px;background:#e5f5ee;
-}
-.mother-schedule .schedule-status .tag{background:#eef3f1;color:#345749;padding:3px 9px}
-.mother-schedule .tag[data-status="Confirmed"]{background:#dff3e7;color:#135b39}
-.mother-schedule .tag[data-status="Pending"]{background:#fff0dc;color:#794c18}
-.mother-schedule .schedule-entry p{font-size:15px;line-height:1.45}
-.mother-schedule .schedule-doctor{font-weight:600}
-.mother-schedule .schedule-doctor-missing,.mother-schedule .schedule-location{color:#456458;font-weight:400}
-.mother-schedule .schedule-result{
-  display:flex;align-items:center;min-height:44px;margin-top:12px;padding-top:8px;
-  border-top:1px solid #e3eee9;font-weight:650;
-}
-.mother-schedule .schedule-actions{gap:4px}
+.body .btn.schedule-book{background:#006b45;color:white;border:0;border-radius:999px;min-height:48px}
 
 /* FR-030, D-188 (proposed): the app tour */
 .tour{position:fixed;inset:0;z-index:60;view-transition-name:tour}
@@ -1546,33 +1495,22 @@ details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
 .my-reports-row>svg:first-child{width:22px;height:22px;flex:none;color:var(--p)}
 .notice-understood{margin:0;padding:10px 14px;border-radius:12px;background:#e6f5ec;color:#11633b;font-weight:600;font-size:15px}
 .notice-detail>*{min-width:0;max-width:100%;box-sizing:border-box}
-/* D-181 (proposed): booking days and slots as chips (reference doctor-app layout) */
-.slot-times{border:0;margin:0;padding:0;min-width:0}
-.slot-times legend{font-weight:700;font-size:17px;margin-bottom:8px;padding:0}
-.slot-chip{position:relative;cursor:pointer}
-.slot-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.slot-chip input:checked+span{background:var(--p);border-color:var(--p);color:#fff}
-.slot-chip input:focus-visible+span{outline:3px solid #8fd3b0;outline-offset:2px}
-.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
-.slot-chip span{display:grid;place-items:center;min-height:44px;border-radius:12px;background:#fff;border:1px solid #dbe8e1;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
-.slot-chip input:disabled+span{color:#a6b3ad;text-decoration:line-through;background:#f4f6f5;border-color:#eef1ef;cursor:not-allowed}
-.slot-chip input:disabled{cursor:not-allowed}
-/* D-181 (proposed): booking confirmation as labelled rows with room between them */
+/* D-181 (proposed): the confirmation of a booking */
 .booking-summary{display:grid;gap:14px;padding:16px}
 .bs-doctor{display:flex;align-items:center;gap:12px}
 .bs-doctor .avatar{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:#dcf6e8;color:#00703c;font-weight:700}
 .bs-doctor>span:last-child{display:grid;min-width:0}
-.bs-doctor b{font-size:18px;line-height:24px}
-.bs-doctor small{font-size:15px;line-height:20px;color:#55665d}
-.bs-when{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 14px;border-radius:12px;background:#ecf8f1;font-weight:700;font-size:16px;color:#00562e}
+.bs-doctor b{font-size:17px;line-height:24px}
+.bs-doctor small{font-size:14px;line-height:20px;color:#55665d}
+.bs-when{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 14px;border-radius:12px;background:#ecf8f1;font-weight:700;font-size:17px;color:#00562e}
 .bs-when span{display:inline-flex;align-items:center;gap:6px}
 .bs-rows{display:grid;gap:0;margin:0}
 .bs-rows>div{display:grid;gap:2px;padding:10px 0;border-top:1px solid #e5ede9}
 .bs-rows dt{font-size:14px;color:#55665d}
-.bs-rows dd{margin:0;font-size:16px;line-height:22px;overflow-wrap:anywhere}
+.bs-rows dd{margin:0;font-size:17px;line-height:22px;overflow-wrap:anywhere}
 .bs-rows .bs-fee{grid-template-columns:1fr auto;align-items:center}
-.bs-rows .bs-fee dd{font-weight:700;color:#00703c;font-size:18px}
-.back-mb360{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:6px 16px 6px 12px;border-radius:999px;border:1px solid #cfe3d8;background:#fff;color:var(--p);font-weight:600;font-size:16px;text-decoration:none}
+.bs-rows .bs-fee dd{font-weight:700;color:#00703c;font-size:17px}
+.back-mb360{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:6px 16px 6px 12px;border-radius:999px;border:1px solid #cfe3d8;background:#fff;color:var(--p);font-weight:600;font-size:17px;text-decoration:none}
 .back-mb360 img{border-radius:6px}
 /* D-181 (proposed): Home moves again (removed in 99b57d4): the baby's heart beats, its trace runs, the mother breathes */
 .ecg svg{width:200%}
@@ -1592,53 +1530,56 @@ details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
 @keyframes mom-heart{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}
 @keyframes mom-leaf{to{transform:rotate(-6deg)}}
 @keyframes mom-spark{50%{opacity:.35}}
-/* D-181 (proposed), Hải Anh's mock-up 23/12: Home visit card. Booked: icon, "Next appointment" and the count, day and
-   time; a visit the doctor asked for: a peach block on top and the booked one shrinks to a row under it */
-.visit-ic{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:#ffffffb3;color:#1d6b4a}
-.visit-ic svg{width:24px;height:24px}
-.home-visit .next-visit{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid #d3ebde;text-decoration:none;color:#123c30;
-  background:linear-gradient(110deg,#e3f5ec 0%,#f3f9f4 55%,#fff0e4 100%)}
-.next-text{flex:1;min-width:0;display:grid;gap:4px}
-.next-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px;font-weight:700;line-height:24px}
-.next-count{padding:3px 12px;border-radius:99px;background:#fde3d3;color:#9a3f12;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap}
-.next-details{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:16px;color:#4b5f56}
-.next-details span{display:inline-flex;align-items:center;gap:6px}
-.next-details svg{width:18px;height:18px;flex:none}
-.next-doctor{font-size:15px;color:#1d6b4a;font-weight:600}
-.next-visit>.chev{flex:none;align-self:flex-end;margin-bottom:4px;color:#3e5c50}
-.req-visit{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px;border-radius:18px;background:#fff4ec;border:1px solid #f6d9c6}
-.req-visit .visit-ic{background:#fde5d4;color:#a2470f}
-.req-text{display:grid;gap:6px;min-width:0}
-.req-text b{font-size:18px;line-height:24px;color:#103e30}
-.req-text>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:16px;color:#4b5f56}
-.req-text em{font-style:normal;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;background:#fbe2d2;color:#9a3f12}
-.req-book{grid-column:1/-1;display:grid;place-items:center;min-height:48px;border-radius:14px;border:1px solid #e2b496;background:#fee9da;color:#8c3d10;font-size:17px;font-weight:700;text-decoration:none}
-.booked-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;border-radius:14px;background:#eff5f2;color:#3e5c50;font-size:16px;text-decoration:none}
-.booked-row b{color:#103e30;font-size:17px}
-.booked-row .chev{margin-left:auto}
-@media(max-width:400px){
-  .visit-ic{width:42px;height:42px;border-radius:12px}
-  .req-visit,.home-visit .next-visit{gap:12px;padding:14px}
-  .req-text b,.next-heading{font-size:16px;line-height:22px}
-  .req-text>span,.next-details{font-size:15px}
-  .booked-row{font-size:15px;gap:8px;padding:10px 14px}
-  .booked-row b{font-size:16px}
-}
-.booked-row,.booked-row b,.req-text em,.next-details span{white-space:nowrap}
-/* D-181 (proposed), mock-up 23/12: Appointments actions and the status on the date row */
-.mother-schedule .schedule-actions{gap:10px}
-.mother-schedule .schedule-actions .btn{min-height:52px;border-radius:999px;font-size:17px;font-weight:700}
-[data-mother] .mother-schedule .schedule-actions .btn.o.schedule-manage{background:#f4faf7;color:#135b39;border:1px solid #d3e7dc;border-radius:16px;font-size:16px;font-weight:600}
-.mother-schedule .schedule-entry header{flex-wrap:nowrap}
-.mother-schedule .schedule-status .tag{white-space:nowrap}
-@media(max-width:400px){.mother-schedule .schedule-date{font-size:16px;gap:6px}.mother-schedule .schedule-date svg{width:32px;height:32px;padding:6px}}
-.next-heading{white-space:nowrap}
-@media(max-width:400px){
-  .home-visit .next-visit{gap:10px;padding:12px}
-  .next-details{font-size:14px;column-gap:10px}
-  .next-count{padding:2px 9px}
-}
-@media(max-width:360px){.next-heading{gap:4px;font-size:15px}.next-count{padding:2px 6px}}
+/* D-189 (proposed): one visit card for Home, the list and the detail; 17 px for what matters, 14 px for the rest */
+.vis{display:grid;gap:14px;padding:16px;border-radius:24px;background:#fff;box-shadow:0 4px 18px #154d3412;color:#11241c;text-decoration:none}
+.vis-top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.vis-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e1f3ea;color:#00593a}.vis-ic svg{width:24px;height:24px}
+.vis b{font-size:17px;line-height:24px;font-weight:700}.vis-end{display:grid;gap:4px;justify-items:end;align-self:start}.vis-end svg{width:20px;height:20px;color:#5b7469}.vis small{font-size:14px;line-height:20px;color:#456458}
+.vis-t{display:grid;gap:2px}.vis .vis-st{align-self:start;margin-top:1px;padding:2px 10px;border-radius:99px;background:#e1f3ea;color:#00593a;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap}
+.vis-top>.vis-st{position:absolute;top:0;right:0}.vis-top:has(>.vis-st){position:relative}.vis-top:has(>.vis-st) .vis-t{grid-column:2/-1}.vis-top:has(>.vis-st) .vis-t>b{padding-right:88px}
+.vis-when{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;line-height:24px;font-variant-numeric:tabular-nums}
+.vis-btn{display:grid;place-items:center;min-height:48px;border-radius:16px;border:1px solid #94cdb1;background:#fff;color:#00593a;font-size:17px;line-height:24px;font-weight:700;text-decoration:none}
+.vis-foot{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 -8px;padding-top:6px;border-top:1px solid #0b3d2b1a;color:#3e5c50;font-size:14px;line-height:20px;text-decoration:none}.vis-foot b{font-size:14px;line-height:20px;color:#11241c}.vis-foot svg{margin-left:auto;width:20px;height:20px}
+.vis.mint{background:linear-gradient(140deg,#d9f2e6,#f0faf5)}.vis.mint .vis-ic,.vis.mint .vis-st{background:#fff}
+.vis.ask{background:linear-gradient(140deg,#ffe9da,#fff6ef)}.vis.ask .vis-ic,.vis.ask .vis-st{background:#fff;color:#8c3d10}.vis.ask .vis-btn{border-color:#e2b496;color:#8c3d10}
+.vis.soon{background:linear-gradient(115deg,#d6f1e4,#f1f8f3 52%,#ffe6d5)}.vis.soon .vis-ic{background:#fff}.vis.soon .vis-st{background:#fff;color:#9a3f12}
+.vlist{display:grid;gap:12px}.vlist .schedule-switch{margin-bottom:4px}.vlist .schedule-switch a{font-size:17px}.vlist .vis b{font-variant-numeric:tabular-nums}.vis.past .vis-ic,.vis.past .vis-st{background:#edf2f0;color:#456458}
+.vfacts{padding:4px 16px;border-radius:24px;background:#fff;box-shadow:0 4px 18px #154d3412;margin:0}.vfacts div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #e6efea}.vfacts div:first-child{border:0}.vfacts dt{font-size:17px;line-height:24px;color:#456458;white-space:nowrap}.vfacts dd{margin:0;text-wrap:balance;font-size:17px;line-height:24px;text-align:right}
+/* D-189 (proposed): the booking form in one card; only the choice made is filled */
+.bk{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.bk-doc{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:20px;border-bottom:1px solid #e6efea}
+.bk-doc i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#128264;color:#fff;font-style:normal;font-size:17px;font-weight:700}
+.bk-doc i svg{width:24px;height:24px}
+.bk-doc b{display:block;font-size:17px;line-height:24px}
+.bk-doc small,.bk-doc em,.bk-part small{font-size:14px;line-height:20px;font-weight:400;color:#456458}
+.bk-doc em{font-style:normal;font-weight:700;color:#006b43}
+.bk-doc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:17px}
+.bk-doc:focus-within{outline:3px solid #8fd3b0;outline-offset:4px;border-radius:16px}
+.bk-part{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;margin:0;padding:0;border:0}
+.bk-part>legend,.bk-part>label[for]{padding:0;font-size:17px;line-height:24px;font-weight:700}
+.bk-part>legend{margin-bottom:10px}
+.booking-title ~ .bk .why{display:grid;grid-template-columns:22px auto 1fr;gap:12px;align-items:center;min-height:44px;margin:-5px 0;font-weight:400;line-height:24px;cursor:pointer}
+.why input{appearance:none;width:22px;height:22px;margin:0;border:1.5px solid #7d9f8f;border-radius:50%;cursor:pointer}
+.why input:checked{border:7px solid #006b43}
+.why input:checked+span{font-weight:700}
+.why input:focus-visible{outline:3px solid #8fd3b0;outline-offset:2px}
+.why small{justify-self:end;text-align:right}
+.bk-part:not(:has([value=other]:checked)) textarea{display:none}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.booking-title ~ .bk .frame{position:relative;font-weight:400;cursor:pointer}
+.frame input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.frame span{display:grid;place-items:center;min-height:48px;border:1px solid #d4e5dc;border-radius:14px;background:#fff;font-size:17px;line-height:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.frame input:checked+span{background:#006b43;border-color:#006b43;color:#fff;font-weight:700}
+.frame input:focus-visible+span{outline:3px solid #8fd3b0;outline-offset:2px}
+.frame input:disabled,.frame input:disabled+span{cursor:not-allowed}
+.frame input:disabled+span{color:#73827b;text-decoration:line-through;background:#f4f6f5;border-color:#eef1ef}
+.bk-sum{display:grid;gap:8px;padding-top:16px;border-top:1px solid #dcebe3}
+.bk-sum p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:17px;line-height:24px}
+.bk-sum b{text-align:right}
+.booking-title ~ form .btn:not(.o),.body [data-cancel] button.btn{background:#006b43;border-radius:999px}
+.body [data-cancel] summary{list-style:none;border-radius:999px}
+[data-cancel] .cancel-form{padding:0;margin-top:12px;background:none;box-shadow:none}
+@media(max-width:380px){.vis{padding:14px}.vis-top{grid-template-columns:36px minmax(0,1fr) auto;column-gap:8px}.vis-ic{width:36px;height:36px;border-radius:12px}.vis .vis-st{padding:2px 7px}.vis-top:has(>.vis-st) .vis-t>b{padding-right:72px}}
 
 /* D-186 (proposed): the onboarding guide S-104, one moving picture in the colours of the mother on Home; guide.js turns the pages */
 main:has(>.guide){flex:1;min-height:0;display:flex}

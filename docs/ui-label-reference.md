@@ -811,8 +811,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Proposed Home empty state | Latest visit | Lần khám gần nhất |
 | Proposed Home empty state | No visits appointment context | Mẹ chưa có lần khám nào. Lịch và lịch sử khám sẽ hiện ở đây. |
 | Proposed Home empty state | Book appointment in TCI | Đặt lịch khám, mở ứng dụng TCI |
-| Proposed Home empty state | Book appointment handoff | Đặt lịch khám ↗ |
-| Proposed Home empty state | View appointments | Xem lịch khám › |
 | Mother app v1.0.0 (D-81) | Open as another TCI account | Mở bằng tài khoản TCI khác |
 | Mother app v1.0.0 (D-81) | Sample data: everyone here is invented, and the medical wording is waiting for hospital review. | Dữ liệu mẫu: mọi tên người đều là giả, nội dung y khoa đang chờ bệnh viện duyệt. |
 | Mother app v1.0.0 (D-81) | See the timeline | Xem dòng thời gian |
@@ -1014,9 +1012,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | QA report group B (proposed D-122) | This date means more than 42 weeks of pregnancy. Check the date, or contact the hospital. | Ngày này cho thấy thai đã quá 42 tuần. Mẹ kiểm tra lại ngày, hoặc liên hệ bệnh viện. |
 | QA report group B (proposed D-122) | {n} days past the due date | Đã qua ngày dự sinh {n} ngày |
 | QA report group B (proposed D-122) | You are past your due date. Please contact the hospital for advice. | Mẹ đã qua ngày dự sinh. Mẹ hãy liên hệ bệnh viện để được hướng dẫn. |
-| QA report group B (proposed D-122) | Your doctor asked you to come in earlier | Bác sĩ hẹn mẹ khám sớm hơn |
-| QA report group B (proposed D-122) | Clinical staff asked you to come in earlier | Nhân viên y tế hẹn mẹ khám sớm hơn |
-| QA report group B (proposed D-122) | This visit is not booked yet. Book it in the TCI app so it is kept for you. | Lịch này chưa được đặt. Mẹ hãy đặt trong app TCI để giữ chỗ. |
 | QA report group B (proposed D-122) | Book this visit | Đặt lịch khám này |
 | QA report group C (proposed D-123) | Fewer fetal movements than usual | Thai máy ít hơn bình thường |
 | QA report group C (proposed D-123) | Contractions before 37 weeks | Bụng gò hoặc co thắt từng cơn trước 37 tuần |
@@ -1112,12 +1107,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12 (proposed D-127) | Your own entries are for following your trend: no threshold is applied. If your weight changes quickly or your face or hands swell suddenly, report a symptom. | Chỉ số tự nhập dùng để mẹ theo dõi xu hướng, không xét ngưỡng. Nếu cân nặng thay đổi nhanh hoặc mặt, tay bỗng sưng phù, mẹ hãy báo triệu chứng. |
 | Lecturer review 09/12 (proposed D-129) | Routine pregnancy check-up | Mốc khám thai định kỳ |
 | Lecturer review 09/12 (proposed D-129) | Week {n} check-up | Khám thai tuần {n} |
-| Lecturer review 09/12 (proposed D-129) | this week | ngay tuần này |
-| Lecturer review 09/12 (proposed D-129) | in {n} weeks | còn {n} tuần |
-| Lecturer review 09/12 (proposed D-160) | First check-up: as early as possible, by week {n} | Khám thai lần đầu: nên đi sớm, muộn nhất tuần {n} |
-| Lecturer review 09/12 (proposed D-129) | Suggested from the {source}; your doctor may set another date. | Gợi ý theo {source}; bác sĩ có thể hẹn mẹ ngày khác. |
 | Lecturer review 09/12 (proposed D-129) | WHO 2016 antenatal care model | khuyến nghị khám thai của WHO (2016) |
-| Lecturer review 09/12 (proposed D-129) | Book this check-up | Đặt lịch khám mốc này |
 | Home emergency description | Collapse | Thu gọn |
 | Home emergency description | Expand | Mở rộng |
 | Daily mood and journey | Today I feel happy | Hôm nay mình thấy vui |
@@ -1293,7 +1283,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Sent to clinical staff | Đã gửi nhân viên y tế |
 | Lecturer review 09/12, mother (proposed D-135 – D-138) | Outside the threshold. You will get a notification when a nurse responds. | Chỉ số ngoài ngưỡng. Mẹ sẽ nhận thông báo khi y tá phản hồi. |
 | Home and report labels (proposed D-163) | {n} days until you meet your baby | Còn {n} ngày nữa là gặp con |
-| Home and report labels (proposed D-163) | Not booked yet | Chưa đặt chỗ |
+| Visits and booking 23/12 (proposed D-189) | Not booked yet | Chưa đặt |
 | Home and report labels (proposed D-163) | Needs a check now | Cần đi khám ngay |
 | Home and report labels (proposed D-163) | If it feels serious, call 115 or go to the nearest hospital; do not wait for a reply. | Nếu thấy nặng, mẹ gọi 115 hoặc tới cơ sở y tế gần nhất, đừng chờ phản hồi. |
 | Home and report labels (proposed D-163) | Recorded at {time} | Ghi lúc {time} |
@@ -1559,8 +1549,18 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Understood 22/12 (proposed D-181) | Back to notifications | Về Thông báo |
 | Understood 22/12 (proposed D-181) | Mother understood · {time} | Mẹ đã hiểu · {time} |
 | Home visit card 23/12 (proposed D-181) | Booked visit | Lịch mẹ đã đặt |
-| Appointments 23/12 (proposed D-181) | Book in the TCI app ↗ | Đặt lịch khám trên app TCI ↗ |
-| Appointments 23/12 (proposed D-181) | See and manage your visits in the TCI app ↗ | Xem và quản lý lịch hẹn trong app TCI ↗ |
+| Visits and booking 23/12 (proposed D-189) | Your doctor asks for an earlier visit | Bác sĩ hẹn khám sớm |
+| Visits and booking 23/12 (proposed D-189) | The hospital asks for an earlier visit | Bệnh viện hẹn khám sớm |
+| Visits and booking 23/12 (proposed D-189) | See visit details | Xem chi tiết |
+| Visits and booking 23/12 (proposed D-189) | All visits | Tất cả lịch khám |
+| Visits and booking 23/12 (proposed D-189) | First antenatal visit | Khám thai lần đầu |
+| Visits and booking 23/12 (proposed D-189) | By week {n} | Muộn nhất tuần {n} |
+| Visits and booking 23/12 (proposed D-189) | Suggested | Gợi ý |
+| Visits and booking 23/12 (proposed D-189) | Per the {source} | Theo {source} |
+| Visits and booking 23/12 (proposed D-189) | Go as early as possible, per the {source} | Nên đi sớm, theo {source} |
+| Visits and booking 23/12 (proposed D-189) | In {n} weeks | Còn {n} tuần |
+| Visits and booking 23/12 (proposed D-189) | Appointment details | Chi tiết lịch khám |
+| Visits and booking 23/12 (proposed D-189) | Change or cancel in the TCI app ↗ | Đổi hoặc hủy trong app TCI ↗ |
 | Nurse screens per template 22/12 (proposed D-182) | My work | Việc của tôi |
 | Nurse screens per template 22/12 (proposed D-182) | My shift | Ca trực của tôi |
 | Nurse screens per template 22/12 (proposed D-182) | Sign out | Đăng xuất |

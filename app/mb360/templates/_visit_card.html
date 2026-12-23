@@ -1,0 +1,18 @@
+{#- D-189 (proposed): one card for a visit on Home, in the list and on its detail; only the tint and the status differ -#}
+{% import "_icons.html" as icon %}
+{% macro top(title, when="", status="", small=()) %}
+<span class="vis-top"><span class="vis-ic">{{ icon.cal() }}</span>
+  <span class="vis-t"><b>{{ title }}</b>{% if when %}<span class="vis-when">{{ when }}</span>{% endif %}{% for line in small if line %}<small>{{ line }}</small>{% endfor %}</span>
+  {% if status %}<span class="vis-st">{{ status }}</span>{% endif %}</span>
+{% endmacro %}
+
+{#- QA BUG-11 (D-122 proposed): a visit asked for in a clinical answer and not yet booked in the TCI app (D-88) -#}
+{% macro asked(v) %}
+<div class="vis ask" data-requested-visit="{{ v.day }}">
+  {{ top(_("Your doctor asks for an earlier visit") if v.role == "Doctor" else _("The hospital asks for an earlier visit"), v.at.strftime("%d/%m/%Y · %H:%M"), _("Not booked yet")) }}
+  <a class="vis-btn" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+  {% if caller %}{{ caller() }}{% endif %}
+</div>
+{% endmacro %}
+
+{% macro days_left(n) %}{{ _("Today") if n == 0 else _("{n} days left", n=n) }}{% endmacro %}

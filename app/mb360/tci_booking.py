@@ -9,7 +9,7 @@ from datetime import datetime, time, timedelta
 from fastapi import HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import clock, tci_feed
+from . import clock, tci_feed, visit_plan
 from .acc import entry
 
 TABLE = tci_feed.APPOINTMENTS
@@ -18,6 +18,9 @@ SPECIALTY = "Sản khoa"
 FEE = 300_000  # Illustrative only
 STAMP = "%Y-%m-%d %H:%M"
 START, END = time(7), time(20)
+# D-189 (proposed): the mother picks a frame of the day and the page keeps its earliest free slot; the last frame ends with END
+FRAMES = ((7, 9), (9, 11), (11, 13), (13, 15), (15, 17), (17, 20))
+REASONS = {"doctor": "Bác sĩ hẹn", "routine": "Khám định kỳ"}     # any other choice: the reason she types
 SLOT_MIN = 30    # QA BUG-18 (D-122 proposed, APT owner / hospital to confirm): one visit per 30-minute slot
 DDL = f"""CREATE TABLE IF NOT EXISTS {TABLE} (
     appointment_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, facility TEXT NOT NULL,
@@ -29,9 +32,9 @@ DDL = f"""CREATE TABLE IF NOT EXISTS {TABLE} (
 
 
 def slot_picker(conn, user_id, now, chosen_day=""):
-    """D-181 (proposed): the booking screen offers the 30-minute slots of the day picked in the calendar as chips, with
-    the ones already taken by the mother or by each doctor, so the page can strike them out; the first of the next 14
-    days with a free slot is picked for her.
+    """D-181, D-189 (proposed): the booking screen offers the frames of the day picked in the calendar, each with its
+    30-minute slots, and the slots already taken by the mother or by each doctor, so the page keeps the earliest free
+    slot of a frame and strikes out a full one; the first of the next 14 days with a free slot is picked for her.
     The server still checks the slot on confirm (409); the chosen day from a doctor's request is always in the list."""
     days = [now.date() + timedelta(days=n) for n in range(15)]
     try:
@@ -45,6 +48,8 @@ def slot_picker(conn, user_id, now, chosen_day=""):
     while t.time() <= END:
         times.append(t.strftime("%H:%M"))
         t += timedelta(minutes=SLOT_MIN)
+    frames = [{"label": f"{a}h - {b}h", "times": [t for t in times if a <= int(t[:2]) < b or (b == END.hour and t == times[-1])]}
+              for a, b in FRAMES]
     conn.execute(DDL)
     taken = {"mine": [], "doctors": {}}
     for row in conn.execute(f"SELECT user_id, doctor_id, appointment_at FROM {TABLE} WHERE status IN ('Pending','Confirmed') AND appointment_at > ?",
@@ -55,7 +60,7 @@ def slot_picker(conn, user_id, now, chosen_day=""):
             taken["doctors"].setdefault(row["doctor_id"], []).append(row["appointment_at"])
     return {"days": [{"iso": d.isoformat()} for d in days],
             "last_day": (now.date() + timedelta(days=30)).isoformat(),
-            "times": times, "taken": taken, "now": now.strftime(STAMP)}
+            "times": times, "frames": frames, "taken": taken, "now": now.strftime(STAMP)}
 
 
 def same_day_slot(now):
@@ -131,19 +136,25 @@ def register(app, conn, page):
         except (KeyError, ValueError):
             raise FieldError("day", "Chọn ngày và giờ khám hợp lệ.")
         if when <= now or (when.date() - now.date()).days > 30 or not START <= when.time() <= END:
-            raise FieldError("time", "Chọn giờ tương lai trong 07:00–20:00 và trong vòng 30 ngày.")
+            raise FieldError("time", "Chọn giờ tương lai từ 07:00 đến 20:00 và trong vòng 30 ngày.")
         if when.minute % SLOT_MIN:
             raise FieldError("time", f"Chọn giờ theo khung {SLOT_MIN} phút, ví dụ 08:00 hoặc 08:30.")
-        reason = str(data.get("reason", "")).strip()
-        if not reason or len(reason) > 200 or data.get("facility") != FACILITY or data.get("specialty") != SPECIALTY:
-            raise FieldError("reason", "Kiểm tra cơ sở, chuyên khoa và lý do khám.")
+        reason = REASONS.get(data.get("why")) or str(data.get("reason", "")).strip()
+        if data.get("facility") != FACILITY or data.get("specialty") != SPECIALTY:
+            raise FieldError("reason", "Kiểm tra cơ sở và chuyên khoa khám.")
+        if not reason or len(reason) > 200:
+            raise FieldError("reason", "Mẹ chọn lý do khám, hoặc ghi lý do trong 200 ký tự.")
         choices = doctors()
         # Lecturer review 09/12 (D-126, proposed): from Mẹ & Bé the specialty is always Obstetrics, so there is no
         # "choose by doctor / by specialty" step — the mother picks an obstetrician or "any obstetrician" (empty value).
         # "mode" is still read for an older form or link.
         mode = data.get("mode") or ("doctor" if data.get("doctor") else "specialty")
         if mode == "specialty" and choices:
-            doctor = choices[0]
+            # the first one free at that time, else a second mother asking for "any" in the same frame is always refused
+            conn.execute(DDL)
+            busy = {r[0] for r in conn.execute(f"""SELECT doctor_id FROM {TABLE} WHERE appointment_at=?
+                                                   AND status IN ('Pending','Confirmed')""", (when.strftime(STAMP),))}
+            doctor = next((row for row in choices if row["staff_id"] not in busy), choices[0])
         elif mode == "doctor":
             doctor = next((row for row in choices if row["staff_id"] == data.get("doctor")), None)
         else:
@@ -166,13 +177,15 @@ def register(app, conn, page):
         return None
 
     @app.get("/tci/appointments")
-    def appointments(request: Request, tab: str = "current", source: str = ""):
+    def appointments(request: Request, tab: str = "current", source: str = "", open: str = ""):
         if source == "mb360":
             token = request.cookies.get(entry.COOKIE)
             session_user = conn.execute("SELECT user_id FROM SESSION WHERE session_token=?", (token,)).fetchone()
             if session_user and entry.valid_session(conn, token, session_user[0], clock.now()):
                 uid = session_user[0]
-                response = remember(RedirectResponse("/tci/appointments", status_code=303), uid)
+                known = tci_feed.appointment(conn, uid, open, clock.now())      # opened from a visit in Mẹ & Bé: straight to it
+                response = remember(RedirectResponse(f"/tci/appointments/{known['appointment_id']}" if known else "/tci/appointments",
+                                                     status_code=303), uid)
                 response.set_cookie("tci_mb360_return", signed(f"mb360-return/{uid}/{token}"),
                                     httponly=True, samesite="lax", secure=entry.SECURE_COOKIE)
                 return response
@@ -180,10 +193,18 @@ def register(app, conn, page):
         current, past = tci_feed.appointments(conn, user["user_id"], clock.now())
         history = tab == "history"
         return page(request, "tci_appointments.html", rows=past if history else current,
-                    history=history, account=user, return_path=return_path(request, user))
+                    history=history, account=user, today=clock.now().date().isoformat(), return_path=return_path(request, user))
+
+    @app.get("/tci/appointments/{appointment_id}")
+    def appointment_detail(request: Request, appointment_id: str):
+        row = tci_feed.appointment(conn, owner(request)["user_id"], appointment_id, clock.now())
+        if row is None:
+            raise HTTPException(404, "Không tìm thấy lịch hẹn.")
+        return page(request, "tci_appointment_detail.html", row=row)
 
     @app.get("/tci/booking")
-    def booking(request: Request, source: str = "", day: str = "", time: str = "", doctor: str = ""):
+    def booking(request: Request, source: str = "", day: str = "", time: str = "", doctor: str = "",
+                why: str = "", week: str = ""):
         user = owner(request)
         token = request.cookies.get(entry.COOKIE)
         session_user = conn.execute("SELECT user_id FROM SESSION WHERE session_token=?", (token,)).fetchone()
@@ -194,12 +215,34 @@ def register(app, conn, page):
                         specialty=SPECIALTY, fee=FEE, today=clock.now().date(), error=None,
                         picker=slot_picker(conn, user["user_id"], clock.now(), day),
                         form={k: v for k, v in (("day", day), ("time", time), ("doctor", doctor),     # QA BUG-11: a visit the doctor
-                                                ("reason", "Khám lại theo hẹn của bác sĩ" if day else "")) if v})   # asked for
+                                                ("why", "doctor" if day else why)) if v},   # asked for
+                        asked=" · ".join(filter(None, (tci_feed.show_day(day), time))),
+                        routine=f"{'Muộn nhất tuần' if week == str(visit_plan.CONTACTS[0]) else 'Tuần'} {week}" if week.isdecimal() else "")
         if handoff:
             remember(response, user["user_id"])
             response.set_cookie("tci_mb360_return", signed(f"mb360-return/{user['user_id']}/{token}"),
                                 httponly=True, samesite="lax", secure=entry.SECURE_COOKIE)
         return response
+
+    def filled_form(request, user, data, status=200, error=None):
+        return page(request, "tci_booking.html", status, account=user, doctors=doctors(), facility=FACILITY,
+                    specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form=data, error=error,
+                    picker=slot_picker(conn, user["user_id"], clock.now(), str(data.get("day", ""))))
+
+    def read_draft(form, user_id):
+        payload = str(form.get("payload", ""))
+        if not hmac.compare_digest(signed(payload), str(form.get("signature", ""))):
+            raise HTTPException(400, "Xác nhận đặt lịch không hợp lệ.")
+        draft = json.loads(payload)
+        if draft["user"] != user_id:
+            raise HTTPException(403, "Lịch hẹn không thuộc tài khoản hiện tại.")
+        return draft
+
+    @app.post("/tci/booking/edit")
+    async def edit(request: Request):
+        """D-189 (proposed): "Edit details" gives her choices back; the browser's Back sometimes lost them."""
+        user = owner(request)
+        return filled_form(request, user, read_draft(await request.form(), user["user_id"])["chosen"])
 
     @app.post("/tci/booking")
     async def preview(request: Request):
@@ -208,10 +251,9 @@ def register(app, conn, page):
         try:
             when, reason, doctor = validate(data, clock.now())
         except FieldError as e:                     # QA BUG-26 (D-121): the message at its field, what she typed kept
-            return page(request, "tci_booking.html", 422, account=user, doctors=doctors(), facility=FACILITY,
-                        specialty=SPECIALTY, fee=FEE, today=clock.now().date(), form=data, error=e,
-                        picker=slot_picker(conn, user["user_id"], clock.now(), str(data.get("day", ""))))
-        payload = json.dumps({"form": data, "user": user["user_id"], "id": str(uuid.uuid4())})
+            return filled_form(request, user, data, 422, e)
+        booked = {**data, "mode": "doctor", "doctor": doctor["staff_id"]}      # the doctor she sees on the next screen
+        payload = json.dumps({"form": booked, "chosen": data, "user": user["user_id"], "id": str(uuid.uuid4())})
         return page(request, "tci_booking_confirm.html", account=user, payload=payload, signature=signed(payload),
                     when=when, doctor=doctor, reason=reason, facility=FACILITY, specialty=SPECIALTY, fee=FEE,
                     reminder_day=max(clock.now(), when - timedelta(days=1)).date(),
@@ -221,12 +263,7 @@ def register(app, conn, page):
     async def confirm(request: Request):
         user = owner(request)["user_id"]
         form = await request.form()
-        payload = str(form.get("payload", ""))
-        if not hmac.compare_digest(signed(payload), str(form.get("signature", ""))):
-            raise HTTPException(400, "Xác nhận đặt lịch không hợp lệ.")
-        draft = json.loads(payload)
-        if draft["user"] != user:
-            raise HTTPException(403, "Lịch hẹn không thuộc tài khoản hiện tại.")
+        draft = read_draft(form, user)
         now = clock.now()
         conn.execute(DDL)
         with conn:

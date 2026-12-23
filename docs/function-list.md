@@ -236,4 +236,4 @@
 
 ## Proposed D-88
 
-APT FR-011–014 add the read-only S-106 appointment list, timeline-day links, notification routing and request-driven reminders. Booking and cancellation remain TCI functions.
+APT FR-011–014 add the read-only S-106 appointment list, timeline-day links, notification routing and request-driven reminders. FR-017 (D-189, proposed) adds the read-only detail of one appointment. Booking and cancellation remain TCI functions.

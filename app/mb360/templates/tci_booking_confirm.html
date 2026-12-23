@@ -22,7 +22,7 @@
   <div class="fld"><label for="reminder_time">Giờ nhắc</label><input class="inp" type="time" id="reminder_time" name="reminder_time" value="{{ reminder_time }}"></div></div>
   <div class="stack-actions">
     <button class="btn full">Xác nhận đặt lịch</button>
-    <a class="btn o full" href="/tci/booking" onclick="history.back();return false" data-edit-booking>Sửa thông tin</a>
+    <button class="btn o full" formaction="/tci/booking/edit" formnovalidate data-edit-booking>Sửa thông tin</button>
   </div>
 </form>
 {% endblock %}

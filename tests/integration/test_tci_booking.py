@@ -48,7 +48,7 @@ def test_booking_replay_conflicts_and_owned_cancellation(host, db, user_id):
         assert response.status_code == 303 and response.headers["location"] == "/tci/appointments"
     appointment, = db.execute(f"SELECT * FROM {tci_booking.TABLE} WHERE reason=?", (form["reason"],)).fetchall()
     assert (appointment["status"], appointment["reminder_at"]) == ("Confirmed", "2026-11-15 09:00")
-    assert "Đã xác nhận" in host.get("/tci/appointments").text
+    assert "Đã đặt" in host.get("/tci/appointments").text
     other_doctor = db.execute("SELECT staff_id FROM STAFF WHERE full_name='Phạm Quốc Dũng'").fetchone()[0]
     assert host.post("/tci/booking/confirm", data=draft(host, {**form, "doctor": other_doctor})).status_code == 409
     url = f"/tci/appointments/{appointment['appointment_id']}/cancel"
@@ -108,8 +108,8 @@ def test_mb360_appointments_round_trip(host, db, user_id):
         current = host.get(path)
         history = host.get(path + "?tab=history")
         assert current.status_code == history.status_code == 200
-        assert current.text.count('<article') == current_count
-        assert history.text.count("Xem kết quả") == history_count
+        assert current.text.count('data-visit-row') == current_count
+        assert history.text.count("data-visit-row") == history_count
         assert "data-back" in current.text and '<nav class="tabs"' not in current.text
         assert "/tci/booking?source=mb360" in current.text
         home = host.get(f"/m/{user}/home")
@@ -121,7 +121,8 @@ def test_mb360_appointments_round_trip(host, db, user_id):
     sign_in(host, db, user)
     path = f"/m/{user}/appointments"
     assert host.get(f"/m/{user_id('tci-000133')}/appointments").status_code == 404
-    assert "/tci/appointments?source=mb360" in host.get(path).text
+    own = re.search(rf'href="({path}/[^"]+)"', host.get(path).text)[1]
+    assert "/tci/appointments?source=mb360" in host.get(own).text
     management = host.get("/tci/appointments?source=mb360")
     assert management.status_code == 303 and management.headers["location"] == "/tci/appointments"
     assert path in host.get("/tci/appointments").text
@@ -186,7 +187,7 @@ def test_home_empty_appointment_card_states(host, db, user_id):
     page = home("tci-000126")
     assert 'data-empty-appointment' in page
     assert 'aria-label="Đặt lịch khám, mở ứng dụng TCI"' in page
-    assert 'class="btn o full" href="/tci/booking?source=mb360"' in page
+    assert 'class="vis-btn" href="/tci/booking?source=mb360' in page
     visit = db.execute("SELECT MAX(visit_date) FROM VISIT WHERE user_id=?", (mother,)).fetchone()[0]
     edd = db.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id=?", (mother,)).fetchone()[0]
     week = gestational_week(date.fromisoformat(edd), date.fromisoformat(visit))
@@ -201,7 +202,7 @@ def test_home_empty_appointment_card_states(host, db, user_id):
     anh = user_id("tci-000133")
     page = home("tci-000133")
     assert 'data-empty-appointment' in page
-    assert "Mẹ chưa có lần khám nào. Lịch và lịch sử khám sẽ hiện ở đây." in page
+    assert "Khám thai lần đầu" in page and "Lần khám gần nhất" not in page
     for tab in ("current", "history"):
         result = host.get(f"/m/{anh}/appointments?tab={tab}")
         assert result.text.count('aria-label="Đặt lịch khám, mở ứng dụng TCI"') == 1
@@ -216,3 +217,65 @@ def test_home_empty_appointment_card_states(host, db, user_id):
 
     clock.set(NOW.replace(hour=21))
     assert 'data-empty-appointment' in home("tci-000128")
+
+
+def test_an_appointment_opens_its_detail_only_for_its_mother(host, db, user_id):
+    """D-189 (proposed): a row opens the visit; the sub-app only reads it, changing and cancelling stay in TCI."""
+    lan, anh = user_id("tci-000123"), user_id("tci-000133")
+    sign_in(host, db, lan)
+    rows = db.execute(f"SELECT appointment_id,status FROM {tci_booking.TABLE} WHERE user_id=?", (lan,)).fetchall()
+    for row in rows:
+        page = host.get(f"/m/{lan}/appointments/{row['appointment_id']}")
+        assert page.status_code == 200 and "Nơi khám" in page.text and "/cancel" not in page.text
+        assert ("Xem kết quả khám" in page.text) == (row["status"] == "Completed")
+    booked = next(r["appointment_id"] for r in rows if r["status"] == "Confirmed")
+    handoff = host.get(f"/tci/appointments?source=mb360&open={booked}")
+    assert handoff.status_code == 303 and handoff.headers["location"] == f"/tci/appointments/{booked}"
+    assert f'action="/tci/appointments/{booked}/cancel"' in host.get(f"/tci/appointments/{booked}").text
+    assert host.get("/tci/appointments?source=mb360&open=//example.invalid").headers["location"] == "/tci/appointments"
+    assert host.get(f"/m/{lan}/appointments/none").status_code == 404
+    sign_in(host, db, anh)
+    assert host.get(f"/m/{anh}/appointments/{booked}").status_code == 404
+    assert host.get(f"/tci/appointments/{booked}").status_code == 404
+
+
+def test_the_reason_is_chosen_or_typed(host, db):
+    """D-189 (proposed): two ready reasons; only "another reason" needs text."""
+    for why, typed, shown in (("doctor", "", "Bác sĩ hẹn"), ("routine", "ignored", "Khám định kỳ"), ("other", "Đau lưng", "Đau lưng")):
+        page = host.post("/tci/booking", data=booking_form(db, why=why, reason=typed))
+        assert page.status_code == 200 and f"<dd>{shown}</dd>" in page.text
+    refused = host.post("/tci/booking", data=booking_form(db, why="other", reason=" "))
+    assert refused.status_code == 422 and 'data-error-for="reason"' in refused.text
+    page = host.get("/tci/booking?day=2026-11-16&time=08:00&why=x&week=26").text
+    assert re.search(r'value="doctor" required checked', page) and "16/11/2026 · 08:00" in page and "Tuần 26" in page
+    assert re.search(r'data-times="07:00 07:30 08:00 08:30" required checked', page)
+    assert host.get("/tci/booking?day=x&week=x").status_code == 200
+
+
+def test_the_frames_hold_every_slot_once(db):
+    p = tci_booking.slot_picker(db, "nobody", NOW)
+    assert [t for f in p["frames"] for t in f["times"]] == p["times"]
+    assert [f["label"] for f in p["frames"]] == ["7h - 9h", "9h - 11h", "11h - 13h", "13h - 15h", "15h - 17h", "17h - 20h"]
+
+
+def test_any_obstetrician_is_one_who_is_free(host, db, user_id):
+    """Two mothers asking for "any" in the same frame get the same earliest slot with two doctors, not a refusal."""
+    booked = []
+    for ref in ("tci-000126", "tci-000133"):
+        sign_in(host, db, user_id(ref))
+        form = draft(host, booking_form(db, doctor="", mode="", time="07:00", reason="Khám " + ref))
+        assert host.post("/tci/booking/confirm", data=form).status_code == 303
+        booked.append(db.execute(f"SELECT doctor_id FROM {tci_booking.TABLE} WHERE reason=?", ("Khám " + ref,)).fetchone()[0])
+    assert len(set(booked)) == 2
+
+
+def test_edit_details_gives_the_choices_back(host, db, user_id):
+    form = booking_form(db, why="other", reason="Đau lưng", time="15:30", doctor="", mode="")
+    confirm = draft(host, form)
+    page = host.post("/tci/booking/edit", data=confirm)
+    assert page.status_code == 200 and "Đau lưng</textarea>" in page.text and 'value="2026-11-16"' in page.text
+    assert re.search(r'value="other" required checked', page.text) and re.search(r'data-times="15:00[^"]*" required checked', page.text)
+    assert " selected" not in page.text                                   # still "any obstetrician", as she chose
+    assert host.post("/tci/booking/edit", data={**confirm, "signature": "x"}).status_code == 400
+    sign_in(host, db, user_id("tci-000123"))
+    assert host.post("/tci/booking/edit", data=confirm).status_code == 403
