@@ -304,3 +304,11 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return page(request, "appointments.html", user=user, rows=past if history else current,
                     history=history, today=clock.now().date().isoformat(),
                     requested_visits=notices.requested_visits(conn, user_id, clock.now()))
+
+    @app.get("/m/{user_id}/appointments/{appointment_id}", response_class=HTMLResponse)
+    def appointment_detail(request: Request, user_id: str, appointment_id: str):
+        user = mother(user_id)
+        row = tci_feed.appointment(conn, user_id, appointment_id, clock.now())
+        if row is None or not entry.valid_session(conn, request.cookies.get(entry.COOKIE), user_id, clock.now()):
+            raise HTTPException(404, "Appointment not found")
+        return page(request, "appointment_detail.html", user=user, row=row)

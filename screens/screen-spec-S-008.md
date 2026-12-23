@@ -215,3 +215,13 @@ FR-030. Replaces the three steps of D-180. Each card: when she needs it (chip), 
 | 8 | Profile | guide and album buttons | When you forget how | Open Profile |
 
 Last card, on Home: "Just remember 4 things" (diary, nurse, chatbot, 115) and "Start using the app"; "Skip" and Escape also lead here. From step 5 the tab itself is lit too. A part longer than the screen is lit from its top. The notice pop-up comes after the tour.
+
+## Proposed D-189 — one visit card (23/12/2026)
+
+| Case | Card | Button | Row under it |
+|---|---|---|---|
+| No appointment | Mint, “Gợi ý”: the routine visit of her week and its source, or “Chưa có lịch khám sắp tới” | Đặt lịch khám | Tất cả lịch khám |
+| The doctor asked for a visit, not booked | Peach, “Chưa đặt”: date · time | Đặt lịch khám này | Lịch mẹ đã đặt + date, or Tất cả lịch khám |
+| Booked appointment | Mint; mint to peach when it is today or tomorrow; days left, date · time, doctor | Xem chi tiết (S-106 detail) | Tất cả lịch khám, or the routine visit that comes before it |
+
+This replaces the look of D-177, D-129 and D-181 for this card; what is shown and when stays as in BR-005 and FR-016 (spec-APT).

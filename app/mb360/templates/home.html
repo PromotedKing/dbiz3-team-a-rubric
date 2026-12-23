@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
+{% import "_visit_card.html" as visit %}
 {% set active_tab = "home" %}
 {% set show_close = true %}
 {% block header %}
@@ -87,55 +88,37 @@
   <a class="btn full" href="/m/{{ user.user_id }}/diary/new" data-mood-diary>{{ icon.pen() }} {{ _("Write today's diary") }}</a>
 </section>
 {% set routine = routine_visit if days_left >= 0 else none %}
-<section class="card home-visit"{% if not appointment %} data-empty-appointment{% endif %}>
-  {#- D-163 (proposed): a visit asked for earlier sits in the same card as the booked one, not in a card of its own -#}
-  {#- D-181 (proposed), Hải Anh's mock-up 23/12: the asked-for visit on top; the booked one then shrinks to a row -#}
+{#- D-189 (proposed), Hải Anh's mock-up 23/12: the same card in every case: a visit the doctor asked for, the booked visit, or a suggestion -#}
+{% set visits = "/m/" ~ user.user_id ~ "/appointments" %}
+<section class="home-visit"{% if not appointment %} data-empty-appointment aria-label="{{ _('No upcoming appointment') }}"{% endif %}>
   {% for v in requested_visits %}
-  <div class="req-visit" data-requested-visit="{{ v.day }}">
-    <span class="visit-ic">{{ icon.cal() }}</span>
-    <span class="req-text"><b>{{ _("Your doctor asked you to come in earlier") if v.role == "Doctor" else _("Clinical staff asked you to come in earlier") }}</b>
-      <span>{{ v.at.strftime("%d/%m/%Y · %H:%M") }} <em>{{ _("Not booked yet") }}</em></span></span>
-    <a class="req-book" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
-  </div>
+  {% call visit.asked(v) %}
+    {% if loop.last and appointment %}<a class="vis-foot" href="{{ visits }}/{{ appointment.id }}" data-appointment>{{ _("Booked visit") }} <b>{{ appointment.at }}</b>{{ icon.chev() }}</a>
+    {% elif loop.last %}<a class="vis-foot" href="{{ visits }}">{{ _("All visits") }}{{ icon.chev() }}</a>{% endif %}
+  {% endcall %}
   {% endfor %}
-  {% if appointment and requested_visits %}
-  <a href="/m/{{ user.user_id }}/appointments" class="booked-row" data-appointment>{{ _("Booked visit") }} <b>{{ appointment.at }}</b>{{ icon.chev() }}</a>
-  {% elif appointment %}
-  {% set day, separator, hour = appointment.at.partition(" · ") %}
-  <a href="/m/{{ user.user_id }}/appointments" class="next-visit" data-appointment
-     aria-label="{{ _('Next appointment') }}, {{ _(appointment.long_day) }}, {{ appointment.at }}, {{ _('Today') if appointment.days == 0 else _('{n} days left', n=appointment.days) }}">
-    <span class="visit-ic">{{ icon.cal() }}</span>
-    <span class="next-text">
-      <span class="next-heading">{{ _("Next appointment") }}<span class="next-count{% if appointment.days <= 1 %} soon{% endif %}">{{ _("Today") if appointment.days == 0 else _("{n} days left", n=appointment.days) }}</span></span>
-      <span class="next-details"><span>{{ _(appointment.long_day) }}, {{ day }}</span>{% if hour %}<span>{{ icon.clock(18) }}{{ hour }}</span>{% endif %}</span>
-      {#- who sees her, when the TCI app names the doctor (Hải Anh 22/12: only the day before) -#}
-      {% if appointment.doctor and appointment.days <= 1 %}<span class="next-doctor">{{ _("Dr. {name}", name=appointment.doctor | display_name) }}</span>{% endif %}
-    </span>
-    {{ icon.chev() }}
-  </a>
-  {% else %}
-  <div class="visit-status">
-    {{ icon.tci_feature("calendar") }}
-    <h2 class="t-body b">{{ _("No upcoming appointment") }}</h2>
+  {% if appointment and not requested_visits %}
+  <div class="vis {{ 'soon' if appointment.days <= 1 else 'mint' }}" data-appointment>
+    {{ visit.top(_("Next appointment"), appointment.at, visit.days_left(appointment.days),
+                 [_("Dr. {name}", name=appointment.doctor | display_name) if appointment.doctor]) }}
+    <a class="vis-btn" href="{{ visits }}/{{ appointment.id }}">{{ _("See visit details") }}</a>
+    {#- D-129: a routine visit that comes before the booked one is still suggested -#}
+    {% if routine %}<a class="vis-foot" href="/tci/booking?source=mb360&amp;why=routine&amp;week={{ routine.week }}" data-routine-visit="{{ routine.week }}">{{ _("Routine pregnancy check-up") }} <b>{{ _("Week {n}", n=routine.week) | lower }}</b>{{ icon.chev() }}</a>
+    {% else %}<a class="vis-foot" href="{{ visits }}">{{ _("All visits") }}{{ icon.chev() }}</a>{% endif %}
   </div>
-  {% include "_appointment_empty_context.html" %}
-  {% endif %}
-  {% if routine %}
-  <div class="routine-visit" data-routine-visit="{{ routine.week }}">
-    <p class="t-cap">{{ _("Routine pregnancy check-up") }}</p>
-    {% if routine.first %}
-    <p class="t-body b" data-first-visit>{{ _("First check-up: as early as possible, by week {n}", n=routine.week) }}</p>
+  {% elif not appointment and not requested_visits %}
+  <div class="vis mint"{% if routine %} data-routine-visit="{{ routine.week }}"{% if routine.first %} data-first-visit{% endif %}{% endif %}>
+    {% set latest %}{% if d.visit_date %}{{ _("Latest visit") }}: {{ d.visit_date | dmy }}{% if last_visit_week is not none %} · {{ _("Week {n}", n=last_visit_week) | lower }}{% endif %}{% endif %}{% endset %}
+    {% if routine and routine.first %}
+    {{ visit.top(_("First antenatal visit"), _("By week {n}", n=routine.week), _("Suggested"), [_("Go as early as possible, per the {source}", source=_(routine.source)), latest]) }}
+    {% elif routine %}
+    {{ visit.top(_("Week {n} check-up", n=routine.week), _("This week") if routine.weeks_left == 0 else _("In {n} weeks", n=routine.weeks_left), _("Suggested"), [_("Per the {source}", source=_(routine.source)), latest]) }}
     {% else %}
-    <p class="t-body b">{{ _("Week {n} check-up", n=routine.week) }} · {{ _("this week") if routine.weeks_left == 0 else _("in {n} weeks", n=routine.weeks_left) }}</p>
+    {{ visit.top(_("No upcoming appointment"), small=[latest or _("No visits appointment context")]) }}
     {% endif %}
-    <p class="t-cap">{{ _("Suggested from the {source}; your doctor may set another date.", source=_(routine.source)) }}</p>
+    <a class="vis-btn" href="/tci/booking?source=mb360{% if routine %}&amp;why=routine&amp;week={{ routine.week }}{% endif %}" aria-label="{{ _('Book appointment in TCI') }}">{{ _("Book a visit") }}</a>
+    <a class="vis-foot" href="{{ visits }}">{{ _("All visits") }}{{ icon.chev() }}</a>
   </div>
-  {% endif %}
-  {% if not appointment %}
-  {% include "_appointment_book_link.html" %}
-  <a class="lnk" href="/m/{{ user.user_id }}/appointments">{{ _("View appointments") }}</a>
-  {% elif routine %}
-  <a class="btn o full" href="/tci/booking?source=mb360">{{ _("Book this check-up") }}</a>
   {% endif %}
 </section>
 

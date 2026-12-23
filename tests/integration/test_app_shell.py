@@ -184,4 +184,4 @@ def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
     assert positions == sorted(positions)
     visit = page.split("data-empty-appointment", 1)[1].split("</section>", 1)[0]
     assert "data-routine-visit" in visit
-    assert visit.count('href="/tci/booking?source=mb360"') == 1
+    assert visit.count('href="/tci/booking?source=mb360&amp;why=routine&amp;week=') == 1      # D-189

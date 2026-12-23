@@ -1,0 +1,16 @@
+{#- D-189 (proposed): one appointment, read only; used by S-106 and by the simulated TCI app -#}
+{% import "_visit_card.html" as visit %}
+{% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã đặt", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
+{% set soon = not row.history and row.days <= 1 %}
+<div class="vis {{ 'past' if row.history else 'soon' if soon else 'mint' }}" data-visit-detail="{{ row.status }}">
+  {{ visit.top(row.appointment_at[:10] | dmy ~ " · " ~ row.appointment_at[11:], small=[_(row.long_day), "Đã qua giờ hẹn, chưa ghi nhận lần khám." if row.missed],
+               status="Đã qua" if row.missed else visit.days_left(row.days) if soon else labels[row.status]) }}
+</div>
+<dl class="vfacts">
+  {% if row.doctor %}<div><dt>Bác sĩ</dt><dd>{{ _("Dr. {name}", name=row.doctor | display_name) }}</dd></div>{% endif %}
+  <div><dt>Chuyên khoa</dt><dd>{{ row.specialty }}</dd></div>
+  <div><dt>Nơi khám</dt><dd>{{ row.facility }}</dd></div>
+  <div><dt>Lý do khám</dt><dd>{{ row.reason | t_known }}</dd></div>
+  {% if row.estimated_fee %}<div><dt>Phí dự kiến</dt><dd>{{ "{:,}".format(row.estimated_fee).replace(",", ".") }} đ</dd></div>{% endif %}
+  {% if row.reminder_enabled and row.reminder_at and not row.history %}<div><dt>Nhắc lịch</dt><dd>{{ row.reminder_at[:10] | dmy }}{% if row.reminder_at[11:] != "00:00" %} · {{ row.reminder_at[11:] }}{% endif %}</dd></div>{% endif %}
+</dl>
