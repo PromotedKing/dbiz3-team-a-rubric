@@ -189,3 +189,7 @@ Pin the active level 2 report above My reports with its measurement, status and 
 ## D-175 — instructions follow each visit (built 22/12/2026)
 
 - One notice when a doctor saves a change (metric added, edited or stopped): "Your doctor changed the metrics to watch", with the doctor's name; type "Instruction reminder", opens S-027. Nothing is sent when he only continues them. `spec-ALR.md` FR-022.
+
+## Proposed D-193 — toolbar (23/12/2026)
+
+- “Đánh dấu đã đọc tất cả” and the type filter are two equal boxes on one line, with the same height, letter size and weight.
