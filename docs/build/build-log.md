@@ -2771,3 +2771,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Asked**: the button dropped under the picker and looked out of place.
 - **Code**: `staff.css` (picker 360px, button on the same line at the same height; it still wraps on a narrow screen).
 - **Checked**: screenshots of the case page on a local server, desktop and phone width. No flow, rule or label change.
+
+## 24/12/2026 — Ánh, Chi — Claude: guidance templates with their text (D-197 proposed); “Assign” button cache
+
+- **Asked**: a tap on a template shows its text in the box, to edit and send; keep the template's name and the words sent; the seven texts given by the team; the “Assign” button still dropped on her computer.
+- **Cause (button)**: `staff.css` changed without a new `?v=`, and a versioned file is cached for a year (D-181), so the old style stayed. Now `?v=20261224a`.
+- **Code**: `generate_seed.py`, `persona.py`, `cli/actions.py`, `cli/routes.py`, `cli/case_detail.py`, `cli/doctor_view.py`, `alr/status.py`, `acc/notices.py` (a comment keeps its lines), `case.html`, `notice_detail.html`, `staff_base.html`, `staff.js`, `staff.css`, `tools/update_guidance_templates.py`, tests.
+- **Checked**: all tests; on a database made before the change: the update command, every chip, edit and send by a nurse, the mother's notification.

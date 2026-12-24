@@ -4,7 +4,9 @@ Answers review item 21 of the 17/12/2026 review (06:31): the guidance a nurse or
 Status: **draft, D-120 proposed, not in the app** (open question: spec-ALR §10 Q24). Owner: Sang (BOT/ALR side). SME reviewer: a Thu Cuc obstetrician
 or midwife. Seed owner: Hải Anh.
 
-## Why the app still shows short templates
+> **24/12/2026:** the app now carries template texts (D-197, proposed; `data/seed/generate_seed.py`). The drafts below are kept as history.
+
+## Why the app showed short templates
 
 - `data/seed/09_GUIDANCE_TEMPLATE.csv` holds the title as the content ("Blood pressure guidance"). This is on purpose: under D-24 (decided) the hospital supplies the clinical text, and the seed generator says so (`data/seed/generate_seed.py`, GUIDANCE_TEMPLATE).
 - Writing clinical instructions into the seed without a clinician would break that decision. So this page gives the SME a structured draft to correct, instead of changing the seed.

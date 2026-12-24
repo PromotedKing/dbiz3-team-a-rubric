@@ -18,8 +18,17 @@ def test_metric_alert_shows_value_threshold_and_instruction_guidance(client, db,
     assert vi("Metric alert") in page
     assert "150/95 mmHg" in page and "27/09/2026 · 09:00" in page and "140/90 mmHg" in page
     assert vi("Your report has been sent to clinical staff.") in page
-    # W01 -> template G02, title-only in the seed (D-24): the pending line, never the English title (QA BUG-07, D-121)
-    assert _guidance(db, u01, "Blood pressure") not in page and vi("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") in page
+    # W01 -> template G02: its own text (D-197)
+    assert _guidance(db, u01, "Blood pressure").splitlines()[0] in page and "data-guidance-pending" not in page
+
+
+def test_title_only_template_shows_the_pending_line(client, db, user_id):
+    """QA BUG-07 (D-121): a template with no text of its own never shows its title as guidance."""
+    u01 = user_id("tci-000123")
+    db.execute("UPDATE GUIDANCE_TEMPLATE SET content = title WHERE title = 'Blood pressure guidance'")
+    db.commit()
+    page = client.get(client.post(f"/m/{u01}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]).text
+    assert "Blood pressure guidance" not in page and vi("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") in page
 
 
 def test_real_template_text_is_shown(client, db, user_id):
@@ -36,7 +45,7 @@ def test_default_template_when_instruction_has_no_guidance(client, db, user_id):
     r = client.post(f"/m/{u04}/report", data=bp_form(150, 95, ["No symptoms"]))
     default = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0]
     page = client.get(r.headers["location"]).text
-    assert default not in page and vi("The hospital has not provided the written guidance for this reading yet. A nurse will review your report; call the hotline if you feel unwell.") in page               # title-only default template (QA BUG-07)
+    assert default.splitlines()[0] in page and "data-guidance-pending" not in page
 
 
 def test_word_alert_only_on_the_metric_alert_page(client, user_id):

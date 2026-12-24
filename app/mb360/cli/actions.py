@@ -617,8 +617,11 @@ def send_guidance(conn: sqlite3.Connection, case_id: str, staff_id: str, now: da
         raise ActionError(422, "Choose a guidance template or write the text")
     if custom_text and len(custom_text) > 1000:
         raise ActionError(422, "At most 1000 characters (D-46)")
-    if template_id and conn.execute("SELECT 1 FROM GUIDANCE_TEMPLATE WHERE template_id = ?", (template_id,)).fetchone() is None:
-        raise ActionError(422, "Unknown guidance template")
+    if template_id:
+        row = conn.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE template_id = ?", (template_id,)).fetchone()
+        if row is None:
+            raise ActionError(422, "Unknown guidance template")
+        custom_text = custom_text or row["content"]   # D-197: the box holds the whole message; the sent words are kept
     response_id = str(uuid.uuid4())
 
     def write():   # BR-008: the status does not change

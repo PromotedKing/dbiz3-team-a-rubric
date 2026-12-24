@@ -73,6 +73,24 @@
     document.querySelectorAll(".busy").forEach(function (b) { b.classList.remove("busy"); });
   });
 
+  /* 15. D-197: a tap on a guidance template writes its text into the box; words she changed herself are asked about first */
+  var picked = null;
+  document.addEventListener("change", function (e) {
+    var radio = e.target;
+    if (!radio.matches || !radio.matches("[data-template-chips] input[name=template_id]")) return;
+    var chips = radio.closest("[data-template-chips]"), box = radio.form && radio.form.querySelector("textarea[name=custom_text]");
+    if (!box) return;
+    var filled = box.dataset.filled || "", text = radio.dataset.content || "";
+    var typed = box.value.trim() !== "" && box.value !== filled;
+    if (typed && text && !window.confirm(chips.dataset.replace)) {
+      (picked && chips.contains(picked) ? picked : chips.querySelector("input[value='']")).checked = true;
+      return;
+    }
+    picked = radio;
+    if (text) { box.value = text; box.dataset.filled = box.value; box.rows = 12; }
+    else if (!typed) { box.value = ""; delete box.dataset.filled; box.rows = 3; }
+  });
+
   /* 5. What the action did */
   if (/[?&]done=/.test(location.search) && history.replaceState) {
     history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])done=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash);

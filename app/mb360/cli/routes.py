@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from .. import audit, clock, kpi, ui
+from .. import audit, clock, kpi, persona, ui
 from . import actions, case_detail, dashboard, doctor_view, duty, head_view, instructions, notices, nurse_view, queue
 from . import assign as assigning     # D-167: `assign` below is the head nurse's route
 from . import roster as rostering     # D-168: FR-043, the roster page
@@ -400,8 +400,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     def guidance_templates(used: set) -> list:
         """The templates a doctor can pick. As T-06: the 100-character boundary template (seed tpl-G07) stays for the tests,
         not in the demo picker, unless an instruction already uses it."""
-        rows = conn.execute("SELECT template_id, title FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
-        return [t for t in rows if not ui.SHOWCASE or BOUNDARY_FILLER not in t["title"] or t["template_id"] in used]
+        rows = conn.execute("SELECT template_id, title, content FROM GUIDANCE_TEMPLATE ORDER BY title").fetchall()
+        return [t for t in rows if (t["title"] != persona.RETIRED_TEMPLATE and (not ui.SHOWCASE or BOUNDARY_FILLER not in t["title"]))
+                or t["template_id"] in used]
 
     @app.get("/staff/{staff_id}/mothers", response_class=HTMLResponse)
     def mothers_page(request: Request, staff_id: str):

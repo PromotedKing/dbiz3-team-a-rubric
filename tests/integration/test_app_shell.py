@@ -115,7 +115,7 @@ def test_alert_shows_only_the_template_guidance(client, db, user_id):
     page = client.get(client.post(f"/m/{u04}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]).text
     assert "nghiêng trái" not in page                                    # sample text of the package (U8)
     default = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0]
-    assert default not in page and "data-guidance-pending" in page      # title-only seed template (QA BUG-07, D-121)
+    assert default.splitlines()[0] in page and "data-guidance-pending" not in page   # D-197: the default template has text
 
 
 def test_report_tabs_show_every_group_2_metric(client, user_id):

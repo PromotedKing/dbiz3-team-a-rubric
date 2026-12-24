@@ -785,7 +785,7 @@ Owner: ALR. At least one of `template_id` / `custom_text` (ALR §6).
 | `responder_id` | `responder_id` | UUID | TEXT | Yes | FK → STAFF | ALR §6 Staff Response |
 | `responder_role` | `responder_role` | ENUM (Nurse / Doctor) | TEXT | Yes |  | ALR §6 Staff Response |
 | `template_id` | `template_id` | UUID | TEXT | No | FK → GUIDANCE_TEMPLATE | ALR §6 Staff Response |
-| `custom_text` | `custom_text` | TEXT, ≤ 1000 characters | TEXT | No |  | ALR §6 Staff Response; D-46 |
+| `custom_text` | `custom_text` | TEXT, ≤ 1000 characters | TEXT | No |  | ALR §6 Staff Response; D-46; D-197 (proposed) — the whole text sent, a copy of the template's when it was sent unchanged |
 | `sent_at` | `sent_at` | DATETIME | TEXT | Yes |  | ALR §6 Staff Response |
 | `understood_at` | `understood_at` | DATETIME | TEXT | No |  | ALR FR-018a; D-181 (proposed) — the mother tapped "Understood" while the case was open; not before `sent_at` |
 
@@ -1032,7 +1032,7 @@ Natural key: none — `log_id` is used.
 | (i) freeze | HEALTH_METRIC_RECORD.`gestational_week`, DIARY_ENTRY.`gestational_week` | Stored at saving time (TML BR-005, ALR FR-015). When the hospital EDD replaces the mother's (ACC BR-003) the stored week and a week computed from the new EDD disagree; the spec does not say which one the timeline and charts show | DM-17 |
 | (i) freeze | METRIC_REPORT → THRESHOLD_RULE | The label is computed, not stored (ALR §6); a later threshold change relabels past reports | DM-14 |
 | (i) freeze | METRIC_REPORT → WATCH_FLAG (guidance shown on S-028) | Only `watch_flag_id` is kept; the doctor may edit the instruction later (CLI FR-025). D-175: an edit is a new row, so the report keeps its own | DM-15 |
-| (i) freeze | STAFF_RESPONSE → GUIDANCE_TEMPLATE | A response keeps only `template_id`; editing the template changes past responses on S-026 | DM-16 |
+| (i) freeze | STAFF_RESPONSE → GUIDANCE_TEMPLATE | A response keeps only `template_id`; editing the template changes past responses on S-026. *D-197 (proposed): new responses also keep the text in `custom_text`, so they no longer change* | DM-16 |
 | (i) freeze | USER_ACCOUNT `full_name`, `phone`, `record_code` | Copies of the TCI account; when they are refreshed is not stated | DM-18 |
 | (i) freeze — settled | DIARY_ENTRY, DIARY_IMAGE; CASE_STATUS_HISTORY; METRIC_REPORT, REPORT_SYMPTOM | Read-only after saving (D-60); append-only history (D-43); no FR edits a submitted report | — |
 | (ii) delete | USER_ACCOUNT → 16 child relationships | No FR deletes anything; account deletion is Won't (D-01). No ON DELETE rule is stated | DM-13 |

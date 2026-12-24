@@ -1954,6 +1954,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Doctor screens per canvas 23/12 (proposed D-184) | passed it on | chuyển |
 | Doctor screens per canvas 23/12 (proposed D-184) | {who} passed the case of {mother} to you. | {who} chuyển ca của {mother} cho bạn. |
 | Doctor screens per canvas 23/12 (proposed D-184) | {who} passed the case to you · {time} | {who} chuyển ca cho bạn · {time} |
+| Guidance templates (proposed D-197) | Template: {name} | Mẫu: {name} |
+| Guidance templates (proposed D-197) | Replace the text you changed with this template? | Thay nội dung bạn đã sửa bằng mẫu này? |
 
 ## Proposed S-106 labels
 

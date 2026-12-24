@@ -101,7 +101,7 @@ def parse_response(text: str | None) -> dict:
             todo.append(bullet.group(1).strip())
         elif line:
             comment.append(line)
-    return {"comment": " ".join(comment), "todo": todo, "follow_up": follow_up}
+    return {"comment": "\n".join(comment), "todo": todo, "follow_up": follow_up}
 
 
 VISIT_AT = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s*[·,]?\s*(\d{1,2}):(\d{2}))?")
@@ -150,7 +150,7 @@ def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> l
 def latest_response(conn: sqlite3.Connection, case_id: str | None) -> sqlite3.Row | None:
     if not case_id:
         return None
-    return conn.execute("""SELECT r.response_id, r.understood_at, r.custom_text, r.responder_role, r.sent_at, s.full_name, t.content AS template_text
+    return conn.execute("""SELECT r.response_id, r.understood_at, r.custom_text, r.responder_role, r.sent_at, s.full_name, CASE WHEN r.custom_text IS NULL THEN t.content END AS template_text
                            FROM STAFF_RESPONSE r JOIN STAFF s ON s.staff_id = r.responder_id
                            LEFT JOIN GUIDANCE_TEMPLATE t ON t.template_id = r.template_id
                            WHERE r.case_id = ? ORDER BY r.sent_at DESC, r.rowid DESC LIMIT 1""", (case_id,)).fetchone()

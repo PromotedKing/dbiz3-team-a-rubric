@@ -27,7 +27,7 @@
   </section>
   {% endif %}
   {% if d.comment %}
-  <section class="card notice-section"><h3 class="lab">{{ _("DOCTOR'S COMMENT") if d.resp.responder_role == "Doctor" else _("NURSE'S COMMENT") }}</h3><p class="t-body">{{ d.comment | t_known }}</p></section>
+  <section class="card notice-section"><h3 class="lab">{{ _("DOCTOR'S COMMENT") if d.resp.responder_role == "Doctor" else _("NURSE'S COMMENT") }}</h3><p class="t-body" style="white-space:pre-line">{{ d.comment | t_known }}</p></section>
   {% endif %}
   {% if d.todo %}
   <section class="card notice-section">

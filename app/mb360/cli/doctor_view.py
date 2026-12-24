@@ -173,7 +173,7 @@ def for_case(conn: sqlite3.Connection, rows: list[dict], case_id: str, me, at: d
 def nurse_note(conn: sqlite3.Connection, line: dict) -> dict | None:
     """What the nurse left with the case: why it had to go to a doctor (BR-012) and what the mother already got from her.
     The data has no free note field, so nothing else is shown. None when no nurse passed it on or wrote."""
-    sent = conn.execute("""SELECT r.*, s.full_name, t.content AS template_text FROM STAFF_RESPONSE r JOIN STAFF s ON s.staff_id = r.responder_id
+    sent = conn.execute("""SELECT r.*, s.full_name, CASE WHEN r.custom_text IS NULL THEN t.content END AS template_text FROM STAFF_RESPONSE r JOIN STAFF s ON s.staff_id = r.responder_id
                            LEFT JOIN GUIDANCE_TEMPLATE t ON t.template_id = r.template_id
                            WHERE r.case_id = ? AND r.responder_role = 'Nurse' ORDER BY r.sent_at, r.rowid""", (line["case_id"],)).fetchall()
     passed = line["by_role"] == "Nurse"
