@@ -21,6 +21,7 @@ MESSAGES = {
     409: "This was already changed, maybe on another screen. Open it again to see the latest state.",
     422: "Some of the information sent is not valid. Go back and try again.",
 }
+STAFF_INVALID = "Some of the information sent is not valid. Check it and try again."
 OTHER = "Something went wrong. Please try again."
 _MOTHER = re.compile(r"^/m/([^/]+)/")
 _STAFF = re.compile(r"^/staff/([^/]+)/")
@@ -48,7 +49,13 @@ def detail_text(detail) -> str | None:
 def install(app: FastAPI, templates: Jinja2Templates) -> None:
     def render(request: Request, status: int, message: str, detail: str | None):
         home_url, home_label = where(request.url.path)
-        return templates.TemplateResponse(request, "error.html", {"status": status, "message": message, "detail": detail,
+        staff = bool(_STAFF.match(request.url.path))
+        if staff and status in (400, 422):          # D-200: the shared words speak to the mother
+            message = STAFF_INVALID
+        use = templates
+        if staff:
+            from .cli.routes import TEMPLATES as use      # the filters of the staff pages; late, routes load after this
+        return use.TemplateResponse(request, "staff_error.html" if staff else "error.html", {"status": status, "message": message, "detail": detail,
                                                                   "home_url": home_url, "home_label": home_label},
                                           status_code=status)
 

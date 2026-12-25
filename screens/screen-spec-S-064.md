@@ -69,6 +69,7 @@ Note: the "Escalate to doctor: … Close case: …" box below the 3 buttons and 
 | Chatbot case (not drawn) | the Report block shows the mother's question + sent time + source "Chatbot" in place of the value / threshold / symptoms (#13, #14), followed by the **conversation transcript** — every question and answer of the same conversation in time order, the escalated question highlighted, read-only (`spec-CLI.md` FR-003, BR-009, D-78); status label, handling buttons and "Send guidance" are the same as for a report; the metric history (#19) shows the default metric | `case_source` = Chatbot (screen-spec fix #3) |
 | Empty (no data) | each empty block uses the shared empty template (D-27) | the mother has no visits / metrics yet |
 | Loading | shared skeleton (D-27) | screen opens |
+| Guidance with no text | red box and "Nothing is written yet. Write the guidance or pick a template above."; the page stays (D-200, proposed) | "Send guidance" with "No template" and an empty box |
 | Error | shared error component + "Retry" (D-27) | loading / saving fails |
 | Success / confirmation | the new status appears immediately on the Report block label; toast `[NEEDS CLARIFICATION: wording]` | action succeeds |
 

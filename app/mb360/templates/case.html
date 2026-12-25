@@ -1,4 +1,5 @@
 {% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
 {% macro label_tag(l) %}<span class="tag {{ 'above' if l in ('Above threshold', 'Below threshold') else 'normal' if l == 'Normal' else '' }}">{{ l | t }}</span>{% endmacro %}
 {% block content %}
 {#- S-064 (Nurse) and S-064D (Doctor) are role views of this one page (D-103, D-107); the doctor's part is
@@ -154,14 +155,15 @@
   {% endif %}
 
   {% if "guidance" in can %}
-  <form method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/guidance"{% if responses %} class="case-sep"{% endif %}>
+  <form method="post" action="/staff/{{ me.staff_id }}/cases/{{ case.case_id }}/guidance" data-needs-text{% if responses %} class="case-sep"{% endif %}>
     <h2>{{ _("Send guidance to the mother") }}</h2>
     {#- D-144 (proposed, W1): the templates as chips, one tap picks one; D-197: its text goes into the box, to send as it is or edited -#}
     <fieldset class="tpl-chips" data-template-chips data-replace="{{ _('Replace the text you changed with this template?') }}"><legend class="caption">{{ _("Pick a template") }}</legend>
       <label class="tpl-chip"><input type="radio" name="template_id" value="" checked> {{ _("No template") }}</label>
       {% for tpl in templates %}<label class="tpl-chip"><input type="radio" name="template_id" value="{{ tpl.template_id }}" data-content="{{ tpl.content }}"> {{ tpl.title | t_known }}</label>{% endfor %}
     </fieldset>
-    <textarea name="custom_text" maxlength="1000" rows="3" style="margin-top:8px" placeholder="{{ _('Or write / edit the text…') }}"></textarea>
+    <textarea name="custom_text" maxlength="1000" rows="3" style="margin-top:8px" placeholder="{{ _('Or write / edit the text…') }}" aria-describedby="guidance-empty"></textarea>
+    <p class="field-err" id="guidance-empty" data-empty-text hidden>{{ icon.o('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>', 18) }}{{ _("Nothing is written yet. Write the guidance or pick a template above.") }}</p>
     {% if nurse %}<p class="caption" data-medicine-hint>{{ _("Do not advise on medicines, vitamins or herbal products that no doctor prescribed. Use the safe template and escalate to the doctor.") }}</p>{% endif %}{#- S-064 #18A, BR-013 -#}
     {#- 08/12 (team): read before sending; the text reaches the mother as written (to-dos and follow-up visit, Màn 10) -#}
     <p class="caption" data-guidance-weight><strong>{{ _("The mother reads and follows exactly what you write, so check it carefully before sending.") }}</strong> {{ _("Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit.") }}</p>
