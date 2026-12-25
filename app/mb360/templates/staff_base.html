@@ -13,11 +13,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _("Mother & Baby 360") }} · {{ _("Clinical web") }}</title>
-  {#- D-159 (proposed): the clinical web takes the look of the team's "Ref UI màn Y tá v8" — Be Vietnam Pro for the text,
-      Source Serif 4 for page titles and big numbers; without the font service the page falls back to the system font -#}
+  {#- D-159 (proposed): the clinical web takes the look of the team's "Ref UI màn Y tá v8" — Be Vietnam Pro
+      everywhere (one font); without the font service the page falls back to the system font -#}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
-  <link rel="stylesheet" href="/static/staff.css?v=20261224a">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="/static/staff.css?v=20261226e">
   <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
@@ -149,6 +149,6 @@
     {%- for r in reminders %}<span data-remind-case="{{ r.case_id }}" data-start="{{ r.start_iso }}" data-every="{{ r.every }}" data-until="{{ r.until }}" data-interrupts="{{ r.interrupts }}" data-level="{{ r.level | t }}" data-tone="{{ r.level | lower }}" data-mother="{{ r.mother }}" data-user="{{ r.user_id }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}"
       data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}{% if doc %}#guidance{% endif %}"></span>{% endfor -%}
   </div>{% endif %}
-  <script src="/static/staff.js?v=20261224a"></script>
+  <script src="/static/staff.js?v=20261226b"></script>
 </body>
 </html>

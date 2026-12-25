@@ -1285,43 +1285,46 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Home and report labels (proposed D-163) | Recorded at {time} | Ghi lúc {time} |
 | Home and report labels (proposed D-163) | Edit | Sửa |
 | Timeline size comparison (D-02 rejected) | Your baby is about the size of | Tuần này bé to cỡ |
-| Timeline size comparison (D-02 rejected) | Poppy seed | hạt anh túc |
-| Timeline size comparison (D-02 rejected) | Sesame seed | hạt vừng |
-| Timeline size comparison (D-02 rejected) | Lentil | hạt đậu lăng |
-| Timeline size comparison (D-02 rejected) | Blueberry | quả việt quất |
-| Timeline size comparison (D-02 rejected) | Kidney bean | hạt đậu thận |
-| Timeline size comparison (D-02 rejected) | Grape | quả nho |
-| Timeline size comparison (D-02 rejected) | Kumquat | quả quất |
-| Timeline size comparison (D-02 rejected) | Fig | quả sung |
-| Timeline size comparison (D-02 rejected) | Lime | quả chanh |
-| Timeline size comparison (D-02 rejected) | Pea pod | quả đậu Hà Lan |
-| Timeline size comparison (D-02 rejected) | Lemon | quả chanh vàng |
-| Timeline size comparison (D-02 rejected) | Apple | quả táo |
-| Timeline size comparison (D-02 rejected) | Avocado | quả bơ |
-| Timeline size comparison (D-02 rejected) | Turnip | củ cải |
-| Timeline size comparison (D-02 rejected) | Bell pepper | quả ớt chuông |
-| Timeline size comparison (D-02 rejected) | Tomato | quả cà chua |
-| Timeline size comparison (D-02 rejected) | Banana | quả chuối |
-| Timeline size comparison (D-02 rejected) | Carrot | củ cà rốt |
-| Timeline size comparison (D-02 rejected) | Spaghetti squash | quả bí mì sợi |
-| Timeline size comparison (D-02 rejected) | Large mango | quả xoài lớn |
-| Timeline size comparison (D-02 rejected) | Ear of corn | bắp ngô |
-| Timeline size comparison (D-02 rejected) | Rutabaga | củ cải Thụy Điển |
-| Timeline size comparison (D-02 rejected) | Scallion | cọng hành lá |
-| Timeline size comparison (D-02 rejected) | Cauliflower | cây súp lơ |
-| Timeline size comparison (D-02 rejected) | Large eggplant | quả cà tím lớn |
-| Timeline size comparison (D-02 rejected) | Butternut squash | quả bí ngô |
-| Timeline size comparison (D-02 rejected) | Large cabbage | bắp cải lớn |
-| Timeline size comparison (D-02 rejected) | Coconut | sọ dừa |
-| Timeline size comparison (D-02 rejected) | Jicama | củ đậu to |
-| Timeline size comparison (D-02 rejected) | Pineapple | quả dứa |
-| Timeline size comparison (D-02 rejected) | Cantaloupe | quả dưa vàng nhỏ |
-| Timeline size comparison (D-02 rejected) | Honeydew melon | quả dưa lê to |
-| Timeline size comparison (D-02 rejected) | Romaine lettuce | cây rau diếp romaine |
-| Timeline size comparison (D-02 rejected) | Swiss chard | bó củ cải Thụy Sĩ |
-| Timeline size comparison (D-02 rejected) | Leek | cây tỏi tây |
-| Timeline size comparison (D-02 rejected) | Mini watermelon | quả dưa hấu mini |
-| Timeline size comparison (D-02 rejected) | Small pumpkin | quả bí ngô nhỏ |
+| Timeline size comparison (proposed D-202) | Poppy seed | hạt anh túc |
+| Timeline size comparison (proposed D-202) | Sesame seed | hạt vừng |
+| Timeline size comparison (proposed D-202) | Lentil | hạt đậu lăng |
+| Timeline size comparison (proposed D-202) | Blueberry | quả việt quất |
+| Timeline size comparison (proposed D-202) | Raspberry | quả mâm xôi |
+| Timeline size comparison (proposed D-202) | Sweet pea | hạt đậu Hà Lan |
+| Timeline size comparison (proposed D-202) | Cherry | quả anh đào |
+| Timeline size comparison (proposed D-202) | Kidney bean | hạt đậu tây |
+| Timeline size comparison (proposed D-202) | Grape | quả nho |
+| Timeline size comparison (proposed D-202) | Strawberry | quả dâu tây |
+| Timeline size comparison (proposed D-202) | Fig | quả sung |
+| Timeline size comparison (proposed D-202) | Lime | quả chanh xanh |
+| Timeline size comparison (proposed D-202) | Peach | quả đào |
+| Timeline size comparison (proposed D-202) | Lemon | quả chanh vàng |
+| Timeline size comparison (proposed D-202) | Apple | quả táo |
+| Timeline size comparison (proposed D-202) | Pomegranate | quả lựu |
+| Timeline size comparison (proposed D-202) | Avocado | quả bơ |
+| Timeline size comparison (proposed D-202) | Bell pepper | quả ớt chuông |
+| Timeline size comparison (proposed D-202) | Mango | quả xoài |
+| Timeline size comparison (proposed D-202) | Banana | quả chuối |
+| Timeline size comparison (proposed D-202) | Carrot | củ cà rốt |
+| Timeline size comparison (proposed D-202) | Papaya | quả đu đủ |
+| Timeline size comparison (proposed D-202) | Grapefruit | quả bưởi chùm |
+| Timeline size comparison (proposed D-202) | Corn | bắp ngô |
+| Timeline size comparison (proposed D-202) | Cauliflower | cây súp lơ |
+| Timeline size comparison (proposed D-202) | Eggplant | quả cà tím |
+| Timeline size comparison (proposed D-202) | Rutabaga | củ cải Thụy Điển |
+| Timeline size comparison (proposed D-202) | Lettuce | cây xà lách |
+| Timeline size comparison (proposed D-202) | Butternut squash | quả bí hồ lô |
+| Timeline size comparison (proposed D-202) | Cantaloupe | quả dưa lưới |
+| Timeline size comparison (proposed D-202) | Pineapple | quả dứa |
+| Timeline size comparison (proposed D-202) | Honeydew | quả dưa lê |
+| Timeline size comparison (proposed D-202) | Acorn squash | quả bí đấu |
+| Timeline size comparison (proposed D-202) | Coconut | quả dừa |
+| Timeline size comparison (proposed D-202) | Spaghetti squash | quả bí sợi mì |
+| Timeline size comparison (proposed D-202) | Romaine lettuce | cây xà lách romaine |
+| Timeline size comparison (proposed D-202) | Swiss chard | bó cải cầu vồng |
+| Timeline size comparison (proposed D-202) | Leek | cây tỏi tây |
+| Timeline size comparison (proposed D-202) | Watermelon | quả dưa hấu |
+| Timeline size comparison (proposed D-202) | Pumpkin | quả bí ngô |
 | Reference review UI 19/12 (proposed D-141) | Assigned to you · not taken yet | Được giao cho bạn · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to {name} · not taken yet | Đã giao cho {name} · chưa nhận |
 | Reference review UI 19/12 (proposed D-141) | Assigned to a nurse | Đã giao cho y tá |
@@ -1956,6 +1959,70 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Doctor screens per canvas 23/12 (proposed D-184) | {who} passed the case to you · {time} | {who} chuyển ca cho bạn · {time} |
 | Guidance templates (proposed D-197) | Template: {name} | Mẫu: {name} |
 | Guidance templates (proposed D-197) | Replace the text you changed with this template? | Thay nội dung bạn đã sửa bằng mẫu này? |
+| Measures drawings (proposed D-199) | Cases per week | Số ca mỗi tuần |
+| Measures drawings (proposed D-199) | Cases per month | Số ca mỗi tháng |
+| Measures drawings (proposed D-199) | cases in {n} days | ca trong {n} ngày |
+| Measures drawings (proposed D-199) | cases, all data | ca, toàn bộ dữ liệu |
+| Measures drawings (proposed D-199) | {n} against the period before | {n} so với kỳ trước |
+| Measures drawings (proposed D-199) | The current week | Tuần này |
+| Measures drawings (proposed D-199) | The week before | Tuần trước |
+| Measures drawings (proposed D-199) | {a} of {b} cases | {a} trên {b} ca |
+| Measures drawings (proposed D-199) | Slowest | Chậm nhất |
+| Measures drawings (proposed D-199) | Overdue now | Đang quá hạn |
+| Measures drawings (proposed D-199) | Answer {t} · {n} late | Trả lời {t} · trễ {n} ca |
+| Measures drawings (proposed D-199) | When cases come in | Ca thường đến lúc nào |
+| Measures drawings (proposed D-199) | Few | Ít |
+| Measures drawings (proposed D-199) | Many | Nhiều |
+| Measures drawings (proposed D-199) | Chatbot answers | Chatbot trả lời |
+| Measures drawings (proposed D-199) | cases | ca |
+| Measures drawings (proposed D-199) | questions | câu hỏi |
+| Guidance with no text (proposed D-200) | Nothing is written yet. Write the guidance or pick a template above. | Chưa có nội dung. Hãy viết lời hướng dẫn hoặc chọn một mẫu ở trên. |
+| Guidance with no text (proposed D-200) | Choose a guidance template or write the text | Hãy chọn một mẫu hướng dẫn hoặc viết nội dung |
+| Staff error screen (proposed D-200) | Some of the information sent is not valid. Check it and try again. | Một số thông tin gửi đi chưa hợp lệ. Hãy kiểm tra rồi thử lại. |
+| Invitation to a visit (proposed D-201) | Your doctor asks you to come in now | Bác sĩ mời mẹ đến khám ngay |
+| Invitation to a visit (proposed D-201) | The hospital asks you to come in now | Bệnh viện mời mẹ đến khám ngay |
+| Invitation to a visit (proposed D-201) | Come to Thu Cuc Hospital right away | Đến Bệnh viện Thu Cúc lúc này |
+| Invitation to a visit (proposed D-201) | Your doctor knows you are coming. | Đã báo bác sĩ là mẹ sẽ đến. |
+| Invitation to a visit (proposed D-201) | See the guidance | Xem hướng dẫn |
+| Invitation to a visit (proposed D-201) | I am coming | Mẹ sẽ đến |
+| Invitation to a visit (proposed D-201) | Your visit on {day} is still in All visits | Lịch {day} vẫn còn trong mục Lịch khám |
+| Invitation to a visit (proposed D-201) | Invite the mother to a visit | Mời mẹ đến khám |
+| Invitation to a visit (proposed D-201) | She sees the invitation on her Home at once | Mẹ nhận thẻ mời ngay trên Trang chủ |
+| Invitation to a visit (proposed D-201) | Choose day and time | Chọn ngày giờ |
+| Invitation to a visit (proposed D-201) | The mother has a visit booked on {when}. This case is urgent, so she still sees the invitation. | Mẹ đã có lịch {when}. Ca khẩn nên thẻ mời vẫn hiện bên mẹ. |
+| Invitation to a visit (proposed D-201) | The mother already has a visit on {when}, so she does not see this invitation on her Home. | Mẹ đã có lịch {when}, rất gần rồi nên thẻ mời sẽ không hiện trên Trang chủ của mẹ. |
+| Invitation to a visit (proposed D-201) | Invite the mother to come in now | Mời mẹ đến khám ngay |
+| Invitation to a visit (proposed D-201) | Come in now | Khám ngay |
+| Invitation to a visit (proposed D-201) | Tomorrow | Ngày mai |
+| Invitation to a visit (proposed D-201) | In 2 days | Ngày kia |
+| Invitation to a visit (proposed D-201) | In 3 days | Sau 3 ngày |
+| Invitation to a visit (proposed D-201) | In 1 week | Sau 1 tuần |
+| Invitation to a visit (proposed D-201) | Another day | Ngày khác |
+| Invitation to a visit (proposed D-201) | visiting hours are over | hết giờ khám |
+| Invitation to a visit (proposed D-201) | Time frame | Khung giờ |
+| Invitation to a visit (proposed D-201) | The mother comes to the hospital right away, nothing to book. | Mẹ đến viện lúc này, không cần đặt lịch. |
+| Invitation to a visit (proposed D-201) | Use this day | Chọn lịch này |
+| Invitation to a visit (proposed D-201) | Add the invitation | Thêm lời mời |
+| Invitation to a visit (proposed D-201) | Invite the mother on {when} | Mời mẹ khám {when} |
+| Invitation to a visit (proposed D-201) | Press Send to the mother to send it | Bấm Gửi cho mẹ để gửi lời mời |
+| Invitation to a visit (proposed D-201) | Sent together with the guidance | Gửi kèm hướng dẫn cho mẹ |
+| Invitation to a visit (proposed D-201) | Remove | Bỏ |
+| Invitation to a visit (proposed D-201) | You asked the mother to come in now | Đã mời mẹ đến khám ngay |
+| Invitation to a visit (proposed D-201) | The mother was invited on {when} | Đã mời mẹ khám {when} |
+| Invitation to a visit (proposed D-201) | Her visit: {when} | Lịch mẹ đã đặt: {when} |
+| Invitation to a visit (proposed D-201) | Visit the mother booked: {when} | Lịch mẹ đã đặt: {when} |
+| Invitation to a visit (proposed D-201) | The mother says she is coming | Mẹ báo sẽ đến |
+| Invitation to a visit (proposed D-201) | No reply from the mother yet | Mẹ chưa phản hồi |
+| Invitation to a visit (proposed D-201) | The mother booked | Mẹ đã đặt |
+| Invitation to a visit (proposed D-201) | Her booked visit is early enough | Mẹ đã có lịch gần đó |
+| Invitation to a visit (proposed D-201) | Not booked by the mother yet | Mẹ chưa đặt |
+| Invitation to a visit (proposed D-201) | Message to the mother | Lời nhắn cho mẹ |
+| Invitation to a visit (proposed D-201) | I read your record again and would like to see you sooner. Please book this visit. | Bác sĩ xem lại hồ sơ và muốn khám cho mẹ sớm hơn. Mẹ đặt lịch này giúp bác sĩ nhé. |
+| Invitation to a visit (proposed D-201) | Send to the mother | Gửi cho mẹ |
+| Invitation to a visit (proposed D-201) | The mother's visits | Lịch khám của mẹ |
+| Invitation to a visit (proposed D-201) | The mother has no visit booked. | Mẹ chưa đặt lịch khám nào. |
+| Invitation to a visit (proposed D-201) | Invite on another day | Mời ngày khác |
+| Invitation to a visit (proposed D-201) | Choose a day and a time frame that are still ahead | Hãy chọn ngày và khung giờ còn ở phía trước |
 
 ## Proposed S-106 labels
 
