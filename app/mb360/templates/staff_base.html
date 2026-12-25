@@ -5,7 +5,7 @@
 {% set own = me and me.role == "Nurse" and not me.is_head_nurse %}
 {#- D-184 (proposed): a doctor has the screens of the canvas "Ref UI Bác sĩ" -#}
 {% set doc = me and me.role == "Doctor" %}
-{#- the pages that refresh themselves every minute -#}
+{#- the pages that say when their data is from ("Updates by itself · 10:32"); since D-206 (proposed) every page updates itself -#}
 {% set live = me and nav | default('') in ['dashboard', 'board', 'cases', 'notifications', 'assign', 'roster'] or (doc and line is defined) %}
 <!doctype html>
 <html lang="{{ language() }}">
@@ -20,7 +20,9 @@
   <link rel="stylesheet" href="/static/staff.css?v=20261226e">
   <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
-      staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026) -#}
+      staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026).
+      D-206 (proposed): on every page, and two seconds after a change; not on an answer to a form (a POST) -#}
+  {% if me and request.method == "GET" %}<meta name="mb360-version" content="{{ data_version() }}">{% endif %}
   {% if live %}<meta name="mb360-live" content="60"><noscript><meta http-equiv="refresh" content="60"></noscript>{% endif %}
   {% include "_speculation.html" %}
 </head>
@@ -149,6 +151,6 @@
     {%- for r in reminders %}<span data-remind-case="{{ r.case_id }}" data-start="{{ r.start_iso }}" data-every="{{ r.every }}" data-until="{{ r.until }}" data-interrupts="{{ r.interrupts }}" data-level="{{ r.level | t }}" data-tone="{{ r.level | lower }}" data-mother="{{ r.mother }}" data-user="{{ r.user_id }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}"
       data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}{% if doc %}#guidance{% endif %}"></span>{% endfor -%}
   </div>{% endif %}
-  <script src="/static/staff.js?v=20261226b"></script>
+  <script src="/static/staff.js?v=20261226f"></script>
 </body>
 </html>

@@ -1,10 +1,12 @@
-"""Minimal sign-in of the hosted app (D-82): HTTP Basic with one shared password from the environment, for the pages a stranger
-must not reach. Real staff accounts stay open until spec-CLI §10 Q11 is answered. Without a password the pages are open on a
-team machine and closed on the hosting platform, so a forgotten setting never exposes them."""
+"""Minimal sign-in of the hosted app (D-82): HTTP Basic with one shared password from the environment, for the pages only the
+team needs. Without a password they are open on a team machine and closed on the hosting platform, so a forgotten setting
+never exposes them. D-205 (proposed): the clinical web, the account list and "Start again" no longer ask, so that the
+lecturers type nothing; every mother and case there is invented. To ask again, put "/staff", "/showcase" and
+"/tci/accounts" back in PROTECTED. Real staff accounts stay open until spec-CLI §10 Q11 is answered."""
 import base64
 import secrets
 
-PROTECTED = ("/staff", "/showcase", "/tci/accounts", "/metrics",     # /metrics: D-113, the scraper sends the team password
+PROTECTED = ("/metrics",                                             # /metrics: D-113, the scraper sends the team password
              "/docs", "/redoc", "/openapi.json")                     # the list of every route is for the team (D-173)
 
 

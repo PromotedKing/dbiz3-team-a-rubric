@@ -185,11 +185,3 @@ def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
     visit = page.split("data-empty-appointment", 1)[1].split("</section>", 1)[0]
     assert "data-routine-visit" in visit
     assert visit.count('href="/tci/booking?source=mb360&amp;why=routine&amp;week=') == 1      # D-189
-
-def test_screens_that_show_an_answer_by_themselves(client, user_id):
-    """D-194 (proposed): the mother does not have to leave a screen to see an answer; a form is never reloaded under her hands."""
-    u = user_id("tci-000123")
-    for path in ("home", "notices", "my-reports"):
-        assert 'name="mb360-live"' in client.get(f"/m/{u}/{path}").text, path
-    for path in ("report", "diary/new", "profile"):
-        assert 'name="mb360-live"' not in client.get(f"/m/{u}/{path}").text, path

@@ -36,6 +36,11 @@ def _add(conn, staff_id: str, action: str, case, now: datetime) -> None:
     conn.commit()
 
 
+def rows(conn: sqlite3.Connection) -> int:
+    """How many rows the log holds (rows are only added, so the last rowid)."""
+    return conn.execute(f"SELECT MAX(rowid) FROM {TABLE}").fetchone()[0] or 0
+
+
 def viewed(conn: sqlite3.Connection, staff_id: str, now: datetime, case=None) -> None:
     """A page that shows mothers' names (LIST), the page of one case (CASE), or of one mother without a case (MOTHER, D-175:
     `case` is then {"case_id": None, "user_id": ...})."""

@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -68,6 +68,14 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
                     metrics=list(validation.GROUP2),
                     card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, alarm=ALARM_SYMPTOMS, glucose_labels=GLUCOSE_LABELS,
                     urine_scale=thresholds.URINE_SCALE)
+
+    @app.get("/changes", include_in_schema=False)
+    def changes(v: str = ""):
+        """D-206 (proposed): what an open screen asks every two seconds. `v` is the version it shows; when that is out of
+        date, the browser also drops the pages it fetched early (D-207), so a tap never opens yesterday's list."""
+        now = ui.data_version()
+        headers = {"Cache-Control": "no-store"} | ({"Clear-Site-Data": '"prefetchCache"'} if v and v != now else {})
+        return PlainTextResponse(now, headers=headers)
 
     @app.get("/")
     def start():

@@ -146,4 +146,4 @@ spec-ALR BR-018. The alarm card of D-122 becomes the red level-3 block with "Cal
 
 ## Proposed D-194 — the answer appears by itself (23/12/2026)
 
-- While the screen is in front it checks every 10 seconds; when the status or an answer changed it loads again and brings the new answer into view.
+- While the screen is in front it checks every 2 seconds (D-206, proposed; every 10 seconds before 26/12/2026); when the status or an answer changed it loads again and brings the new answer into view.

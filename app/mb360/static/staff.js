@@ -1,8 +1,9 @@
 /* Clinical web: pages change without a flash or a jump (19/12/2026). Every page still works without this file.
    1. After a form, the page comes back where the staff member was, not at the top.
    2. One click, one send: a button that was clicked waits, a second click sends nothing.
-   3. List pages fetch themselves every minute and swap only what changed (no full reload, no lost scroll,
-      nothing swapped while she is typing or choosing).
+   3. Every page fetches itself two seconds after anything was written (D-206, proposed; GET /changes), and every minute,
+      and swaps only what changed: no full reload, no lost scroll. While she is typing or choosing, the menu, its counts
+      and the red frame still change; the page itself waits until she is done.
    5. After an action the case page says what was done; the note leaves the address, so a reload does not repeat it.
    6. D-27: date fields keep the browser's picker but always show dd/mm/yyyy.
    7. D-159 (proposed): the menu folds to its icons. 8. D-159: the case page's right column is three tabs.
@@ -19,6 +20,11 @@
   function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
   function pathOf(u) { var a = document.createElement("a"); a.href = u || location.href; return a.pathname; }
+
+  /* What the server sent, part by part, before this script changes anything: the next copy is compared with it (see 3) */
+  var PARTS = [".staff-side .who", "[data-live-time]", ".staff-nav", "dialog[data-ack-popup]", "[data-reminders]", ".urgent-banner", "main"], sent = {};
+  function part(doc, sel) { var e = doc.querySelector(sel); return e ? e.outerHTML : ""; }
+  PARTS.forEach(function (sel) { sent[sel] = part(document, sel); });
 
   /* 1. Back where she was */
   try {
@@ -460,10 +466,10 @@
   remind();
   setInterval(function () { waitClock(); remind(); }, 15000);
 
-  /* 3. Live list pages */
-  var live = document.querySelector('meta[name="mb360-live"]');
-  if (!live) return;
-  var every = parseInt(live.getAttribute("content") || "60", 10) * 1000, last = Date.now(), running = false;
+  /* 3. Every page is current by itself */
+  var version = (document.querySelector('meta[name="mb360-version"]') || {}).content;
+  if (!version) return;
+  var last = Date.now(), running = false, held = false;
 
   function dirty() {
     var a = document.activeElement;
@@ -484,42 +490,58 @@
     return !!(window.getSelection && String(window.getSelection()));
   }
   function swap(doc, sel, before) {
-    var old = document.querySelector(sel), neu = doc.querySelector(sel);
-    if (old && neu) { if (old.innerHTML !== neu.innerHTML || old.className !== neu.className) { old.replaceWith(document.importNode(neu, true)); return true; } return false; }
+    var old = document.querySelector(sel), neu = doc.querySelector(sel), text = part(doc, sel);
+    if (text === sent[sel]) return false;
+    sent[sel] = text;
+    if (old && neu) { old.replaceWith(document.importNode(neu, true)); return true; }
     if (old) { old.remove(); return true; }
     if (neu && before) { before.parentNode.insertBefore(document.importNode(neu, true), before); return true; }
     return false;
   }
-  function refresh() {
-    if (running || document.hidden || dirty()) return;
+  function refresh(now) {
     running = true;
     var here = location.href;
     fetch(here, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.ok && !r.redirected ? r.text() : null;
     }).then(function (html) {
-      running = false;
-      if (!html || location.href !== here || dirty()) return;
-      last = Date.now();
-      var doc = new DOMParser().parseFromString(html, "text/html");
+      running = false; version = now; last = Date.now(); held = false;
+      if (!html || location.href !== here || document.querySelector("form[data-sent]")) return;
+      var doc = new DOMParser().parseFromString(html, "text/html"), wait = dirty();
       var y = window.scrollY;
       if (!document.querySelector(".who-menu[open]")) swap(doc, ".staff-side .who");
       swap(doc, "[data-live-time]");
       swap(doc, ".staff-nav");
-      if (swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
+      if (!wait && swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
       swap(doc, "[data-reminders]");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
-      var wide = document.querySelector(".rt-wrap"), x = wide ? wide.scrollLeft : 0;
-      if (swap(doc, "main")) {
+      held = wait && ["main", "dialog[data-ack-popup]"].some(function (sel) { return part(doc, sel) !== sent[sel]; });
+      var boxes = "main .rt-wrap, main .side-queue, main .board, main .table-wrap, main .ntabs, main .hscroll";     /* what scrolls inside the page */
+      var at = [].map.call(document.querySelectorAll(boxes), function (b) { return [b.scrollLeft, b.scrollTop]; });
+      var open = [].map.call(document.querySelectorAll("main details[open] > summary"), function (s) { return s.textContent; });
+      if (!wait && swap(doc, "main")) {
+        document.querySelectorAll("main details > summary").forEach(function (s) { if (open.indexOf(s.textContent) >= 0) s.parentNode.open = true; });
         dates(document.querySelector("main")); sideTabs(); guidance(); waitClock();
-        if (x) document.querySelector(".rt-wrap").scrollLeft = x;
+        document.querySelectorAll(boxes).forEach(function (b, i) { if (at[i]) { b.scrollLeft = at[i][0]; b.scrollTop = at[i][1]; } });
         document.dispatchEvent(new CustomEvent("mb360:refreshed"));
+        window.scrollTo(0, y);
       }
-      window.scrollTo(0, y);
       if (changed) urgent();
-    }, function () { running = false; });
+    }).catch(function () { running = false; });
   }
-  setInterval(function () { if (Date.now() - last >= every) refresh(); }, 5000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - last >= every) refresh(); });
+  function check() {
+    if (running || document.hidden || (held && dirty())) return;
+    running = true;
+    fetch("/changes?v=" + encodeURIComponent(version), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (now) {
+      running = false;
+      if (now && (now !== version || held || Date.now() - last > 60000)) refresh(now);
+    }).catch(function () { running = false; });
+  }
+  setInterval(check, 2000);
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", function (e) {            /* from the browser's cache, or fetched before the click (D-207) */
+    var n = performance.getEntriesByType("navigation")[0];
+    if (e.persisted || (n && n.deliveryType)) check();
+  });
 })();
 
 /* Roster (D-182, proposed; frame 9b): a tap on a shift opens its details beside it; a second tap, Esc or a tap elsewhere

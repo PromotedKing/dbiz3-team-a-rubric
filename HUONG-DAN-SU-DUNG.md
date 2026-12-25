@@ -22,6 +22,7 @@ uv run python -m uvicorn mb360.server:app --app-dir app --port 8000
 - Địa chỉ gốc `/` tự chuyển sang **app TCI mô phỏng** (`/tci`), là nơi mẹ mở Mẹ & Bé 360.
 - Trên máy tính, bên cạnh khung app có **bảng demo**, gồm các nút: "Chạy lại từ lần mở đầu tiên", "Web nhân viên y tế (bác sĩ, y tá) ↗", "Mở bằng tài khoản TCI khác ›" và "Ẩn bảng này". Trên điện thoại, bảng này không hiện.
 - Nút "Tiếng Anh" / "Tiếng Việt" đổi ngôn ngữ giao diện.
+- App và web **tự cập nhật** khoảng 2 giây sau khi có thay đổi (báo cáo mới, câu trả lời, số thông báo), không cần tải lại trang. Đang gõ dở thì nội dung trang chờ gõ xong mới đổi (D-206, đề xuất).
 - Dữ liệu trên máy được giữ trong `.local/mb360-app.sqlite` (git-ignored). Mỗi lần merge vào `main`, Render deploy lại và dữ liệu mẫu được nạp lại từ đầu.
 
 ## 2. Thông tin đăng nhập
@@ -31,7 +32,7 @@ uv run python -m uvicorn mb360.server:app --app-dir app --port 8000
 Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TCI, nên mẹ mở từ app TCI là vào thẳng, không đăng nhập lại (ACC FR-015). Cách app TCI thật chuyển danh tính sang chưa được quyết định (spec-ACC §10 Q9), nên repo dùng một app TCI mô phỏng.
 
 - **Tài khoản mặc định**: mở `/tci` → bấm ô **Mẹ & Bé 360**. Hệ thống vào bằng tài khoản Nguyễn Thị Mai.
-- **Đổi sang tài khoản khác**: trên bảng demo bấm **Mở bằng tài khoản TCI khác ›** (`/tci/accounts`) → bấm **Mở** cạnh tên mẹ. Trên bản host, trang này hỏi mật khẩu nhóm (mục 2.3).
+- **Đổi sang tài khoản khác**: trên bảng demo bấm **Mở bằng tài khoản TCI khác ›** (`/tci/accounts`) → bấm **Mở** cạnh tên mẹ. Không cần mật khẩu (D-205, đề xuất).
 - **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu, không hiện ở đâu trên app (D-204).
 - Mỗi lúc chỉ dùng được một mẹ trên một trình duyệt: mở mẹ khác thì phiên của mẹ trước hết hạn.
 
@@ -45,11 +46,11 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 - Chọn giới tính **Nam** để xem màn báo app chỉ dành cho nữ.
 - Chỉ nhập dữ liệu giả.
 
-**Chạy lại từ đầu (cả An Nhiên, Lan và Mai)**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mở mẹ nào trong 3 mẹ cũng đi lại các bước Điều khoản → Hướng dẫn → Khai báo thai kỳ (ngày dự sinh điền sẵn từ bệnh viện). Khi web chỉ khởi động lại hoặc deploy, 3 mẹ vào thẳng Trang chủ. Trên bản host, nút này cũng hỏi mật khẩu nhóm, và nó xóa dữ liệu của mọi người đang dùng thử.
+**Chạy lại từ đầu (cả An Nhiên, Lan và Mai)**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mở mẹ nào trong 3 mẹ cũng đi lại các bước Điều khoản → Hướng dẫn → Khai báo thai kỳ (ngày dự sinh điền sẵn từ bệnh viện). Khi web chỉ khởi động lại hoặc deploy, 3 mẹ vào thẳng Trang chủ. Nút này xóa dữ liệu của mọi người đang dùng thử, nên app hỏi lại một lần trước khi làm.
 
 ### 2.2 Nhân viên y tế (web nhân viên y tế)
 
-Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên bảng demo) → chọn tên → **Đăng nhập**. Chưa có tài khoản riêng cho từng nhân viên (spec-CLI §10 Q11 còn mở), nên không có mật khẩu cá nhân. Trên bản host, cả trang này hỏi một mật khẩu chung của nhóm (mục 2.3).
+Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên bảng demo) → chọn tên → **Đăng nhập**. Chưa có tài khoản riêng cho từng nhân viên (spec-CLI §10 Q11 còn mở), nên không có mật khẩu cá nhân. Trên bản host cũng không cần mật khẩu (D-205, đề xuất).
 
 | Họ tên | Vai trò | Tên đăng nhập (dữ liệu mẫu) | Dùng để xem |
 |---|---|---|---|
@@ -72,6 +73,8 @@ Menu theo vai trò:
 - **Điều dưỡng trưởng**: Giao ca · Tổng quan khoa · Lịch trực · Danh sách ca · Chỉ số · Thông báo (D-183, đề xuất).
 
 ### 2.3 Mật khẩu nhóm trên bản host
+
+> **Từ 26/12/2026 (D-205, đề xuất) thầy cô không cần nhập gì:** app của mẹ, danh sách tài khoản, web nhân viên y tế và nút "Chạy lại từ lần mở đầu tiên" đều mở thẳng. Mật khẩu nhóm chỉ còn dùng cho `/metrics` và `/docs`; các dòng dưới đây áp dụng cho hai trang đó.
 
 Bản host khóa các trang người lạ không được vào bằng **1234dbiz** (HTTP Basic, D-82): `/staff`, `/tci/accounts`, `/showcase` (gồm cả nút "Chạy lại từ lần mở đầu tiên") và `/metrics`.
 
@@ -159,6 +162,6 @@ Chi tiết: `docs/build/measurement-plan.md`. Cách deploy: `docs/build/adr-host
 
 ## 5. Lưu ý
 
-- Không nhập dữ liệu thật của bệnh nhân hay nhân viên vào bản host: ai có đường link đều mở được app của mẹ.
+- Không nhập dữ liệu thật của bệnh nhân hay nhân viên vào bản host: ai có đường link đều mở được app của mẹ và web nhân viên y tế.
 - Không ghi mật khẩu, API key hay token vào bất kỳ file nào trong repo, kể cả file này (AGENTS.md quy tắc 3).
 - Danh sách tài khoản ở trên lấy từ `data/seed/` và `app/mb360/persona.py`. Khi các file này đổi, cập nhật lại mục 2.

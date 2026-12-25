@@ -50,7 +50,7 @@ Các con số đọc từ bảng RESPONSE_RULE (nháp của nhóm, **chờ SME x
 ### 1.5 Luồng của y tá
 
 1. Mọi trang đều có **banner** ở đầu: mỗi mẹ một dòng (ca gấp nhất của mẹ, số ca, đã chờ bao lâu, còn bao nhiêu phút để nhận). Y tá thấy các ca Khẩn và Cao chưa ai nhận.
-2. **Danh sách ca** có 4 tab: "Của tôi và chưa ai nhận" (mặc định) · "Chỉ ca của tôi" · "Chưa ai nhận" · "Toàn khoa"; lọc trạng thái (mặc định "Chưa xem"); sắp xếp "Ưu tiên" (mặc định) hoặc "Mới nhất". Trang tự cập nhật mỗi phút, không nháy.
+2. **Danh sách ca** có 4 tab: "Của tôi và chưa ai nhận" (mặc định) · "Chỉ ca của tôi" · "Chưa ai nhận" · "Toàn khoa"; lọc trạng thái (mặc định "Chưa xem"); sắp xếp "Ưu tiên" (mặc định) hoặc "Mới nhất". Trang tự cập nhật khoảng 2 giây sau khi có thay đổi, không nháy (D-206, đề xuất).
 3. Mở ca → **Nhận ca**: ca thành "Đã xem", y tá thành người giữ; y tá khác chỉ xem được và ca rời danh sách mặc định của họ. Hành động đầu tiên trên một ca tự do (gửi hướng dẫn, chuyển, đóng) cũng là nhận ca.
 4. **Gửi hướng dẫn** (mẫu hoặc tự viết, tối đa 1000 ký tự): không đổi trạng thái; mẹ nhận thông báo.
 5. Rẽ nhánh:

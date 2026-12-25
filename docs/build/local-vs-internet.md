@@ -7,7 +7,7 @@ What had to change, or failed, when the app moved from a team machine to the int
 | Problem | Effect on the internet | Fix |
 |---|---|---|
 | The app used the server's clock | A server in UTC is 7 hours behind Vietnam, so "today" and measured times were wrong | `clock.use_live()` uses UTC+7, whatever the server's time zone |
-| The reset button, `/staff` and `/tci/accounts` were open | A stranger could wipe the data or act as a nurse | Shared password from `MB360_STAFF_PASSWORD`; closed on the platform if it is not set (D-82) |
+| The reset button, `/staff` and `/tci/accounts` were open | A stranger could wipe the data or act as a nurse | Shared password from `MB360_STAFF_PASSWORD`; closed on the platform if it is not set (D-82). Since 26/12/2026 these pages are open again on purpose, so that the lecturers type nothing; the reset asks first (D-205, proposed) |
 | One SQLite connection shared by parallel requests | Two visitors at once could mix their transactions | `mb360.server` runs one request at a time |
 | Session cookie sent over plain HTTP too | The session could leak on an insecure connection | The cookie is marked Secure on the platform |
 | The "sample data" notice showed only beside the phone frame | A visitor on a phone could read sample medical text as real | Notice on the TCI home screen |

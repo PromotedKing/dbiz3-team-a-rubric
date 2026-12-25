@@ -2,6 +2,7 @@
 sub-app page, data kept in a local file between restarts. mb360.main stays the plain app that the tests build.
 On the hosting platform (render.yaml, RENDER is set there): see docs/build/adr-hosting.md."""
 import os
+import threading
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from . import audit, bodyfirst, clock, gate, keepalive, observe, persona, serial
 from . import db as dbmod
 from .acc import entry
 from .bot import llm
+from .cli import routes as cli_routes
 from .main import create_app
 from .tml import diary
 
@@ -98,7 +100,7 @@ def _reopen(request: Request, user_id: str):
 
 @app.middleware("http")
 async def public_internet(request: Request, call_next):
-    """D-82: password on the pages a stranger must not reach, and a demo that search engines leave out."""
+    """D-82: password on the pages only the team needs (D-205), and a demo that search engines leave out."""
     if gate.is_protected(request.url.path) and not gate.allowed(request.headers.get("authorization"), STAFF_PASSWORD, HOSTED):
         return Response("Cần mật khẩu của nhóm.", status_code=401, media_type="text/plain; charset=utf-8",
                         headers={"WWW-Authenticate": 'Basic realm="Mother & Baby 360", charset="UTF-8"'})
@@ -148,4 +150,5 @@ def reset_sample_data():
     return response
 
 
+threading.Thread(target=ui.warm, args=(cli_routes.TEMPLATES,), daemon=True).start()      # D-207 (proposed)
 keepalive.start(os.environ.get("RENDER_EXTERNAL_URL") if HOSTED else None)      # D-173 (proposed); the platform sets the address

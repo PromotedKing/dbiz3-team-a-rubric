@@ -58,12 +58,13 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return response
 
     async def identity_of(request: Request) -> dict:
-        """BUG-32 (D-121 proposed): only an identity signed by the simulated TCI app's own page is accepted — or, for the
-        test tool "Simulate another TCI account", a request from the team (the D-82 password on the hosted app)."""
+        """BUG-32 (D-121 proposed): the account code of a mother is accepted only from the simulated TCI app's own signed form
+        or from the team (the D-82 password on the hosted app). D-205 (proposed): without a code, as "Simulate another TCI
+        account" sends it, the identity makes a new invented mother, so nobody else's data can be opened with it."""
         form = await request.form()
         ident = {k: (form.get(k) or "").strip() for k in IDENTITY}
         trusted = getattr(request.app.state, "trusted_tester", None)
-        if not webguard.identity_is_signed(IDENTITY, ident, form.get("sig")) and trusted is not None and not trusted(request):
+        if ident["tci_account_ref"] and not webguard.identity_is_signed(IDENTITY, ident, form.get("sig")) and trusted is not None and not trusted(request):
             raise HTTPException(403, "This TCI identity was not sent by the TCI app (QA BUG-32).")
         ident["tci_account_ref"] = ident["tci_account_ref"] or f"tci-sim-{uuid.uuid4().hex[:8]}"
         return ident

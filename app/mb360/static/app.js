@@ -33,7 +33,8 @@
   }
 
   /* D-142 (proposed): the next screen is fetched while the finger is still down (pointer down comes about a tenth of a
-     second before the tap), so the tap does not wait for the server. Same pages as the rules in _speculation.html:
+     second before the tap), so the tap does not wait for the server. D-207 (proposed): the tabs are fetched as soon as
+     the screen stands. Same pages as the rules in _speculation.html:
      the sub-app and the clinical web, never a notification or the status page of a report (opening it marks the answer read) and never a hand-off to TCI. */
   var asked = {};
   function prefetch(href) {
@@ -44,6 +45,7 @@
     asked[u.href] = 1;
     var rules = document.createElement("script");
     rules.type = "speculationrules";
+    rules.dataset.ahead = "";
     rules.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: [u.href] }] });
     document.head.appendChild(rules);
   }
@@ -54,8 +56,9 @@
   }, { capture: true, passive: true });
 
   /* A slow server shows as a thin bar at the top, never as a screen that does not answer the tap */
-  var waitTimer;
-  function waiting() {
+  var waitTimer, leavingUntil = 0;
+  function waiting(ms) {
+    leavingUntil = Date.now() + ms;        /* the next screen is on its way: this one is not loaded again under it */
     clearTimeout(waitTimer);
     waitTimer = setTimeout(function () {
       var scr = document.querySelector(".scr");
@@ -67,6 +70,7 @@
   }
   window.addEventListener("pageshow", function () {
     clearTimeout(waitTimer);
+    leavingUntil = 0;
     document.querySelectorAll(".nav-wait").forEach(function (b) { b.remove(); });
     var scr = document.querySelector(".scr");
     if (scr) { scr.classList.remove("dragging", "settle"); scr.style.transform = ""; }
@@ -79,48 +83,99 @@
     store(NAV, a.hasAttribute("data-back") || a.hasAttribute("data-pop") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
     var href = a.getAttribute("href") || "";
     if (href && href.charAt(0) !== "#" && !/^(tel|mailto):/.test(href) && !a.target && !a.hasAttribute("download")
-        && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting();
+        && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting(10000);
     if (a.hasAttribute("data-back")) {
       var back = backHref();
       if (back) { e.preventDefault(); location.href = back; }
     }
   });
 
-  /* A screen brought back from the browser's cache may show old counts (unread badge, case status): it is checked in the
-     background and loaded again only when something changed, so going back does not flash */
+  /* D-206 (proposed; extends D-181 and D-194): every screen is current without leaving it. It asks the server every two
+     seconds whether anything was written (GET /changes: one short text), and at once when she comes back to it. Only then
+     the page is fetched: the tab bar changes in place, new notices show a banner, and the screen is loaded again only when
+     its own content changed — never while she types, touches it, has a dialog open or is leaving. */
   function words(el) {
     if (!el) return "";
     var c = el.cloneNode(true);
     c.querySelectorAll(".dt-show, .zoom, .toast, script").forEach(function (x) { x.remove(); });
     return c.textContent.replace(/\s+/g, " ").trim();
   }
-  function state(doc) { return words(doc.querySelector(".scr .body")) + "|" + words(doc.querySelector(".tabs")) + "|" + !!doc.querySelector("[data-notice-toast]"); }
+  function state(doc) { return words(doc.querySelector(".scr .body")) + "|" + !!doc.querySelector("[data-notice-toast]"); }
+  function news(doc) { var t = doc.querySelector("template[data-news]"); return t ? +t.dataset.news : 0; }
   /* What the server sent, before this script changes any text (a greeting, an opened notice): never a reload for our own change */
   var sent = state(document), replies = document.querySelectorAll("[data-response]").length;
-  function recheck(quiet) {
-    if (location.pathname.indexOf("/m/") !== 0) return;
-    fetch(location.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
-      return r.ok && !r.redirected ? r.text() : "";
-    }).then(function (html) {
-      var fresh = html && new DOMParser().parseFromString(html, "text/html");
-      if (!fresh || !fresh.querySelector(".scr .body")) { if (!quiet) location.reload(); return; }
-      if (state(fresh) === sent || (quiet && busy())) return;
-      if (fresh.querySelectorAll("[data-response]").length > replies) store(REPLY, location.pathname);
-      location.reload();
-    }, function () {});
-  }
-  window.addEventListener("pageshow", function (e) { if (e.persisted) recheck(); });
-  /* D-181 (proposed): back on the app (another tab or app in front while the nurse or doctor acted): the same check, so
-     the status and the unread badge are current without the mother reloading. Not while she is typing. */
+  var meta = document.querySelector("meta[name=mb360-version]"), version = meta && meta.content;
+  var fetched = Date.now(), touched = 0, asking = false, held = false, NEWS = "mb360-news";
+  ["pointerdown", "touchmove", "wheel"].forEach(function (n) {
+    document.addEventListener(n, function () { touched = Date.now(); }, { capture: true, passive: true });
+  });
   function typed() {
     return [].some.call(document.querySelectorAll(".scr input, .scr textarea"), function (x) {
+      if (x.closest("[data-mood-day]")) return false;          /* the mood she tapped is kept in the tab, not lost */
       return /checkbox|radio/.test(x.type) ? x.checked !== x.defaultChecked : x.type !== "hidden" && x.value !== x.defaultValue;
     });
   }
-  function busy() { return document.hidden || typed() || !!document.querySelector("dialog[open], .tour"); }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !typed()) recheck(); });
-  /* D-194 (proposed): she stays on the screen while the nurse or doctor answers: the answer comes by itself */
-  if (document.querySelector("meta[name=mb360-live]")) setInterval(function () { if (!busy()) recheck(true); }, 10000);
+  function busy() {
+    return document.hidden || Date.now() < leavingUntil || Date.now() - touched < 1200 || typed() || !!document.querySelector("dialog[open], .tour");
+  }
+  function banner() {
+    var t = document.querySelector("template[data-news]");
+    if (!t || !+t.dataset.news || /\/notices$/.test(location.pathname) || document.querySelector(".notice-toast")) return;
+    var a = t.content.firstElementChild.cloneNode(true);
+    document.querySelector(".scr").appendChild(a);
+    setTimeout(function () { a.remove(); }, 6500);
+  }
+  function recheck(now) {
+    asking = true;
+    fetch(location.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      /* a restarted server opens her session again and sends her to the same address */
+      return r.ok && new URL(r.url).pathname === location.pathname ? r.text() : "";
+    }).then(function (html) {
+      asking = false; version = now; fetched = Date.now(); held = false;
+      var fresh = html && new DOMParser().parseFromString(html, "text/html");
+      if (!fresh || !fresh.querySelector(".scr .body")) return;
+      var more = news(fresh) > news(document);
+      held = state(fresh) !== sent;
+      if (held && !busy()) {
+        if (fresh.querySelectorAll("[data-response]").length > replies) store(REPLY, location.pathname);
+        if (more || document.querySelector(".scr > .notice-toast")) store(NEWS, "1");
+        location.reload();
+        return;
+      }
+      [".tabs", "template[data-news]"].forEach(function (sel) {
+        var old = document.querySelector(sel), neu = fresh.querySelector(sel);
+        if (old && neu && old.outerHTML !== neu.outerHTML) old.replaceWith(document.importNode(neu, true));
+      });
+      if (more) banner();
+      tabsAhead();
+    }).catch(function () { asking = false; });
+  }
+  /* D-207 (proposed): the tabs are the most likely next screens; after a change the browser dropped its copies (GET /changes) */
+  function tabsAhead() {
+    asked = {};
+    document.querySelectorAll("head > script[data-ahead]").forEach(function (s) { s.remove(); });
+    document.querySelectorAll("[data-tabbar] a:not([aria-current])").forEach(function (a) { prefetch(a.href); });
+  }
+  function check() {
+    if (!version || asking || document.hidden || Date.now() < leavingUntil || (held && busy())) return;
+    asking = true;
+    fetch("/changes?v=" + encodeURIComponent(version), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (now) {
+      asking = false;
+      /* once a minute also without a change: a reminder can fall due with nobody writing anything */
+      if (now && (now !== version || held || Date.now() - fetched > 60000)) recheck(now);
+    }).catch(function () { asking = false; });
+  }
+  setInterval(check, 2000);
+  document.addEventListener("visibilitychange", check);
+  /* Brought back from the browser's cache, or fetched before the tap: checked at once, it may be from before the change */
+  window.addEventListener("pageshow", function (e) {
+    var n = performance.getEntriesByType("navigation")[0];
+    if (e.persisted || (n && n.deliveryType)) check();
+  });
+  window.addEventListener("load", function () {
+    if (store(NEWS)) { store(NEWS, ""); banner(); }
+    setTimeout(tabsAhead, 400);
+  });
   window.addEventListener("load", function () {      /* after the last scroll place is put back: a new answer comes into view */
     var all = document.querySelectorAll("[data-response]");
     if (store(REPLY) === location.pathname && all.length) all[all.length - 1].scrollIntoView({ block: "center" });
@@ -228,7 +283,8 @@
     /* Forms: one tap, one submit. The button keeps its name/value in the request. */
     document.querySelectorAll("form").forEach(function (form) {
       form.addEventListener("submit", function (e) {
-        if (!e.defaultPrevented) waiting();
+        if (e.defaultPrevented || form.method.toLowerCase() === "dialog") return;
+        waiting(90000);                                       /* a chatbot answer can take that long */
         store(NAV, form.method.toLowerCase() === "get" ? "tab" : "push");
         if (form.method.toLowerCase() === "post") store(SENT, "1");
         var btn = e.submitter;
