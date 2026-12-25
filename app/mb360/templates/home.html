@@ -102,7 +102,8 @@
   {% if appointment and not requested_visits %}
   <div class="vis {{ 'soon' if appointment.days <= 1 else 'mint' }}" data-appointment>
     {{ visit.top(_("Next appointment"), appointment.at, visit.days_left(appointment.days),
-                 [_("Dr. {name}", name=appointment.doctor | display_name) if appointment.doctor]) }}
+                 [_("Dr. {name}", name=appointment.doctor | display_name) if appointment.doctor,
+                  _("Your visit on {day} is still in All visits", day=later_visit[8:10] ~ "/" ~ later_visit[5:7]) if later_visit]) }}
     <a class="vis-btn" href="{{ visits }}/{{ appointment.id }}">{{ _("See visit details") }}</a>
     {#- D-129: a routine visit that comes before the booked one is still suggested -#}
     {% if routine %}<a class="vis-foot" href="/tci/booking?source=mb360&amp;why=routine&amp;week={{ routine.week }}" data-routine-visit="{{ routine.week }}">{{ _("Routine pregnancy check-up") }} <b>{{ _("Week {n}", n=routine.week) | lower }}</b>{{ icon.chev() }}</a>

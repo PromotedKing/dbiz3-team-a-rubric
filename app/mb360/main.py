@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import appointment_demo, audit, clock, errors, kpi, observe, ui, webguard
+from . import appointment_demo, audit, clock, errors, kpi, observe, ui, visit_invite, webguard
 from . import db as dbmod
 from .alr import cases, my_reports, reports, routing, status, thresholds, validation
 from .alr import status as status_mod
@@ -24,6 +24,7 @@ ui.install(TEMPLATES)
 def create_app(conn: sqlite3.Connection) -> FastAPI:
     appointment_demo.install(conn, clock.now())
     audit.install(conn)                             # D-174 (proposed): who opened or changed a case
+    visit_invite.install(conn)                      # D-201 (proposed): a doctor's invitation without a case
     app = FastAPI(title="Mother & Baby 360")
 
     @app.middleware("http")
@@ -64,7 +65,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         ctx = form.get("glucose_context") or None
         card = thresholds.card_text(conn, metric, ctx) if metric in ("Blood pressure", "Urine protein") or ctx else None
         return page(request, "report_form.html", status, user=user, metric=metric, flag=flags.get(metric),
-                    assigned=[m for m in validation.GROUP2 if m in flags], others=[m for m in validation.GROUP2 if m not in flags],   # D-175
+                    metrics=list(validation.GROUP2),
                     card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, alarm=ALARM_SYMPTOMS, glucose_labels=GLUCOSE_LABELS,
                     urine_scale=thresholds.URINE_SCALE)
 

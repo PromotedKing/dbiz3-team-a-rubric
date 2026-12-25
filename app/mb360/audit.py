@@ -51,6 +51,6 @@ def acted(conn: sqlite3.Connection, staff_id: str, action: str, case_id: str, no
     _add(conn, staff_id, action, conn.execute("SELECT case_id, user_id FROM CARE_CASE WHERE case_id = ?", (case_id,)).fetchone(), now)
 
 
-def reviewed(conn: sqlite3.Connection, staff_id: str, user_id: str, now: datetime) -> None:
-    """D-175: a doctor reviewed a mother's instructions, with or without a case."""
-    _add(conn, staff_id, "instruction", {"case_id": None, "user_id": user_id}, now)
+def reviewed(conn: sqlite3.Connection, staff_id: str, user_id: str, now: datetime, action: str = "instruction") -> None:
+    """D-175: a doctor reviewed a mother's instructions, or invited her (D-201), with or without a case."""
+    _add(conn, staff_id, action, {"case_id": None, "user_id": user_id}, now)

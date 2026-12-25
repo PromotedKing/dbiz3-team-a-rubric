@@ -1,5 +1,6 @@
 {#- D-189 (proposed): one card for a visit on Home, in the list and on its detail; only the tint and the status differ -#}
 {% import "_icons.html" as icon %}
+{% import "_bits.html" as bits %}
 {% macro top(title, when="", status="", small=()) %}
 <span class="vis-top"><span class="vis-ic">{{ icon.cal() }}</span>
   <span class="vis-t"><b>{{ title }}</b>{% if when %}<span class="vis-when">{{ when }}</span>{% endif %}{% for line in small if line %}<small>{{ line }}</small>{% endfor %}</span>
@@ -7,11 +8,29 @@
 {% endmacro %}
 
 {#- QA BUG-11 (D-122 proposed): a visit asked for in a clinical answer and not yet booked in the TCI app (D-88) -#}
+{% macro says(v) %}{% if v.say %}<p class="vis-say"><b>{{ _("Dr. {name}", name=v.by) if v.role == "Doctor" else _("Nurse {name}", name=v.by) }}:</b> {{ v.say | t_known }}</p>{% endif %}{% endmacro %}
+
+{#- D-201 (proposed): the doctor wants her in now: nothing to book, shown whatever visit she already has -#}
+{% macro come_now(v, more="") %}
+<div class="vis ask now" data-come-now="{{ v.state }}">
+  <span class="vis-top"><span class="vis-ic">{{ icon.warn(24, "currentColor") }}</span>
+    <span class="vis-t"><b>{{ _("Your doctor asks you to come in now") if v.role == "Doctor" else _("The hospital asks you to come in now") }}</b><span class="vis-when">{{ _("Come to Thu Cuc Hospital right away") }}</span></span></span>
+  {{ says(v) }}
+  {% if v.state == "coming" %}<p class="vis-say" role="status"><b>✓ {{ _("Your doctor knows you are coming.") }}</b></p>{% endif %}
+  <div class="vis-two even">{{ bits.hotline(_("Call the hospital"), "vis-btn") }}
+    {% if v.state == "coming" %}<a class="vis-btn" href="{{ v.href }}">{{ _("See the guidance") }}</a>
+    {% else %}<form method="post" action="/m/{{ v.user_id }}/requested-visits/{{ v.id }}/coming"><button class="vis-btn main">{{ _("I am coming") }}</button></form>{% endif %}</div>
+  {{ more }}
+</div>
+{% endmacro %}
+
 {% macro asked(v, skip="") %}
+{% if v.now %}{{ come_now(v, caller() if caller else "") }}{% else %}
 <div class="vis ask" data-requested-visit="{{ v.day }}">
-  {{ top(_("Your doctor asks for an earlier visit") if v.role == "Doctor" else _("The hospital asks for an earlier visit"), v.at.strftime("%d/%m/%Y · %H:%M"), _("Not booked yet")) }}
+  {{ top(_("Your doctor asks for an earlier visit") if v.role == "Doctor" else _("The hospital asks for an earlier visit"), v.when, _("Not booked yet")) }}
+  {{ says(v) }}
   {% if skip %}<div class="vis-two"><button type="button" class="vis-btn quiet" onclick="this.closest('.vis').querySelector('dialog').showModal()">{{ _("Do not book") }}</button>{% endif %}
-  <a class="vis-btn" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
+  <a class="vis-btn" href="/tci/booking?source=mb360&amp;day={{ v.day }}&amp;time={{ v.time }}{% if v.frame %}&amp;frame=1{% endif %}{% if v.doctor_id %}&amp;doctor={{ v.doctor_id }}{% endif %}">{{ _("Book this visit") }}</a>
   {% if skip %}</div>
   <dialog class="dlg-n" aria-labelledby="skip-{{ v.id }}" onclick="if (event.target === this) this.close()">
     <div class="inner">
@@ -25,7 +44,7 @@
     </div>
   </dialog>{% endif %}
   {% if caller %}{{ caller() }}{% endif %}
-</div>
+</div>{% endif %}
 {% endmacro %}
 
 {% macro days_left(n) %}{{ _("Today") if n == 0 else _("{n} days left", n=n) }}{% endmacro %}

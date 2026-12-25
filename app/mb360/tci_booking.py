@@ -204,7 +204,7 @@ def register(app, conn, page):
 
     @app.get("/tci/booking")
     def booking(request: Request, source: str = "", day: str = "", time: str = "", doctor: str = "",
-                why: str = "", week: str = ""):
+                why: str = "", week: str = "", frame: str = ""):
         user = owner(request)
         token = request.cookies.get(entry.COOKIE)
         session_user = conn.execute("SELECT user_id FROM SESSION WHERE session_token=?", (token,)).fetchone()
@@ -216,7 +216,7 @@ def register(app, conn, page):
                         picker=slot_picker(conn, user["user_id"], clock.now(), day),
                         form={k: v for k, v in (("day", day), ("time", time), ("doctor", doctor),     # QA BUG-11: a visit the doctor
                                                 ("why", "doctor" if day else why)) if v},   # asked for
-                        asked=" · ".join(filter(None, (tci_feed.show_day(day), time))),
+                        asked=" · ".join(filter(None, (tci_feed.show_day(day), next((f"{a}h - {b}h" for a, b in FRAMES if frame and time == f"{a:02}:00"), time)))),
                         routine=f"{'Muộn nhất tuần' if week == str(visit_plan.CONTACTS[0]) else 'Tuần'} {week}" if week.isdecimal() else "")
         if handoff:
             remember(response, user["user_id"])

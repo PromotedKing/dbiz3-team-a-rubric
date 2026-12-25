@@ -250,3 +250,7 @@ One card, two parts. Peach: “Bác sĩ hẹn khám sớm”, “Chưa đặt”
 ## Proposed D-196 — moving values (23/12/2026)
 
 - Each metric tile and the baby's card move once, when scrolled into view: the number counts up (under 1 s), the chart draws itself, then only the icon and the last point move. Off with reduced motion.
+
+## Proposed D-201 — the doctor's words, and "come in now" (26/12/2026)
+
+The peach card of D-190 also shows the doctor's message. Red card for an Urgent case: "Bác sĩ mời mẹ đến khám ngay", "Đến Bệnh viện Thu Cúc lúc này", the doctor's words, "Gọi bệnh viện" and "Mẹ sẽ đến"; then "✓ Đã báo bác sĩ là mẹ sẽ đến." and "Xem hướng dẫn". Her booked visit stays under it. With two booked visits, the card of the next one says that the later one is still in S-106.

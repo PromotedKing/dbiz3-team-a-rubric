@@ -1,9 +1,9 @@
 """S-009 notification list: ACC FR-025, FR-026; S-009 SR-001 targets (specs/009-acc-profile, research R3, R6)."""
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from .. import tci_feed, ui
+from .. import tci_feed, ui, visit_invite
 from ..alr import thresholds
 
 TYPES = ("Report", "Visit result", "Appointment", "Instruction reminder")
@@ -104,7 +104,7 @@ def parse_response(text: str | None) -> dict:
     return {"comment": "\n".join(comment), "todo": todo, "follow_up": follow_up}
 
 
-VISIT_AT = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s*[·,]?\s*(\d{1,2}):(\d{2}))?")
+VISIT_AT = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s*[·,]?\s*(?:(\d{1,2}):(\d{2})|(\d{1,2})h\s*-\s*(\d{1,2})h))?")
 
 
 def _came_earlier(rows: list, asked: datetime, sent_at: str) -> bool:
@@ -116,35 +116,79 @@ def _came_earlier(rows: list, asked: datetime, sent_at: str) -> bool:
                for a in rows)
 
 
-def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
-    """QA BUG-11 (D-122 proposed): a visit a doctor asked for in an answer ("Hẹn khám: dd/mm/yyyy · HH:MM", U9) that is
-    still ahead and not yet booked on that day in the TCI app. Appointments stay in the TCI app (spec-APT, D-88), so the
-    sub-app does not create one: it shows the request on Home and Appointments with a booking link filled in."""
-    rows = tci_feed.appointments(conn, user_id, now)[0]
-    booked = {row["appointment_at"][:10] for row in rows}
-    # D-190 (proposed): her booked visit is at most 2 days away, so the earlier one is no longer offered
-    if rows and (datetime.fromisoformat(rows[0]["appointment_at"]).date() - now.date()).days <= 2:
-        return []
+def _asks(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
+    """Every request to come in, newest first: the last answer of each case that holds one, and the doctor's last
+    invitation from her page (D-201), which takes the place of the older requests."""
+    from ..cli import queue                                                   # late: queue loads the chatbot, which loads this
     out, seen = [], set()
-    for case_id, in conn.execute("SELECT case_id FROM CARE_CASE WHERE user_id = ? ORDER BY created_at DESC", (user_id,)):
-        resp = latest_response(conn, case_id)
-        follow_up = parse_response(_response_text(resp))["follow_up"] if resp else None
-        m = VISIT_AT.search(follow_up or "")
+    for r in conn.execute("""SELECT r.*, c.status, c.metric_report_id, s.full_name, CASE WHEN r.custom_text IS NULL THEN t.content END AS template_text
+                             FROM STAFF_RESPONSE r JOIN CARE_CASE c ON c.case_id = r.case_id JOIN STAFF s ON s.staff_id = r.responder_id
+                             LEFT JOIN GUIDANCE_TEMPLATE t ON t.template_id = r.template_id
+                             WHERE c.user_id = ? ORDER BY r.sent_at DESC, r.rowid DESC""", (user_id,)):
+        parts = parse_response(_response_text(r))
+        if r["case_id"] in seen or not parts["follow_up"]:
+            continue
+        seen.add(r["case_id"])
+        fresh = now - datetime.fromisoformat(r["sent_at"]) < timedelta(hours=visit_invite.AT_ONCE_HOURS)
+        urgent = (r["status"] != "Resolved" or fresh) and queue.level(conn, r["case_id"]) == queue.URGENT
+        out.append({"id": r["response_id"], "user_id": user_id, "case_id": r["case_id"], "text": parts["follow_up"], "sent_at": r["sent_at"], "urgent": urgent,
+                    "say": parts["comment"] if urgent else "", "by": ui.display_name(r["full_name"]), "role": r["responder_role"],
+                    "doctor_id": r["responder_id"] if r["responder_role"] == "Doctor" else "", "understood_at": r["understood_at"], "fresh": fresh,
+                    "href": f"/m/{user_id}/reports/{r['metric_report_id']}" if r["metric_report_id"] else f"/m/{user_id}/cases/{r['case_id']}"})
+    if i := visit_invite.latest(conn, user_id):
+        out = [a for a in out if a["urgent"] or a["sent_at"] > i["sent_at"]]
+        out.append({"id": i["invite_id"], "user_id": user_id, "case_id": None, "text": i["visit_line"], "sent_at": i["sent_at"], "urgent": False, "say": i["message"] or "",
+                    "by": ui.display_name(i["full_name"]), "role": "Doctor", "doctor_id": i["doctor_id"], "understood_at": None, "fresh": True, "href": ""})
+    return sorted(out, key=lambda a: a["sent_at"], reverse=True)
+
+
+def visit_requests(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
+    """The requests that are still ahead, each with its `state`: "open"; "coming": she said she comes now; "booked": she
+    booked it or something earlier after the doctor asked (`visit`: when); "covered": the visit she already had is
+    early enough. An Urgent case is covered only by a visit before the end of the frame asked for (D-201)."""
+    rows = tci_feed.appointments(conn, user_id, now)[0]
+    out = []
+    for a in _asks(conn, user_id, now):
+        if a["text"] == visit_invite.AT_ONCE:
+            if a["fresh"]:
+                out.append({**a, "now": True, "state": "coming" if a["understood_at"] else "open", "at": now, "day": "", "when": ""})
+            continue
+        m = VISIT_AT.search(a["text"])
         if not m:
             continue
         try:
-            at = datetime(int(m[3]), int(m[2]), int(m[1]), int(m[4] or 8), int(m[5] or 0))
+            at = datetime(int(m[3]), int(m[2]), int(m[1]), int(m[4] or m[6] or 8), int(m[5] or 0))
+            end = at.replace(hour=int(m[7])) if m[7] else at
         except ValueError:
             continue
-        day = at.date().isoformat()
-        if at <= now or day in booked or day in seen or _came_earlier(rows, at, resp["sent_at"]):
+        if end <= now:
             continue
-        seen.add(day)
-        doctor = conn.execute("SELECT r.responder_id FROM STAFF_RESPONSE r WHERE r.case_id = ? ORDER BY r.sent_at DESC, r.rowid DESC LIMIT 1",
-                              (case_id,)).fetchone()[0]
-        out.append({"id": resp["response_id"], "at": at, "day": day, "time": at.strftime("%H:%M"), "text": follow_up, "by": ui.display_name(resp["full_name"]),
-                    "role": resp["responder_role"], "doctor_id": doctor if resp["responder_role"] == "Doctor" else ""})
-    return sorted(out, key=lambda r: r["at"])
+        times = [(datetime.fromisoformat(r["appointment_at"]), r) for r in rows]
+        if a["urgent"]:
+            early = [(t, r) for t, r in times if t <= end]
+        else:
+            early = [(t, r) for t, r in times if t.date() == at.date()] or (times[:1] if _came_earlier(rows, at, a["sent_at"]) else []) \
+                or [(t, r) for t, r in times[:1] if (t.date() - now.date()).days <= visit_invite.NEAR_DAYS]
+        state = "open" if not early else "booked" if early[0][1]["created_at"][:16] >= a["sent_at"][:16] else "covered"
+        out.append({**a, "now": False, "state": state, "visit": f"{early[0][0]:%d/%m/%Y · %H:%M}" if early else "", "at": at, "day": at.date().isoformat(),
+                    "time": at.strftime("%H:%M"), "frame": bool(m[7]), "when": f"{at:%d/%m/%Y} · " + (f"{at.hour}h - {end.hour}h" if m[7] else f"{at:%H:%M}")})
+    return out
+
+
+def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
+    """QA BUG-11 (D-122 proposed): the requests her Home and visits page show. Appointments stay in the TCI app (spec-APT,
+    D-88), so the sub-app does not create one: the card carries a booking link filled in. One card per day."""
+    days = {a["day"]: a for a in reversed(visit_requests(conn, user_id, now)) if a["state"] in ("open", "coming")}
+    return sorted(days.values(), key=lambda a: (not a["now"], a["at"]))
+
+
+def coming(conn: sqlite3.Connection, user_id: str, response_id: str, now: datetime) -> bool:
+    """D-201: she says she comes in now. Kept as "understood" on that answer, also when the case is closed meanwhile."""
+    if not any(a["now"] and a["id"] == response_id for a in visit_requests(conn, user_id, now)):
+        return False
+    conn.execute("UPDATE STAFF_RESPONSE SET understood_at = ? WHERE response_id = ? AND understood_at IS NULL", (now.strftime("%Y-%m-%d %H:%M"), response_id))
+    conn.commit()
+    return True
 
 
 def latest_response(conn: sqlite3.Connection, case_id: str | None) -> sqlite3.Row | None:

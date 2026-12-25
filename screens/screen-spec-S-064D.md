@@ -139,3 +139,7 @@ Top: an Urgent case that waits for his answer. Below, under titles in square bra
 - Wireframe (Chi to review): `img/S-064D-review-proposed.png`. Nothing is chosen in advance; one "Save instruction" saves every choice. `img/S-064D.png` shows the page of D-184.
 
 ![S-064D, proposed review](img/S-064D-review-proposed.png)
+
+## Proposed D-201 — inviting the mother to a visit (26/12/2026)
+
+In "Gửi hướng dẫn cho mẹ", under the text: "Mời mẹ đến khám" opens day (Hôm nay, Ngày mai, Ngày kia, Sau 3 ngày, Sau 1 tuần, Ngày khác) and time frame (the six of S-105). "Thêm lời mời" keeps the choice ("Sửa", "Bỏ"); it is sent with "Gửi hướng dẫn", with or without a text. Urgent case: the picker is open on "Khám ngay" and says which visit she already has. After sending: "Đã mời mẹ …" with "Mẹ chưa phản hồi" / "Mẹ báo sẽ đến", or "Mẹ chưa đặt" / "Mẹ đã đặt".

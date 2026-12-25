@@ -54,3 +54,7 @@ The built page has no record number, and adds the mark #5.
 
 - The clinical choices: `spec-CLI.md` §10 Q41 (1) – (3), not confirmed by a doctor.
 - The check-up weeks are a placeholder until Thu Cuc gives its own schedule: `spec-APT.md` §10 Q12.
+
+## Proposed D-201 — the mother's visits (26/12/2026)
+
+First card of state 2, "Lịch khám của mẹ": the visit she booked with "Còn n ngày"; a message (filled in, editable), the picker of S-064D without "Khám ngay", "Gửi cho mẹ" (off until a day is chosen). When an invitation is open: its day and "Mẹ chưa đặt" / "Mẹ đã đặt"; "Mời ngày khác" sends a new one, which replaces it.
