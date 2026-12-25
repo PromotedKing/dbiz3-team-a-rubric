@@ -2778,3 +2778,51 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Cause (button)**: `staff.css` changed without a new `?v=`, and a versioned file is cached for a year (D-181), so the old style stayed. Now `?v=20261224a`.
 - **Code**: `generate_seed.py`, `persona.py`, `cli/actions.py`, `cli/routes.py`, `cli/case_detail.py`, `cli/doctor_view.py`, `alr/status.py`, `acc/notices.py` (a comment keeps its lines), `case.html`, `notice_detail.html`, `staff_base.html`, `staff.js`, `staff.css`, `tools/update_guidance_templates.py`, tests.
 - **Checked**: all tests; on a database made before the change: the update command, every chip, edit and send by a nurse, the mother's notification.
+
+## 25/12/2026 — Hải Anh — Claude Code (Opus 5.6): one order of the metrics on the report screen (D-198 proposed)
+
+- **Asked**: mother Lan's report screen put urine protein on its own row, unlike the other mothers.
+- **Code**: `report_form.html`, `main.py`, `tci.css`; the stored instruction text is translated on this screen too. **Docs**: D-198, spec-ALR FR-011, S-025A.
+- **Tests**: `test_instructions_per_visit.py` and `test_report_form.py` follow the one order and the page's language.
+
+## 25/12/2026 — Hải Anh — Claude Code (Opus 5.6): the head nurse's Measures (D-199 proposed)
+
+- **Asked**: the page had no motion and looked unprofessional; the mock-up was changed three times (varied charts, two easier ones) and approved by Hải Anh.
+- **Code**: `head_view.py` (columns, map, places, funnel instead of the line chart), `head_measures.html`, `staff.css`, `staff.js`; 17 labels. **Docs**: D-199.
+- **Tests**: `test_head_nurse_canvas_2212.py` checks that every drawing adds up to the same number of cases in the three periods.
+
+## 25/12/2026 — Hải Anh — Claude Code (Opus 5.6): guidance with no text (D-200 proposed)
+
+- **Asked**: sending guidance with nothing written threw the nurse to the mother's error screen; the mock-up was approved by Hải Anh.
+- **Code**: `case.html`, `staff.js`, `staff.css`, new `staff_error.html`, `errors.py`; 3 labels. **Docs**: D-200, S-064.
+- **Tests**: `test_guidance_templates.py`: the empty message is on the page, the server still refuses an empty text, and staff see the staff error page.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): the doctor asks for an earlier visit (D-201 proposed)
+
+- **Asked**: two cases, her booked visit is too far, and an urgent report while she already has a visit; an interactive mock-up of both sides was approved by Hải Anh.
+- **Code**: new `visit_invite.py` (picker, technical table `VISIT_INVITE`), `notices.py` (which requests are open, booked or covered), routes in `acc` and `cli`, `_visit_card.html`, `_doctor_parts.html`, `_doctor_case.html`, `staff_mother.html`, `notice_detail.html`, `staff.js`, styles; labels. **Docs**: D-201, spec-CLI, spec-APT, S-008, S-064D, S-107.
+- **Tests**: new `test_visit_invite.py`: both cases from invitation to answer, days that cannot be booked, and who may invite. Both cases were also clicked through on a local copy.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): new weekly size comparison (D-202 proposed)
+
+- **Asked**: the 40 items of the "Bump to Baby" picture; the mock-up of all 40 weeks was approved by Hải Anh.
+- **Code**: `tml/weeks.py`, new `_fruits.html` (19 drawings), `timeline.html`, `tci.css`, 40 labels. **Docs**: D-202, spec-TML, S-048.
+- **Tests**: `test_lecturer_review_1209.py`: every week 1 – 40 has a name and a picture; week 2 shows the card alone.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): urgent cases reach every nurse on duty (D-203 proposed)
+
+- **Asked**: two nurses on duty but only one is told; an urgent case should reach both, a less serious one may go to one nurse first. Only the flow changes, not the screens.
+- **Code**: `assign.py` (`offered`, and the clock kept from the mother's report), `actions.py`, `queue.py`, `nurse_view.py`, `head_view.py`, `notices.py`. **Docs**: D-203, spec-CLI v1.24.0.
+- **Tests**: new `test_urgent_to_all.py`: both are told, the first to accept holds it, the other is refused, High and Routine cases stay with one nurse, a nurse chosen by the head nurse keeps her case.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): look of the screens changed in D-198 – D-203 checked again
+
+- **Asked**: the text of the nurse's reminder pop-up was cut off; check every changed screen.
+- **Code** (look only): `staff.css` — the roster's table rules no longer reach the pop-up, the three case lists keep room for the problem below 1320 px, the readings beside a doctor's case fit their card, the phone's top bar wraps, one font on every staff page, no empty strip on sign-in and error pages; `staff_base.html`, `base.html` (the report title no longer breaks before "/").
+- **Tests**: every changed page measured for cut text and overflow at four widths for staff and two for the mother, then looked at; the full test suite.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): Phạm Ngọc Mai and Đỗ Thị Hương hidden on the staff pages (D-204 proposed)
+
+- **Asked**: they were taken off the demo mothers but nurses, the head nurse and doctors still saw their cases.
+- **Code**: `persona.py` (`hide`), `server.py` (at start and after a reset). **Docs**: D-204, `HUONG-DAN-SU-DUNG.md`. The seed files are not changed.
+- **Tests**: `test_server_restart.py`: they are on no page of any staff member, on a new data file, after a reset and on an older file.
