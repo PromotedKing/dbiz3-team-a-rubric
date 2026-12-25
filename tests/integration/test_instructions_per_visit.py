@@ -160,13 +160,13 @@ def test_report_without_an_instruction_is_self_entered_and_still_seen(client, db
     assert "151/96" in client.get(f"/m/{ward['user']}/home").text                    # her newest value
 
 
-def test_report_form_puts_assigned_metrics_first(client, db, ward):
+def test_report_form_has_one_order_for_every_mother(client, db, ward):
     db.execute("UPDATE WATCH_FLAG SET metric = 'Urine protein' WHERE flag_id = ?", (ward["flag"]["flag_id"],))
     page = client.get(f"/m/{ward['user']}/report").text
     tabs = re.findall(r'<button name="metric" value="([^"]+)"', page)
-    assert tabs == ["Urine protein", "Symptom", "Blood pressure", "Blood glucose"] and vi("Other metrics") in page
+    assert tabs == ["Blood pressure", "Blood glucose", "Urine protein", "Symptom"]      # D-198: assigned or not
     db.execute("UPDATE WATCH_FLAG SET active = 0 WHERE user_id = ?", (ward["user"],))
-    assert vi("Other metrics") not in client.get(f"/m/{ward['user']}/report").text
+    assert re.findall(r'<button name="metric" value="([^"]+)"', client.get(f"/m/{ward['user']}/report").text) == tabs
 
 
 def test_mother_sees_the_date_of_each_instruction(client, db, ward):

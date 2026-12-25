@@ -49,6 +49,7 @@ llm.use_fallback(llm.LocalAnswers)
 ui.SHOWCASE = True
 conn = _open()
 app = create_app(conn)
+persona.hide(conn)                     # D-204 (proposed): after create_app, which adds missing demo accounts again
 # QA BUG-32 (D-121 proposed): an unsigned TCI identity ("Simulate another TCI account") is accepted only from the team
 app.state.trusted_tester = lambda request: gate.allowed(request.headers.get("authorization"), STAFF_PASSWORD, HOSTED)
 
@@ -140,6 +141,7 @@ def reset_sample_data():
     dbmod.load_seed(conn)
     persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
     persona.forget_onboarding(conn)
+    persona.hide(conn)
     response = RedirectResponse("/tci", status_code=303)
     response.delete_cookie(entry.COOKIE)
     response.delete_cookie("mb360_skipped_visits")

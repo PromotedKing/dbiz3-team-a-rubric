@@ -150,10 +150,12 @@ def test_opening_the_new_pages_is_recorded(client, db, yen):
 @pytest.mark.parametrize("days", (7, 30, 0))
 def test_the_measures_draw_the_cases_of_the_period(client, db, yen, days):
     m = head_view.measures(db, clock.now(), days)
-    assert m["chart"][""]["total"] == m["care"]["cases"] == sum(x["n"] for x in m["levels"])
-    assert sum(m["chart"][s]["total"] for s in ("Metric report", "Symptom", "Chatbot")) == m["chart"][""]["total"]
+    total = m["care"]["cases"]                                                     # D-199: every drawing shows the same cases
+    assert total == sum(x["n"] for x in m["levels"]) == sum(x["n"] for x in m["columns"]["cols"]) == sum(x["n"] for x in m["where"])
+    assert total == sum(c["n"] for r in m["heat"]["rows"] for c in r["cells"])
+    assert m["columns"]["unit"] == ("day" if days == 7 else "week" if days == 30 else m["columns"]["unit"])
     page = client.get(f"/staff/{yen}/metrics?days={days}").text
-    assert page.count('type="radio" name="hm"') == 4 and "nan" not in page
+    assert len(re.findall(r"data-hm[ >]", page)) == 7 and "nan" not in page
     for (name,) in db.execute("SELECT full_name FROM USER_ACCOUNT"):               # D-113: no mother is named
         assert name not in page
 

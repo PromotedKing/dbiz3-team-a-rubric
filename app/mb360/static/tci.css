@@ -107,6 +107,9 @@ textarea.inp{height:120px;padding:12px;line-height:24px;resize:none}
 .chip.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--bg)}
 .seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.one-line{grid-template-columns:repeat(4,auto);gap:2px}   /* D-198: four choices on one line, also at 360 px */
+html[lang=vi] .seg.one-line button{padding:4px 3px;font-size:14px;white-space:nowrap}
+@media(min-width:480px){html[lang=vi] .seg.one-line button{font-size:15px}}
 .seg button{height:40px;border:0;border-radius:9px;background:transparent;font-family:inherit;font-size:15px;color:var(--t2);cursor:pointer}
 .seg button.on{background:#fff;color:var(--p);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.10)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:24px}
@@ -1454,7 +1457,7 @@ details.when[open] summary{margin-bottom:10px}
 @keyframes badge-ring{50%{transform:scale(1.3)}}
 /* D-02 rejected (22/12/2026): the week's size comparison under the illustration */
 .size-of{justify-self:center;display:flex;align-items:center;gap:12px;margin-top:-10px;padding:7px 20px 7px 7px;border-radius:99px;background:#ffffffe0;color:#103e30;box-shadow:0 10px 22px -14px #0b3d2a99}
-.size-of i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#fff4e2,#ffe2c4);font-style:normal;font-size:28px;line-height:1}
+.size-of i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#fff4e2,#ffe2c4);font-style:normal;font-size:28px;line-height:1}.size-of svg{width:32px;height:32px}
 .size-of span{display:grid;font-size:15px;line-height:18px;color:#46645a}
 .size-of b{font-size:18px;line-height:23px;color:#103e30}
 .size-of b::first-letter{text-transform:uppercase}
@@ -1740,3 +1743,6 @@ main:has(>.guide){flex:1;min-height:0;display:flex}
 @keyframes mv-tilt{0%,50%,100%{transform:none}12%,36%{transform:rotate(-10deg)}24%{transform:rotate(10deg)}}
 @keyframes mv-grow{from{transform:scaleX(0)}}
 @keyframes mv-slide{from{left:3%}}
+/* D-201 (proposed): the doctor's own words on a visit card, and the red card "come in now" */
+.vis-say,.vis-say b{font-size:16px;line-height:23px}.vis-say{margin:0;color:#23382f;white-space:pre-line;overflow-wrap:anywhere}
+.vis.now{background:linear-gradient(140deg,#ffd9d3,#fff1ee)}.vis.now>.vis-top .vis-ic{color:#a3231a}.vis.ask.now .vis-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-color:#e3a79f;color:#a3231a;text-align:center}.vis.ask.now .vis-btn.main{border-color:#b3261e;background:#b3261e;color:#fff}.vis.now .vis-btn svg{width:20px;height:20px}

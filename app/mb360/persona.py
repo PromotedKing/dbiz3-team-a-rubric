@@ -13,6 +13,7 @@ from .tml.diary import MEDIA_DIR
 
 TCI_REF = "tci-000200"
 DEMO_MOTHERS = (TCI_REF, "tci-000133", "tci-000123")   # the /tci/accounts list (D-145): one mother per appointment case
+HIDDEN_MOTHERS = ("tci-000126", "tci-000128")           # D-204 (proposed): left out of the served app, staff pages included
 GESTATIONAL_DAYS = 24 * 7 + 4
 DAYS_LEFT = 280 - GESTATIONAL_DAYS
 FACILITY = "Bệnh viện Thu Cúc"
@@ -64,6 +65,24 @@ def forget_onboarding(conn: sqlite3.Connection) -> None:
     for table in ("CONSENT_RECORD", "PREGNANCY_PROFILE"):
         conn.execute(f"DELETE FROM {table} WHERE user_id IN (SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks}))", DEMO_MOTHERS)
     conn.commit()
+
+
+def hide(conn: sqlite3.Connection) -> None:
+    """D-204 (proposed): a mother taken off the demo is on no staff page either. Her account goes, then every row that
+    pointed at it, level by level. Only the served app: data/seed/ and the tests keep her."""
+    conn.commit()                                          # PRAGMA foreign_keys does nothing inside a transaction
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.executemany("DELETE FROM USER_ACCOUNT WHERE tci_account_ref = ?", [(ref,) for ref in HIDDEN_MOTHERS])
+        while orphans := conn.execute("PRAGMA foreign_key_check").fetchall():
+            for row in orphans:
+                conn.execute(f"DELETE FROM {row[0]} WHERE rowid = ?", (row[1],))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
 
 
 def _copy_art() -> None:

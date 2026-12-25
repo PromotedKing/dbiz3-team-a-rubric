@@ -197,7 +197,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     week=week, week_day=weeks.day_of_week(edd, today), edd=profile["edd"], days_left=(edd - today).days,
                     stage=weeks.illustration(week), progress=weeks.progress(edd, today), trimester=weeks.trimester(week),
                     flags=[m for m in GROUP2 if m in {f["metric"] for f in flags}], handling=handling, unread_count=ui.unread(user_id),
-                    appointment=appointment, latest_notice=notices.home_notice(conn, user_id),
+                    appointment=appointment, later_visit=next((r["appointment_at"] for r in tci_feed.appointments(conn, user_id, clock.now())[0][1:]), None), latest_notice=notices.home_notice(conn, user_id),
                     requested_visits=[v for v in notices.requested_visits(conn, user_id, clock.now()) if skip_key(v["id"]) not in hidden], open_alert=my_reports.open_alert(conn, user_id),
                     d=health, trends=history.previews(conn, user_id, clock.now()), last_visit_week=last_visit_week)    # self-tracked cards and latest status (S-008 #8, #12 – #15)
         if tour.COOKIE in request.cookies:
@@ -321,6 +321,14 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         # shortcut: remembered on this phone only, store it with the mother once the hospital wants to see who declined
         response.set_cookie(SKIPPED, ".".join([*ids, skip_key(response_id)][-20:]), max_age=31536000, httponly=True, samesite="lax", secure=entry.SECURE_COOKIE)
         return response
+
+    @app.post("/m/{user_id}/requested-visits/{response_id}/coming")
+    def coming_now(user_id: str, response_id: str):
+        """D-201 (proposed): "I am coming" on the red card; the doctor sees it on his case page."""
+        mother(user_id)
+        if not notices.coming(conn, user_id, response_id, clock.now()):
+            raise HTTPException(404, "Visit not found")
+        return RedirectResponse(f"/m/{user_id}/home", status_code=303)
 
     @app.get("/m/{user_id}/appointments/{appointment_id}", response_class=HTMLResponse)
     def appointment_detail(request: Request, user_id: str, appointment_id: str):

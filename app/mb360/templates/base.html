@@ -19,7 +19,7 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261223za">
+  <link rel="stylesheet" href="/static/tci.css?v=20261226c">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
   <script src="/static/app.js?v=20261223g" defer></script>
@@ -31,7 +31,7 @@
   {% block header %}
   <div class="hdr">
     {% if back_url %}<a class="ib" href="{{ back_url }}" aria-label="{{ _('Back') }}" data-back{% if back_auto | default(false) %}="auto"{% endif %}>{{ icon.back() }}</a>{% endif %}
-    <h1>{{ _(page_title) }}</h1>
+    <h1>{{ _(page_title) | replace(" / ", "\u00a0/ ") }}</h1>
     {% block header_actions %}{% endblock %}
     {% if show_close | default(false) %}<button type="button" class="ib" aria-label="{{ _('Close Mother & Baby 360?') }}" data-close-app onclick="document.getElementById('close-sheet').showModal()">{{ icon.close() }}</button>{% endif %}
   </div>

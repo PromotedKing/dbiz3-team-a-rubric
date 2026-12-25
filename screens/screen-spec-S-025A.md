@@ -35,7 +35,7 @@
 | 2 | Title "Report a metric" | Header | static | No | — |
 | 3 | ✕ button | Button | closes the sub-app (D-01) | Yes | — |
 | 4 | Name of the metric being reported ("Blood pressure") | Header (section) | Metric Report — Indicator (`spec-ALR.md` §6) | Yes | — |
-| 5 | "Change metric ▾" | Dropdown | list of reportable metrics: **the three Group 2 metrics** + symptom mode for every mother (ALR-02 revised, D-164 proposed); `spec-ALR.md` `FR-011`/`FR-012`. *(D-175)* Assigned metrics first, the rest under "Other metrics" | No | select one item |
+| 5 | "Change metric ▾" | Dropdown | list of reportable metrics: **the three Group 2 metrics** + symptom mode for every mother (ALR-02 revised, D-164 proposed); `spec-ALR.md` `FR-011`/`FR-012`. *(D-198 proposed, replaces D-175)* One row, the same order for every mother | No | select one item |
 | 6 | "Doctor's instructions" box — "[How to measure, measurement frequency]" | Text (card) | Watch-Flag — note written by the doctor on `S-064` (`spec-HLT.md` §6; D-24, D-29). **Shown when the selected metric is assigned**; hidden for another metric (D-164) and **hidden in symptom mode**, where no metric is selected (screen-spec fix #2) | No | — |
 | 7 | "Systolic" field — "—" — "mmHg" | Input | Metric Report — Value (systolic blood pressure), `unit` = mmHg | Yes (when reporting blood pressure) | integer; valid range `[NEEDS CLARIFICATION: D-16]` |
 | 8 | "Diastolic" field — "—" — "mmHg" | Input | Metric Report — Value (diastolic), `unit` = mmHg | Yes (when reporting blood pressure) | integer; valid range `[NEEDS CLARIFICATION: D-16]` |

@@ -2,6 +2,7 @@
 from mb360.persona import RETIRED_TEMPLATE
 
 from tests.cli_helpers import a_template
+from tests.integration.helpers import vi
 
 
 def _sent(db, case):
@@ -32,3 +33,14 @@ def test_a_template_sent_as_it_is_keeps_a_copy_of_its_words(client, db, staff_id
     content = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE template_id = ?", (template,)).fetchone()[0]
     client.post(f"/staff/{nurse}/cases/{boundary_case}/guidance", data={"template_id": template, "custom_text": ""})
     assert tuple(_sent(db, boundary_case)) == (template, content)
+
+
+def test_empty_guidance_is_said_on_the_page_and_an_error_speaks_to_staff(client, db, staff_id, boundary_case):
+    """D-200 (proposed): the page stops it; without JavaScript the server refuses and shows the staff error page."""
+    case = f"/staff/{staff_id('Trần Thị B')}/cases/{boundary_case}"
+    page = client.get(case).text
+    assert "data-needs-text" in page and vi("Nothing is written yet. Write the guidance or pick a template above.") in page
+    before = _sent(db, boundary_case)
+    r = client.post(f"{case}/guidance", data={"template_id": "", "custom_text": "  "})
+    assert r.status_code == 422 and 'data-error="422"' in r.text and _sent(db, boundary_case) == before
+    assert vi("Choose a guidance template or write the text") in r.text and '<body class="staff' in r.text and "Mẹ hãy" not in r.text

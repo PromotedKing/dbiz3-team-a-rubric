@@ -35,13 +35,14 @@
     <div class="bl8" style="gap:10px">{% for line in d.todo %}<div style="display:flex;gap:10px"><span class="num">{{ loop.index }}</span><p class="t-body">{{ line | t_known }}</p></div>{% endfor %}</div>
   </section>
   {% endif %}
+  {% set at_once = d.follow_up == "Đến viện ngay" %}{#- visit_invite.AT_ONCE (D-201) -#}
   {% if d.follow_up %}
   <div class="hero" style="display:flex;align-items:center;gap:12px;padding:14px 16px">
     <div class="ic40" style="background:#fff">{{ icon.cal() }}</div>
-    <div><p class="t-cap" style="color:#212121">{{ _("Your doctor booked an earlier visit") }}</p><p class="t-body b">{{ d.follow_up }}</p></div>
+    <div>{% if at_once %}<p class="t-body b">{{ _("Your doctor asks you to come in now") }}</p>{% else %}<p class="t-cap" style="color:#212121">{{ _("Your doctor booked an earlier visit") }}</p><p class="t-body b">{{ d.follow_up }}</p>{% endif %}</div>
   </div>
   {% endif %}
-  {% if d.resp.understood_at %}<p class="notice-understood" data-understood>✓ {{ _("You told the care team you understood · {time}", time=d.resp.understood_at | show_time) }}</p>{% endif %}
+  {% if d.resp.understood_at %}<p class="notice-understood" data-understood>✓ {{ _("Your doctor knows you are coming.") if at_once else _("You told the care team you understood · {time}", time=d.resp.understood_at | show_time) }}</p>{% endif %}
   <a class="lnk notice-status-link" href="{{ target }}">{{ _("View status") }} ›</a>
 </div>
 <div class="foot notice-actions">
@@ -49,7 +50,7 @@
   {#- D-181 (proposed): on an open case "Understood" is sent to the staff member; afterwards, or on a closed case, it only goes back -#}
   {% if d.open and not d.resp.understood_at %}
   <form method="post" action="/m/{{ user.user_id }}/notices/{{ d.n.notification_id }}/understood" style="display:contents">
-    <button class="btn" type="submit" data-understood-button>{{ _("Understood") }}</button>
+    <button class="btn" type="submit" data-understood-button>{{ _("I am coming") if at_once else _("Understood") }}</button>
   </form>
   {% else %}
   <a href="/m/{{ user.user_id }}/notices" class="btn" data-back>{{ _("Back to notifications") if d.resp.understood_at else _("Understood") }}</a>

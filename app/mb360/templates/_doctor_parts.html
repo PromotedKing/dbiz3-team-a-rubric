@@ -2,6 +2,7 @@
     the time left to accept or to answer, whether the mother has seen the answer, and the one button of a row. No rule here:
     every value comes from doctor_view.py (RESPONSE_RULE, CASE_ASSIGNMENT, CASE_STATUS_HISTORY, STAFF_RESPONSE). -#}
 {% import "_nurse_parts.html" as np %}
+{% import "_icons.html" as icon %}
 
 {#- "nurse Hạnh", "Dr. Phạm Quốc Dũng" -#}
 {% macro who(line, full=False) %}{% if line.by_role == "Doctor" %}{{ _("Dr. {name}", name=line.by_name | display_name) }}{% elif line.by_head %}{{ _("Head nurse {name}", name=line.by_name | display_name if full else line.by_name | given_name) }}{% else %}{{ _("Nurse {name}", name=line.by_name | display_name if full else line.by_name | given_name) }}{% endif %}{% endmacro %}
@@ -41,3 +42,36 @@
 
 {#- FR-027, BR-010: he has the case because the mother's doctor is away -#}
 {% macro cover(line, long=False) %}{% if line.covering %}<span class="cov" data-covering>{{ _("On duty for Dr. {name}", name=line.responsible.name | display_name) if long else _("For Dr. {name}", name=line.responsible.name | display_name) }}</span>{% endif %}{% endmacro %}
+
+{#- D-201 (proposed): the visit he asks the mother for. staff.js opens it, keeps the choice and marks it as sent with the form -#}
+{% macro visit_picker(picker, next_visit, urgent=False, alone=False) %}
+<div class="av" data-av>
+  <input type="hidden" name="invite" value="">
+  <button type="button" class="av-open" data-av-open{% if urgent %} hidden{% endif %}><span class="av-ic">{{ icon.cal() }}</span><span><b>{{ _("Invite the mother to a visit") }}</b><small>{{ _("She sees the invitation on her Home at once") }}</small></span><span class="go">{{ _("Choose day and time") }}</span></button>
+  <div class="av-pick" data-av-pick{% if not urgent %} hidden{% endif %}>
+    {% if next_visit and urgent %}<p class="say">{{ _("The mother has a visit booked on {when}. This case is urgent, so she still sees the invitation.", when=next_visit.when) }}</p>
+    {% elif next_visit and next_visit.near %}<p class="say warn">{{ _("The mother already has a visit on {when}, so she does not see this invitation on her Home.", when=next_visit.when) }}</p>{% endif %}
+    <fieldset><legend>{{ _("Visit day") }}</legend><div class="av-row">
+      {% if urgent %}<label class="now"><input type="radio" name="visit_day" value="now" checked data-text="{{ _('Invite the mother to come in now') }}"><span>{{ _("Come in now") }}</span></label>{% endif %}
+      {% for d in picker.days %}{% set dm = d.iso[8:10] ~ "/" ~ d.iso[5:7] %}
+      <label><input type="radio" name="visit_day" value="{{ d.iso }}" data-hour="{{ d.hour }}" data-text="{{ dm }}/{{ d.iso[:4] }}"{% if d.closed %} disabled{% elif d.n == 2 and not urgent %} checked{% endif %}><span>{{ [_("Today"), _("Tomorrow"), _("In 2 days"), _("In 3 days")][d.n] if d.n < 4 else _("In 1 week") }} <small>{{ _("visiting hours are over") if d.closed else dm }}</small></span></label>{% endfor %}
+      <label><input type="radio" name="visit_day" value="" data-av-other><span>{{ _("Another day") }}</span></label>
+      <span class="av-date" data-av-date-box hidden><input type="date" data-av-date aria-label="{{ _('Another day') }}" min="{{ picker.days[1].iso }}" max="{{ picker.last }}"></span>
+    </div></fieldset>
+    <fieldset data-av-frames{% if urgent %} hidden{% endif %}><legend>{{ _("Time frame") }}</legend><div class="av-row">
+      {% for f in picker.frames %}<label><input type="radio" name="visit_frame" value="{{ f.start }}" data-end="{{ f.end }}" data-text="{{ f.label }}"{% if loop.first %} checked{% endif %}><span>{{ f.label }}</span></label>{% endfor %}
+    </div></fieldset>
+    {% if urgent %}<p class="say" data-av-now>{{ _("The mother comes to the hospital right away, nothing to book.") }}</p>{% endif %}
+    <div class="av-end"><button type="button" class="btn nb outline grey" data-av-cancel>{{ _("Cancel") }}</button><button type="button" class="btn nb" data-av-ok>{{ _("Use this day") if alone else _("Add the invitation") }}</button></div>
+  </div>
+  <div class="av-done" data-av-done hidden><span class="av-ic">{{ icon.cal() }}</span><div><b data-av-text data-words="{{ _('Invite the mother on {when}', when='{when}') }}"></b><small>{{ _("Press Send to the mother to send it") if alone else _("Sent together with the guidance") }}</small></div><button type="button" data-av-edit>{{ _("Edit") }}</button><button type="button" class="x" data-av-drop>{{ _("Remove") }}</button></div>
+</div>
+{% endmacro %}
+
+{#- What became of it. That she declined is not shown: open with the hospital (D-190) -#}
+{% macro visit_asked(a, next_visit) %}
+<div class="avs{% if a.state in ('booked', 'coming') %} ok{% elif a.now %} red{% endif %}" data-visit-asked="{{ a.state }}"><span class="av-ic">{{ icon.cal() }}</span>
+  <div><b>{{ _("You asked the mother to come in now") if a.now else _("The mother was invited on {when}", when=a.when) }}</b>
+    {% if a.state == "booked" %}<small>{{ _("Her visit: {when}", when=a.visit) }}</small>{% elif next_visit %}<small>{{ _("Visit the mother booked: {when}", when=next_visit.when) }}</small>{% endif %}</div>
+  <span>{% if a.state == "coming" %}✓ {{ _("The mother says she is coming") }}{% elif a.now %}{{ _("No reply from the mother yet") }}{% elif a.state == "booked" %}✓ {{ _("The mother booked") }}{% elif a.state == "covered" %}{{ _("Her booked visit is early enough") }}{% else %}{{ _("Not booked by the mother yet") }}{% endif %}</span></div>
+{% endmacro %}

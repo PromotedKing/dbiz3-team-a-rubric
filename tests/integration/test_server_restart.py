@@ -118,7 +118,7 @@ def _demo_counts(conn):
     }
 
 
-def test_reset_restores_all_five_mothers_and_foreign_keys(start, monkeypatch):
+def test_reset_restores_all_shown_mothers_and_foreign_keys(start, monkeypatch):
     from datetime import datetime
 
     now = datetime(2026, 11, 18, 10)
@@ -126,7 +126,7 @@ def test_reset_restores_all_five_mothers_and_foreign_keys(start, monkeypatch):
     server, client = start()
     before = _demo_counts(server.conn)
     # D-181 (proposed): the served demo has no report above the threshold (Mai 146/94, D-190; Lan 150/95)
-    assert tuple(map(sum, zip(*before.values()))) == (22, 286, 107, 25, 18)
+    assert tuple(map(sum, zip(*before.values()))) == (11, 146, 63, 13, 5)      # without the two hidden mothers (D-204)
     for _ in range(2):
         assert client.post("/showcase/reset").status_code == 303
         assert _demo_counts(server.conn) == before
@@ -260,3 +260,28 @@ def test_a_chat_question_reopens_an_expired_session_under_the_lock(start, monkey
     monkeypatch.setattr(entry, "reopen", lambda *a: (held.append(server.serial.LOCK.locked()), reopen(*a))[1])
     assert client.post(f"/m/{persona.USER}/chat", data={"text": "Bà bầu ăn gì?"}).status_code == 303
     assert held == [True]
+
+
+def test_the_hidden_mothers_are_on_no_staff_page(start):
+    """D-204 (proposed): also when the data file was built before they were hidden, and after a reset."""
+    server, client = start()
+    conn = server.conn
+    staff = [r[0] for r in conn.execute("SELECT staff_id FROM STAFF")]
+
+    def check():
+        assert conn.execute("SELECT 1 FROM USER_ACCOUNT WHERE tci_account_ref IN ('tci-000126', 'tci-000128')").fetchone() is None
+        assert conn.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0] > 0                 # the others keep their cases
+        assert conn.execute("PRAGMA foreign_key_check").fetchall() == [] and conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        for sid in staff:
+            for page in ("dashboard", "cases", "cases?filter=All", "notifications", "mothers", "assign", "metrics"):
+                text = client.get(f"/staff/{sid}/{page}", follow_redirects=True).text
+                assert "Phạm Ngọc Mai" not in text and "Đỗ Thị Hương" not in text
+    check()
+    client.post("/showcase/reset")
+    check()
+    conn.execute("""INSERT INTO USER_ACCOUNT SELECT 'a7354260-026f-5459-bc86-fdb7192e9b9c', 'tci-000126', 'Phạm Ngọc Mai', '0900000104', date_of_birth, sex, 'TC-00126', role
+                    FROM USER_ACCOUNT WHERE user_id = ?""", (persona.USER,))
+    conn.commit()
+    server, client = start()
+    conn = server.conn
+    check()

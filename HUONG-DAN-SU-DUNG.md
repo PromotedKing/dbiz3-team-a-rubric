@@ -32,15 +32,13 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 
 - **Tài khoản mặc định**: mở `/tci` → bấm ô **Mẹ & Bé 360**. Hệ thống vào bằng tài khoản Nguyễn Thị Mai.
 - **Đổi sang tài khoản khác**: trên bảng demo bấm **Mở bằng tài khoản TCI khác ›** (`/tci/accounts`) → bấm **Mở** cạnh tên mẹ. Trên bản host, trang này hỏi mật khẩu nhóm (mục 2.3).
-- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu và trên web nhân viên y tế.
+- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu, không hiện ở đâu trên app (D-204).
 - Mỗi lúc chỉ dùng được một mẹ trên một trình duyệt: mở mẹ khác thì phiên của mẹ trước hết hạn.
 
 | Họ tên | Mã tài khoản TCI | Ngày sinh | Số điện thoại | Mã hồ sơ khám | Dùng để xem |
 |---|---|---|---|---|---|
 | **Nguyễn Thị Mai** (mặc định) | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca đều đã xử lý (từ D-181 không có sẵn ca vượt ngưỡng; muốn xem thì tự báo cáo như mục 3.2), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
 | Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, chưa có ca nào, nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
-| Phạm Ngọc Mai | `tci-000126` | 14/02/1990 | 0900000104 | TC-00126 | 2 lần khám, theo dõi huyết áp, 2 ca (1 đã chuyển bác sĩ, 1 từ chatbot). Bác sĩ phụ trách: BS. Nguyễn Văn A. |
-| Đỗ Thị Hương | `tci-000128` | 09/01/1986 | +84 (0)900 000 1060 | TC-00128 | 9 lần khám, theo dõi huyết áp, 2 ca. Phân công BS. Phạm Quốc Dũng đã hết hạn ngày 27/09/2026. Số điện thoại có định dạng quốc tế. |
 | Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. |
 
 **Tạo một mẹ mới (luồng lần đầu mở app)**: trên `/tci/accounts`, điền mục **Mô phỏng tài khoản TCI khác** (họ tên, ngày sinh, giới tính, số điện thoại; mã hồ sơ khám không bắt buộc) rồi mở app. Mẹ mới sẽ đi qua các bước ở [mục 3.1](#31-mẹ-mở-app-lần-đầu).
@@ -57,7 +55,7 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 |---|---|---|---|
 | **Phạm Thị Lan** | Y tá | `yt.lan` | Y tá của kịch bản demo, có ca trực cả ngày lẫn đêm nên demo giờ nào cũng được: nhận ca của mẹ Nguyễn Thị Mai, phản hồi, chuyển bác sĩ. |
 | **Trần Thu Hà** | Bác sĩ | `bs.thuha` | Bác sĩ phụ trách mẹ Nguyễn Thị Mai: nhận ca được chuyển, gửi hướng dẫn, đóng ca. |
-| Nguyễn Văn A | Bác sĩ | `dr.nguyenvana` | Phụ trách Nguyễn Thị Lan và Phạm Ngọc Mai. Trạng thái: Có mặt. |
+| Nguyễn Văn A | Bác sĩ | `dr.nguyenvana` | Phụ trách Nguyễn Thị Lan. Trạng thái: Có mặt. |
 | Phạm Quốc Dũng | Bác sĩ | `dr.phamquocdung` | Phụ trách cũ của Đỗ Thị Hương. Trạng thái: Vắng. |
 | Vũ Minh Hải | Bác sĩ | `dr.vuminhhai` | Bác sĩ đang trực: nhận ca khi bác sĩ phụ trách vắng (D-96, D-97). |
 | Hoàng Thị Yến | **Điều dưỡng trưởng** | `nurse.hoangthiyen` | Phân công ca, xem ca bị trễ, giao lại ca. Trực 07:00 – 19:00. |

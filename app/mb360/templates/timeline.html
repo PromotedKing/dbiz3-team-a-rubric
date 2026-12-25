@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
+{% import "_fruits.html" as fruits %}
 {% set page_title = "Pregnancy timeline" %}
 {% set active_tab = "timeline" %}
 {% block content %}
@@ -22,14 +23,16 @@
     {% if w.next is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.next }}" class="ib" data-week-next aria-label="{{ _('Week {n} ›', n=w.next) }}">{{ icon.next() }}</a>{% endif %}
   </div>
   <p class="t-cap week-dates">{{ w.start | dmy }} – {{ w.end | dmy }}</p>
-  {% if growth %}
+  {% if growth or size_of %}
   <figure class="growth">
+    {% if growth %}
     {#- D-192 (proposed): decoration only; what the baby "says" is never about her health -#}
     <button type="button" class="growth-halo" data-baby="{{ [_("Hello Mum!"), _("I love you, Mum!"), _("I am growing every day!")] | join("|") }}" aria-label="{{ _("Touch the baby") }}">
       <span data-stage-row="{{ growth.y // 50 }}" style="background-position-x:{{ growth.x }}%"></span>
     </button>
     <p class="baby-says" role="status" data-baby-says>{{ _("Touch me, Mum!") }}</p>
-    {% if size_of %}<figcaption class="size-of" data-size-of><i aria-hidden="true">{{ size_of[1] }}</i><span>{{ _("Your baby is about the size of") }}<b>{{ _(size_of[0]) }}</b></span></figcaption>{% endif %}
+    {% endif %}
+    {% if size_of %}<figcaption class="size-of" data-size-of><i aria-hidden="true">{{ fruits.picture(size_of) }}</i><span>{{ _("Your baby is about the size of") }}<b>{{ _(size_of[0]) }}</b></span></figcaption>{% endif %}
   </figure>
   {% endif %}
   <div class="week7">

@@ -42,6 +42,7 @@
   <div class="dc-row"><h2>{{ _("Send more guidance") if more else _("Send guidance to the mother") }}</h2><span class="ns">{{ _("The mother is notified at once") }}</span></div>
   <textarea name="custom_text" maxlength="1000" rows="5" required aria-label="{{ _('Send guidance to the mother') }}" aria-describedby="guidance-hint" placeholder="{{ _('Write the guidance for the mother…') }}" data-count></textarea>
   <p class="ns" id="guidance-hint" title="{{ _('Each line starting with “- ” shows as a task for the mother. A line “Follow-up visit: dd/mm/yyyy · HH:mm” shows as her follow-up visit.') }}">{{ _("Say clearly what she should do and when she must come to the hospital.") }}</p>
+  {{ dp.visit_picker(picker, next_visit, urgent=level == "Urgent" and not more) }}
   <div class="dc-send"><span class="ns" data-counter data-text="{{ _('{n} of {max} characters', n='{n}', max=1000) }}">{{ _("{n} of {max} characters", n=0, max=1000) }}</span><button class="btn nb" data-send>{{ _("Send guidance") }}</button></div>
 </form>
 {% endmacro %}
@@ -116,6 +117,7 @@
 <section class="card" data-sent>
   <div class="dc-row"><h2>{{ _("Guidance already sent") }}</h2>{% if line.seen in ("seen", "unseen") %}<span class="nd nd-{{ 'green' if line.seen == 'seen' else 'amber' }} dc-seen" data-seen="{{ line.seen }}"><i aria-hidden="true"></i>{{ _("The mother opened it") ~ " " ~ line.seen_at | short_time(today) if line.seen == "seen" else _("Not opened by the mother yet") }}</span>{% endif %}</div>
   {% for r in own %}<div class="dc-sent"><p class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</p><p class="ns">{{ _("Dr. {name}", name=r.full_name | display_name) }} · {{ r.sent_at | short_time(today) }}{% if r.understood_at %} · <span data-mother-understood>{{ _("Mother understood · {time}", time=r.understood_at | short_time(today)) }}</span>{% endif %}</p></div>{% endfor %}
+  {% if asked %}{{ dp.visit_asked(asked, next_visit) }}{% endif %}
   {% if "guidance" in can %}<details class="dc-more"><summary class="link">{{ _("Send more guidance") }}</summary>{{ guidance_form(more=True) }}</details>{% endif %}
 </section>
 {% elif "guidance" in can %}<section class="card">{{ guidance_form() }}</section>{% endif %}

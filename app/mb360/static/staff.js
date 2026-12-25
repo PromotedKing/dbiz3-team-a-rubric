@@ -91,6 +91,25 @@
     else if (!typed) { box.value = ""; delete box.dataset.filled; box.rows = 3; }
   });
 
+  /* 16. D-200 (proposed): guidance with nothing in the box is not sent; the page says so under the box and stays */
+  function emptyText(form, bad) {
+    var box = form.querySelector("textarea[name=custom_text]");
+    form.querySelector("[data-empty-text]").hidden = !bad;
+    if (bad) { box.setAttribute("aria-invalid", "true"); box.focus(); } else box.removeAttribute("aria-invalid");
+  }
+  document.addEventListener("submit", function (e) {          /* capture: before "one click, one send" */
+    var form = e.target;
+    if (!form.matches("[data-needs-text]") || form.elements.custom_text.value.trim()) return;
+    e.preventDefault(); e.stopPropagation();
+    emptyText(form, true);
+  }, true);
+  ["input", "change"].forEach(function (name) {
+    document.addEventListener(name, function (e) {
+      var form = e.target.form;
+      if (form && form.matches("[data-needs-text]") && form.elements.custom_text.value.trim()) emptyText(form, false);
+    });
+  });
+
   /* 5. What the action did */
   if (/[?&]done=/.test(location.search) && history.replaceState) {
     history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])done=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash);
@@ -424,8 +443,10 @@
   /* the guidance box: how much is written, and nothing empty can be sent */
   function countText(area) {
     var form = area.form, n = area.value.length, out = form.querySelector("[data-counter]");
-    if (out) out.textContent = out.dataset.text.replace("{n}", n);
-    form.querySelector("[data-send]").disabled = !area.value.trim();
+    var visit = form.elements.invite && form.elements.invite.value, max = visit ? 950 : 1000;     // D-201: the visit is a line of the same text
+    area.required = !visit;
+    if (out) out.textContent = out.dataset.text.replace("1000", max).replace("{n}", n);
+    form.querySelector("[data-send]").disabled = n > max || !(area.value.trim() || visit);
   }
   function guidance() { document.querySelectorAll("[data-count]").forEach(countText); }
   document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-count]")) countText(e.target); });
@@ -446,6 +467,7 @@
 
   function dirty() {
     var a = document.activeElement;
+    if (document.querySelector("main [data-av][data-touched]")) return true;      // D-201: a visit he is choosing
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
     if (document.querySelector("form[data-sent], form[data-waiting], dialog[open], main details.instr-details[open], main details.dc-more[open]")) return true;
     var fields = document.querySelectorAll("main input, main textarea, main select");
@@ -546,4 +568,74 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) close(true); });
   document.addEventListener("mb360:refreshed", function () { var c = open && cell(open); if (c) show(c); else open = ""; });
   document.addEventListener("scroll", function (e) { if (open && e.target.classList && e.target.classList.contains("rt-wrap")) close(); }, true);
+})();
+
+/* D-199 (proposed): on Measures each drawing moves once, when it is scrolled into view. The number counts up to exactly what the server wrote. */
+(function () {
+  var cards = document.querySelectorAll("[data-hm]");
+  if (!cards.length || !window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function count(el) {
+    var real = el.textContent, start = performance.now(), over = false;
+    if (!/\d/.test(real)) return;
+    setTimeout(function () { over = true; el.textContent = real; }, 1000);
+    (function step(now) {
+      if (over) return;
+      var left = 1 - Math.min(1, Math.max(0, now - start) / 950);
+      el.textContent = real.replace(/\d+/g, function (n) { return Math.round(n * (1 - left * left * left)); });
+      requestAnimationFrame(step);
+    })(start);
+  }
+  var seen = new IntersectionObserver(function (list) {
+    list.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+      seen.unobserve(e.target);
+      e.target.style.setProperty("--d", i * 0.09 + "s");
+      e.target.classList.replace("hm-wait", "hm-in");
+      e.target.querySelectorAll("[data-hm-n]").forEach(count);
+    });
+  }, { threshold: 0.12 });
+  cards.forEach(function (c) { c.classList.add("hm-wait"); seen.observe(c); });
+})();
+
+/* 18. The visit the doctor asks for (D-201): open, choose, keep, change or drop. The form sends it only while "invite" is set. */
+(function () {
+  function frames(box) {
+    var day = box.querySelector("[name=visit_day]:checked"), now = day && day.value === "now", hour = +(day && day.getAttribute("data-hour") || 0);
+    var other = box.querySelector("[data-av-other]"), date = box.querySelector("[data-av-date]"), note = box.querySelector("[data-av-now]");
+    box.querySelector("[data-av-date-box]").hidden = !other.checked;
+    other.value = date.value;
+    box.querySelector("[data-av-frames]").hidden = now;
+    if (note) note.hidden = !now;
+    var all = Array.prototype.slice.call(box.querySelectorAll("[name=visit_frame]"));
+    all.forEach(function (f) { f.disabled = +f.getAttribute("data-end") <= hour; if (f.disabled) f.checked = false; });
+    if (!all.some(function (f) { return f.checked; })) all.filter(function (f) { return !f.disabled; })[0].checked = true;
+    box.querySelector("[data-av-ok]").disabled = !day || !day.value || !date.checkValidity();
+  }
+  function show(box, part) {
+    box.querySelector("[data-av-open]").hidden = part !== "open";
+    box.querySelector("[data-av-pick]").hidden = part !== "pick";
+    box.querySelector("[data-av-done]").hidden = part !== "done";
+    var form = box.closest("form"), send = form.querySelector("[data-av-send]"), area = form.querySelector("[data-count]");
+    form.elements.invite.value = part === "done" ? "1" : "";
+    if (send) send.disabled = part !== "done";
+    if (area) area.dispatchEvent(new Event("input", { bubbles: true }));
+    if (part === "open") box.removeAttribute("data-touched"); else box.setAttribute("data-touched", "");
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-av] button"), box = b && b.closest("[data-av]");
+    if (!box) return;
+    if (b.matches("[data-av-open], [data-av-edit]")) { show(box, "pick"); frames(box); box.querySelector("[name=visit_day]:checked").focus(); }
+    else if (b.matches("[data-av-cancel], [data-av-drop]")) { show(box, "open"); box.querySelector("[data-av-open]").focus(); }
+    else if (b.matches("[data-av-ok]")) {
+      var day = box.querySelector("[name=visit_day]:checked"), now = day.value === "now", out = box.querySelector("[data-av-text]");
+      var when = day.getAttribute("data-text") || day.value.split("-").reverse().join("/");
+      out.textContent = now ? when : out.getAttribute("data-words").replace("{when}", when + " · " + box.querySelector("[name=visit_frame]:checked").getAttribute("data-text"));
+      box.querySelector("[data-av-done]").classList.toggle("now", now);
+      show(box, "done");
+      box.querySelector("[data-av-edit]").focus();
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var box = e.target.closest && e.target.closest("[data-av]");
+    if (box) { box.setAttribute("data-touched", ""); frames(box); }
+  });
 })();

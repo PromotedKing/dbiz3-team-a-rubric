@@ -266,6 +266,25 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, at) -> bo
     return True
 
 
+def offered(conn: sqlite3.Connection, case, staff_id: str, when) -> bool:
+    """D-203 (proposed, BR-023 / BR-024 as amended): an Urgent case the system gave to another nurse and nobody has
+    acknowledged is offered to every nurse present at once; the first to accept holds it. Not a case the head nurse gave to
+    someone, one handed back, or one that has gone up to the head nurse or a doctor."""
+    if case["status"] not in OPEN or case["claimed_by"] in (None, staff_id):
+        return False
+    last = latest(conn, case["case_id"])
+    if last is None or last["acknowledged_at"] is not None or last["is_head_nurse"] or \
+            last["reason"] not in (NEW_CASE, LATE, SHIFT_END, ABSENT) or _level(conn, case["case_id"]) != URGENT:
+        return False
+    return any(n["staff_id"] == staff_id and not n["is_head_nurse"] for n in nurses_present(conn, when))
+
+
+def offered_to(conn: sqlite3.Connection, staff_id: str, when) -> list[str]:
+    """The cases `offered` to her now, oldest first."""
+    return [c["case_id"] for c in conn.execute("SELECT * FROM CARE_CASE WHERE status IN (?, ?) AND claimed_by IS NOT NULL "
+                                               "ORDER BY created_at, case_id", OPEN).fetchall() if offered(conn, c, staff_id, when)]
+
+
 def assign_new(conn: sqlite3.Connection, case_id: str, now: datetime) -> str | None:
     """FR-038: the new case goes to one nurse present (BR-023); inside the caller's transaction. D-169 (proposed): with
     no nurse present, an Urgent case goes to the doctor on duty, else to every doctor (R5); a case that is not Urgent to a
@@ -354,10 +373,13 @@ def _doctor_next(conn, case, doctor: str | None, reason: str, at: datetime) -> t
     return None, ALL_DOCTORS
 
 
-def _anchor(found: list) -> int | None:
+def _anchor(found: list, urgent: bool) -> int | None:
     """R2 / R3: the latest row that starts the clock again — None while the case's first assignment holds (the clock
-    counts from the creation of the case)."""
+    counts from the creation of the case). D-203 (proposed): "Taken" by the first nurse to accept an Urgent case
+    offered to all does not start it again — the mother has waited since she sent it."""
     for i in range(len(found) - 1, -1, -1):
+        if urgent and i and found[i]["reason"] == TAKEN and found[i - 1]["staff_id"] and not found[i - 1]["acknowledged_at"]:
+            continue
         if found[i]["reason"] in RESTART or (found[i]["reason"] == NEW_CASE and i > 0):
             return i
     return None
@@ -545,7 +567,7 @@ def _due(conn, case, now: datetime):
     if rule:
         take, act = timedelta(minutes=rule["take_within_min"]), timedelta(minutes=rule["act_within_min"])
         acked = last["acknowledged_at"] is not None if last else case["status"] != "Not viewed"
-        mark = _anchor(found)
+        mark = _anchor(found, urgent)
         anchor = _time(case["created_at"]) if mark is None else _time(found[mark]["assigned_at"])
         if reason == LATE and last["is_head_nurse"]:                          # R16: the head nurse's window
             if not _handled(conn, case_id, since) and since + take <= now:
@@ -617,7 +639,7 @@ def _window(conn, case, now: datetime) -> tuple[str, int] | None:
     left = max(0, int((due - now).total_seconds() // 60))
     if last["reason"] == LATE and last["is_head_nurse"]:
         return None if _handled(conn, case["case_id"], _time(last["assigned_at"])) else ("system", left)
-    mark = _anchor(found)
+    mark = _anchor(found, _level(conn, case["case_id"]) == URGENT)
     anchor = _time(case["created_at"]) if mark is None else _time(found[mark]["assigned_at"])
     if mark is None and not last["acknowledged_at"] and not _backup_used(found) and not _handled(conn, case["case_id"], anchor):
         return "backup", left
@@ -677,7 +699,7 @@ def limit(conn: sqlite3.Connection, case_id: str, now: datetime) -> dict | None:
         return None if last is not None and last["reason"] == ALL_DOCTORS else take_by
     if last is not None and last["reason"] == LATE and last["is_head_nurse"]:               # R16: the head nurse's window
         return None if _handled(conn, case_id, since) else take_by
-    mark = _anchor(found)
+    mark = _anchor(found, level == URGENT)
     anchor = _time(case["created_at"]) if mark is None else _time(found[mark]["assigned_at"])
     if not acked:
         return take_by

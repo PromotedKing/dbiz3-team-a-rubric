@@ -101,8 +101,9 @@ def with_steps(conn: sqlite3.Connection, rows: list[dict], at: datetime) -> list
 
 
 def hers(conn: sqlite3.Connection, staff_id: str, at: datetime) -> list[dict]:
-    """Every case assigned to her (BR-023), newest first, with its running limit and its steps."""
-    rows = queue.with_limits(conn, queue.list_cases(conn, None, viewer=staff_id, order=queue.NEWEST, scope=queue.OWN), at)
+    """Every case assigned to her (BR-023) or offered to her (D-203), newest first, with its running limit and its steps."""
+    rows = [r for r in queue.list_cases(conn, None, viewer=staff_id, order=queue.NEWEST) if r["claimed_by"] == staff_id or r["offered"]]
+    rows = queue.with_limits(conn, rows, at)
     return with_steps(conn, rows, at)
 
 
@@ -145,7 +146,8 @@ def events(conn: sqlite3.Connection, staff_id: str, at: datetime, open_only: boo
     not answer (the row that follows hers, BR-024, BR-028); a doctor answered (STAFF_RESPONSE); someone else closed it
     (CASE_STATUS_HISTORY). Nothing is stored and there is no read state (DM-32): `new` is a case that still waits for her
     to accept it, the number on the menu. `open_only` leaves out the closed cases."""
-    ids = [r[0] for r in conn.execute("SELECT DISTINCT case_id FROM CASE_ASSIGNMENT WHERE staff_id = ?", (staff_id,))]
+    offers = set(assign.offered_to(conn, staff_id, at))      # D-203: Urgent cases every nurse present may accept
+    ids = [r[0] for r in conn.execute("SELECT DISTINCT case_id FROM CASE_ASSIGNMENT WHERE staff_id = ?", (staff_id,))] + list(offers)
     if not ids:
         return []
     cards = {c["case_id"]: c for c in queue.list_cases(conn) if c["case_id"] in set(ids)}
@@ -156,7 +158,9 @@ def events(conn: sqlite3.Connection, staff_id: str, at: datetime, open_only: boo
             continue
         rows = assign.rows(conn, case_id)
         given = [i for i, a in enumerate(rows) if a["staff_id"] == staff_id and a["reason"] != assign.DOCTOR_OVERDUE]
-        if given:                                    # one line per case: the latest time it was given to her (as FR-047)
+        if case_id in offers:
+            out.append(dict(case, kind=GIVEN, at=rows[-1]["assigned_at"], by=None, reason=assign.NEW_CASE, new=True, moved=False))
+        elif given:                                  # one line per case: the latest time it was given to her (as FR-047)
             a = rows[given[-1]]
             mine = case["claimed_by"] == staff_id
             out.append(dict(case, kind=GIVEN, at=a["assigned_at"], by=a["by_name"], reason=a["reason"],

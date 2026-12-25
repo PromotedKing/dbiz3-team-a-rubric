@@ -10,7 +10,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
-from .. import audit, clock, kpi, persona, ui
+from .. import audit, clock, kpi, persona, ui, visit_invite
+from ..acc import notices as mother_notices
 from . import actions, case_detail, dashboard, doctor_view, duty, head_view, instructions, notices, nurse_view, queue
 from . import assign as assigning     # D-167: `assign` below is the head nurse's route
 from . import roster as rostering     # D-168: FR-043, the roster page
@@ -430,13 +431,34 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         r = instructions.review(conn, user_id, clock.now().date())
         values = conn.execute("SELECT * FROM HEALTH_METRIC_RECORD WHERE visit_id = ? ORDER BY metric",
                               (r["visit"]["visit_id"],)).fetchall() if r["visit"] else []
-        return page(request, "staff_mother.html", me=me, r=r, values=values, form=form or {}, error=error, saved=saved,
+        return page(request, "staff_mother.html", me=me, r=r, values=values, picker=visit_invite.picker(clock.now()),
+                    next_visit=visit_invite.next_visit(conn, user_id, clock.now()), asked=next(iter(mother_notices.visit_requests(conn, user_id, clock.now())), None), form=form or {}, error=error, saved=saved,
                     templates=guidance_templates({i["template_id"] for i in r["items"]}),
                     badge=notices.count(conn, staff_id, me["role"]), nav="mothers", status_code=status)
 
     @app.get("/staff/{staff_id}/mothers/{user_id}", response_class=HTMLResponse)
     def mother_page(request: Request, staff_id: str, user_id: str, saved: int = 0):
         return review_page(request, staff_id, user_id, saved=saved)
+
+    def invited(form) -> str:
+        try:
+            return visit_invite.visit_line(form.get("visit_day") or "", form.get("visit_frame") or "", clock.now())
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+
+    @app.post("/staff/{staff_id}/mothers/{user_id}/invite")
+    async def invite(request: Request, staff_id: str, user_id: str):
+        """D-201 (proposed): the doctor read her record and wants her earlier than the visit she booked; no case is needed."""
+        form = await request.form()
+        reviewer(staff_id, user_id)
+        message = (form.get("message") or "").strip()
+        if form.get("visit_day") == "now":                                     # only an answer to a report asks her to come now
+            raise HTTPException(422, "Choose a day and a time frame that are still ahead")
+        if len(message) > 1000:
+            raise HTTPException(422, "At most 1000 characters (D-46)")
+        visit_invite.send(conn, user_id, staff_id, invited(form), message, clock.now())
+        audit.reviewed(conn, staff_id, user_id, clock.now(), "invite")
+        return RedirectResponse(f"/staff/{staff_id}/mothers/{user_id}", status_code=303)
 
     @app.post("/staff/{staff_id}/mothers/{user_id}")
     async def save_review(request: Request, staff_id: str, user_id: str):
@@ -480,7 +502,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             line = doctor_view.for_case(conn, rows, case_id, me, at)
             his = {"hers": rows, "line": line, "note": doctor_view.nurse_note(conn, line), "today": at.strftime("%Y-%m-%d"),
                    "readings": doctor_view.readings(conn, data["history"], data["history_metric"]), "chart_weeks": doctor_view.weeks(data["history"]),
-                   "side": doctor_view.side(rows, line)}
+                   "side": doctor_view.side(rows, line), "picker": visit_invite.picker(at), "next_visit": visit_invite.next_visit(conn, case_row["user_id"], at),
+                   "asked": next((a for a in mother_notices.visit_requests(conn, case_row["user_id"], at) if a["case_id"] == case_id), None)}
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id),
                     templates=guidance_templates(set()),
                     to_review=me["role"] == "Doctor" and instructions.may_review(conn, staff_id, case_row["user_id"], clock.now().date())
@@ -722,5 +745,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/staff/{staff_id}/cases/{case_id}/guidance")
     async def guidance(request: Request, staff_id: str, case_id: str):
         form = await request.form()
+        text = (form.get("custom_text") or "").strip()
+        if form.get("invite"):                                                 # D-201: the visit he asks for is a line of his answer
+            text += f"\nHẹn khám: {invited(form)}"
         return act(staff_id, case_id, actions.send_guidance, done="guidance",
-                   template_id=form.get("template_id") or None, custom_text=form.get("custom_text") or None)
+                   template_id=form.get("template_id") or None, custom_text=text or None)
