@@ -53,7 +53,7 @@ def _story(conn: sqlite3.Connection, r: dict, at: datetime, rules: dict) -> dict
         if k is None:
             return {"who": None, "doctor": False, "held": None, "accepted": False, "reminded": 0, "over": _between(moved, at)}
         before = found[k]
-        mark = assign._anchor(found[:i])
+        mark = assign._anchor(found[:i], r["level"] == queue.URGENT)
         anchor = nurse_view.minutes(r["created_at"], moved) if mark is None else _between(assign._time(found[mark]["assigned_at"]), moved)
         took = before["acknowledged_at"] is not None
         return {"who": before["name"], "doctor": bool(before["reason"] in assign.DOCTOR_STEPS), "held": _between(assign._time(before["assigned_at"]), moved),

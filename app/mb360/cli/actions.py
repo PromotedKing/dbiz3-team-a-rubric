@@ -208,7 +208,8 @@ def nurse_blocked(conn: sqlite3.Connection, case: sqlite3.Row, me: sqlite3.Row) 
     one case. D-169 (proposed): a nurse on shift is never refused for not having started it — her request starts it."""
     if not me["on_duty"]:
         return "off_shift"
-    if holder(conn, case) not in (None, me["staff_id"]) and not _REPLAY:
+    if holder(conn, case) not in (None, me["staff_id"]) and not _REPLAY and not assign_mod.offered(
+            conn, case, me["staff_id"], clock.now()):                         # D-203: an Urgent case offered to all
         return "taken"
     return None
 
@@ -239,6 +240,8 @@ def allowed(conn: sqlite3.Connection, case_id: str, staff_id: str) -> set[str]:
                 can = can | {"acknowledge"}                                     # BR-024 (D-167)
             if _hand_back_to(conn, case, staff_id, clock.now()) is not None:
                 can = can | {"hand_back"}                                       # BR-019 (D-167): another nurse present (R6)
+        else:
+            can = can | {"acknowledge"}                                         # D-203: offered to her (`nurse_blocked`)
     if role == "Doctor" and _takeover_due(conn, case_id, me):
         can = can | {"take_over"}                                               # BR-020 (D-131, D-167, D-169)
     if role == "Doctor" and can_pass(conn, case, staff_id):
@@ -282,13 +285,15 @@ def _check(conn, case_id: str, staff_id: str, action: str, nurse_only: bool = Fa
 
 def _own(conn, case_id: str, staff_id: str, role: str, at: str) -> None:
     """BR-014 / BR-024 (D-167, proposed): a nurse acting on a case accepts it — the nurse it is assigned to acknowledges
-    it; on a case nobody holds she takes it ("Taken", acknowledged at once)."""
+    it; on a case nobody holds, or an Urgent one offered to every nurse present (D-203), she takes it ("Taken",
+    acknowledged at once)."""
     if role != "Nurse":
         return
-    who = holder(conn, _case(conn, case_id))
+    case = _case(conn, case_id)
+    who = holder(conn, case)
     if who == staff_id:
         assign_mod.acknowledge(conn, case_id, staff_id, at)
-    elif who is None or _REPLAY:            # the demo replays who handled it (`replaying`), whoever got it then
+    elif who is None or _REPLAY or assign_mod.offered(conn, case, staff_id, clock.now()):            # the demo replays who handled it (`replaying`), whoever got it then
         assign_mod.record(conn, case_id, staff_id, at, assign_mod.TAKEN, acknowledged=at)
 
 
@@ -318,13 +323,14 @@ def acknowledge(conn: sqlite3.Connection, case_id: str, staff_id: str, now: date
         raise ActionError(403, "Only a nurse can do this")
     if case["status"] not in assign_mod.OPEN:
         raise ActionError(409, f"Not possible while the case is {case['status']}")
-    if holder(conn, case) != staff_id:
-        raise ActionError(403, "This case is assigned to another nurse")
+    if holder(conn, case) != staff_id and not assign_mod.offered(conn, case, staff_id, now):     # D-203: the first to accept holds it
+        # D-203: 409 when another nurse was quicker — the page then shows the case as it is now, not an error
+        raise ActionError(409 if assign_mod.acknowledged(conn, case) else 403, "This case is assigned to another nurse")
     if not me["on_duty"]:
         raise ActionError(403, "You are not on shift: you can only view cases")
     if case["status"] == NOT_VIEWED:
         return mark_viewed(conn, case_id, staff_id, now)
-    _run(conn, lambda: assign_mod.acknowledge(conn, case_id, staff_id, now))
+    _run(conn, lambda: _own(conn, case_id, staff_id, "Nurse", now.strftime(DB_TIME)))
 
 
 def hand_back(conn: sqlite3.Connection, case_id: str, staff_id: str, now: datetime) -> None:

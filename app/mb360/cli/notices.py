@@ -16,7 +16,7 @@ from datetime import datetime
 
 from ..alr import thresholds
 from .. import clock, ui
-from . import dashboard, queue
+from . import assign, dashboard, queue
 
 NOT_VIEWED, ESCALATED = "Not viewed", "Escalated to doctor"
 
@@ -29,7 +29,7 @@ def count(conn: sqlite3.Connection, staff_id: str, role: str) -> int:
         head = conn.execute("SELECT is_head_nurse FROM STAFF WHERE staff_id = ?", (staff_id,)).fetchone()
         if head is not None and not head[0]:
             return conn.execute("SELECT COUNT(*) FROM CARE_CASE WHERE claimed_by = ? AND status IN (?, 'Viewed')",
-                                (staff_id, NOT_VIEWED)).fetchone()[0]
+                                (staff_id, NOT_VIEWED)).fetchone()[0] + len(assign.offered_to(conn, staff_id, clock.now()))
         return conn.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = ?", (NOT_VIEWED,)).fetchone()[0]
     return queue.doctor_badge(conn, staff_id) + len(takeover(conn, staff_id, clock.now()))
 
@@ -79,9 +79,9 @@ def lines(conn: sqlite3.Connection, staff_id: str, role: str, now: datetime) -> 
 
 def new_given(conn: sqlite3.Connection, staff_id: str) -> int:
     """The number beside a nurse's Notifications: the open cases given to her that she has not acknowledged yet (the
-    lines marked new in `nurse_view.events`, D-182)."""
+    lines marked new in `nurse_view.events`, D-182), and the Urgent ones offered to every nurse present (D-203)."""
     return conn.execute(
         """SELECT COUNT(*) FROM CARE_CASE c JOIN CASE_ASSIGNMENT a ON a.assignment_id = (
                SELECT x.assignment_id FROM CASE_ASSIGNMENT x WHERE x.case_id = c.case_id ORDER BY x.assigned_at DESC, x.rowid DESC LIMIT 1)
            WHERE c.claimed_by = ? AND a.staff_id = ? AND a.acknowledged_at IS NULL AND c.status IN (?, 'Viewed')""",
-        (staff_id, staff_id, NOT_VIEWED)).fetchone()[0]
+        (staff_id, staff_id, NOT_VIEWED)).fetchone()[0] + len(assign.offered_to(conn, staff_id, clock.now()))
