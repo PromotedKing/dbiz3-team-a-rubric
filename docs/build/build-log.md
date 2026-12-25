@@ -1,5 +1,16 @@
 # Build Log
 
+## 26/12/2026 — No password for the lecturers, screens that update themselves, faster page changes (D-205 – D-207 proposed, Sang, with Claude Code)
+
+- **User request**: "Bỏ nhập account + mật khẩu ở app và để thầy cô vào đỡ phải nhập; sửa luồng thông báo để đỡ phải ấn quay ra quay vào mới update; làm cho việc chuyển trang mượt mà, seamless" (no account and password for the lecturers; updates without leaving the screen, in the app and on the web; smooth page changes).
+- **Built**: the clinical web, the account list and "Start again" open without the password, "Start again" asks first (D-205); `GET /changes` and the check every two seconds in `app.js` and `staff.js`, on every page (D-206); tabs fetched ahead, links on hover, templates compiled at the start (D-207).
+- **Found while checking**: fetching on hover would have written "viewed this case" in the access log (D-174) for a mouse that only passed over the link; the pages of a case and of a mother stay on pointer down.
+- **Chain**: spec-CLI v1.25.0, spec-ACC v1.19.0 → their snapshots (001, 003, 007 and 011 also caught up with earlier changes of spec-ALR and spec-TML) → S-026 → one label → guide, README, hosting notes. No schema, seed, rule limit or threshold change.
+- **Tests**: `test_live_and_open_2612.py` is new (24; 21 of the first 23 failed before the change). Changed to the new rules: `test_gate.py`, `test_smooth_navigation.py`; removed: the test that only four screens listen. 1735 passed, 1 xfailed.
+- **Checked in Edge** with two browsers side by side: a report reached the nurse's list in 2.0 s, a passed-on case the doctor's page in 2.0 s, an answer the mother's Profile screen in 1.0 s, all without a reload; words being typed stayed on both sides; a question sent to the chatbot was not interrupted. With 200 ms added to every request, the wait for the server fell from 139 – 263 ms to 7 – 10 ms on the tabs and from 163 – 173 ms to 35 – 57 ms on the staff menu.
+- **Not checked**: a real iPhone, and the hosted app under several testers.
+- **Left**: Trung, Tâm, Chi and Hải Anh to confirm.
+
 ## 23/12/2026 — CLI Q43 answered, S-061D and S-064D redrawn (D-185, Sang, with Claude Code)
 
 - **User request**: "bạn hãy trả lời luôn câu q43 và vẽ mock s 061d và s 064d" (answer Q43 now and draw the mockups of S-061D and S-064D).

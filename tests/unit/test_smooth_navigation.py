@@ -27,7 +27,7 @@ def test_the_mother_and_staff_pages_carry_the_prefetch_rules(client, user_id, st
         r = rules(page)["prefetch"]
         text = json.dumps(r)
         assert all(f'"/m/*/{p}/*"' in text for p in ("notices", "reports", "cases")) and "[data-no-prefetch]" in text
-        assert {x["eagerness"] for x in r} == {"conservative"}      # D-181: never a copy fetched long before the tap
+        assert {x["eagerness"] for x in r} <= {"moderate", "conservative"}      # D-207: on hover; an old copy is dropped at the next change (GET /changes)
 
 
 def test_a_notification_card_is_never_fetched_early(client, user_id):

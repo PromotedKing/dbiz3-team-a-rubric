@@ -23,7 +23,7 @@ Main path (PRD M3 "Risk Feedback & Health Alerts", completed by S1 / S2): the mo
 
 Start the app: `uv run python -m uvicorn mb360.main:app --app-dir app --reload` (`AGENTS.md` §4).
 
-**v1.0.0 app (07/11/2026, PR #20, D-81 – D-85):** the same path runs as one mobile flow: `uv run python -m uvicorn mb360.server:app --app-dir app` (`docs/build/mother-app-v1.md`), or on the internet at `https://mother-baby-360.onrender.com` (D-82; the clinical web asks for the team password). Mother: TCI home → "Mẹ & Bé 360" → Terms → guide → setup → Home → "Báo cáo chỉ số" → 150/95 → S-028 → "Xem trạng thái". Staff: `/staff` → Phạm Thị Lan → **Overview** → "Above threshold, not viewed" → the case → S-064 → escalate; Trần Thu Hà → Case board → the case → Send guidance → Close case.
+**v1.0.0 app (07/11/2026, PR #20, D-81 – D-85):** the same path runs as one mobile flow: `uv run python -m uvicorn mb360.server:app --app-dir app` (`docs/build/mother-app-v1.md`), or on the internet at `https://mother-baby-360.onrender.com` (D-82; no password since D-205). Mother: TCI home → "Mẹ & Bé 360" → Terms → guide → setup → Home → "Báo cáo chỉ số" → 150/95 → S-028 → "Xem trạng thái". Staff: `/staff` → Phạm Thị Lan → **Overview** → "Above threshold, not viewed" → the case → S-064 → escalate; Trần Thu Hà → Case board → the case → Send guidance → Close case.
 
 ## 2. Gates
 
@@ -47,7 +47,7 @@ limitation discovered by the instructor that is not written here is.
 |---|---|---|---|
 | 1 | "My reports" and the full S-026 are **done** (`specs/003-alr-status`, PR #9). Remaining: the Safety note text and the hotline number are placeholders | S-026 #18, #19; BOT §10 Q8 | When the hospital supplies them |
 | 2 | **Done** (#17, v1.0.0 app): notification list S-009 with type filter and "Mark all as read", answer detail (Màn 10), settings S-010. Remaining: no visit-insert path calls FR-019 in the demo (visits come from the seed) | ACC FR-025 – FR-027; ALR §10 Q23 | — |
-| 3 | No real sign-in. The mother opens the sub-app from a simulated TCI app; the sub-app now checks its session and "Close app" ends it (ACC §5.3). Staff are chosen on `/staff`; on the internet the clinical web is behind one shared team password (D-82, CLI §5.3) | ACC FR-015 (§10 Q9); CLI §10 Q11 | When the hospital answers Q9 / Q11 |
+| 3 | No real sign-in. The mother opens the sub-app from a simulated TCI app; the sub-app now checks its session and "Close app" ends it (ACC §5.3). Staff are chosen on `/staff`; on the internet too, without a password (D-205, CLI §5.3; one shared team password until 26/12/2026, D-82) | ACC FR-015 (§10 Q9); CLI §10 Q11 | When the hospital answers Q9 / Q11 |
 | 4 | No valid-range check on reported values (only format and type are checked) | ALR §10 Q9, D-16 (Pending SME) | When the Client / SME answers |
 | 5 | Report code follows a provisional pattern (`BC-MMDD-NNN`) | ALR §10 Q16 | When the team decides |
 | 6 | Blood-glucose and urine-protein thresholds are provisional values | ALR BR-004, D-15 (Pending SME) | When the SME confirms |

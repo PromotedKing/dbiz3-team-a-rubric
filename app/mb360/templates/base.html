@@ -15,14 +15,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mẹ &amp; Bé 360">
   <title>{% if page_title %}{{ _(page_title) }} · {% endif %}{{ _("Mother & Baby 360") }}</title>
-  {% if live | default(false) %}<meta name="mb360-live" content="10">{% endif %}
+  {#- D-206 (proposed): what this screen shows; app.js asks every two seconds whether it is still current. Not on an answer
+      to a form (a POST): loading its address again would lose what she typed -#}
+  {% if in_app and request.method == "GET" %}<meta name="mb360-version" content="{{ data_version() }}">{% endif %}
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
   <link rel="stylesheet" href="/static/tci.css?v=20261226c">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
-  <script src="/static/app.js?v=20261223g" defer></script>
+  <script src="/static/app.js?v=20261226a" defer></script>
   {% include "_speculation.html" %}
 </head>
 <body class="app" data-mother>
@@ -47,6 +49,10 @@
     </a>
     {% endfor %}
   </nav>
+  {% endif %}
+  {% if in_app %}{% set news = unread(user.user_id) %}
+  {#- D-206 (proposed): the banner of Home, for any screen; app.js shows it when the number grows while she is here -#}
+  <template data-news="{{ news }}"><a href="/m/{{ user.user_id }}/notices" class="notice-toast" role="status"><span class="ic40 notice-bell">{{ icon.bell() }}</span><span class="t-body b">{{ _("You have {n} new notices", n=news) }}</span></a></template>
   {% endif %}
   {% block overlay %}{% endblock %}
   {% if show_close | default(false) %}

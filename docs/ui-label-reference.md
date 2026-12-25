@@ -2023,6 +2023,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Invitation to a visit (proposed D-201) | The mother has no visit booked. | Mẹ chưa đặt lịch khám nào. |
 | Invitation to a visit (proposed D-201) | Invite on another day | Mời ngày khác |
 | Invitation to a visit (proposed D-201) | Choose a day and a time frame that are still ahead | Hãy chọn ngày và khung giờ còn ở phía trước |
+| Demo panel (proposed D-205) | This empties the demo for everyone who is using it now. Start again? | Thao tác này xóa dữ liệu dùng thử của tất cả mọi người đang dùng. Chạy lại từ đầu? |
 
 ## Proposed S-106 labels
 

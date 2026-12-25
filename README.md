@@ -11,7 +11,7 @@ Agents: read [`AGENTS.md`](AGENTS.md) first.
 - **Value**: her visit results in one place, a clear next step when a value is above the threshold, and one named nurse who gets her report at once.
 - **MVP**: onboarding, health visibility, reports and alerts, pregnancy timeline and diary, AI chatbot, plus the clinical web that answers them. Out of scope: device sync, native booking, a risk score. Full scope and reasons: [`docs/prd.md`](docs/prd.md).
 
-**Live app**: <https://mother-baby-360.onrender.com> (free plan: if it is asleep, the first page takes about a minute). The mother's app is open; the account list and the clinical web ask for the team password, which is sent to the lecturers privately and is never written in this repository.
+**Live app**: <https://mother-baby-360.onrender.com> (free plan: if it is asleep, the first page takes about a minute). Nothing asks for an account or a password: the mother's app, the account list and the clinical web are open (D-205, proposed). All data is invented; do not enter real patient data.
 
 ## Run the app
 

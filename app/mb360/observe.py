@@ -186,7 +186,7 @@ class ObserveMiddleware:
             seconds = time.perf_counter() - start
             route = route_of(scope)
             method = scope.get("method", "GET")
-            if route not in ("/metrics", "/livez", "/readyz", "/static"):     # probes and files would drown the log
+            if route not in ("/metrics", "/livez", "/readyz", "/static", "/changes"):     # probes and files would drown the log
                 level = logging.ERROR if status["code"] >= 500 else logging.INFO
                 LOG.log(level, "request finished", extra={"fields": {"method": method, "route": route, "status": status["code"],
                                                                       "duration_ms": round(seconds * 1000, 1)}})
