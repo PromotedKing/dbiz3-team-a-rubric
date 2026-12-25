@@ -162,14 +162,20 @@ def test_mother_without_instructions_sees_every_metric(client, db, user_id):
 
 
 def test_timeline_shows_the_size_of_the_week():
-    """D-165: a fixed comparison for weeks 4 to 40 only."""
+    """D-202: a fixed comparison for weeks 1 to 40 only, each with a picture."""
+    from mb360.cli.routes import TEMPLATES
     from mb360.tml import weeks
-    assert all(weeks.size_of(w) for w in range(4, 41)) and weeks.size_of(3) is None and weeks.size_of(41) is None
+    assert [w for w in range(0, 43) if weeks.size_of(w)] == list(range(1, 41))
+    assert (weeks.size_of(1)[0], weeks.size_of(24)[0], weeks.size_of(40)[0]) == ("Poppy seed", "Corn", "Pumpkin")
+    picture = TEMPLATES.env.get_template("_fruits.html").module.picture
+    assert all(weeks.size_of(w)[1] or "<svg" in picture(weeks.size_of(w)) for w in range(1, 41))
 
 
 def test_timeline_page_has_the_size_line(client, user_id):
-    page = client.get(f"/m/{user_id('tci-000126')}/timeline").text
-    assert "data-size-of" in page
+    url = f"/m/{user_id('tci-000126')}/timeline"
+    assert "data-size-of" in client.get(url).text
+    early = client.get(url + "?week=2").text                              # no illustration yet, the comparison only
+    assert "data-size-of" in early and "data-stage-row" not in early
 
 
 def test_baby_history_starts_at_the_first_visit(db):

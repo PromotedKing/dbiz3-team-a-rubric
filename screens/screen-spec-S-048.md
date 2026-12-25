@@ -155,3 +155,7 @@ The shapes around the illustration drift slowly and the baby floats. The illustr
 ## Proposed D-193 — the greeting bubble (23/12/2026)
 
 - The bubble sits above the baby, in the middle, with a small tail pointing to the baby.
+
+## Proposed D-202 — new comparison list (26/12/2026)
+
+Weeks 1 – 40, from the "Bump to Baby" picture; replaces the eva.vn list of D-165. An item without an emoji has its own drawing instead of 🌿. Weeks 1 – 3: the card without the illustration.
