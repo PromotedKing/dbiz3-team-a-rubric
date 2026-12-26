@@ -2,7 +2,7 @@
 
 **22/12/2026.** The team shares the work equally: each of the six members has one sixth (about 16.7 %), as stated by Sang on 22/12/2026. Areas are taken from the owner table of `AGENTS.md` §7, the pull requests and the build log. The other five members confirmed their rows to Sang, who had them recorded here on 22/12/2026.
 
-**Demo video (3 – 5 minutes)**: *link to add*
+**Demo video (3 – 5 minutes)**: [`docs/demo/mb360-demo.mp4`](demo/mb360-demo.mp4), 3 min 30 s, Vietnamese captions, music and no voice. If GitHub does not play it, use "Download raw file". Names and figures are examples, waiting times are shortened. Music: Sascha Ende, ende.app (CC BY 4.0).
 
 | Member | Specification and documents | Built in the app | Reviewed | Share | Confirmed by the member |
 |---|---|---|---|---|---|
