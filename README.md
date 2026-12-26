@@ -41,7 +41,7 @@ uv run python -m pytest          # all tests, about 3 minutes
 | 5 | Spec Document and ERD | `specs/spec-*.md`, `data/data-model-MB360.md` |
 | 6 | Test report | [`docs/build/test-report.md`](docs/build/test-report.md) |
 | 7 | AI usage log | [`docs/ai-use-log.md`](docs/ai-use-log.md); prompts in `docs/build/agent-prompts.md`, every run in `docs/build/build-log.md` |
-| 8 | Demo video and team sheet | [`docs/team-sheet.md`](docs/team-sheet.md) |
+| 8 | Demo video and team sheet | [`docs/demo/mb360-demo.mp4`](docs/demo/mb360-demo.mp4) (3 min 30 s), [`docs/team-sheet.md`](docs/team-sheet.md) |
 
 ## The chain, in order of dependency (Session 7 rubric §3.1)
 

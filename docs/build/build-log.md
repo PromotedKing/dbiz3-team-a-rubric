@@ -1,5 +1,13 @@
 # Build Log
 
+## 27/12/2026 — Demo video added (Sang, with Claude Code)
+
+- **User request**: "cải thiện, refine lại demo video" (improve the demo video), then "up bản mới lên repo" (put the new version in the repository).
+- **Added**: `docs/demo/mb360-demo.mp4`, 3 min 30 s, 1920×1080, 30 frames a second, 23 MB; linked from `docs/team-sheet.md` and `README.md`.
+- **Shown**: the mother's app alone (Home, diary, week by week, visit result, a normal reading, the chatbot, booking), then the app beside the clinical web: a mild symptom, an Urgent case up to "Mẹ sẽ đến" (D-201, D-203), a case nobody accepted that reaches the head nurse, an instruction the doctor changes.
+- **How**: filmed frame by frame from the app at `fe502af` on this computer, with a scratch database and placeholder names; waiting times are shortened. No app code, spec or seed changed.
+- **Checked**: 6,300 frames, sound at -16.3 LUFS, stills of every scene. The sound was measured, not listened to.
+
 ## 26/12/2026 — No password for the lecturers, screens that update themselves, faster page changes (D-205 – D-207 proposed, Sang, with Claude Code)
 
 - **User request**: "Bỏ nhập account + mật khẩu ở app và để thầy cô vào đỡ phải nhập; sửa luồng thông báo để đỡ phải ấn quay ra quay vào mới update; làm cho việc chuyển trang mượt mà, seamless" (no account and password for the lecturers; updates without leaving the screen, in the app and on the web; smooth page changes).
