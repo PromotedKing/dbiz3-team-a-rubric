@@ -130,6 +130,13 @@ def install_case(conn, user, kind, lmp, now):
 def install_staff_notices(conn, user, ref, now):
     """Replay demo staff events through the same handlers as the clinical web (past events: today's roster does not
     apply to them — CLI BR-019)."""
+    if ref == "tci-000123":
+        for visit, day in conn.execute("""SELECT v.visit_id,v.visit_date FROM VISIT v WHERE v.user_id=?
+                                          AND NOT EXISTS (SELECT 1 FROM NOTIFICATION n
+                                              WHERE n.visit_id=v.visit_id AND n.type='Visit result')""", (user,)):
+            notice = notifications.notify_visit_result(conn, visit, datetime.fromisoformat(f"{day} 11:00"))
+            conn.execute("UPDATE NOTIFICATION SET read_at=? WHERE notification_id=?", (f"{day} 12:00", notice))
+        return
     with actions.replaying():
         _install_staff_notices(conn, user, ref, now)
 
