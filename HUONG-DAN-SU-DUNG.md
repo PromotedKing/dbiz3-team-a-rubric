@@ -54,10 +54,8 @@ Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên b�
 | Họ tên | Vai trò | Tên đăng nhập (dữ liệu mẫu) | Dùng để xem |
 |---|---|---|---|
 | **Phạm Thị Lan** | Y tá | `yt.lan` | Y tá của kịch bản demo, có ca trực cả ngày lẫn đêm nên demo giờ nào cũng được: nhận ca của mẹ Nguyễn Thị Mai, phản hồi, chuyển bác sĩ. |
-| **Trần Thu Hà** | Bác sĩ | `bs.thuha` | Bác sĩ phụ trách mẹ Nguyễn Thị Mai: nhận ca được chuyển, gửi hướng dẫn, đóng ca. |
+| **Trần Thu Hà** | Bác sĩ | `bs.thuha` | Bác sĩ đang trực, phụ trách mẹ Nguyễn Thị Mai: nhận ca được chuyển, gửi hướng dẫn, đóng ca. |
 | Nguyễn Văn A | Bác sĩ | `dr.nguyenvana` | Phụ trách Nguyễn Thị Lan. Trạng thái: Có mặt. |
-| Phạm Quốc Dũng | Bác sĩ | `dr.phamquocdung` | Phụ trách cũ của Đỗ Thị Hương. Trạng thái: Vắng. |
-| Vũ Minh Hải | Bác sĩ | `dr.vuminhhai` | Bác sĩ đang trực: nhận ca khi bác sĩ phụ trách vắng (D-96, D-97). |
 | Hoàng Thị Yến | **Điều dưỡng trưởng** | `nurse.hoangthiyen` | Phân công ca, xem ca bị trễ, giao lại ca. Trực 07:00 – 19:00. |
 | Trần Thị B | Y tá | `nurse.tranthib` | Trực 07:00 – 19:00. |
 | Lê Thị Hạnh | Y tá | `nurse.lethihanh` | Trực 19:00 – 07:00. |
@@ -132,13 +130,15 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 2. **Việc của tôi** → bấm **Nhận ca** ở ca vừa gửi (ca khẩn nằm trong khung đỏ); app mở luôn trang ca. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
 4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Việc của tôi**: ca khẩn nằm trong khung đỏ, các ca khác ở **Cần bạn trả lời** → bấm **Trả lời mẹ** (ca khẩn giao thẳng cho bác sĩ thì bấm **Nhận ca** trước, hoặc **Chuyển bác sĩ khác**).
-5. Viết hướng dẫn → **Gửi hướng dẫn**. Bên app của mẹ, mở thông báo rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
+5. Viết hướng dẫn → **Gửi hướng dẫn**. Bên app của mẹ, lời nhắn tự hiện lên sau khoảng 2 giây dù mẹ đang ở màn nào (D-210, đề xuất); bấm **Xem hướng dẫn** rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
 7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
 
 ### 3.5 Phân ca và lịch trực
 
 - Ca mới tự giao cho một y tá đang trực: ưu tiên người đang theo dõi mẹ, rồi người ít việc nhất. Y tá không nhận kịp thì hệ thống chuyển ca cho người khác; bác sĩ không trả lời kịp thì ca về điều dưỡng trưởng.
+- **Báo cáo khẩn đi đâu**: có y tá đang trực thì báo cáo tới y tá trước, y tá bấm **Chuyển bác sĩ** thì ca mới sang bác sĩ. Không có y tá nào đang trực, hoặc y tá không xử lý kịp, thì ca khẩn chuyển thẳng cho bác sĩ trực. Bản demo cho Phạm Thị Lan vào ca sẵn khi khởi động (D-209, đề xuất).
+- **Đăng nhập bác sĩ nào**: ca của Nguyễn Thị Mai và An Nhiên chuyển tới **BS. Trần Thu Hà**; ca của Nguyễn Thị Lan chuyển tới **BS. Nguyễn Văn A**. Demo chỉ có hai bác sĩ này (D-210, đề xuất).
 - Y tá bắt đầu ca trực ngay khi mở trang đầu tiên trong giờ trực. **Tạm vắng** để không nhận ca mới; **Kết thúc ca** thì viết ghi chú bàn giao cho từng ca còn mở.
 - **Lịch trực** cho mọi nhân viên xem ai làm ca nào trong tuần và ai đang trực, tạm vắng hay chưa vào ca hôm nay. Bấm vào một ca để xem chi tiết; lọc theo ca đêm, ca ngày; xem tuần trước, tuần sau.
 - **Giao ca** (điều dưỡng trưởng) để giao hoặc giao lại ca: các ca quá hạn được xếp theo nhóm, bấm **Giao người khác** để chọn y tá. Các mốc thời gian là bản nháp của nhóm, chờ bệnh viện xác nhận.
