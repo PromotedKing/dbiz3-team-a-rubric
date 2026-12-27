@@ -12,8 +12,8 @@ def test_profile_page(client, user_id):
         assert t in page, t
     for href in ("profile/edit", "instructions", "settings/notifications"):
         assert f'href="/m/{lan}/{href}"' in page, href
-    # FR-023: profile data is read-only. Only the language form carries a hidden return path, and the mood switch its value (D-153).
-    page = re.sub(r"<form[^>]*data-mood-sharing>.*?</form>", "", page, flags=re.S)
+    # FR-023: profile data is read-only. Only the language form carries a hidden return path, and the two consent switches their value (D-153, D-219).
+    page = re.sub(r"<form[^>]*data-(?:mood-sharing|call-summary)>.*?</form>", "", page, flags=re.S)
     hidden = f'<input type="hidden" name="return_to" value="/m/{lan}/profile">'
     assert hidden in page
     assert "<input" not in page.replace(hidden, "")

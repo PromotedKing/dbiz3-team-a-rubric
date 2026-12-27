@@ -12,8 +12,10 @@
 | TML | 14 | 2 | 4 |
 | BOT | 18 | 0 | 13 |
 | APT | 10 | 7 | 0 |
-| CLI | 48 | 5 | 25 |
-| **Total** | **153** | **24** | **54** |
+| CLI | 50 | 5 | 27 |
+| **Total** | **155** | **24** | **56** |
+
+*Updated 27/12/2026 (CLI spec v1.27.0, D-219, D-220, proposed): 2 new FRs — CLI-FR-049 (note of a phone call, BR-031) and CLI-FR-050 (summary of past visits, BR-032).*
 
 *Updated 29/09/2026 (review against the MVP Scope): 7 new FRs (ALR-FR-020 – 022, BOT-FR-006 – 009); 13 more Won't (HLT-FR-006, ALR-FR-017, APT-FR-002 – 004 / 006 – 008 / 010, CLI-FR-011 / 018 / 022 / 023). Won't rows are kept for traceability.*
 
@@ -232,6 +234,8 @@
 | 151 | — (new FR, no DBIZ2 row) | `CLI-FR-046` (new) | Give to another doctor *(team-named)* | The system MUST let the head nurse give to another doctor an escalated case that the doctor holding it did not answer in time: the doctor on duty, the backup doctor on duty, the responsible doctor, else every doctor (CLI BR-028). | Process *(team)* | Nurse (head nurse) | Case ID (UUID; Required); Staff ID (UUID; Required) | CASE_ASSIGNMENT row, reason Doctor on duty, Backup doctor, Responsible doctor or All doctors; CARE_CASE.assigned_doctor_id | Must (D-170, proposed) |
 | 152 | — (new FR, no DBIZ2 row) | `CLI-FR-047` (new) | Remind the holder of a case *(team-named)* | The system SHOULD remind the staff member who holds a case, on the page she has open, every take limit of its level until its act limit (RESPONSE_RULE), and list on a nurse's Notifications page the cases given to her (CLI BR-029). | Display *(team)* | Nurse / Doctor | Staff ID (UUID; Required); now (DATETIME; Required) | Reminders on the open page; the nurse's assignments of open cases | Should (D-171, proposed) |
 | 153 | — (new FR, no DBIZ2 row) | `CLI-FR-048` (new) | List mothers after a visit *(team-named)* | The system SHOULD list for a doctor the mothers in his care by latest visit, mark those whose Doctor's instructions are to review or who missed a routine check-up, and open the review without needing a case (CLI BR-030). | Screen *(team)* | Doctor | Staff ID (UUID; Required); today (DATE; Required) | Mothers with latest visit, active instructions, newest values, "to review" and missed check-up week (LIST; Required) | Should (D-175) |
+| 154 | — (new FR, no DBIZ2 row) | `CLI-FR-049` (new) | Note a phone call *(team-named)* | The system SHOULD turn the recording or the words of a call with a mother into a draft note, which the nurse checks, corrects and saves to her record (CLI BR-031). | Screen *(team)* | Nurse | Patient ID (UUID; Required); told and agreed (BOOLEAN; Required); recording (FILE) or words (TEXT); one Required | Call note (TEXT; Required) | Could (D-219) |
+| 155 | — (new FR, no DBIZ2 row) | `CLI-FR-050` (new) | Sum up past visits *(team-named)* | The system SHOULD show a doctor one card with the readings and the doctors' words over the past visits of a mother in his care, put together by the app (CLI BR-032). | Screen *(team)* | Doctor | Patient ID (UUID; Required) | Summary of visits (LIST; Required) | Could (D-220) |
 
 
 ## Proposed D-88

@@ -12,7 +12,7 @@ TABLE = "ACCESS_LOG"
 LIST, CASE, MOTHER = "list", "case", "mother"
 REPEAT_MIN = 10          # the pages refresh themselves every minute: the same view again within this time is not repeated
 STAMP = "%Y-%m-%d %H:%M"
-PAGES = {"staff_board.html", "staff_assign.html", "staff_end_shift.html", "staff_mothers.html",
+PAGES = {"staff_board.html", "staff_calls.html", "staff_call.html", "staff_assign.html", "staff_end_shift.html", "staff_mothers.html",
          "nurse_work.html", "nurse_cases.html", "head_overview.html", "head_cases.html", "head_notices.html",
          "doctor_work.html", "doctor_cases.html", "doctor_notices.html"}
 DDL = f"""
@@ -57,5 +57,6 @@ def acted(conn: sqlite3.Connection, staff_id: str, action: str, case_id: str, no
 
 
 def reviewed(conn: sqlite3.Connection, staff_id: str, user_id: str, now: datetime, action: str = "instruction") -> None:
-    """D-175: a doctor reviewed a mother's instructions, or invited her (D-201), with or without a case."""
+    """D-175: a doctor reviewed a mother's instructions, or invited her (D-201), with or without a case.
+    D-219: a nurse saved the note of a call."""
     _add(conn, staff_id, action, {"case_id": None, "user_id": user_id}, now)

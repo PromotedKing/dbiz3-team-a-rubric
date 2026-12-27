@@ -1,5 +1,18 @@
 # Build Log
 
+## 27/12/2026 — A phone call summarised for the nurse, the past visits summed up for the doctor (D-219, D-220 proposed, Sang, with Claude Code)
+
+- **User request**: "Khi mẹ gọi cho y tá, AI đọc script, tóm tắt lại cho y tá cuộc hội thoại với mẹ. Bác sĩ có phần summarize từ các lần khám trước của bệnh nhân" (AI reads the script of a call and sums it up for the nurse; the doctor gets a summary of the past visits).
+- **Decided by Sang**: the nurse uploads the recording; the summary of visits was first to be written by AI without names, then, because of BOT BR-001, put together by the app; the mother's name may stay there because nothing leaves the app; the mother gives her own consent to AI summaries of her calls.
+- **Built**: S-108 "Calls" for nurses (recording or pasted words → draft → checked → locked), the saved notes on S-064, S-064D and S-107 (D-219); the card "Summary of n visits" for the doctor (D-220). New: `cli/ai_text.py`, `cli/call_notes.py`, `cli/call_routes.py`, `cli/visit_summary.py`, four templates, a technical table `CALL_NOTE` outside the data model (as `ACCESS_LOG`). `bot/llm.py` gains `complete` and `transcribe`. No new package.
+- **Consent**: a switch on S-103, off until she turns it on, every choice kept (`CALL_CONSENT`); the nurse confirms her agreement again in each call (kept with the note); the app checks the switch before each sending; the nurse can always write without AI. In the demo only Nguyễn Thị Mai has it on.
+- **Safeguards**: name, numbers, full dates and staff names are taken out of the words before they are sent; every line needs its passage in the call; nothing is saved without the nurse; danger words come from the app's own list and open no case; the recording is never kept.
+- **Chain**: spec-CLI v1.27.0 (FR-049, FR-050, BR-031, BR-032, Q44), spec-BOT v1.26.1, spec-ACC v1.24.0 → their snapshots → S-064, S-064D, S-103, S-107, S-108 (new) → function list, screen list, labels, model card, guide, README. No seed, schema, limit or threshold change.
+- **Tests**: `test_calls_and_visits_2712.py` is new (40, with a stand-in for the AI service); `test_cli_canvas_ui.py` expects the new menu item. 1794 passed, 1 xfailed.
+- **Checked in Chrome** on this computer with the stand-in: both states of S-108, the saved note, S-107 and S-064D, at 1360 and 390 pixels wide; a mother with the switch off, and the switch on her phone screen.
+- **Not checked**: a real recording and a real answer from Groq (no key on this computer).
+- **Left**: Trung, Chi, a doctor and the hospital to confirm; no real call before Q44 (1) is answered.
+
 ## 27/12/2026 — More timeline and notification history for Lan (Tâm, with Codex)
 
 - The fresh demo adds diary entries for the last two elapsed days of Lan's current pregnancy week using the existing sample journal. The six recorded visits each have a read result notification in S-009, using the ALR FR-019 notification handler. The appointment reminder remains unread.

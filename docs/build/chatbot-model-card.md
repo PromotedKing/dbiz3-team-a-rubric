@@ -101,3 +101,15 @@ Questions at the edge:
 5. Run the tests, and have the SME review the entry before it counts as approved (§10 Q22).
 
 The target is breadth with a source for every line, not hundreds of unchecked articles. A knowledge library the mother browses (F-145 – F-148) stays out of scope (spec-BOT §1).
+
+## 7. The same service outside the chatbot: the note of a phone call (D-219, proposed)
+
+The clinical web uses the service of §1 for one more thing, `spec-CLI.md` FR-049. It never goes through the chatbot, and only for a mother who turned it on in her Profile and agreed again in the call.
+
+- **Recording to words**: Groq `whisper-large-v3`. The recording is sent as it is, under the name `call.mp3` (or its type). The app does not keep it. Gemini cannot do this here: the nurse pastes the words.
+- **Words to draft**: the model of §1. It receives the words of the call without the mother's name, date of birth, record code, phone and other long numbers, full dates and staff names. It never receives her record.
+- **What cannot be masked**: the names of other people, addresses, and a name that is also an ordinary word at the start of a sentence ("Mai").
+- **Check**: a line without a passage of the call behind it, or with a number that is not in the passage, is marked for the nurse. Nothing is saved without her.
+- **Limits**: calls and the chatbot share the limits of one Groq account (https://console.groq.com/docs/rate-limits).
+
+The summary of a mother's past visits (`spec-CLI.md` FR-050) uses no AI service.

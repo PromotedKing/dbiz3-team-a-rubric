@@ -64,6 +64,14 @@
         <p class="t-cap">{{ _("They see only the mood you choose each day, for the last 14 days, never your diary. You can turn it off at any time.") }}</p></div>
       <button class="sw{% if p.mood_sharing %} on{% endif %}" role="switch" aria-checked="{{ 'true' if p.mood_sharing else 'false' }}" aria-label="{{ _('Share my mood with my nurse and doctor') }}"></button>
     </form>
+    {#- CLI BR-031 (D-219 proposed): off until she turns it on; every choice is kept -#}
+    <form class="row" method="post" action="/m/{{ user.user_id }}/profile/call-summary" data-call-summary>
+      <input type="hidden" name="value" value="{{ 0 if call_summary else 1 }}">
+      <span class="profile-icon">{{ icon.phone(22) }}</span>
+      <div class="grow"><p class="t-body">{{ _("Allow AI to summarise my calls with the nurse") }}</p>
+        <p class="t-cap">{{ _("The recording goes to an outside AI service (Groq) as it is. Your nurse still asks you in each call. You can turn it off at any time; notes already saved stay in your record.") }}</p></div>
+      <button class="sw{% if call_summary %} on{% endif %}" role="switch" aria-checked="{{ 'true' if call_summary else 'false' }}" aria-label="{{ _('Allow AI to summarise my calls with the nurse') }}"></button>
+    </form>
     <a href="/m/{{ user.user_id }}/settings/notifications" class="row"><span class="profile-icon">{{ icon.bell() }}</span><span class="grow">{{ _("Notification settings") }}</span><span class="t-cap">{{ _("On") if p.reminders_on else _("Off") }}</span>{{ icon.chev() }}</a>
     
   </div>

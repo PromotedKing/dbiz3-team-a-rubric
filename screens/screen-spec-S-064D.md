@@ -143,3 +143,7 @@ Top: an Urgent case that waits for his answer. Below, under titles in square bra
 ## Proposed D-201 — inviting the mother to a visit (26/12/2026)
 
 In "Gửi hướng dẫn cho mẹ", under the text: "Mời mẹ đến khám" opens day (Hôm nay, Ngày mai, Ngày kia, Sau 3 ngày, Sau 1 tuần, Ngày khác) and time frame (the six of S-105). "Thêm lời mời" keeps the choice ("Sửa", "Bỏ"); it is sent with "Gửi hướng dẫn", with or without a text. Urgent case: the picker is open on "Khám ngay" and says which visit she already has. After sending: "Đã mời mẹ …" with "Mẹ chưa phản hồi" / "Mẹ báo sẽ đến", or "Mẹ chưa đặt" / "Mẹ đã đặt".
+
+## Proposed D-219, D-220 — calls and past visits (27/12/2026)
+
+In the tab "Pregnancy": the saved notes of calls (read only, no card when there is none), then "Summary of n visits" in place of the table "Past visits" when there are at least two visits. Its content is described in `S-107`.
