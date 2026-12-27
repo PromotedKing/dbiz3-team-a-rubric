@@ -7,7 +7,7 @@
 | Actor | Mother |
 | Priority | Must (PRD M4 — D-75) |
 | Belongs to module | `spec-TML.md` |
-| Mockup image | not drawn yet (`img/S-105.png` to be added) |
+| Mockup image | `img/S-105.png` (screenshot of the built app with sample data, 27/12/2026; Chi to review) |
 | Status | Draft (14/10/2026 — PRD alignment) |
 
 > **S-105 layout (D-87, proposed):** The stage selector and statistics precede the visible week cards, newest first. The current week's card carries "Hiện tại" when present in the selected stage. The Highlights grid, its timeline link and the week disclosure are removed. The bottom PDF control stays available according to the selected stage's content. The album presents weeks oldest first.
@@ -24,7 +24,9 @@ Let the mother look back over one stage of her pregnancy, or the whole journey, 
 
 ## 2. Mockup
 
-Not drawn yet. Until the image exists, this element inventory is the reference.
+![S-105](img/S-105.png)
+
+The image shows the second trimester, at the top of the page.
 
 ## 3. Element inventory
 
@@ -98,7 +100,7 @@ Not drawn yet. Until the image exists, this element inventory is the reference.
 
 ## Completion checklist
 
-- [ ] The mockup is a separate cropped image file, named with the Screen ID. — not drawn yet (D-75)
+- [ ] The mockup is a separate cropped image file, named with the Screen ID. — `S-105.png` is a screenshot of the built app (27/12/2026)
 - [x] Every visible element in the mockup appears in the element inventory. — the inventory is the reference until the image exists
 - [x] Every input element has a validation rule or an explicit `[NEEDS CLARIFICATION]`.
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.

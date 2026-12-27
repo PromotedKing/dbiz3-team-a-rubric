@@ -7,7 +7,7 @@
 | Actor | Doctor (web) |
 | Priority | Should |
 | Belongs to module | `spec-CLI.md` (FR-025, FR-048, BR-030) |
-| Mockup image | `img/CLI-FR-048-proposed.png` (state 1), `img/S-064D-review-proposed.png` (state 2): proposed, Chi to review |
+| Mockup image | `img/S-107.png` (both states; screenshots of the built app with sample data, 27/12/2026; Chi to review); first wireframes: `img/CLI-FR-048-proposed.png` (state 1), `img/S-064D-review-proposed.png` (state 2) |
 | Status | Built 22/12/2026 (D-175) |
 
 ## 1. Purpose
@@ -19,6 +19,10 @@ After each visit the doctor decides what the mother keeps watching at home, whet
 **The user leaves this screen when:** another sidebar item is clicked; from state 2, "← Mothers after a visit" or "Cancel" goes back to state 1.
 
 ## 2. Mockup
+
+![S-107, built](img/S-107.png)
+
+The wireframes of the proposal:
 
 ![State 1](img/CLI-FR-048-proposed.png)
 
