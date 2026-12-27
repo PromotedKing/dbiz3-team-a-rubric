@@ -2886,3 +2886,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code**: `timeline.html`, `journey.html`, `journey.py`, `notices.html`, `acc/notices.py` (`days_for`), `diary_form.html`, `_bits.html`, `tci_home.html`, `ui.py` (`HOTLINE`, one place), `bot/chat.py`, `app.js`, `tci.css` (31 rules of the old list removed), labels.
 - **Docs**: D-215 – D-217, D-211 corrected (diary photos only); spec-ACC v1.23.0, spec-TML v1.11.0, spec-BOT and their snapshots. No schema, seed or threshold change. BOT Q8 stays open: the hospital has not confirmed the number.
 - **Tests**: new `test_hotline_2712.py` and one test of the photo card; five tests follow the new number or list; whole suite on Python 3.11: 1753 passed, 1 xfailed. Seen in Edge at 390 and 320 px; the diary fault was not checked again on a real iPhone.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): the baby's simulated heartbeat on Home (D-218 proposed)
+
+- **Asked**: of the two demos seen, build the heartbeat only, in the card "Baby's measurements" on Home, not on the pregnancy tab. The visit summary for the doctor is dropped.
+- **Code**: `home.html` (the baby is a button of its own; the rest of the row still opens the history), `app.js` (Web Audio, no file and no package), `tci.css`, labels.
+- **Docs**: D-218; spec-HLT v1.12.0 and its snapshots. No schema, seed or threshold change.
+- **Tests**: new `test_heartbeat_2712.py`; whole suite on Python 3.11: 1754 passed, 1 xfailed. Tried in Edge with real clicks: 14 beats in 6 seconds at 146 beats a minute, stops after 20 seconds and on a second touch, the number opens the history. The sound itself was not listened to, and no real phone was used.

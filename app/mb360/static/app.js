@@ -410,6 +410,61 @@
       baby.addEventListener("animationend", function (event) { if (event.animationName === "baby-wiggle") baby.classList.remove("hi"); });
     }
 
+    /* D-218: the heartbeat of the last visit, made with Web Audio (no recording): two soft sounds a beat, 20 seconds at most */
+    (function (orb, Sound) {
+      if (!orb || !Sound) return;
+      var gap = 60 / orb.dataset.heartBpm, trace = document.querySelector(".babyc .ecg"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+      var ctx, out, hiss, clock, next, end, beats = [];
+      var fade = function (gain, at, peak, rise, len) {
+        gain.setValueAtTime(.0001, at); gain.exponentialRampToValueAtTime(peak, at + rise); gain.exponentialRampToValueAtTime(.0001, at + len);
+      };
+      var thump = function (at, pitch, len, loud) {
+        var tone = ctx.createOscillator(), a = ctx.createGain(), air = ctx.createBufferSource(), band = ctx.createBiquadFilter(), b = ctx.createGain();
+        tone.frequency.setValueAtTime(pitch, at); tone.frequency.exponentialRampToValueAtTime(pitch / 2, at + len);
+        fade(a.gain, at, loud, .012, len); tone.connect(a).connect(out); tone.start(at); tone.stop(at + len);
+        air.buffer = hiss; band.type = "bandpass"; band.frequency.value = pitch * 3;
+        fade(b.gain, at, loud * .55, .03, len * 1.2); air.connect(band).connect(b).connect(out); air.start(at); air.stop(at + len * 1.2);
+      };
+      var show = function () {
+        if (navigator.vibrate) navigator.vibrate(40);        // Android; an iPhone has no vibration for web pages
+        if (calm.matches) return;
+        orb.animate([{ scale: 1 }, { scale: 1.05, offset: .2 }, { scale: 1, offset: .5 }, { scale: 1.02, offset: .65 }, { scale: 1 }], { duration: gap * 950 });
+        orb.animate([{ opacity: .6, scale: 1 }, { opacity: 0, scale: 1.16 }], { duration: gap * 950, pseudoElement: "::after" });
+      };
+      var hush = function () {
+        if (!clock) return;
+        clearInterval(clock); clock = 0; beats.forEach(clearTimeout); beats = [];
+        out.gain.setTargetAtTime(0, ctx.currentTime, .04);
+        orb.setAttribute("aria-pressed", "false"); if (trace) trace.style.removeProperty("--two-beats");
+      };
+      var plan = function () {
+        while (next < ctx.currentTime + .25 && next < end) {
+          thump(next, 170, .11, .9); thump(next + gap * .42, 230, .08, .5);
+          beats.push(setTimeout(show, Math.max(0, (next - ctx.currentTime) * 1000)));
+          next += gap;
+        }
+        if (ctx.currentTime >= end) hush();
+      };
+      orb.addEventListener("click", function () {
+        if (clock) return hush();
+        if (!ctx) {
+          if (navigator.audioSession) navigator.audioSession.type = "playback";   // an iPhone on silent plays it too
+          ctx = new Sound(); hiss = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
+          for (var d = hiss.getChannelData(0), i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        document.getElementById("heart-note").hidden = false;
+        ctx.resume().then(function () {
+          if (clock) return;
+          out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination);
+          next = ctx.currentTime + .08; end = next + 20;
+          orb.setAttribute("aria-pressed", "true"); if (trace) trace.style.setProperty("--two-beats", gap * 2 + "s");
+          clock = setInterval(plan, 60); plan();
+        });
+      });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) hush(); });
+      window.addEventListener("pagehide", hush);
+    })(document.querySelector("[data-heart-bpm]"), window.AudioContext || window.webkitAudioContext);
+
     // Share a draft only within this tab, mother and diary date.
     var moods = document.querySelector("[data-mood-day]");
     if (moods) {

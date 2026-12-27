@@ -146,19 +146,25 @@
 {% set v = baby.visit if baby.visit and (baby.visit.estimated_fetal_weight is not none or baby.visit.fetal_length is not none) else none %}
 <section class="babyc" data-baby-values aria-labelledby="baby-values">
   <div class="babyc-top"><h2 id="baby-values"><a href="/m/{{ user.user_id }}/{{ 'timeline/day/' ~ d.visit_date ~ '?baby_only=1' if d.visit_date else 'metrics/baby' }}">{{ _("Baby's measurements") }}</a></h2><a href="/m/{{ user.user_id }}/metrics/baby">{{ _("History") }} ›</a></div>
-  <a class="babyc-heart" href="/m/{{ user.user_id }}/history?metric=Fetal%20heart%20rate&amp;single=1">
-    <span class="babyc-now"><small>{{ _("Fetal heart rate") }}</small>
+  <div class="babyc-heart">
+    <a class="babyc-now" href="/m/{{ user.user_id }}/history?metric=Fetal%20heart%20rate&amp;single=1"><small>{{ _("Fetal heart rate") }}</small>
       {% if heart %}<span><b>{{ heart.value.split(" ")[0] }}</b> {{ _("beats/min") }}</span>
       <span class="ecg" aria-hidden="true"><svg viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M0 12h22l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h31l4-8 5 16 5-12 3 4h15"/></svg></span>
-      {% else %}<span>{{ _("Not assessed") }}</span>{% endif %}</span>
-    {% if stage %}<span class="baby-orb" aria-hidden="true"><span data-stage-row="{{ stage.y // 50 }}" style="background-position-x:{{ stage.x }}%"></span></span>{% endif %}
+      {% else %}<span>{{ _("Not assessed") }}</span>{% endif %}</a>
+    {#- D-218 (proposed), Hải Anh 27/12: a touch on the baby plays a made-up heartbeat at the rate measured at the visit. The
+        rate is always named as measured then, and the sound as simulated: it is no monitoring -#}
+    {% if stage %}{% set art %}<span data-stage-row="{{ stage.y // 50 }}" style="background-position-x:{{ stage.x }}%"></span>{% endset %}
+    {% if heart %}<button type="button" class="baby-orb" data-heart-bpm="{{ heart.value.split(' ')[0] | int }}" aria-pressed="false" aria-label="{{ _("Listen to the simulated heartbeat") }}" aria-describedby="heart-note">{{ art }}
+      <em aria-hidden="true"><i class="on">{{ icon.o('<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', 18) }}{{ _("Listen") }}</i><i class="off">{{ _("Stop the sound") }}</i></em></button>
+    {% else %}<span class="baby-orb" aria-hidden="true">{{ art }}</span>{% endif %}{% endif %}
+    {% if heart and stage %}<p class="heart-note" id="heart-note" hidden>{{ _("Simulated sound, at the rate measured on {date}. This is not your baby's heartbeat right now; do not use it to follow your baby's health.", date=d.visit_date | dmy) }}</p>{% endif %}
     {% if heart and heart.reference %}
     {% set lo, hi = heart.reference.split(" ")[0].split("–") | map("float") %}
     {% set edge = 20 / (hi - lo + 40) * 100 %}
     <span class="babyc-range"><span><i style="left:{{ edge | round(1) }}%;right:{{ edge | round(1) }}%"></i><b style="left:{{ [[(heart.value.split(' ')[0] | float - lo + 20) / (hi - lo + 40) * 100, 3] | max, 97] | min | round(1) }}%"></b></span>
       <em style="left:{{ edge | round(1) }}%">{{ lo | int }}</em><em style="left:{{ (100 - edge) | round(1) }}%">{{ hi | int }}</em><small>{{ _("Reference range") }}</small></span>
     {% endif %}
-  </a>
+  </div>
   {% if v %}
   <div class="babyc-two">
     {% if v.estimated_fetal_weight is not none %}<a href="/m/{{ user.user_id }}/history?metric=Estimated%20weight&amp;single=1"><small>{{ _("Estimated weight") }}</small><span><b>{{ num(v.estimated_fetal_weight) }}</b> g</span>{% if baby.previous %}<small class="up">{{ _("{delta} g from {date}", delta=num(v.estimated_fetal_weight - baby.previous.g, true), date=(baby.previous.at | dmy)[:5]) }}</small>{% endif %}</a>{% endif %}

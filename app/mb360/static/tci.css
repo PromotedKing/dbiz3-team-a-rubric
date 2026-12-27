@@ -1572,7 +1572,7 @@ a.notice-card+a.notice-card{border-top:1px solid #e6ece8}
 .ecg svg{width:200%}
 @media(prefers-reduced-motion:no-preference){
   .metric-icon.beat{animation:heart-beat .82s ease-in-out infinite}
-  .ecg svg{animation:ecg-run 3s linear infinite}
+  .ecg svg{animation:ecg-run var(--two-beats,3s) linear infinite}
   .mom-scene .halo{transform-box:fill-box;transform-origin:center;animation:mom-halo 5s ease-in-out infinite}
   .mom-scene .mom-body{transform-box:fill-box;transform-origin:50% 100%;animation:mom-breathe 4s ease-in-out infinite}
   .mom-scene .float{transform-box:fill-box;transform-origin:center;animation:mom-heart 3.6s ease-in-out infinite}
@@ -1610,6 +1610,14 @@ a.notice-card+a.notice-card{border-top:1px solid #e6ece8}
 .babyc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.babyc-top h2{font-size:19px;line-height:26px}.babyc-top a{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0}.babyc-top>a{font-size:15px;font-weight:700;color:#00593a}
 .babyc-heart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 14px;align-items:center}.babyc-now{display:grid;gap:2px;font-size:17px;line-height:24px;color:#33594b}.babyc-now b{font-size:48px;line-height:52px;letter-spacing:-.04em;color:#11241c;font-variant-numeric:tabular-nums}
 .babyc .baby-orb{width:clamp(104px,32vw,136px);margin:4px}.babyc .ecg,.babyc .ecg svg{height:32px}
+/* D-218 (proposed): the whole row still opens the history, the baby plays the heartbeat */
+.babyc-heart{position:relative}.babyc-heart>a::after{content:"";position:absolute;inset:0;border-radius:18px}
+button.baby-orb{position:relative;z-index:1;border:0;padding:0;font:inherit;color:#00593a;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.baby-orb::after{content:"";position:absolute;inset:-6px;border:3px solid #ef8368;border-radius:50%;opacity:0;pointer-events:none}
+button.baby-orb:focus-visible{outline:3px solid var(--p);outline-offset:9px}
+.baby-orb em{position:absolute;bottom:-9px;left:50%;translate:-50%;padding:4px 12px;border-radius:15px;background:#fff;box-shadow:0 5px 14px -5px #0b3d2a70;font-style:normal;font-size:15px;line-height:22px;font-weight:700;white-space:nowrap}
+.baby-orb em i{display:flex;align-items:center;gap:5px;font-style:normal}.baby-orb[aria-pressed="false"] .off,.baby-orb[aria-pressed="true"] .on{display:none}
+.heart-note{grid-column:1/-1;font-size:15px;line-height:22px;color:#33594b}
 .babyc-range{position:relative;grid-column:1/-1;display:block;padding-bottom:46px}.babyc-range>span{position:relative;display:block;height:10px;border-radius:9px;background:#ffffffb8}.babyc-range i{position:absolute;inset:0;border-radius:9px;background:#7ccfa4}.babyc-range b{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border:3px solid #fff;border-radius:50%;background:#00593a;box-shadow:0 2px 6px #0003}
 .babyc-range em{position:absolute;top:16px;translate:-50%;font-style:normal;font-size:15px;line-height:20px}.babyc-range small{position:absolute;inset:auto 0 0;text-align:center}
 .babyc-two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.babyc-two a{display:grid;align-content:start;gap:2px;padding:14px;border-radius:20px;background:#ffffffb8;font-size:17px;line-height:34px}.babyc-two b{font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.babyc-two .up{font-weight:700;color:#006b43;text-wrap:balance}

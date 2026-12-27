@@ -1582,6 +1582,10 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Baby's values on Home (proposed D-195) | History | Lịch sử |
 | Baby's values on Home (proposed D-195) | beats/min | nhịp/phút |
 | Baby's values on Home (proposed D-195) | Reference range | Khoảng tham khảo |
+| Heartbeat on Home (proposed D-218) | Listen to the simulated heartbeat | Nghe nhịp tim mô phỏng của con |
+| Heartbeat on Home (proposed D-218) | Listen | Nghe |
+| Heartbeat on Home (proposed D-218) | Stop the sound | Dừng |
+| Heartbeat on Home (proposed D-218) | Simulated sound, at the rate measured on {date}. This is not your baby's heartbeat right now; do not use it to follow your baby's health. | Âm thanh mô phỏng theo số đo ngày {date}. Đây không phải nhịp tim của con lúc này, mẹ không dùng để theo dõi sức khỏe của con. |
 | Baby's values on Home (proposed D-195) | {delta} g from {date} | {delta} g từ {date} |
 | Baby's values on Home (proposed D-195) | From the visit on {date} | Theo lần khám {date} |
 | Nurse screens per template 22/12 (proposed D-182) | My work | Việc của tôi |
