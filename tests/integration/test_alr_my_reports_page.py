@@ -1,5 +1,4 @@
 """T006 — US-2 #1; FR-001 – FR-003, FR-006, BR-009 (S-029 page)."""
-import re
 
 from tests.alr_status_helpers import RPT001, RPT002, RPT010, chatbot_case, report_id
 from tests.integration.helpers import bp_form
@@ -40,10 +39,12 @@ def test_report_navigation_without_duplicate_instructions_link(client, user_id):
 
 
 def test_status_filter_can_return_to_all(client, user_id):
-    """The first option stays in the menu, so a status filter can be cleared."""
-    page = client.get(f"/m/{user_id('tci-000123')}/my-reports", params={"status": "Resolved"}).text
-    option = re.search(r'<select id="report-status".*?(<option value=""[^>]*>)', page, re.S).group(1)
-    assert "hidden" not in option
+    path = f"/m/{user_id('tci-000123')}/my-reports"
+    page = client.get(path, params={"status": "Resolved", "type": "Blood pressure"}).text
+    assert f'href="{path}?type=Blood%20pressure&amp;status=">' in page
+    assert f'href="{path}?status=Resolved&amp;type=">' in page
+    assert f'href="{path}?type=Blood%20pressure&amp;status=Resolved" aria-current="true"' in page
+    assert f'href="{path}?status=Resolved&amp;type=Blood%20pressure" aria-current="true"' in page
 
 
 def test_active_instructions_render_in_a_card_after_responses(client, db):

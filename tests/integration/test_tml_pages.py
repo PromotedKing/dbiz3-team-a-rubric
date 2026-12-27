@@ -144,9 +144,10 @@ def test_week_arrows(client, user_id):
     path = f"/m/{user_id('tci-000123')}/timeline"
     for week in (0, 24, 42):
         page = client.get(path, params={"week": week}).text
-        assert 'name="week"' in page
-        assert f'<option value="{week}" selected>' in page
-        assert page.count('<option value=') == 43
+        picker = page.split('class="nt-filter week-picker"', 1)[1].split("</details>", 1)[0]
+        assert f'href="{path}?week={week}" aria-current="true"' in picker
+        assert picker.count('aria-current="true"') == 1
+        assert picker.count(f'href="{path}?week=') == 43
         assert ('data-week-prev' in page) == (week > 0)
         assert ('data-week-next' in page) == (week < 42)
 

@@ -15,12 +15,18 @@
     {% if v.fetal_length is not none %}<div class="kv"><span class="k">{{ _("Fetal length") }}</span><span class="b">{{ v.fetal_length }} cm</span></div>{% endif %}
     {% if v.estimated_fetal_weight is not none %}<div class="kv"><span class="k">{{ _("Estimated weight") }}</span><span class="b">{{ v.estimated_fetal_weight }} g</span></div>{% endif %}
     {% if v.ultrasound_report_date %}<p class="t-cap">{{ _("Measurements per ultrasound report dated {date}", date=v.ultrasound_report_date | dmy) }}</p>{% endif %}
-    {% if v.doctor_note %}<p class="t-body">{{ _("Doctor's note") }} — {{ v.doctor_note }}</p>{% endif %}
+    {% if v.doctor_note %}<p class="t-body">{{ _("Doctor's note") }} - {{ v.doctor_note }}</p>{% endif %}
   </div>
   {% endfor %}
   {% for e in w.diary %}
   <div class="bl8 journey-entry"{% if not journey_screen %} style="border-top:1px solid #E0E0E0;padding-top:8px"{% endif %}>
-    <div class="sec"><span class="t-cap">{{ e.entry_date | dmy }}</span>{% if e.mood %}<span class="{{ 'journey-mood t-cap' if journey_screen else 'tag ok' }}">{% if journey_screen %}{{ face(e.mood) }}{% endif %}{{ e.mood | t }}</span>{% endif %}</div>
+    <div class="sec">
+      <span class="t-cap">{{ e.entry_date | dmy }}</span>
+      {% if e.mood %}
+        {% if journey_screen %}<span class="journey-mood" role="img" aria-label="{{ e.mood | t }}">{{ face(e.mood) }}</span>
+        {% else %}<span class="tag ok">{{ e.mood | t }}</span>{% endif %}
+      {% endif %}
+    </div>
     <p class="t-body">{{ e.text }}</p>
     {% for ph in e.photos if media_exists(ph) %}<img src="/media/{{ ph }}" alt="{{ _('Diary photo, {date}', date=e.entry_date | dmy) }}" style="width:96px;height:96px;object-fit:cover;border-radius:12px"{% if journey_screen %} data-zoom onerror="this.replaceWith(document.createTextNode(this.alt))"{% endif %}>{% endfor %}
   </div>
@@ -28,7 +34,7 @@
   {% if w.messages %}
   <div class="bl8 journey-letters"{% if not journey_screen %} style="border-top:1px solid #E0E0E0;padding-top:8px"{% endif %}>
     <p class="t-cap b">{% if journey_screen %}{{ icon.metric("Fetal heart rate") }}{% endif %}{{ _("Messages to Baby") }}</p>
-    {% for m in w.messages %}<p class="t-body"><span class="b">{{ _("From Mom") if m.author == "Mother" else _("From Dad") }} · {{ m.created_at | dmy }}</span>{% if journey_screen %}<br>{% else %} — {% endif %}"{{ m.text | t_known }}"</p>{% endfor %}
+    {% for m in w.messages %}<p class="t-body"><span class="b">{{ _("From Mom") if m.author == "Mother" else _("From Dad") }} · {{ m.created_at | dmy }}</span>{% if journey_screen %}<br>{% else %} - {% endif %}"{{ m.text | t_known }}"</p>{% endfor %}
   </div>
   {% endif %}
 </section>

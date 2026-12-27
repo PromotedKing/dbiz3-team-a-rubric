@@ -1,5 +1,29 @@
 # Build Log
 
+## 27/12/2026 - Mood icons and onboarding alignment (Tâm, with Codex)
+
+- S-048 and S-105 use the same right-aligned mood faces with accessible names. The onboarding overlay on S-009 allows the empty state and first notification to scroll into the spotlight above the guide card.
+
+## 27/12/2026 - Demo photo stack (Tâm, with Codex)
+
+- Replaced the three demo portraits and keepsakes with line drawings of a clock, an expectant mother and a baby. S-048 adjusts the crop of the two outer demo illustrations. The album keeps the existing photo references.
+- Checked the thumbnail stack and the photo viewer locally. All 17 photo ring, journey and demo diary tests passed.
+
+## 27/12/2026 - Week picker, dropdowns and journey recap (Tâm, with Codex)
+
+- The week picker shows all 43 weeks in three columns and scrolls to the active week. Shared dropdown styles apply to mother, TCI and staff forms, with native menus on browsers without base-select support.
+- S-105 pairs a diary excerpt with an available album photo and retains the Thu Cúc colors and typeface. Diary entries show the mood face alone, with the name available to screen readers. Checked Lan's history filters, week navigation, journal and recap at 375 px. The suite passed with 1,754 tests and one expected failure before the final visual revision. All 33 timeline, journey and photo ring tests passed after it.
+
+## 27/12/2026 - Report filters and demo album (Tâm, with Codex)
+
+- S-029 and S-009 share the filter menu in `_bits.html`. The report test checks that clearing either filter keeps the other selection. Checked both menus at 360 px and selected Blood pressure in the local demo.
+- Replaced two repeated sample portraits with a baby outfit and a bouquet in `art.py`. Updated the dash in the mother's Home, timeline, journey and chatbot placeholders.
+
+## 27/12/2026 — Diary portraits, notification filters and metric cards (Tâm, with Codex)
+
+- Redrew the three demo maternity portraits in `art.py`. On S-009, read rows use grey and unread rows use white with bold titles. The type menu marks the active link and preserves the unread filter. S-023 removes the green stripe from normal watched cards.
+- Updated the asset versions and the combined filter test in `test_acc_profile_pages.py`. Checked the gallery, watched card and notification menu in the local Lan demo, including the menu at 360 px.
+
 ## 27/12/2026 — More timeline and notification history for Lan (Tâm, with Codex)
 
 - The fresh demo adds diary entries for the last two elapsed days of Lan's current pregnancy week using the existing sample journal. The six recorded visits each have a read result notification in S-009, using the ALR FR-019 notification handler. The appointment reminder remains unread.
