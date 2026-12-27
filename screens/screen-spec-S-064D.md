@@ -28,6 +28,17 @@ One case from the moment it reaches the doctor until he closes it, with what he 
 
 Top: an Urgent case that waits for his answer. Below, under titles in square brackets: the middle column at the other steps, then the blocks that open and the variants. The titles in brackets and the dashed box are notes, not part of the screen. Names and values are invented.
 
+### As built (28/12/2026)
+
+![S-064D, current app](img/app/S-064D.jpg)
+
+Screenshot of the app with sample data. The doctor's case page, before he answers.
+
+- "Invite the mother to a visit" is part of the guidance (D-201, proposed).
+- The tab "Pregnancy" has the summary of past visits (D-220, proposed); it is not in the image.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

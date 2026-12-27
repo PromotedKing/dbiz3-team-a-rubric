@@ -6,16 +6,17 @@ Same flow as `spec-ACC.md` §4.1 (from the wireframe annotations of S-001, S-007
 
 ```mermaid
 flowchart TD
-    S(["Start: TCI app home screen"]) --> T["Tap the 'Mother & Baby 360' tile (S-001 state 1)"]
+    S(["Demo: sign-in screen of the simulated TCI app, choose a mother (D-208, proposed)"]) --> TH["TCI app home screen"] --> T["Tap the 'Mother & Baby 360' tile (S-001 state 1)"]
     T --> ID{"Valid TCI identity received?"}
     ID -- No --> SE["Session expired (S-043): explanation + 'Back to TCI app' (D-50)"] --> X
     ID -- Yes --> FO{"First opening / not yet agreed?"}
     FO -- Yes --> C["Connect to TCI account + agree to terms (S-001 state 2)"]
     C -- "Later" --> X(["Close sub-app, return to TCI app"])
-    C -- "Agree & continue" --> EDD{"Due date already known?"}
+    C -- "Agree & continue" --> G["Onboarding guide, 4 pages (S-104; D-186, proposed): Next or Skip"] --> EDD{"Due date already known?"}
     FO -- No --> H["Home (S-008)"]
     EDD -- No --> P["Pregnancy setup (S-007 + S-046): due date or first day of last period; height, weight optional"] --> H
     EDD -- Yes --> H
+    H -->|"first time only"| TOUR["App tour: 8 steps over the 5 tabs, then 4 things to remember (FR-030; D-188, proposed)"] --> H
     H --> E(["End"])
 ```
 
@@ -45,6 +46,9 @@ flowchart TD
     S(["Start"]) --> H["Home (S-008)"] -->|"Chatbot tab"| OC["Chatbot (S-031)"] --> SQ["Send a question (S-032)"] --> W["Waiting for the answer: '•••' (S-033)"]
     W --> PQ{"Personal health question or risk keyword? (BOT FR-006, BR-002)"}
     PQ -- No --> ANS["Answer + disclaimer (S-034)"] --> E(["End"])
+    PQ -- "Yes, a danger sign" --> DGR["Danger card: call 115, the hospital hotline or 'Connect to nurse' (BOT FR-011, D-47)"]
+    DGR -- "Connect to nurse" --> CASE
+    DGR -- "No, thanks" --> HOT
     PQ -- Yes --> OFF["'This needs a proper consultation' + 'Connect to nurse' / 'No, thanks' + hotline (S-034, BOT FR-007)"]
     OFF -- "Connect to nurse" --> CASE["Case created: source Chatbot, status Not viewed (BOT FR-008 → ALR FR-021)"] --> FOL["Mother follows it: S-029 'My reports' → S-026"] --> E
     OFF -- "No, thanks" --> HOT["No case; the hotline number is shown (BOT FR-009)"] --> E
@@ -170,9 +174,14 @@ flowchart TD
 ```mermaid
 flowchart TD
     S(["Start"]) --> TCI["TCI host app: own booking entry"] --> B["TCI booking flow (outside MB360)"] --> E(["End"])
-    H["MB360 Home: read-only next appointment; no booking CTA"]
+    H["MB360 Home (S-008): visit card with the visit she booked and the one her doctor asked for"] -->|"open the card"| V["Visits (S-106): current and past visits, detail"] -->|"book"| B
+    DR["Doctor asks for an earlier visit (S-064D or S-107; D-201, proposed)"] --> H
+    H -->|"Book this visit"| B
+    H -->|"Do not book"| K["The request leaves Home and stays in S-106 until its day (D-190, proposed)"] --> E
     N["S-009: open Appointment notice"] --> B
 ```
+
+*(28/12/2026)* S-106, the visit card and the doctor's request are D-88, D-189, D-190 and D-201, all proposed. Booking itself still belongs to the TCI app; the demo simulates it.
 
 ### Notifications and profile (MVP only — no DBIZ2 flow)
 
@@ -180,7 +189,7 @@ Notifications — `spec-ACC.md` FR-025 – FR-027; D-48:
 
 ```mermaid
 flowchart TD
-    S(["Start"]) --> H["Home (S-008)"] -->|"Notifications"| N["Notifications (S-009): filter All / Report / Visit result / Appointment / Instruction reminder; unread count"]
+    S(["Start"]) --> H["Home (S-008)"] -->|"Notifications"| N["Notifications (S-009, a tab): All / Unread, filter by type; list by day (D-217, proposed)"]
     N -->|"Mark all as read"| N
     N -->|"Tap a notification"| R["Marked as read"] --> TY{"Type"}
     TY -- "Report" --> S26["Report status (S-026)"] --> E(["End"])
@@ -239,6 +248,30 @@ flowchart TD
     D -- No --> CL["Close case: Resolved (D-37)"] --> E
 ```
 
+**D-167 – D-184, D-203 (proposed, built)** — the nurse's steps on the web today, `spec-CLI.md` §7.7, BR-023 – BR-029:
+
+```mermaid
+flowchart TD
+    S(["Choose a name on /staff; the shift starts at the first page in her hours"]) --> N{"New case: which level?"}
+    N -- "Urgent" --> ALL["Pop-up and sound for every nurse on duty; the first to accept holds it"] --> A["Accept case"]
+    N -- "High / Routine" --> ONE["Given to one nurse: the one who follows the mother, else the least busy"] --> A
+    ONE -- "not accepted in time" --> BK["Given to a backup nurse, then to the head nurse"] --> A
+    ALL -- "nobody accepts in time" --> DOC["The head nurse on shift, else the doctor on duty (BR-024)"] --> E(["End"])
+    A --> D{"Doctor needed? Above threshold or danger sign: always"}
+    D -- Yes --> ESC["Escalate to doctor"] --> E
+    D -- No --> G["Send guidance, from a template she can edit (D-197)"] --> CL["Close case: Resolved"] --> E
+    A -- "cannot go on" --> HB["Hand the case back, or end the shift with a handover note"] --> ONE
+```
+
+Head nurse — D-183 (proposed, built):
+
+```mermaid
+flowchart TD
+    S(["Sign in as head nurse"]) --> GC["Give cases: overdue cases in groups, 'Give to someone else'"] --> E(["End"])
+    S --> OV["Ward overview: overdue, due soon, waiting for the doctor, who holds how many"] --> E
+    S --> M["Measures: response times, where cases are, use of the app and the chatbot (no names)"] --> E
+```
+
 ---
 
 ## DOCTOR
@@ -257,7 +290,7 @@ flowchart TD
 
 **MVP flow** — `spec-CLI.md` §4.1(b). No messaging hub or care-team notification: the doctor answers the mother in writing. The doctor handles only cases "Escalated to doctor" (CLI-02).
 
-Review an escalated case (MVP: Review Escalated Cases, Provide Consultation, Update Patient Status):
+Review an escalated case, the first MVP flow (MVP: Review Escalated Cases, Provide Consultation, Update Patient Status):
 
 ```mermaid
 flowchart TD

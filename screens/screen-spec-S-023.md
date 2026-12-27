@@ -26,6 +26,17 @@
 
 ![S-023](img/S-023.png)
 
+### As built (28/12/2026)
+
+![S-023, current app](img/app/S-023.jpg)
+
+Screenshot of the app with sample data.
+
+- Order: metrics the doctor asked for, the baby's measurements, results of the last visit, links to the instructions and to "My reports".
+- Weight, temperature, heart rate and sleep are entered in the diary, `S-051` (D-136, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

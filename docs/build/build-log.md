@@ -1,5 +1,16 @@
 # Build Log
 
+## 28/12/2026 — Documents brought up to the current app and web (Sang, with Claude Code)
+
+- **Asked by Sang**: "update repo theo phiên bản mới nhất của app và web cho phù hợp và hoàn thiện (tất cả các mục)".
+- **How**: every summary document, list, contract and screen spec was compared with the app at `2c54139`: 99 routes, the decision log, the sample data, and screenshots of a local run.
+- **Wrong for a user**: the user guide left out that she must choose a symptom or "No symptoms" before she can send a value, and described the old guide, setup and tour. Corrected. §2.3 now says that no password is needed any more (Sang, 28/12/2026, instead of his choice of 23/12/2026) and holds no password; only the technical pages `/metrics` and `/docs` stay closed on the hosted app.
+- **Screens**: 32 screenshots of the current app in `screens/img/app/`; §2 of 31 screen specs shows one, with the decisions that changed the screen. The earlier drawings stay.
+- **Also updated**: README, decision status and open items (nothing was confirmed for anybody), screen list, architecture diagrams, PRD §7, test report, model card (26 entries, not 21), limitations of the Alpha, mother app v1, team sheet, AI use log, data model header. 33 routes were in no contract; each is now in its slice, and slice 012 has a contract.
+- **Not changed**: app code, seed, schema, spec documents and their snapshots.
+- **Left to people**: Ánh and Chi (screenshots), Chi and Trung (IDs for My work, Give cases, Ward overview, Case board, Measures, Roster), the owners named in the "Proposed" decisions, the hospital (hotline, measuring text).
+- **Tests**: no new test, because no code changed. 1768 passed, 1 xfailed, as before.
+
 ## 28/12/2026 — The AI note of a phone call is taken out (D-219 withdrawn, Sang, with Claude Code)
 
 - **Asked by Sang**: "bỏ phần trò chuyện cuộc gọi này, coi như tôi reverse pr mà tôi làm về cuộc gọi…".

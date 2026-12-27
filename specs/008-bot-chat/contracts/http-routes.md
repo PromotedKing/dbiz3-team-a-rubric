@@ -9,3 +9,11 @@
 | POST | `/m/{user_id}/chat/{conversation_id}/handoff/{message_id}` | S-034 | `choice` = connect / decline → 303 back; a second choice → 409 | FR-008, FR-009 |
 
 Home S-008 gets "Health chatbot ›".
+
+## Added after this slice (28/12/2026)
+
+Routes of the current app that belong here and were in no contract.
+
+| Method | Path | Screen | Behaviour | Spec |
+|---|---|---|---|---|
+| POST | `/m/{user_id}/chat/check-in` | S-031 / S-034 | one tap on a mood of the daily check-in | FR-015, D-118, D-150 |

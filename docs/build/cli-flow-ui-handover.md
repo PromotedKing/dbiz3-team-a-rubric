@@ -2,6 +2,8 @@
 
 Viết ngày 19/12/2026 (Sang, với Claude Code), theo code nhánh `sang/lecturer-review` tại `a213e44`. Tài liệu này **mô tả cái đang chạy**, không phải quyết định mới: mọi quy tắc D-125, D-130 – D-134 vẫn là **Proposed**, mọi giá trị RESPONSE_RULE vẫn **Pending SME** (spec-CLI §10 Q29 – Q31). Bản có hình vẽ để xem và chia sẻ: trang artifact đi kèm (link trong pull request).
 
+> **Cập nhật 28/12/2026:** đây là bản ghi của ngày 19/12/2026, giữ nguyên để tra lại. Từ đó luồng đã đổi: ca mới tự giao cho một y tá (D-167, D-169), y tá vào ca và tạm vắng (D-168), bác sĩ trả lời trễ (D-170), nhắc việc (D-171), màn hình theo từng vai trò (D-182 – D-184), ca khẩn báo mọi y tá đang trực (D-203), mời mẹ khám sớm (D-201). Bản đang chạy: `specs/spec-CLI.md` §4, §7.5 – §7.9 và `docs/architecture/usage-flow.md`; ảnh màn hình ở `screens/img/app/`.
+
 Gồm 4 phần: (1) mô tả luồng, (2) sơ đồ, (3) tham khảo UI/UX từ các phần mềm lâm sàng khác, (4) bàn giao cho người làm UI.
 
 ---

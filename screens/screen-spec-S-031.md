@@ -22,6 +22,17 @@
 
 ![S-031](img/S-031.png)
 
+### As built (28/12/2026)
+
+![S-031, current app](img/app/S-031.jpg)
+
+Screenshot of the app with sample data.
+
+- The conversation stays on the screen; this week's reading and the daily check-in follow the last answer (D-150, D-152, D-156).
+- Her mood is shown to the care team only when she turns sharing on in Profile (D-153).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

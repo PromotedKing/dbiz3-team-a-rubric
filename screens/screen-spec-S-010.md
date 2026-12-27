@@ -26,6 +26,16 @@ The mother chooses which notification types she wants to receive. These types ma
 
 ![S-010](img/S-010.png)
 
+### As built (28/12/2026)
+
+![S-010, current app](img/app/S-010.jpg)
+
+Screenshot of the app with sample data.
+
+- Four switches; "Report responses" cannot be turned off. The mother is told of a change in the doctor's instructions even when that reminder is off (D-175).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

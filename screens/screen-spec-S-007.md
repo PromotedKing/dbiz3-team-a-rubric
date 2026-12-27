@@ -9,7 +9,7 @@
 | Belongs to module | `spec-ACC.md` (`S-007`, Profile) · `spec-TML.md` (`S-046`, EDD / gestational week) |
 | Mockup image | `img/S-007.png` |
 | Spec for S-046 | `screen-spec-S-046.md` + `img/S-046.png` — own full spec (D-55). S-046 belongs to `TML`: due date / LMP and the gestational-week card (#4 – #9); S-007 belongs to `ACC`: height, weight, saving the Profile (#10 – #12). |
-| Status | Draft (revised 14/10/2026 — optional first visit date, D-72; image to redraw) |
+| Status | Draft (revised 14/10/2026 — optional first visit date, D-72; the drawing is older, the current app is in §2) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Due date prefilled from the hospital record (TCI host, simulated); EDD/LMP switch clears the date; LMP error of its own; height/weight accept a decimal comma and refuse 0 or less (format check, D-16 open); placeholders "VD: 158" / "VD: 52.0".
 
@@ -22,6 +22,16 @@
 ## 2. Mockup
 
 ![S-007 + S-046](img/S-007.png)
+
+### As built (28/12/2026)
+
+![S-007, current app](img/app/S-007.jpg)
+
+Screenshot of the app with sample data.
+
+- Two tabs, "Due date" and "Last period"; height and weight are folded and optional (D-187, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

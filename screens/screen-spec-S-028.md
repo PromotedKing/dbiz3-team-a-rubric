@@ -24,6 +24,17 @@
 
 *Note: the popup sits on top of `S-025A` (header "← Report a metric ✕", 5-tab bar with the Health tab selected).*
 
+### As built (28/12/2026)
+
+![S-028, current app](img/app/S-028.jpg)
+
+Screenshot of the app with sample data. A value above the threshold, not in the "Severe check" range.
+
+- "Close" and "View status" stay at the bottom; one hotline button above them (D-191, proposed). With the red block of D-137 the calls are in the block.
+- The hotline is 0936 245 499 (D-216, proposed; the hospital must confirm).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

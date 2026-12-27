@@ -22,6 +22,16 @@
 
 ![S-027](img/S-027.png)
 
+### As built (28/12/2026)
+
+![S-027, current app](img/app/S-027.jpg)
+
+Screenshot of the app with sample data.
+
+- Each instruction shows its date, its doctor and the latest value (D-175).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

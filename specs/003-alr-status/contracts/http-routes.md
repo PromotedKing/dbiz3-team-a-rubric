@@ -7,3 +7,11 @@
 | GET | `/m/{user_id}/cases/{case_id}` | S-026 (chatbot case) | "Chatbot" + "Your question: …" + sent time; same progress / responses / Safety note | FR-005, S-026 SR-008 |
 
 Links to S-029 ("My reports") are added on S-027, S-028 and S-026 (the S-008 / S-023 cards are not built).
+
+## Added after this slice (28/12/2026)
+
+Routes of the current app that belong here and were in no contract.
+
+| Method | Path | Screen | Behaviour | Spec |
+|---|---|---|---|---|
+| POST | `/m/{user_id}/notices/{notification_id}/understood` | S-026, S-009 | records "Understood" on an answer of an open case | ALR FR-018a, D-181 |

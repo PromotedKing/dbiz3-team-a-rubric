@@ -83,13 +83,13 @@ Each item has an ID so that it can be followed into the specs (section 7).
 
 | ID | Must item | Spec document | Main FRs | Screens |
 |---|---|---|---|---|
-| M1 | Patient Onboarding & Pregnancy Setup | `specs/spec-ACC.md` | FR-001 – FR-005, FR-011, FR-015 – FR-028 | S-001, S-104, S-007 / S-046, S-008, S-009, S-010, S-011, S-043, S-083, S-103 |
+| M1 | Patient Onboarding & Pregnancy Setup | `specs/spec-ACC.md` | FR-001 – FR-005, FR-011, FR-015 – FR-028; FR-030 app tour (D-188, proposed) | S-001, S-104, S-007 / S-046, S-008, S-009, S-010, S-011, S-043, S-083, S-103 |
 | M2 | Health Visibility (Clinical Data Review) | `specs/spec-HLT.md` | HLT FR-001 – FR-005, FR-007 – FR-012 | S-023, S-024, S-025, S-027 |
 | M3 | Risk Feedback & Health Alerts | `specs/spec-ALR.md` | FR-001 – FR-003, FR-005 – FR-008, FR-010 – FR-016, FR-018 – FR-022 | S-025A, S-026, S-028, S-029, S-009 |
-| M4 | Pregnancy Timeline & Baby Memory Journal | `specs/spec-TML.md` | FR-002 – FR-006, FR-008 – FR-014 (FR-011 pending Client, D-03) | S-008 (week widget), S-048, S-051, S-052, S-105 |
-| M5 | AI Chatbot L1 Support | `specs/spec-BOT.md` | FR-001 – FR-011 | S-031, S-032, S-033, S-034 |
+| M4 | Pregnancy Timeline & Baby Memory Journal | `specs/spec-TML.md` | FR-002 – FR-006, FR-008 – FR-014 (FR-011 pending Client, D-03) | S-008 (week widget), S-048, S-051, S-052, S-105 (with the photo ring, D-211, proposed) |
+| M5 | AI Chatbot L1 Support | `specs/spec-BOT.md` | FR-001 – FR-011; FR-012 – FR-018 own data, talk, next steps, check-in, sources, weekly reading, mood sharing (D-89, D-116 – D-119, D-152, D-153) | S-031, S-032, S-033, S-034, S-103 (mood sharing) |
 
-Should items: S1 Nurse Triage & Alert Verification and S2 Doctor Escalation & Follow-up → `specs/spec-CLI.md` (with `spec-ALR.md` FR-004, FR-008, FR-009). Could item: C1 Basic Appointment Booking → `specs/spec-APT.md` (FR-005, FR-009; FR-001 host-only under D-80 / D-86); its card on S-008 and its switch on S-010 are Could elements inside Must screens. Won't items are kept as Won't rows in `docs/function-list.md`.
+Should items: S1 Nurse Triage & Alert Verification and S2 Doctor Escalation & Follow-up → `specs/spec-CLI.md` (with `spec-ALR.md` FR-004, FR-008, FR-009). Could item: C1 Basic Appointment Booking → `specs/spec-APT.md` (FR-005, FR-009; FR-001 host-only under D-80 / D-86); its card on S-008 and its switch on S-010 are Could elements inside Must screens. The visits page S-106 (D-88, proposed) belongs to C1; S-107, mothers after a visit (D-175), belongs to S2. Won't items are kept as Won't rows in `docs/function-list.md`.
 
 ## 8. Scope changes and their reasons
 

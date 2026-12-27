@@ -27,6 +27,19 @@
 
 ![S-025A](img/S-025A.png)
 
+### As built (28/12/2026)
+
+![S-025A, current app](img/app/S-025A.jpg)
+
+Screenshot of the app with sample data. Left: blood pressure. Right: symptoms.
+
+- One row for every mother: blood pressure, blood glucose, urine protein, symptom (D-198, proposed).
+- "How to measure" opens a 3D guide over the form (D-221, proposed).
+- She must choose a symptom or "No symptoms" before she can send, also with a value.
+- Symptoms that need a visit now are a group of their own in symptom mode (D-163, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

@@ -24,6 +24,17 @@ Quick profile of one mother together with the handling block for the open case: 
 
 ![S-064](img/S-064.png)
 
+### As built (28/12/2026)
+
+![S-064, current app](img/app/S-064.jpg)
+
+Screenshot of the app with sample data. The nurse's case page, before she accepts.
+
+- A template writes its text into the guidance box, where she can edit it (D-197).
+- The record is on the left in tabs; the steps of the case are on the right (D-182, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

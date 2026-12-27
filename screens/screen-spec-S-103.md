@@ -24,6 +24,18 @@ The mother's profile page in the sub-app: basic information taken from the TCI a
 
 ![S-103](img/S-103.png)
 
+### As built (28/12/2026)
+
+![S-103, current app](img/app/S-103.jpg)
+
+Screenshot of the app with sample data.
+
+- Groups: metrics the doctor asked for, data and privacy, language; clearer row names (D-217, proposed).
+- Mood sharing is off until she turns it on (D-153).
+- "Show the app tour again" and the PDF album are at the end (D-180, D-188).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 **State 1 — Profile menu**

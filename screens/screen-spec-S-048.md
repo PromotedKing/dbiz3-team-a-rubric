@@ -8,7 +8,7 @@
 | Priority | Must — the "Messages to Baby" area (#14 – #19) is part of the Must item in the latest MVP Scope, **pending Client approval (D-03)** |
 | Belongs to module | `spec-TML.md` |
 | Mockup image | `img/S-048.png` |
-| Status | Draft (revised 14/10/2026 — integrated journey layout, D-75; image to redraw) |
+| Status | Draft (revised 14/10/2026 — integrated journey layout, D-75; the drawing is older, the current app is in §2) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Week strip, Today card, This week list (Màn 6) with "{n} indicators" on each day; below them the week's visit card and the block "Indicators this week" grouped by day with the source label (D-75); a day opens the day screen (Màn 7) — TML §7.3.
 >
@@ -24,9 +24,22 @@ View each gestational week, top to bottom (D-75): the week's health indicators l
 
 ## 2. Mockup
 
-**Image to redraw (D-75, 14/10/2026):** the image below predates this change; where they differ, this spec is the reference. New order: #1 – #6, #6a – #6d (daily indicators), #7 – #13 (visit card), #20 – #22 (diary), #14 – #19 (Messages to Baby), #6e ("My journey"), #23.
+**Older drawing (D-75, 14/10/2026):** the first image below predates this change; where they differ, this spec is the reference. New order: #1 – #6, #6a – #6d (daily indicators), #7 – #13 (visit card), #20 – #22 (diary), #14 – #19 (Messages to Baby), #6e ("My journey"), #23.
 
 ![S-048](img/S-048.png)
+
+### As built (28/12/2026)
+
+![S-048, current app](img/app/S-048.jpg)
+
+Screenshot of the app with sample data.
+
+- The baby, the size comparison of the week and the day strip are one card; the comparison is fixed, not a measurement (D-165, D-202, proposed).
+- "Photo memories" opens her diary photos as a ring (D-211, D-215, proposed).
+- The mood icon stands beside the date of a diary entry (27/12/2026).
+- "Messages to Baby" cannot be written yet (D-03, pending Client).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

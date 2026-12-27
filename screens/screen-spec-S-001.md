@@ -10,7 +10,7 @@
 | Priority | Must `[PENDING CLIENT: D-01]` |
 | Belongs to module | `spec-ACC.md` |
 | Mockup image | `img/S-001.png` |
-| Status | Draft (revised 14/10/2026 — date of birth in the permission list, non-female notice (D-71), next step S-104 (D-74); image to redraw) |
+| Status | Draft (revised 14/10/2026 — date of birth in the permission list, non-female notice (D-71), next step S-104 (D-74); the drawing is older, the current app is in §2) |
 
 ## 1. Purpose
 
@@ -38,6 +38,18 @@ The mother signs in again in the TCI app and then reopens the sub-app from the "
 ## 2. Mockup
 
 ![S-001](img/S-001.png)
+
+### As built (28/12/2026)
+
+![S-001, current app](img/app/S-001.jpg)
+
+Screenshot of the app with sample data. Sign-in screen of the simulated TCI app, TCI home, consent sheet.
+
+- The demo starts at a sign-in screen of the simulated TCI app: choose a mother or create a test account, no password (D-208, proposed).
+- The consent sheet says which data the app uses and what the text sent to the AI service contains (D-187, proposed).
+- The notice for a non-female account (D-71) is not in the image.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

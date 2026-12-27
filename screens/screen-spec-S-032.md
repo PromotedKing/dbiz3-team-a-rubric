@@ -27,6 +27,17 @@ The state of the chatbot conversation in which the mother types a question and s
 
 ![S-032](img/S-032.png)
 
+### As built (28/12/2026)
+
+![S-032, current app](img/app/S-034.jpg)
+
+Screenshot of the app with sample data. Part of a conversation: a general answer with its source, then a danger sign.
+
+- The danger card has "Call emergency 115", the hotline 0936 245 499 (D-216, proposed; replaces #13) and "Connect to nurse".
+- She can send this message only, without the conversation.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

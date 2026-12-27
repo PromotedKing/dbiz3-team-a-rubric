@@ -8,7 +8,7 @@
 | Priority | Must |
 | Belongs to module | `spec-ACC.md` |
 | Mockup image | `img/S-008.png` |
-| Status | Draft (revised 14/10/2026 — week widget opens S-048 (D-75), appointment section Could (D-77); image to redraw) |
+| Status | Draft (revised 14/10/2026 — week widget opens S-048 (D-75), appointment section Could (D-77); the drawing is older, the current app is in §2) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Header "Mẹ & Bé 360" + ✕ (S-083); week card; next-appointment card from the TCI host (spec-APT §7.3); report button; "Mẹ có n thông báo mới" card; "Chỉ số của mẹ ›" (opens S-023) and 4 tiles with › (blood pressure, blood glucose, fetal heart rate with threshold labels; weight); "+ Nhập chỉ số tự theo dõi"; diary card. Tab bar Home · Thai kỳ · Chatbot · Thông báo · Hồ sơ (D-80). No menu rows.
 
@@ -21,6 +21,20 @@
 ## 2. Mockup
 
 ![S-008](img/S-008.png)
+
+### As built (28/12/2026)
+
+![S-008, current app](img/app/S-008.jpg)
+
+Screenshot of the app with sample data.
+
+- Tabs on screen: "Trang chủ", "Thai kỳ", "Chatbot", "Thông báo", "Hồ sơ" (labels Home, Timeline, Chatbot, From doctor, Profile). The header has no "Notifications" button any more: it is the fourth tab.
+- Mood and "Write today's diary" come first; then the visit card, the report button, the baby's measurements and the mother's.
+- The visit card holds the visit the doctor asked for and the one she booked (D-189, D-190, D-201, D-214, proposed).
+- "Listen" on the baby plays a simulated heartbeat at the rate of the last visit; it is decoration, not monitoring (D-218, proposed).
+- A report above the threshold is a red card (D-166); an answer of clinical staff opens by itself (D-210, proposed). Neither is in the image.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

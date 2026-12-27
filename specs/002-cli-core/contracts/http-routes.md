@@ -13,3 +13,15 @@
 | POST | `/staff/{staff_id}/cases/{case_id}/close` | S-064 | Close case | FR-016, FR-021, BR-001 |
 
 Every POST: success → 303 back to S-064; role not allowed → 403; status does not allow the action → 409; invalid guidance → 422. Nothing is written when the answer is not 303.
+
+## Added after this slice (28/12/2026)
+
+Routes of the current app that belong here and were in no contract.
+
+| Method | Path | Screen | Behaviour | Spec |
+|---|---|---|---|---|
+| POST | `/staff/sign-in` | staff sign-in | one list for every role; the chosen member goes to his or her first page; no password | D-107, D-205; CLI §10 Q11 |
+| GET | `/staff/{staff_id}/dashboard` | first page of each role | nurse and doctor: My work; head nurse: Ward overview | D-182 – D-184 |
+| GET | `/staff/{staff_id}/board` | Case board | cases in columns by status; a doctor sees only his columns | D-85, D-114 |
+| GET | `/staff/{staff_id}/metrics` | Measures | response times, chatbot routing, use of the app; no names | D-113, D-199 |
+| GET | `/changes` | every open screen | asked every two seconds; says only whether something changed since version `v` | D-206 |

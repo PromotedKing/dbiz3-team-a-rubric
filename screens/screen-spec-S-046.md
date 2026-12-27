@@ -9,7 +9,7 @@
 | Belongs to module | `spec-TML.md` (the due date is the basis of the pregnancy timeline); the date is validated and saved by `spec-ACC.md` FR-004, FR-005 |
 | Mockup image | `img/S-046.png` — copy of `img/S-007.png`: S-007 (height, weight — `ACC`) and S-046 (due date — `TML`) are drawn in one frame because the mother enters both in one step. The S-046 part is the "Pregnancy information" section: the 2-tab selector, the date field and the "Calculated by the system" card. |
 | Related screens | `S-007` (height, weight, "Confirm" — same frame), `S-001` (comes from), `S-008` (goes to), `S-048` (uses the gestational week) |
-| Status | Draft (revised 14/10/2026 — optional first visit date, D-72; image to redraw) |
+| Status | Draft (revised 14/10/2026 — optional first visit date, D-72; the drawing is older, the current app is in §2) |
 
 *The same elements are also described in `screen-spec-S-007.md` (#4 – #9); if the two files differ, raise it as an open question rather than choosing one.*
 
@@ -24,6 +24,16 @@ Lets the mother give the system her due date (EDD) **or** the first day of her l
 ## 2. Mockup
 
 ![S-046](img/S-046.png)
+
+### As built (28/12/2026)
+
+![S-046, current app](img/app/S-007.jpg)
+
+Screenshot of the app with sample data. The last-period entry is the second tab of the same screen.
+
+- Two tabs, "Due date" and "Last period" (D-187, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

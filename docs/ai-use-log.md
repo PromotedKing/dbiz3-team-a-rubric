@@ -27,7 +27,7 @@ Written from the commits, the pull requests and `docs/build/build-log.md`, which
 ### How much of the work used AI
 
 - **Almost all of it.** Claude Code, Claude (Cowork) and Codex drafted the documents, the code and the tests; the members gave the requests, chose between options, looked at the screens and decided what went in.
-- Up to `ee1784b` (23/12/2026) the history has 226 commits without merges; 147 carry the line `Co-Authored-By: Claude`. The work of Tâm with Codex has no such line in the commits; it is named in the build log. A commit without the line may therefore still contain AI work.
+- Up to `ee1784b` (23/12/2026) the history has 226 commits without merges; 147 carry the line `Co-Authored-By: Claude`. Up to `2c54139` (28/12/2026) it is 288 commits and 202 with the line. The work of Tâm with Codex has no such line in the commits; it is named in the build log. A commit without the line may therefore still contain AI work.
 - The app itself calls a model in one place only: the chatbot (Groq or Gemini, `docs/build/chatbot-model-card.md`). It never receives the medical record.
 
 ### Key prompts
@@ -70,7 +70,13 @@ Written from the commits, the pull requests and `docs/build/build-log.md`, which
 | 26/12: no password for the lecturers, live screens, faster page changes | the pull request of this row | Claude Code | D-205 – D-207; one new test file; spec-CLI v1.25.0, spec-ACC v1.19.0 | The first version fetched the page of a case when the mouse passed over its link, which the access log would have recorded as viewed; found by a check and removed | **not yet checked by a member** |
 | 27/12: gaps found before grading | the pull request of this row | Claude Code | Screenshots S-104 – S-107 and the four screen specs; answer key of T3 recomputed; "Proposed" decisions missing from the status table listed; README | The key was computed from the files with a script. No result, check or decision of a member was filled in | **not yet checked by a member** |
 | 27/12: call notes and summary of visits | the pull request of this row | Claude Code | D-219, D-220; screen S-108; spec-CLI v1.27.0 | Sang changed the summary of visits from AI to the app's own (BOT BR-001). The AI service was replaced by a stand-in in every check | **not yet checked by a member** |
-| 28/12: call notes taken out | the pull request of this row | Claude Code | D-219 withdrawn; spec-CLI v1.28.0 | Sang decided to withdraw it after his trials with recordings. The summary of past visits (D-220) stays | **not yet checked by a member** |
+| 23/12: guide, consent sheet, setup, app tour, visits | 111 – 114 | Claude Code | D-186 – D-189 | Hải Anh was shown mock-ups before the build | **no review recorded on GitHub** |
+| 23 – 26/12: Home, alert, dialogs, second test round | 115 – 117 | Claude Code | D-190 – D-196, D-198 – D-204 | Found by trying the app; the limits and thresholds did not change | **no review recorded on GitHub** |
+| 24/12: guidance templates | no pull request found | Claude Code | D-197 | The wording is the team's (Ánh, Chi) | **not yet checked by a doctor** |
+| 27/12: sign-in screen, answers that open, photo ring, hotline, notification list, heartbeat | 122 – 126 | Claude Code | D-208 – D-218 | Several fixes came from trying the live site; the heartbeat says that it is simulated | **no review recorded on GitHub** |
+| 27/12: sample history of Lan, journey, filters, mood icons | 127, 130, 131 | Codex | Look and sample data of the mother's app | See the build log of that day | **no review recorded on GitHub** |
+| 27/12: "How to measure" in 3D | 133 | Claude Code | D-221; adds three.js | Trung (package) and the hospital (wording) still to confirm | **no review recorded on GitHub** |
+| 28/12: call notes taken out | 134 | Claude Code | D-219 withdrawn; spec-CLI v1.28.0 | Sang decided to withdraw it after his trials with recordings. The summary of past visits (D-220) stays | **not yet checked by a member** |
 
 GitHub shows an approving review on 15 of the first 20 pull requests (4 – 6, 8 – 12, 14 – 20) and on 43. Most later ones were merged without a recorded review: they were looked at in chat or on the running app, which GitHub does not show.
 

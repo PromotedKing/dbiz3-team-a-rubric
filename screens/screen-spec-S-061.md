@@ -26,6 +26,18 @@ Web home page for nurses: one table, at full width, combining every case created
 
 ![S-061](img/S-061.png)
 
+### As built (28/12/2026)
+
+![S-061, current app](img/app/S-061.jpg)
+
+Screenshot of the app with sample data. The nurse's Case list.
+
+- Tabs by status, filters by source, level and day, one row per case with the time left (D-182, proposed).
+- An Urgent case reaches every nurse on duty; the first to accept holds it (D-203, proposed).
+- Pages without a Screen ID or a spec of their own: [My work](img/app/web-nurse-my-work.jpg), [Roster](img/app/web-roster.jpg); for the head nurse [Give cases](img/app/web-head-give-cases.jpg), [Ward overview](img/app/web-head-overview.jpg), [Measures](img/app/web-head-measures.jpg) (D-182, D-183, D-199, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |
