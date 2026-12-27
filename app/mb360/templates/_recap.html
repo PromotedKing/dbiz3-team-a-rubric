@@ -14,14 +14,24 @@
       <button type="button" data-close aria-label="{{ _('Close') }}">×</button>
     </div>
     <div class="recap-cover">
-      <div class="recap-stack" aria-hidden="true">
-        <span>{{ icon.pen(24) }}</span><span>{{ icon.camera() }}</span>
-        <strong>{{ icon.metric("Fetal heart rate") }}{{ _("Week {n}", n=j.current) }}</strong>
+      {% set latest = j.weeks | map(attribute="diary") | sum(start=[]) | selectattr("text") | sort(attribute="entry_date") | last %}
+      <div class="recap-stack">
+        <div class="recap-photo" aria-hidden="true">
+          {% if photos %}<img src="/media/{{ photos[-1].file }}" alt="" loading="lazy">
+          {% else %}{{ icon.camera() }}{% endif %}
+        </div>
+        <div class="recap-note">
+          {{ icon.pen(20) }}
+          {% if latest %}<q>{{ latest.text }}</q><small>{{ latest.entry_date | dmy }}</small>{% endif %}
+          <b>{{ _("Week {n}", n=j.current) }}</b>
+        </div>
+        <span class="recap-heart" aria-hidden="true">{{ icon.metric("Fetal heart rate") }}</span>
+        <span class="recap-star" aria-hidden="true">✦</span>
       </div>
       <h2>{{ _("Our little milestones") }}</h2>
       <p>{{ _("From the first notes to today's memories, take a moment to look back.") }}</p>
       <div class="recap-numbers">
-        {% for symbol, count, label in [(icon.cal(), j.counts.visits, "visits"), (icon.pen(), j.counts.diary, "diary entries"), (icon.camera(), j.counts.photos, "photos")] %}
+        {% for count, label in [(j.counts.visits, "visits"), (j.counts.diary, "diary entries"), (j.counts.photos, "photos")] %}
         <div><strong>{{ count }}</strong>{{ _(label) }}</div>
         {% endfor %}
       </div>

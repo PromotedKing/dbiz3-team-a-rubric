@@ -172,7 +172,7 @@ def record(conn, user_id, now, found):
         return [ui.t("Blood type, history and allergies are not shown in the app: please ask your doctor at your next visit.")]
     user = conn.execute("SELECT record_code FROM USER_ACCOUNT WHERE user_id = ?", (user_id,)).fetchone()
     p, link_row = profile.load(conn, user_id, now), profile.latest_link(conn, user_id)
-    lines = [ui.t("Medical record number: {code}.", code=user["record_code"] or "—")]
+    lines = [ui.t("Medical record number: {code}.", code=user["record_code"] or "-")]
     if link_row is not None:
         lines.append(ui.t("Hospital record link: {status}.", status=ui.t(link_row["status"]).lower()))
     if p["edd"]:
@@ -250,7 +250,7 @@ def diary(conn, user_id, now, found):
         picked = rows[:1]
         found["path"] = f"timeline/day/{rows[0]['entry_date']}"
     return [ui.t("{date} ({mood}): “{entry}”", date=ui.dmy(r["entry_date"]),
-                 mood=ui.t_known(r["mood"]).lower() if r["mood"] else "—", entry=_quote(r["text"], 120)) for r in picked]
+                 mood=ui.t_known(r["mood"]).lower() if r["mood"] else "-", entry=_quote(r["text"], 120)) for r in picked]
 
 
 def family(conn, user_id, now, _):

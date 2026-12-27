@@ -22,12 +22,48 @@ def ultrasound(week: int, curl: float = 0) -> str:
                   f'<g stroke="#7F8F95" stroke-width="2">{ticks}</g>', defs)
 
 
-def bump(bg: str = "#F4E3D7", dress: str = "#7FCFA4") -> str:
-    return _frame(f'<rect width="400" height="400" fill="{bg}"/><circle cx="320" cy="80" r="46" fill="#fff" opacity=".55"/>'
-                  '<circle cx="192" cy="82" r="42" fill="#F2C9A8"/><path d="M152 78c0-34 26-50 44-50s46 18 42 58c-8-20-22-30-40-30-20 0-36 8-46 22z" fill="#5A3A2C"/>'
-                  f'<path d="M150 140c-22 60-30 150-38 260h172c0-40 4-70 22-96 22-32 8-74-34-82-16-3-30-30-36-82z" fill="{dress}"/>'
-                  '<path d="M152 150c-22 30-18 80 32 118 22 16 58 14 70-4" stroke="#F2C9A8" stroke-width="22" stroke-linecap="round" fill="none"/>'
-                  '<path d="M258 232c-4-10-20-8-20 4 0 12 20 24 20 24s20-12 20-24c0-12-16-14-20-4z" fill="#F66A0B"/>')
+def keepsake(background: str, ink: str, drawing: str) -> str:
+    """Keep the motif inside the portrait crop of the diary photo stack."""
+    return _frame(f"""
+    <rect width="400" height="400" fill="{background}"/>
+    <path d="M0 331Q71 302 193 334T400 309V400H0Z" fill="#fff" opacity=".4"/>
+    <path d="M0 358Q90 326 206 353T400 333V400H0Z" fill="#fff" opacity=".7"/>
+    <circle cx="200" cy="190" r="128" fill="#fff" opacity=".78"/>
+    <g stroke="{ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      {drawing}
+    </g>""")
+
+
+def keepsake_clock() -> str:
+    return keepsake("#FFE0E4", "#CC596D", """
+    <circle cx="200" cy="190" r="74" fill="#FFEEF0"/>
+    <path d="M181 101h38M200 101v15M249 134l13-14M200 137v7M200 236v7M147 190h7M246 190h7"/>
+    <path d="M165 170l35 20 30-35"/>
+    <circle cx="200" cy="190" r="6" fill="#CC596D" stroke="none"/>
+    <path d="M205 210c-12-15-31 3 0 21 31-18 12-36 0-21Z" fill="#F9A1AA" stroke="none"/>""")
+
+
+def keepsake_baby() -> str:
+    return keepsake("#FFE0CA", "#CE683D", """
+    <circle cx="200" cy="190" r="86"/>
+    <circle cx="220" cy="174" r="61" fill="#FFD9BC" stroke="none"/>
+    <path d="M232 211c31-20 23-68-14-70-26-2-43 23-35 46l-6 9 12 3 6 10
+             M232 211c3 31-36 48-60 30-10-7-15-18-18-30-4-13 12-18 17-6l7 12
+             M178 217q11-12 25-4M192 185q4 4 8 0M196 211q-7 9 5 13l12-3"/>
+    <path d="M140 160q12-23 32-30M260 219q-6 14-19 22" stroke-width="4"/>""")
+
+
+def bump() -> str:
+    return keepsake("#DDF2E5", "#247859", """
+    <circle cx="211" cy="234" r="55" fill="#BFE8CE" stroke="none"/>
+    <path d="M166 155c-23-19-18-55 8-66 29-12 57 10 55 40-1 17-9 25-5 36
+             M162 111q19 17 42 22c-1 21-17 37-31 29l-7-7
+             M190 161q-1 11-17 22c-11 8-13 18-11 28
+             M222 160c23 9 27 26 19 45 30 19 27 55-1 72
+             M162 213c-16 19-15 40-5 58
+             M185 202c-11 14-12 32 0 46 10 12 26 18 44 16
+             M157 250q15 34 69 22M238 202q-21-16-45-6"/>
+    <path d="M218 224c-14-18-37 4 0 26 37-22 14-44 0-26Z" fill="#4EAB7D" stroke="none"/>""")
 
 
 def hands(bg: str = "#DCEBE1") -> str:
@@ -64,5 +100,6 @@ def flowers(bg: str = "#F6DCE3") -> str:
 # Synthetic illustrations for the demo, not diagnostic ultrasound images.
 FILES = {"us-31.svg": lambda: ultrasound(31, 8), "us-36.svg": lambda: ultrasound(36, -6),"us-24.svg": lambda: ultrasound(24), "us-21.svg": lambda: ultrasound(21, -8), "us-20.svg": lambda: ultrasound(20, -8), "us-16.svg": lambda: ultrasound(16, 6),
          "us-12.svg": lambda: ultrasound(12, -14), "us-8.svg": lambda: ultrasound(8, 10), "us-7.svg": lambda: ultrasound(7, 10),
-         "bump-1.svg": lambda: bump(), "bump-2.svg": lambda: bump("#E2EFE3", "#F7B38A"), "bump-3.svg": lambda: bump("#F6EBC9", "#8CC9D8"),
+         # Preserve the file references already stored in demo diaries.
+         "bump-1.svg": keepsake_baby, "bump-2.svg": keepsake_clock, "bump-3.svg": bump,
          "hands.svg": hands, "park.svg": park, "clothes.svg": clothes, "flowers.svg": flowers}

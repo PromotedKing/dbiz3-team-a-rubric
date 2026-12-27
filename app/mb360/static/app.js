@@ -590,7 +590,7 @@
     var swipe = document.querySelector("[data-swipe]");
     if (swipe) {
       var x0 = null;
-      swipe.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      swipe.addEventListener("touchstart", function (e) { x0 = e.target.closest(".week-picker") ? null : e.touches[0].clientX; }, { passive: true });
       swipe.addEventListener("touchend", function (e) {
         if (x0 === null) return;
         var dx = e.changedTouches[0].clientX - x0;
@@ -850,3 +850,26 @@
   });
   try { if (!localStorage.getItem(key)) openRecap(); } catch { openRecap(); }
 })();
+
+// Only the current filter stays open when switching between menus.
+document.querySelectorAll(".nt-filter").forEach(function (menu) {
+  if (menu.classList.contains("week-picker")) {
+    menu.addEventListener("toggle", function () {
+      if (!menu.open) return;
+      const list = menu.querySelector(".nt-options");
+      const week = list.querySelector("[aria-current]");
+      list.scrollTop = week.offsetTop - (list.clientHeight - week.offsetHeight) / 2;
+    });
+  }
+  function closeOutsideFilter(event) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+  document.addEventListener("click", closeOutsideFilter);
+  document.addEventListener("focusin", closeOutsideFilter);
+  menu.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
+});

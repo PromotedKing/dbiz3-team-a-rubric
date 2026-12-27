@@ -112,9 +112,9 @@ def test_notification_filters_keep_both_selections(client, db, user_id):
     client.post(f"/staff/{nurse_id(db)}/cases/{last_case(db, lan)}/view")
     page = client.get(f"/m/{lan}/notices?type=Report&unread=1").text
     assert page.count("data-notice") == 1
-    assert '<option value="Report" selected>' in page
-    assert 'unread=1&amp;type=Report' in page
-    assert '<input type="hidden" name="unread" value="1">' in page
+    assert f'href="/m/{lan}/notices?unread=1&amp;type=Report" aria-current="true"' in page
+    assert f'href="/m/{lan}/notices?unread=1&amp;type=Visit%20result"' in page
+    assert f'href="/m/{lan}/notices?type=Report"' in page
     assert '<span class="sr">' + vi("Unread") + '. ' + vi("Report") + '. ' in page
     assert vi("Above threshold") in page
     db.execute("UPDATE NOTIFICATION SET read_at = '2026-09-27 12:00' WHERE user_id = ?", (lan,))

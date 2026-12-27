@@ -8,23 +8,19 @@
 {% set filtered = active_status != 'All' or active_type != 'All' %}
 {% set handling = rows | selectattr("status") | rejectattr("status", "eq", "Resolved") | list | length %}
 <div class="strip report-controls">
-  <form class="report-filters" method="get" action="/m/{{ user.user_id }}/my-reports" data-active-status="{{ active_status }}">
+  {% set base = "/m/" ~ user.user_id ~ "/my-reports?" %}
+  {% set status = active_status if active_status != "All" else "" %}
+  {% set metric = active_type if active_type != "All" else "" %}
+  <div class="report-filters" data-active-status="{{ active_status }}">
     <div class="report-filter-field">
-    <label class="t-cap" for="report-status">{{ _("Status") }}</label>
-    <select id="report-status" name="status" class="notice-select report-select" onchange="this.form.requestSubmit()" aria-label="{{ _('Status') }}">
-      <option value=""{% if active_status == 'All' %} selected{% endif %}>{{ _("All") }}</option>
-      {% for st in statuses %}<option value="{{ st }}"{% if st == active_status %} selected{% endif %}>{{ st | t }}</option>{% endfor %}
-    </select>
+      <span class="t-cap">{{ _("Status") }}</span>
+      {{ bits.filter_menu(_("Status"), _("All"), statuses, status, base ~ "type=" ~ (metric | urlencode) ~ "&status=") }}
     </div>
     <div class="report-filter-field">
-    <label class="t-cap" for="report-metric">{{ _("Report type") }}</label>
-    <select id="report-metric" name="type" class="notice-select report-select" onchange="this.form.requestSubmit()" aria-label="{{ _('Report type') }}">
-      <option value=""{% if active_type == 'All' %} selected{% endif %}>{{ _("All") }}</option>
-      {% for ty in types %}<option value="{{ ty }}"{% if ty == active_type %} selected{% endif %}>{{ ty | t }}</option>{% endfor %}
-    </select>
+      <span class="t-cap">{{ _("Report type") }}</span>
+      {{ bits.filter_menu(_("Report type"), _("All"), types, metric, base ~ "status=" ~ (status | urlencode) ~ "&type=") }}
     </div>
-    <noscript><button class="btn s">{{ _("Filter") }}</button></noscript>
-  </form>
+  </div>
   <div class="sec">
   <p class="t-cap report-count{% if handling %} has-pending{% endif %}">{{ _("{n} reports being handled", n=handling) }}</p>
   {% if filtered %}<a class="report-reset" href="/m/{{ user.user_id }}/my-reports">{{ _("Show all") }}</a>{% endif %}

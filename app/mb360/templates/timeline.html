@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
+{% from "_face.html" import face %}
 {% import "_fruits.html" as fruits %}
 {% set page_title = "Pregnancy timeline" %}
 {% set active_tab = "timeline" %}
@@ -12,14 +13,14 @@
 <div class="card week-panel" data-swipe>
   <div class="week-switch">
     {% if w.prev is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.prev }}" class="ib" data-week-prev aria-label="{{ _('‹ Week {n}', n=w.prev) }}">{{ icon.prev() }}</a>{% endif %}
-    <form class="week-picker" method="get" action="/m/{{ user.user_id }}/timeline">
-      <select name="week" aria-label="{{ _('Pregnancy timeline') }}" onchange="this.form.submit()">
+    <details class="nt-filter week-picker">
+      <summary>{{ _("Week {n}", n=w.week) }}{{ icon.chevw() }}</summary>
+      <div class="nt-options" role="group" aria-label="{{ _('Pregnancy timeline') }}">
         {% for n in week_options %}
-        <option value="{{ n }}"{% if n == w.week %} selected{% endif %}>{{ _("Week {n}", n=n) }}</option>
+        <a href="/m/{{ user.user_id }}/timeline?week={{ n }}"{% if n == w.week %} aria-current="true"{% endif %}>{{ _("Week {n}", n=n) }}</a>
         {% endfor %}
-      </select>
-      <noscript><button type="submit">{{ _("Next") }}</button></noscript>
-    </form>
+      </div>
+    </details>
     {% if w.next is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.next }}" class="ib" data-week-next aria-label="{{ _('Week {n} ›', n=w.next) }}">{{ icon.next() }}</a>{% endif %}
   </div>
   <p class="t-cap week-dates">{{ w.start | dmy }} – {{ w.end | dmy }}</p>
@@ -73,12 +74,14 @@
     {% else %}<div class="ic40" style="width:56px;height:56px{% if d.has_visit %};background:#FEEDE1;color:#C4520A{% endif %}">{% if d.has_visit %}{{ icon.cal() }}{% elif d.has_diary %}{{ icon.pen(24) }}{% else %}{{ icon.pulse(24) }}{% endif %}</div>{% endif %}
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><p class="t-body b">{% if d.is_today %}{{ _("Today") }}{% else %}{{ _(d.long) }}{% endif %} {{ d.num }}/{{ d.iso[5:7] }}</p>
-        {% if d.has_visit %}<span class="tag al">{{ _("Visit day") }}</span>{% elif d.mood %}<span class="tag ok">{{ d.mood | t }}</span>{% endif %}</div>
+        {% if d.mood %}<span class="journey-mood" role="img" aria-label="{{ d.mood | t }}">{{ face(d.mood) }}</span>{% endif %}
+        {% if d.has_visit %}<span class="tag al">{{ _("Visit day") }}</span>{% endif %}
+      </div>
       {% if d.visit_line %}<p class="t-cap clamp2">{{ d.visit_line }}{% if d.has_diary %} · {{ _("has diary") }}{% endif %}</p>
       {% elif d.diary_texts %}<p class="t-cap clamp2">{{ d.diary_texts | join(" ") }}</p>
       {% elif d.has_rows %}<p class="t-cap">{{ _("{n} indicators", n=d.row_count) }}</p>{% endif %}
     </div>
-    {{ icon.chev() }}
+    {% if not d.mood %}{{ icon.chev() }}{% endif %}
   </a>
   {% else %}
   <div class="card quiet-state"><span class="ic40">{{ icon.pen() }}</span><p class="t-body">{{ _("No diary entry this week.") }}</p></div>
@@ -126,7 +129,7 @@
 {% if w.messages %}
 <div class="card bl8">
   <div class="sec"><p class="t-body b">{{ _("Messages to Baby") }} · {{ _("Week {n}", n=w.week) }}</p><span class="tag src">{{ _("Family") }}</span></div>
-  {% for m in w.messages %}<p class="t-body"><span class="b">{{ _("From Mom") if m.author == "Mother" else _("From Dad") }} · {{ m.created_at | dmy }}</span> — "{{ m.text | t_known }}"</p>{% endfor %}
+  {% for m in w.messages %}<p class="t-body"><span class="b">{{ _("From Mom") if m.author == "Mother" else _("From Dad") }} · {{ m.created_at | dmy }}</span> - "{{ m.text | t_known }}"</p>{% endfor %}
 </div>
 {% endif %}
 {% endblock %}
