@@ -12,7 +12,7 @@ Build ALR user story **US-1 (P1) "Submit a metric or symptom report"** end to en
 
 **Language/Version**: Python 3.11 or later (managed with uv)
 
-**Primary Dependencies**: FastAPI, Jinja2 (server-rendered pages), python-multipart (HTML forms), Uvicorn (dev server); tests: pytest, httpx (FastAPI TestClient)
+**Primary Dependencies**: FastAPI, Jinja2 (server-rendered pages), python-multipart (HTML forms), Uvicorn (dev server); tests: pytest, httpx (FastAPI TestClient). *(D-221, proposed; Trung to approve:)* in the browser, three.js 0.170.0 (MIT) from cdn.jsdelivr.net, only for the 3D guide "How to measure"
 
 **Storage**: SQLite 3 (standard library `sqlite3`), database built from `data/schema/schema-MB360.sql` and the 26 seed files `data/seed/NN_TABLE.csv` loaded in filename order — no schema change, no new table
 

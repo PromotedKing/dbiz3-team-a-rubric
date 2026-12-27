@@ -2108,6 +2108,122 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Calls and past visits (proposed D-219, D-220) | Nothing of the call is then sent or kept, only what you write. | Khi đó app không gửi và không giữ lời thoại, chỉ lưu phần y tá viết. |
 | Calls and past visits (proposed D-219, D-220) | You write this note yourself, without AI. | Y tá tự viết ghi chú này, không dùng AI. |
 | Calls and past visits (proposed D-219, D-220) | She agreed on the phone, confirmed by {name} at {time} | Mẹ đã đồng ý qua điện thoại, {name} xác nhận lúc {time} |
+| How to measure in 3D (proposed D-221) | How to measure blood pressure | Cách đo huyết áp |
+| How to measure in 3D (proposed D-221) | Sit back comfortably | Ngồi tựa lưng thoải mái |
+| How to measure in 3D (proposed D-221) | Rest for 5 minutes before you measure. Lean back in the chair, both feet flat on the floor. | Mẹ nghỉ 5 phút trước khi đo. Tựa lưng vào ghế, hai bàn chân đặt phẳng trên sàn. |
+| How to measure in 3D (proposed D-221) | Leaning forward or crossing your legs can make the reading higher than it is. | Cúi người và bắt chéo chân có thể làm số đo cao hơn thật. |
+| How to measure in 3D (proposed D-221) | Back against the chair | Lưng tựa ghế |
+| How to measure in 3D (proposed D-221) | Both feet flat | Hai chân phẳng |
+| How to measure in 3D (proposed D-221) | Back not supported | Lưng không tựa |
+| How to measure in 3D (proposed D-221) | Legs crossed | Bắt chéo chân |
+| How to measure in 3D (proposed D-221) | Rest your arm at heart level | Kê tay ngang tim |
+| How to measure in 3D (proposed D-221) | Lay your whole arm on the table, palm up and relaxed. Your upper arm is level with your heart. | Đặt cả cánh tay lên bàn, lòng bàn tay ngửa, thả lỏng. Bắp tay ở ngang tim. |
+| How to measure in 3D (proposed D-221) | An arm lower than the heart can make the reading higher than it is. | Để tay thấp hơn tim có thể làm số đo cao hơn thật. |
+| How to measure in 3D (proposed D-221) | Level with the heart | Ngang tim |
+| How to measure in 3D (proposed D-221) | Palm up | Lòng bàn tay ngửa |
+| How to measure in 3D (proposed D-221) | Arm lower than the heart | Tay thấp hơn tim |
+| How to measure in 3D (proposed D-221) | Wrap the cuff around your upper arm | Quấn vòng bít lên bắp tay |
+| How to measure in 3D (proposed D-221) | Wrap it on bare skin, the lower edge 2 – 3 cm above the elbow. Snug, with room for one finger. | Quấn trên da trần, mép dưới cách khuỷu tay 2 – 3 cm. Vừa khít, còn luồn được một ngón tay. |
+| How to measure in 3D (proposed D-221) | A cuff over the elbow does not measure correctly. | Vòng bít trùm lên khuỷu tay thì đo không chính xác. |
+| How to measure in 3D (proposed D-221) | Bare upper arm | Bắp tay trần |
+| How to measure in 3D (proposed D-221) | 2 – 3 cm above the elbow | Cách khuỷu 2 – 3 cm |
+| How to measure in 3D (proposed D-221) | Over the elbow | Trùm lên khuỷu tay |
+| How to measure in 3D (proposed D-221) | Sit still and press start | Ngồi yên và bấm đo |
+| How to measure in 3D (proposed D-221) | Press the button on the device. Breathe evenly and do not talk until the reading shows. | Bấm nút trên máy. Mẹ thở đều, không nói chuyện cho đến khi máy hiện số. |
+| How to measure in 3D (proposed D-221) | Talking or moving while it measures can make the reading wrong. | Nói chuyện hoặc cử động khi đang đo có thể làm số đo sai. |
+| How to measure in 3D (proposed D-221) | Press this button | Bấm nút này |
+| How to measure in 3D (proposed D-221) | No talking | Không nói chuyện |
+| How to measure in 3D (proposed D-221) | Talking | Đang nói chuyện |
+| How to measure in 3D (proposed D-221) | How to measure blood glucose | Cách đo đường huyết |
+| How to measure in 3D (proposed D-221) | Wash and dry your hands | Rửa tay và lau khô |
+| How to measure in 3D (proposed D-221) | Wash your hands with soap and dry them well. Put a new test strip in the device. | Rửa tay bằng xà phòng, lau thật khô. Lắp que thử mới vào máy. |
+| How to measure in 3D (proposed D-221) | Wet hands, or sugar left on them, can make the reading wrong. | Tay còn ướt hoặc dính đồ ngọt có thể làm số đo sai. |
+| How to measure in 3D (proposed D-221) | Clean, dry finger | Ngón tay khô, sạch |
+| How to measure in 3D (proposed D-221) | New test strip | Que thử mới |
+| How to measure in 3D (proposed D-221) | Hand still wet | Tay còn ướt |
+| How to measure in 3D (proposed D-221) | Prick the side of a fingertip | Chích cạnh đầu ngón tay |
+| How to measure in 3D (proposed D-221) | Use a new needle and prick the side of the fingertip. Change finger each time. | Dùng kim mới, chích ở cạnh bên đầu ngón tay. Mỗi lần đổi một ngón. |
+| How to measure in 3D (proposed D-221) | The middle of the fingertip hurts more. | Chích giữa đầu ngón tay thì đau hơn. |
+| How to measure in 3D (proposed D-221) | Side of the fingertip | Cạnh đầu ngón |
+| How to measure in 3D (proposed D-221) | Middle of the fingertip | Giữa đầu ngón |
+| How to measure in 3D (proposed D-221) | Touch the strip to the drop | Chạm que vào giọt máu |
+| How to measure in 3D (proposed D-221) | Touch the tip of the strip to the drop of blood; it draws up what it needs. | Đưa đầu que chạm nhẹ vào giọt máu, que tự hút đủ máu. |
+| How to measure in 3D (proposed D-221) | With too small a drop the device shows an error. Take a new strip and measure again. | Giọt máu quá nhỏ thì máy báo lỗi. Mẹ thay que mới và đo lại. |
+| How to measure in 3D (proposed D-221) | Strip touches the drop | Que chạm giọt máu |
+| How to measure in 3D (proposed D-221) | Drop too small | Giọt máu quá nhỏ |
+| How to measure in 3D (proposed D-221) | Device shows an error | Máy báo lỗi |
+| How to measure in 3D (proposed D-221) | Read and write down the number | Đọc và ghi lại số |
+| How to measure in 3D (proposed D-221) | Write the number with its time: fasting, 1 hour or 2 hours after a meal. | Ghi số cùng thời điểm đo: lúc đói, sau ăn 1 giờ hay sau ăn 2 giờ. |
+| How to measure in 3D (proposed D-221) | Reading, mmol/L | Số đo, mmol/L |
+| How to measure in 3D (proposed D-221) | How to test urine protein | Cách thử protein niệu |
+| How to measure in 3D (proposed D-221) | Collect midstream urine | Lấy nước tiểu giữa dòng |
+| How to measure in 3D (proposed D-221) | Let the first part go, then collect the middle part in a clean, dry cup. | Bỏ phần đầu, hứng phần giữa vào cốc sạch và khô. |
+| How to measure in 3D (proposed D-221) | Collect the middle part | Hứng phần giữa dòng |
+| How to measure in 3D (proposed D-221) | Dip the strip and take it out | Nhúng que rồi lấy ra ngay |
+| How to measure in 3D (proposed D-221) | Dip all the colour pads, take the strip out at once and tap it on the edge of the cup. | Nhúng ngập ô màu, lấy ra ngay rồi gạt nhẹ que vào miệng cốc. |
+| How to measure in 3D (proposed D-221) | Left too long in the cup, the colours wash out and the result is wrong. | Ngâm que lâu trong cốc làm trôi màu, kết quả không đúng. |
+| How to measure in 3D (proposed D-221) | Dip, then take it out | Nhúng rồi lấy ra ngay |
+| How to measure in 3D (proposed D-221) | Dipped too long | Ngâm quá lâu |
+| How to measure in 3D (proposed D-221) | Lay the strip flat and wait | Đặt que nằm ngang và chờ |
+| How to measure in 3D (proposed D-221) | Wait for exactly the time written on the box. | Chờ đúng thời gian ghi trên hộp que thử. |
+| How to measure in 3D (proposed D-221) | Held upright, the strip lets the colours run into each other. | Dựng đứng que làm nước chảy, màu các ô lẫn vào nhau. |
+| How to measure in 3D (proposed D-221) | Strip lies flat | Que nằm ngang |
+| How to measure in 3D (proposed D-221) | Colours run together | Màu lẫn vào nhau |
+| How to measure in 3D (proposed D-221) | Compare with the colours on the box | So màu với bảng trên hộp |
+| How to measure in 3D (proposed D-221) | Compare in good light, choose the closest colour and write down the result. | So ở chỗ đủ sáng, chọn ô giống màu nhất rồi ghi lại kết quả. |
+| How to measure in 3D (proposed D-221) | Which colour is closest? | Giống màu nào nhất? |
+| How to measure in 3D (proposed D-221) | How to measure temperature | Cách đo nhiệt độ |
+| How to measure in 3D (proposed D-221) | Put the thermometer in your armpit | Đặt nhiệt kế vào nách |
+| How to measure in 3D (proposed D-221) | Dry your armpit. Put the metal tip in the middle of it, touching the skin. | Lau khô nách. Đặt đầu kim loại vào đúng giữa hõm nách, chạm vào da. |
+| How to measure in 3D (proposed D-221) | Tip in the middle of the armpit | Đầu đo giữa hõm nách |
+| How to measure in 3D (proposed D-221) | Close your arm and wait | Khép chặt tay và chờ |
+| How to measure in 3D (proposed D-221) | Press your arm against your body and sit still until the thermometer beeps. | Ép cánh tay sát người, ngồi yên cho đến khi nhiệt kế kêu bíp. |
+| How to measure in 3D (proposed D-221) | A loose arm makes the reading lower than it is. | Để hở tay làm số đo thấp hơn thật. |
+| How to measure in 3D (proposed D-221) | Arm against the body | Ép tay sát người |
+| How to measure in 3D (proposed D-221) | Arm is loose | Tay bị hở |
+| How to measure in 3D (proposed D-221) | Read the number | Đọc số |
+| How to measure in 3D (proposed D-221) | Take the thermometer out, read the number and write it down. Clean the tip after use. | Lấy nhiệt kế ra, đọc số và ghi lại. Lau sạch đầu đo sau khi dùng. |
+| How to measure in 3D (proposed D-221) | Read the number here | Đọc số ở đây |
+| How to measure in 3D (proposed D-221) | How to count your heart rate | Cách đếm nhịp tim |
+| How to measure in 3D (proposed D-221) | Rest for 5 minutes | Nghỉ 5 phút |
+| How to measure in 3D (proposed D-221) | Lean back and breathe evenly. Do not count just after walking or climbing stairs. | Ngồi tựa lưng, thở đều. Không đo ngay sau khi đi lại hoặc leo cầu thang. |
+| How to measure in 3D (proposed D-221) | Find the pulse at your wrist | Tìm mạch ở cổ tay |
+| How to measure in 3D (proposed D-221) | Turn your palm up. Put your index and middle fingers on the wrist, below the thumb. | Ngửa bàn tay. Đặt ngón trỏ và ngón giữa lên cổ tay, phía dưới ngón cái. |
+| How to measure in 3D (proposed D-221) | Do not use your thumb: it has a pulse of its own. | Không dùng ngón cái để bắt mạch, vì ngón cái cũng có mạch đập riêng. |
+| How to measure in 3D (proposed D-221) | Two fingers on the wrist | Hai ngón trên cổ tay |
+| How to measure in 3D (proposed D-221) | Using the thumb | Đang dùng ngón cái |
+| How to measure in 3D (proposed D-221) | Count for 60 seconds | Đếm đủ 60 giây |
+| How to measure in 3D (proposed D-221) | Count the beats for one full minute, then write the number down. | Đếm số lần mạch đập trong đủ một phút rồi ghi lại. |
+| How to measure in 3D (proposed D-221) | It is easy to lose count while talking. | Vừa đếm vừa nói chuyện thì dễ đếm sai. |
+| How to measure in 3D (proposed D-221) | How to weigh yourself | Cách cân |
+| How to measure in 3D (proposed D-221) | Put the scale on a hard floor | Đặt cân trên sàn cứng |
+| How to measure in 3D (proposed D-221) | Keep it on a flat, hard floor and wait until it shows 0. | Để cân ở chỗ phẳng và cứng, chờ cân về số 0. |
+| How to measure in 3D (proposed D-221) | On a soft rug the number is not right. | Đặt cân trên thảm mềm thì số hiện không đúng. |
+| How to measure in 3D (proposed D-221) | Flat, hard floor | Sàn phẳng, cứng |
+| How to measure in 3D (proposed D-221) | Soft rug | Thảm mềm |
+| How to measure in 3D (proposed D-221) | Stand still in the middle | Đứng yên giữa cân |
+| How to measure in 3D (proposed D-221) | Take off your shoes. Stand straight, weight on both feet, arms relaxed. | Bỏ giày dép. Đứng thẳng, hai chân đều nhau, tay thả lỏng. |
+| How to measure in 3D (proposed D-221) | Leaning, or standing on one leg, keeps the number jumping. | Nghiêng người hoặc dồn về một chân làm số nhảy liên tục. |
+| How to measure in 3D (proposed D-221) | Weight on both feet | Hai chân đều nhau |
+| How to measure in 3D (proposed D-221) | Body leaning | Người bị nghiêng |
+| How to measure in 3D (proposed D-221) | Weigh at the same time of day | Cân cùng một giờ |
+| How to measure in 3D (proposed D-221) | Best in the morning, after using the toilet and before eating. | Tốt nhất là buổi sáng, sau khi đi vệ sinh và trước khi ăn. |
+| How to measure in 3D (proposed D-221) | Write down this number | Ghi lại số này |
+| How to measure in 3D (proposed D-221) | How to measure | Cách đo |
+| How to measure in 3D (proposed D-221) | 3D guide, {n} steps | Hình 3D, {n} bước |
+| How to measure in 3D (proposed D-221) | The device shows 118/76 | Máy hiện 118/76 |
+| How to measure in 3D (proposed D-221) | Step | Bước |
+| How to measure in 3D (proposed D-221) | Back to the form | Quay lại nhập số |
+| How to measure in 3D (proposed D-221) | This phone cannot show the 3D picture. You can still read every step below. | Máy này chưa mở được hình 3D. Mẹ vẫn xem được từng bước ở bên dưới. |
+| How to measure in 3D (proposed D-221) | 3D picture of a pregnant woman measuring at home | Hình 3D mẹ bầu tự đo tại nhà |
+| How to measure in 3D (proposed D-221) | Loading the 3D picture… | Đang tải hình 3D… |
+| How to measure in 3D (proposed D-221) | Drag to turn, pinch to zoom | Kéo để xoay, chụm để phóng to |
+| How to measure in 3D (proposed D-221) | Play again | Xem lại |
+| How to measure in 3D (proposed D-221) | What do you want to measure? | Mẹ muốn đo gì? |
+| How to measure in 3D (proposed D-221) | The right way | Cách đúng |
+| How to measure in 3D (proposed D-221) | Usual mistake | Lỗi hay gặp |
+| How to measure in 3D (proposed D-221) | Previous | Trước |
+| How to measure in 3D (proposed D-221) | The numbers in the picture are examples. If your doctor told you otherwise, follow your doctor. | Số trên hình chỉ là ví dụ. Nếu bác sĩ dặn khác, mẹ làm theo lời bác sĩ. |
 
 ## Proposed S-106 labels
 

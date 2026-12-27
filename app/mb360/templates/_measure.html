@@ -1,0 +1,41 @@
+{#- D-221 (proposed): "How to measure" as a 3D picture over the form, so what she already typed stays. measure.js draws the
+    texts; three.js and the figure load on the first opening only. `button` = the ways in, `sheet` = the dialog, once per page. -#}
+{% import "_icons.html" as icon %}
+{% macro card(key) %}
+<button type="button" class="card bd how-card" data-measure="{{ key }}">
+  <img src="/static/measure-{{ key }}.jpg?v=1" width="60" height="60" alt="">
+  <span><b class="t-body">{{ MEASURE.TITLES[key] | t }}</b><span class="t-cap">{{ _("3D guide, {n} steps", n=MEASURE.STEPS[key]) }}</span></span>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+</button>
+{% endmacro %}
+{% macro link(key) %}
+<button type="button" class="how-link" data-measure="{{ key }}" aria-label="{{ MEASURE.TITLES[key] | t }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#dff1e7"/><path d="M10 8v8l6-4z" fill="currentColor"/></svg>{{ _("How to measure") }}</button>
+{% endmacro %}
+{% macro sheet() %}
+<link rel="stylesheet" href="/static/measure.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
+"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js":"sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28",
+"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js":"sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP",
+"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js":"sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9",
+"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw"}}</script>
+<dialog class="measure" data-measure-sheet aria-label="{{ _('How to measure') }}">
+  <section class="m-stage" data-m="stage" role="img" aria-label="{{ _('3D picture of a pregnant woman measuring at home') }}">
+    <p class="m-msg" data-m="msg">{{ _("Loading the 3D picture…") }}</p>
+    <svg class="m-lines" data-m="ln" aria-hidden="true"></svg>
+    <p class="m-hint" data-m="hint" hidden>{{ _("Drag to turn, pinch to zoom") }}</p>
+  </section>
+  <button type="button" class="ib m-close" data-m="close" aria-label="{{ _('Back') }}">{{ icon.back() }}</button>
+  <button type="button" class="m-again" data-m="again" hidden>{{ _("Play again") }}</button>
+  <section class="m-panel">
+    <p class="m-ask">{{ _("What do you want to measure?") }}</p>
+    <div class="m-tabs" data-m="tabs"></div>
+    <div class="m-dots" data-m="dots"></div>
+    <div class="m-text" aria-live="polite"><h2 data-m="ttl"></h2><p data-m="txt"></p></div>
+    <div class="m-seg" data-m="seg"><button type="button" data-m="ok">{{ _("The right way") }}</button><button type="button" data-m="no">{{ _("Usual mistake") }}</button></div>
+    <div class="m-nav"><button type="button" data-m="prev">{{ _("Previous") }}</button><button type="button" data-m="next"></button></div>
+    <p class="m-note">{{ _("The numbers in the picture are examples. If your doctor told you otherwise, follow your doctor.") }}</p>
+  </section>
+  <script type="application/json" data-m="texts">{{ MEASURE.texts(_) | tojson }}</script>
+</dialog>
+<script type="module" src="/static/measure.js?v=1"></script>
+{% endmacro %}

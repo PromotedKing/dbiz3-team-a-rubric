@@ -2964,3 +2964,10 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code**: `home.html` (the baby is a button of its own; the rest of the row still opens the history), `app.js` (Web Audio, no file and no package), `tci.css`, labels.
 - **Docs**: D-218; spec-HLT v1.12.0 and its snapshots. No schema, seed or threshold change.
 - **Tests**: new `test_heartbeat_2712.py`; whole suite on Python 3.11: 1754 passed, 1 xfailed. Tried in Edge with real clicks: 14 beats in 6 seconds at 146 beats a minute, stops after 20 seconds and on a second touch, the number opens the history. The sound itself was not listened to, and no real phone was used.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): "How to measure" as a 3D guide (D-221 proposed)
+
+- **Asked**: put the 3D guide seen as a demo into the app, at the two places shown in the demo.
+- **Code**: `measuring.py` (the texts), `_measure.html`, `measure.js`, `measure-3d.js`, `measure.css`, the figure `measure-mother.js` and `.bin` (written by `tools/measure_mother.mjs`), `report_form.html`, `diary_form.html`, `ui.py`, labels. The sheet opens over the form, so typed values stay. New package in the browser: three.js 0.170.0, from cdn.jsdelivr.net with integrity hashes; Trung to approve it in `specs/001-alr-core/plan.md`.
+- **Docs**: D-221; spec-ALR v1.12.0, spec-TML v1.12.0 and their snapshots (plans and tasks not rerun: a change to built screens). No schema, seed or threshold change. The wording of the steps is a draft until the hospital approves it.
+- **Tests**: new `test_measuring_guide_2712.py`; whole suite on Python 3.11: 1825 passed, 1 xfailed. In Edge with real clicks at 390, 320 and 1366 px, in Vietnamese and one guide in English: every guide opens, a typed value is kept, about 53 frames a second on a laptop; with the library blocked the steps are still readable. No real phone was used.
