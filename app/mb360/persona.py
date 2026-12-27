@@ -53,14 +53,11 @@ def onboard(conn: sqlite3.Connection, now: datetime) -> None:
     restart of the hosted app (sleep, deploy) does not send her through consent and setup again. The first opening is shown
     after each sign-in on the TCI side instead, without changing the data (D-208, proposed)."""
     from .acc import entry, setup
-    from .cli import call_notes
     acc = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id = ?", (USER,)).fetchone()
     entry.agree(conn, {**dict(acc), "sex": "Female"}, True, now)
     first = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id = ?", (USER,)).fetchone()[0]
     setup.save(conn, USER, {"date_type": "EDD", "date": tci_feed.hospital_edd(conn, USER), "height_cm": "", "weight_kg": "",
                             "first_visit_date": first or ""}, now)
-    call_notes.install(conn)
-    call_notes.allow(conn, USER, True, now)                # D-219 (proposed): so the demo can show it; every other mother starts with it off
 
 
 def start_shift(conn: sqlite3.Connection, now: datetime) -> None:

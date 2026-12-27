@@ -31,7 +31,6 @@
     {% endfor %}
   </dl>
   <p class="t-cap" data-ai-notice>{{ _("What you type to the AI assistant may be sent, with your pregnancy week, to an outside AI service (Groq or Google) to write the reply. Your name and medical record are not sent; please do not type them.") }}</p>
-  <p class="t-cap" data-ai-care>{{ _("Your nurse can use such a service to summarise a call with you only if you allow it in Profile and agree again in that call. It is off by default.") }}</p>
   <label class="chk"><input type="checkbox" name="agree" value="on" style="width:22px;height:22px;accent-color:#00A651;flex:none;margin:0"><span>{{ _("I agree to the Terms and the Privacy Policy") }}</span></label>
   {% if error %}<p class="err" data-error-for="{{ error.field }}">⚠ {{ error.message | t }}</p>{% endif %}
   <div class="connect-actions">

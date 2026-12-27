@@ -17,7 +17,7 @@
       everywhere (one font); without the font service the page falls back to the system font -#}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="/static/staff.css?v=20261227h">
+  <link rel="stylesheet" href="/static/staff.css?v=20261228a">
   <link rel="stylesheet" href="/static/dropdowns.css?v=20261227n">
   <script>(function (c) { var w = innerWidth > 700 && innerWidth < 1100; c.toggle("side-float", w); try { c.toggle("side-closed", w || localStorage.getItem("mb360-side") === "closed"); } catch (e) { c.toggle("side-closed", w); } })(document.documentElement.classList);</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
@@ -52,10 +52,6 @@
     <a href="/staff/{{ me.staff_id }}/dashboard"{% if nav == "dashboard" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ i_overview }}</span><span class="nl">{{ _("My work") }}</span></a>
     {% endif %}
     <a href="/staff/{{ me.staff_id }}/cases"{% if nav == "cases" or nav is not defined %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ i_list }}</span><span class="nl">{{ _("Case list") }}{% if me.role == "Nurse" and badge is not none and not head %} <span class="nav-count{% if not badge %} zero{% endif %}" data-home-count>{{ badge }}</span>{% elif doc and doctor_urgent %} <span class="nav-count" data-home-count title="{{ _('Urgent') }}">{{ doctor_urgent }}</span>{% endif %}</span></a>
-    {% if own %}
-    {#- D-219 (proposed): the note of a phone call; the head nurse opens it from a case -#}
-    <a href="/staff/{{ me.staff_id }}/calls"{% if nav == "calls" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.200a2 2 0 0 1 2-2.200z"/>', 20) }}</span><span class="nl">{{ _("Calls") }}</span></a>
-    {% endif %}
     {% if head %}
     <a href="/staff/{{ me.staff_id }}/metrics"{% if nav == "metrics" %} class="on" aria-current="page"{% endif %}><span class="ni" aria-hidden="true">{{ icon.o('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 20) }}</span><span class="nl">{{ _("Measures") }}</span></a>
     {% endif %}
@@ -156,6 +152,6 @@
     {%- for r in reminders %}<span data-remind-case="{{ r.case_id }}" data-start="{{ r.start_iso }}" data-every="{{ r.every }}" data-until="{{ r.until }}" data-interrupts="{{ r.interrupts }}" data-level="{{ r.level | t }}" data-tone="{{ r.level | lower }}" data-mother="{{ r.mother }}" data-user="{{ r.user_id }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}"
       data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}{% if doc %}#guidance{% endif %}"></span>{% endfor -%}
   </div>{% endif %}
-  <script src="/static/staff.js?v=20261227c"></script>
+  <script src="/static/staff.js?v=20261227a"></script>
 </body>
 </html>

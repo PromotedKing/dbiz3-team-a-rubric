@@ -2161,34 +2161,8 @@ body.staff .heard { display: inline-flex; width: fit-content; margin: 8px 0 0; p
 /* the pages without the left menu (sign-in, error): no room kept for it */
 body.staff:not(.has-side) { padding-left: 0; } body.staff:not(.has-side) .staff-top { margin-left: 0; }
 
-/* D-219, D-220 (proposed): the note of a call, the past visits summed up */
-.calls-grid { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); }
-@media (max-width: 900px) { .calls-grid { grid-template-columns: minmax(0, 1fr); } }
-.call-form { display: grid; gap: 8px; margin-top: 12px; }
-.call-form > label { font-weight: 600; margin: 8px 0 0; }
-.call-form textarea, .call-form select, .call-form input[type="file"] { width: 100%; max-width: none; margin: 0; }
-.call-form .caption { margin: 0; line-height: 18px; }
-.call-form .call-told { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
-.call-told input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--color-primary); }
-.call-form .btn { width: auto; flex: none; min-height: 44px; }
-.call-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.call-ai { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; } .call-ai > label { font-weight: 600; margin: 8px 0 0; } .call-ai[hidden] { display: none; }
-.call-unclear { padding: 12px; border-radius: 8px; background: var(--status-alert-bg); } body.staff .call-unclear h3 { margin: 0; padding: 0; font-size: 15px; } .call-unclear ul { margin: 4px 0; padding-left: 20px; } .call-unclear .caption { margin: 0; color: var(--color-text-primary); }
-.call-wait:empty { display: none; }
-.call-said { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
-.call-said [data-unsure] { color: var(--status-alert-fg); }
-.call-danger { border: 1px solid #F6CBAE; background: var(--status-alert-bg); }
-.call-danger .caption { color: var(--color-text-primary); margin: 0; }
-.calls-grid > .call-words { position: sticky; top: 150px; align-self: start; max-height: calc(100vh - 166px); overflow: auto; }      /* the words stay in sight while the draft is checked */
-@media (max-width: 900px) { .calls-grid > .call-words { position: static; max-height: none; } }
-.call-words .resp-text { white-space: pre-line; overflow-wrap: anywhere; }
-.call-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--color-border); color: inherit; }
-.call-row small { display: block; color: var(--color-text-secondary); }
-.call-note { padding: 8px 0; border-top: 1px solid var(--color-border); }
-.call-note summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-.staff [data-call-notes] h3, .staff .visit-summary h3, .calls-grid h3 { font-size: 14px; line-height: 20px; margin: 12px 0 4px; }
-.note-lines { margin: 0; padding-left: 18px; font-size: 14px; line-height: 21px; }
-.note-lines li + li { margin-top: 4px; }
+/* D-220 (proposed): the past visits summed up */
+.staff .visit-summary h3 { font-size: 14px; line-height: 20px; margin: 12px 0 4px; }
 .after-visit { display: grid; gap: 16px; margin-top: 16px; }
 .vs-metrics, .vs-metrics ol, .vs-said { list-style: none; margin: 0; padding: 0; }
 .vs-metrics > li { padding: 8px 0; border-top: 1px solid var(--color-border); }

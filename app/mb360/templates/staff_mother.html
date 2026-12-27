@@ -72,8 +72,7 @@
   {% elif not r.visit %}<p class="caption">{{ _("No visit yet.") }}</p>{% endif %}
   {% if r.visit and r.visit.conclusion %}<p>{{ _("Conclusion:") }} {{ r.visit.conclusion | t_known }}</p>{% endif %}
 </section>
-<div class="after-visit">{% if vsum %}{% include "_visit_summary.html" %}{% endif %}
-{% include "_call_notes.html" %}</div>
+{% if vsum %}<div class="after-visit">{% include "_visit_summary.html" %}</div>{% endif %}
 </div>
 </div>
 {% endblock %}
