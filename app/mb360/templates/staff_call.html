@@ -1,0 +1,46 @@
+{#- CLI FR-049, BR-031 (D-219, proposed): the draft of a call beside its words; saved, it is locked. Screen S-108, state 2 -#}
+{% extends "staff_base.html" %}
+{% block content %}
+{% set url = "/staff/" ~ me.staff_id ~ "/calls/" ~ call.call_id %}
+<p><a class="link" href="/staff/{{ me.staff_id }}/calls">← {{ _("Calls with mothers") }}</a></p>
+<div class="case-head"><h1>{{ call.mother | display_name }}</h1><p class="caption">{{ _("Call noted at {time} · {name}", time=call.created_at | show_time, name=call.nurse | display_name) }}</p></div>
+{% if error %}<p class="card review-error" role="alert">{{ _(error) }}</p>{% endif %}
+{% if signs.open %}<section class="card call-danger" data-danger role="note"><h2>{{ _("Danger signs mentioned in the call") }}</h2>
+  {% for s in signs.open %}<p><b>{{ s.word }}</b>: “{{ s.quote }}”</p>{% endfor %}
+  <p class="caption">{{ _("The app found these words by itself, in what the mother or the nurse said. Check with the mother. This note opens no case and tells nobody.") }}</p></section>{% endif %}
+{% if signs.cleared %}<p class="caption" data-cleared>{{ _("Also named in the call: {signs}. The mother said no, or it was only in advice (“if … then …”).", signs=signs.cleared | join(", ")) }}</p>{% endif %}
+<div class="case-grid calls-grid">
+<section class="card">
+  {% if call.checked_at %}
+  <h2>{{ _("Note of the call") }}</h2>
+  <p class="caption">{{ _("Checked and saved by {name} at {time}", name=call.nurse | display_name, time=call.checked_at | show_time) }}</p>
+  {% for key, title in sections.items() if call.note.get(key) %}<h3>{{ _(title) }}</h3><ul class="note-lines">{% for line in call.note[key] %}<li>{{ line }}</li>{% endfor %}</ul>{% endfor %}
+  {% else %}
+  <h2>{{ _("Draft to check") }}</h2>
+  {% if call.draft %}<p class="caption">{{ _("Written by AI. The recording does not say who speaks, so the AI may mix up the mother and the nurse. Correct it before you save.") }}</p>
+  {% elif not call.transcript %}<p class="caption">{{ _("You write this note yourself, without AI.") }}</p>
+  {% elif not allowed %}<p role="status">{{ _("This mother has not allowed AI summaries of her calls. Write the note yourself.") }}</p>
+  {% elif too_long %}<p role="status">{{ _("This call is too long for the AI. Write the note yourself from the words beside.") }}</p>
+  {% elif ai %}<p role="status">{{ _("The AI has not summarised this call. Try again, or write the note yourself.") }}</p>{% endif %}
+  {% if me.on_duty %}
+  <form class="call-form" method="post" action="{{ url }}">
+    {% for key, title in sections.items() %}{% set found = call.draft[key] if call.draft else [] %}
+    <label for="note-{{ key }}">{{ _(title) }}</label>
+    <textarea id="note-{{ key }}" name="{{ key }}" rows="{{ [found | length + 1, 2] | max }}"{% if found %} aria-describedby="said-{{ key }}"{% endif %}>{{ found | map(attribute="text") | join("\n") }}</textarea>
+    {% if found %}<ul class="call-said" id="said-{{ key }}">{% for i in found %}<li{% if not i.ok %} data-unsure{% endif %}>{% if i.ok %}“{{ i.quote }}”{% else %}<b>{{ _("Not found in the call: check it") }}</b> {{ i.text }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% endfor %}
+    <p class="caption">{{ _("One line for each point. Once saved, the note stands in her record and can no longer be changed.") }}</p>
+    <div class="call-acts"><button class="btn sm" name="action" value="save">{{ _("Checked, save to her record") }}</button>
+      {% if ai and allowed and call.transcript and not too_long and not call.draft %}<button class="btn sm outline" name="action" value="retry">{{ _("Summarise again") }}</button>{% endif %}
+      <button class="btn sm outline" name="action" value="discard">{{ _("Delete this draft") }}</button></div>
+  </form>
+  {% endif %}{% endif %}
+</section>
+{% if call.transcript %}<section class="card call-words">
+  <h2>{{ _("The words of the call") }}</h2>
+  {% if call.source == "Recording" %}<p class="caption">{{ _("Written down by a machine from the recording: some words may be wrong.") }}</p>{% endif %}
+  {% if call.agreed_at %}<p class="caption">{{ _("She agreed on the phone, confirmed by {name} at {time}", name=call.nurse | display_name, time=call.agreed_at | show_time) }}</p>{% endif %}
+  <p class="resp-text">{{ call.transcript }}</p>
+</section>{% endif %}
+</div>
+{% endblock %}

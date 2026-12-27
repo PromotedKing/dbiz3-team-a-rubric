@@ -12,6 +12,7 @@ from .. import appointment_demo, clock, moods, tci_booking, tci_feed, ui, visit_
 from ..alr import my_reports
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
+from ..cli import call_notes
 from ..hlt import dashboard, history
 from ..tml import diary, weeks
 from . import entry, notices, profile, setup, tour
@@ -303,7 +304,21 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/m/{user_id}/profile", response_class=HTMLResponse)
     def profile_page(request: Request, user_id: str, saved: int = 0):
         """S-103: ACC US-3 #1, FR-023."""
-        return page(request, "profile.html", user=mother(user_id), p=profile.load(conn, user_id, clock.now()), saved=saved)
+        return page(request, "profile.html", user=mother(user_id), p=profile.load(conn, user_id, clock.now()), saved=saved,
+                    call_summary=call_notes.allowed(conn, user_id))
+
+    @app.post("/m/{user_id}/profile/call-summary")
+    async def call_summary(request: Request, user_id: str):
+        """CLI BR-031 (D-219 proposed): the mother allows AI summaries of her calls, or no longer (S-103)."""
+        mother(user_id)
+        value = (await request.form()).get("value")
+        if value not in ("0", "1"):
+            raise HTTPException(422, "Unknown choice")
+        try:
+            call_notes.allow(conn, user_id, value == "1", clock.now())
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        return RedirectResponse(f"/m/{user_id}/profile", status_code=303)
 
     def edit_form(request: Request, user, form: dict, errors: dict, status: int = 200):
         return page(request, "edit_profile.html", status, user=user, p=profile.load(conn, user["user_id"], clock.now()), form=form, errors=errors)

@@ -64,6 +64,8 @@
   {% else %}<p class="caption">{{ _("No instructions.") }}</p>{% endfor %}
 </section>
 
+{% include "_call_notes.html" %}
+
 <section class="card">
   <h2>{{ _("Medical history") }}</h2>
   <ul class="list">
@@ -73,11 +75,12 @@
   </ul>
 </section>
 
-<section class="card">
+{% if vsum %}{% include "_visit_summary.html" %}
+{% else %}<section class="card">
   <h2>{{ _("Visit history") if nurse else _("Past visits") }}</h2>
   {% for v in visits %}<p>{{ v.visit_date | show_date }} · {{ v.visit_type | t_known }}{% if v.conclusion %} — {{ _("Conclusion:") }} {{ v.conclusion | t_known }}{% endif %}</p>
   {% else %}<p class="caption">{{ _("No visit yet.") }}</p>{% endfor %}
-</section>
+</section>{% endif %}
 {% if not nurse %}{{ mood_card }}{% endif %}
 </div>
 

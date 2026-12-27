@@ -62,3 +62,12 @@ The built page has no record number, and adds the mark #5.
 ## Proposed D-201 — the mother's visits (26/12/2026)
 
 First card of state 2, "Lịch khám của mẹ": the visit she booked with "Còn n ngày"; a message (filled in, editable), the picker of S-064D without "Khám ngay", "Gửi cho mẹ" (off until a day is chosen). When an invitation is open: its day and "Mẹ chưa đặt" / "Mẹ đã đặt"; "Mời ngày khác" sends a new one, which replaces it.
+
+## Proposed D-219, D-220 — calls and past visits (27/12/2026)
+
+State 2, under "Latest visit":
+
+| Element | Content | Rule |
+|---|---|---|
+| "Summary of n visits" | Dates of the first and the latest visit; for each metric the first and the latest value, and every value outside its threshold in the warning colour with its label; "No visit reading was outside the thresholds." when there is none; then the conclusion and note of each visit, newest first | FR-050, BR-032; not shown with fewer than two visits |
+| "Calls with mothers" | The saved notes of calls, read only | FR-049; not shown when there is none |

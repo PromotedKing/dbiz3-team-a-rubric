@@ -13,10 +13,10 @@ from . import appointment_demo, audit, clock, errors, kpi, observe, ui, visit_in
 from . import db as dbmod
 from .alr import cases, my_reports, reports, routing, status, thresholds, validation
 from .alr import status as status_mod
+from .cli import call_notes
 from .hlt import dashboard, history
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
-GLUCOSE_LABELS = {"fasting": "Fasting", "post_1h": "1 h after meal", "post_2h": "2 h after meal"}
 
 ui.install(TEMPLATES)
 
@@ -25,6 +25,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
     appointment_demo.install(conn, clock.now())
     audit.install(conn)                             # D-174 (proposed): who opened or changed a case
     visit_invite.install(conn)                      # D-201 (proposed): a doctor's invitation without a case
+    call_notes.install(conn)                        # D-219 (proposed): the note of a phone call
     app = FastAPI(title="Mother & Baby 360")
 
     @app.middleware("http")
@@ -66,7 +67,7 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
         card = thresholds.card_text(conn, metric, ctx) if metric in ("Blood pressure", "Urine protein") or ctx else None
         return page(request, "report_form.html", status, user=user, metric=metric, flag=flags.get(metric),
                     metrics=list(validation.GROUP2),
-                    card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, alarm=ALARM_SYMPTOMS, glucose_labels=GLUCOSE_LABELS,
+                    card=card, live_rules=thresholds.live_rules(conn, metric), form=form, errors=errors, symptoms=validation.SYMPTOMS, alarm=ALARM_SYMPTOMS, glucose_labels=thresholds.GLUCOSE_LABELS,
                     urine_scale=thresholds.URINE_SCALE)
 
     @app.get("/changes", include_in_schema=False)

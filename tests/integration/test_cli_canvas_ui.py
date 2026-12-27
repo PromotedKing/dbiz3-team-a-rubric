@@ -48,9 +48,9 @@ def menu_pages(html):
 
 # (1) the menu by role ------------------------------------------------------------------------------------------------
 
-def test_the_nurse_menu_is_overview_case_list_and_notifications(client, b):
+def test_the_nurse_menu_is_overview_case_list_calls_and_notifications(client, b):
     page = client.get(f"/staff/{b}/dashboard").text
-    assert menu_pages(page) == {"dashboard", "cases", "notifications"}
+    assert menu_pages(page) == {"dashboard", "cases", "calls", "notifications"}                # calls: D-219 (proposed)
     assert f'href="/staff/{b}/roster"' in page                                      # FR-043: linked from the Overview
     assert client.get(f"/staff/{b}/roster").status_code == 200
 

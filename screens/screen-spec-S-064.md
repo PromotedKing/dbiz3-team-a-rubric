@@ -124,7 +124,7 @@ Note: the "Escalate to doctor: … Close case: …" box below the 3 buttons and 
 |---|---|---|---|
 | 1 | How the red flag (D-44) and the button states are displayed when the case is escalated / closed — not drawn. | No | Open |
 | 2 | How a Chatbot case is displayed in the Report block. | No | Resolved (screen-spec fix #3) — the mother's question + sent time + source "Chatbot" replace value / threshold / symptoms (§4 "Chatbot case"); still to be drawn |
-| 3 | Contacting the mother to verify (FR-023) — no call button. | No | Resolved — FR-023 is Won't (`spec-CLI.md` CLI-05, Q8) |
+| 3 | Contacting the mother to verify (FR-023) — no call button. | No | Resolved — FR-023 is Won't (`spec-CLI.md` CLI-05, Q8); a call made on the hospital's phone is noted on `S-108` (D-219, proposed) |
 | 4 | Is a list of all the mother's cases needed on this screen (FR-009, FR-013). | No | Open (`spec-CLI.md` Q13) |
 | 5 | The "Guidance template" list. | No | Open (`spec-CLI.md` Q15) — only doctors author templates (D-99, proposed); no templates in the MVP except seed examples marked illustrative |
 | 6 | Where the Medical history and Visit data come from in the MVP. | No | Resolved (D-59): demo seed data (`spec-HLT.md` Q14) |
@@ -151,3 +151,7 @@ Lecturer review of 09/12/2026; spec-CLI BR-014, BR-015.
 ## D-175 — instructions follow each visit (built 22/12/2026)
 
 - The nurse sees each instruction with the visit it belongs to, view only. "Continue", "Edit", "Stop" and "Mothers after a visit" are for doctors (`spec-CLI.md` BR-030).
+
+## Proposed D-219 — calls with the mother (27/12/2026)
+
+Card "Calls with mothers" above "Medical history": the last five saved notes, each opens to its five headings, and "Summarise a call ›" to `S-108` with this mother chosen.

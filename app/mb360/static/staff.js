@@ -72,6 +72,8 @@
     if (post) {
       form.dataset.sent = "1";
       if (e.submitter) e.submitter.classList.add("busy");
+      var slow = form.dataset.slow && form.querySelector("[data-slow-text]");     // D-219: the AI needs a while
+      if (slow) slow.textContent = form.dataset.slow;
     }
   });
   window.addEventListener("pageshow", function () {
@@ -273,6 +275,16 @@
     });
   }
   sideTabs();
+  /* D-219 (proposed): the AI part of the form only for a mother who allowed it; the server checks again */
+  function callForm() {
+    var pick = document.getElementById("call-mother"), ai = document.querySelector("[data-call-ai]");
+    if (!pick || !ai) return;
+    var o = pick.selectedOptions[0], no = !!(o && o.value) && !("allowed" in o.dataset);
+    ai.hidden = ai.disabled = no; document.querySelector("[data-call-refused]").hidden = !no;
+  }
+  callForm();
+  document.addEventListener("change", function (e) { if (e.target.id === "call-mother") callForm(); });
+  window.addEventListener("pageshow", callForm);
   /* 9. FR-039 (D-167, proposed): an Urgent case assigned to her and not acknowledged opens as a pop-up that only
         "Acknowledge" closes — Esc does not; without JavaScript it shows open at the top of the page */
   function popup() {
@@ -534,7 +546,7 @@
       var open = [].map.call(document.querySelectorAll("main details[open] > summary"), function (s) { return s.textContent; });
       if (!wait && swap(doc, "main")) {
         document.querySelectorAll("main details > summary").forEach(function (s) { if (open.indexOf(s.textContent) >= 0) s.parentNode.open = true; });
-        dates(document.querySelector("main")); sideTabs(); guidance(); waitClock();
+        dates(document.querySelector("main")); sideTabs(); callForm(); guidance(); waitClock();
         document.querySelectorAll(boxes).forEach(function (b, i) { if (at[i]) { b.scrollLeft = at[i][0]; b.scrollTop = at[i][1]; } });
         document.dispatchEvent(new CustomEvent("mb360:refreshed"));
         window.scrollTo(0, y);

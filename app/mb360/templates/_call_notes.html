@@ -1,0 +1,10 @@
+{#- CLI FR-049 (D-219, proposed): the calls a nurse has checked, in the mother's record (S-064, S-064D, S-107) -#}
+{% if calls or me.role == "Nurse" %}
+<section class="card" data-call-notes>
+  <h2>{{ _("Calls with mothers") }}</h2>
+  {% for c in calls %}<details class="call-note"{% if loop.first %} open{% endif %}><summary>{{ c.created_at | show_time }} · {{ c.nurse | display_name }}</summary>
+    {% for key, title in call_sections.items() if c.note.get(key) %}<h3>{{ _(title) }}</h3><ul class="note-lines">{% for line in c.note[key] %}<li>{{ line }}</li>{% endfor %}</ul>{% endfor %}</details>
+  {% else %}<p class="caption">{{ _("No calls yet.") }}</p>{% endfor %}
+  {% if me.role == "Nurse" and me.on_duty %}<p><a class="link" href="/staff/{{ me.staff_id }}/calls?mother={{ case.user_id }}">{{ _("Summarise a call") }} ›</a></p>{% endif %}
+</section>
+{% endif %}
