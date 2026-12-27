@@ -17,8 +17,8 @@
       everywhere (one font); without the font service the page falls back to the system font -#}
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="/static/staff.css?v=20261226e">
-  <script>try { if (localStorage.getItem("mb360-side") === "closed") document.documentElement.classList.add("side-closed"); } catch (e) {}</script>
+  <link rel="stylesheet" href="/static/staff.css?v=20261227e">
+  <script>(function (c) { var w = innerWidth > 700 && innerWidth < 1100; c.toggle("side-float", w); try { c.toggle("side-closed", w || localStorage.getItem("mb360-side") === "closed"); } catch (e) { c.toggle("side-closed", w); } })(document.documentElement.classList);</script>
   {#- BR-016 (D-125, proposed): list pages update every minute, so a new urgent case reaches the banner without a click.
       staff.js fetches the page and swaps only what changed; without JavaScript the page reloads itself (19/12/2026).
       D-206 (proposed): on every page, and two seconds after a change; not on an answer to a form (a POST) -#}
@@ -151,6 +151,6 @@
     {%- for r in reminders %}<span data-remind-case="{{ r.case_id }}" data-start="{{ r.start_iso }}" data-every="{{ r.every }}" data-until="{{ r.until }}" data-interrupts="{{ r.interrupts }}" data-level="{{ r.level | t }}" data-tone="{{ r.level | lower }}" data-mother="{{ r.mother }}" data-user="{{ r.user_id }}" data-week="{{ _('Week {n}', n=r.week) if r.week is not none else '' }}"
       data-source="{{ r.source | t }}" data-problem="{{ r.problem }}" data-began="{{ _(r.began) }}" data-body="{{ _(r.body, time='{time}', t='{t}') }}" data-after="{{ _(r.after, n='{n}') }}" data-href="/staff/{{ me.staff_id }}/cases/{{ r.case_id }}{% if doc %}#guidance{% endif %}"></span>{% endfor -%}
   </div>{% endif %}
-  <script src="/static/staff.js?v=20261226f"></script>
+  <script src="/static/staff.js?v=20261227a"></script>
 </body>
 </html>

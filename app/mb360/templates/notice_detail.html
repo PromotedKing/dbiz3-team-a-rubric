@@ -53,7 +53,7 @@
     <button class="btn" type="submit" data-understood-button>{{ _("I am coming") if at_once else _("Understood") }}</button>
   </form>
   {% else %}
-  <a href="/m/{{ user.user_id }}/notices" class="btn" data-back>{{ _("Back to notifications") if d.resp.understood_at else _("Understood") }}</a>
+  <a href="/m/{{ user.user_id }}/notices" class="btn" {{ "data-pop" if d.resp.understood_at else "data-back" }}>{{ _("Back to notifications") if d.resp.understood_at else _("Understood") }}</a>
   {% endif %}
 </div>
 {% endblock %}

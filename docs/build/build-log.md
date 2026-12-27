@@ -2863,3 +2863,18 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Asked**: fewer doctors, because a tester who picks one without a case sees nothing; the mother should see the doctor's advice at once, without looking for it.
 - **Code**: `notices.py` (`new_answer`), `_answer.html`, `app.js`, `tci.css`, `base.html`, `tci_base.html`, `ui.py`, `visit_invite.py`, `persona.py` (`_hide_doctors`), 1 label. **Docs**: D-210, spec-ACC v1.21.0, `HUONG-DAN-SU-DUNG.md`.
 - **Tests**: new `test_answer_popup_2712.py`; the dialog and the doctor's page were watched in a browser while a case went through.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): the answer dialog opens once and softly (D-210, no rule changed)
+
+- **Asked**: the dialog should pop up and feel smooth, without a 3D effect.
+- **Found**: a new answer reloaded the screen behind it before the dialog opened, and the "new notice" banner came again after the dialog was closed.
+- **Code**: `app.js` (the dialog opens first, the screen behind follows once it is closed; no banner for the same answer), `tci.css` (fades and rises on opening, fades on closing; still with reduced motion).
+- **Tests**: 1745 passed, 1 xfailed. In a browser the dialog opened 1.8 s after the nurse sent her guidance, with no second notice. Frame rate and a real phone not measured.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): photo ring, narrow clinical web, and five problems found on the live site (D-211 – D-214 proposed)
+
+- **Asked**: the ring of photos in the journey; the left menu that disappeared on a narrow window, with a look at every nurse and doctor screen; then: "Mother understood" too pale, no notice when a case goes to a doctor, "←" confusing, the card "four things to remember" that kept coming back, and the old visit suggestion beside "come in now".
+- **Found**: the banner compared a count that holds one per case, so "passed to a doctor" after "Viewed" showed nothing; the tour's last card came back because its address with the step number was the screen "←" returned to; "←" added a new entry to the browser's history each time.
+- **Code**: `_photos.html`, `journey.html`, `app.js`, `tci.css`, `base.html`, `ui.py`, `notice_detail.html`, `acc/notices.py` (`requested_visits`), `case.html`, `_doctor_case.html`, `staff_base.html`, `staff.css`, `staff.js`, 4 labels. No schema, seed, threshold or rule-limit change.
+- **Docs**: D-211 – D-214; spec-ACC v1.22.0, spec-CLI v1.26.0, spec-TML v1.10.0, spec-APT v1.12.0 and their snapshots (plans and tasks not rerun: these are changes to built screens).
+- **Tests**: new `test_photo_ring_2712.py`, `test_mother_flow_2712.py`; whole suite: 1751 passed, 1 xfailed. In Edge the mother's walk (report, alert, status, back, case passed on, answers of nurse and doctor, "I am coming") was followed step by step, and every screen of a nurse, the head nurse and a doctor was measured at 1366, 1024, 833, 720 and 390 px. A real phone and the English screens were not checked.

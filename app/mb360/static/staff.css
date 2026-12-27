@@ -1280,7 +1280,9 @@ body.staff:not(.has-side) .staff-top .tci-name { font-weight: 600; color: var(--
 
 /* ---------- the page beside the menu ---------- */
 body.staff.has-side main, body.staff.has-side.overview-page main, body.staff.has-side:not(.overview-page) main { max-width: 1480px; margin: 0 auto; padding: 20px 28px 40px; }
-@media (min-width: 1100px) {
+/* D-212 (proposed): the menu stays on the left down to a phone's width. Below 1100 px it is folded to its icons (`side-float`, set by the page's
+   script) and the button opens it over the page, so the lists keep their room */
+@media (min-width: 701px) {
   body.staff.has-side { padding-left: 248px; }
   body.staff.has-side .staff-top { margin-left: 0; padding-left: 28px; padding-right: 28px; }
   body.staff .staff-side { position: fixed; left: 0; top: 0; bottom: 0; width: 248px; z-index: 20; overflow-y: auto; }
@@ -1288,18 +1290,26 @@ body.staff.has-side main, body.staff.has-side.overview-page main, body.staff.has
   .side-closed body.staff.has-side { padding-left: 76px; }
   .side-closed body.staff .staff-side { width: 76px; padding-left: 10px; padding-right: 10px; }
   .side-closed body.staff .staff-side .side-name, .side-closed body.staff .staff-side .nav-group,
-  .side-closed body.staff .staff-side .who-text, .side-closed body.staff .staff-side .who-acts { display: none; }
+  .side-closed body.staff .staff-side .who-text, .side-closed body.staff .staff-side .who-acts, .side-closed body.staff .staff-side .who-list, .side-closed body.staff .staff-side .who-more { display: none; }
   .side-closed body.staff .staff-side .side-brand { justify-content: center; padding: 2px 0 18px; }
-  .side-closed body.staff .staff-side .staff-nav a { justify-content: center; padding: 12px 0 !important; }
+  .side-closed body.staff .staff-side .staff-nav a { justify-content: center; gap: 0; padding: 12px 0 !important; }
   .side-closed body.staff .staff-side .staff-nav .nl { flex: 0; width: 0; overflow: visible; font-size: 0; }
   .side-closed body.staff .staff-side .staff-nav .nav-count, .side-closed body.staff .staff-side .staff-nav .badge {
     position: absolute; top: 6px; right: 8px; min-width: 10px; width: 10px; height: 10px; padding: 0; font-size: 0; overflow: hidden; }
   .side-closed body.staff .staff-side .staff-nav .nav-count.zero, .side-closed body.staff .staff-side .staff-nav .badge.zero { display: none; }
   .side-closed body.staff .staff-side .who { padding: 8px; align-items: center; background: none; border: 0; }
   .side-closed body.staff .staff-side .who-line { justify-content: center; }
+  .side-float body.staff.has-side { padding-left: 76px; }
+  /* one line each on a narrow window: "Refresh" is its icon there, the words of the others stay whole */
+  body.staff .staff-top .btn { white-space: nowrap; flex: none; }
+  .side-float body.staff .staff-top .top-refresh { font-size: 0; gap: 0; padding: 0 10px; }
+  .side-float body.staff .staff-top { gap: 8px; height: auto; padding-top: 12px; padding-bottom: 12px; } .side-float body.staff .staff-top .sound-toggle { flex: none; margin-left: auto; }
+  .side-float body.staff .ht-people { min-width: 640px; } .side-float body.staff .ht-people :is(.lv-tag, .btn, .p-urgent .ns) { white-space: nowrap; }
+  .side-float body.staff .ht-people :is(th, td) { padding-left: 10px; padding-right: 10px; }
+  .side-float:not(.side-closed) body.staff .staff-side { z-index: 50; box-shadow: 0 0 0 100vmax rgba(12,32,22,.35); }
 }
-/* below 1100 px the menu is a dark band on top: the product and who, then the pages as one row */
-@media (max-width: 1099px) {
+/* on a phone the menu is a dark band on top: the product and who, then the pages as one row */
+@media (max-width: 700px) {
   body.staff .staff-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 12px 16px; }
   .staff-side .side-brand { padding: 0; }
   body.staff .staff-side .staff-nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row; gap: 4px; overflow-x: auto; }
@@ -1321,9 +1331,9 @@ body.staff.has-side main, body.staff.has-side.overview-page main, body.staff.has
 body.staff .urgent-banner, body.staff .urgent-banner.level-urgent, body.staff .urgent-banner.level-high {
   display: block; margin: 20px auto 0; max-width: 1424px; padding: 0; overflow: hidden; background: #fff; color: var(--v8-ink);
   border: 1px solid var(--v8-red); border-radius: 14px; box-shadow: none; }
-@media (min-width: 1100px) { body.staff.has-side .urgent-banner { margin-left: 28px; margin-right: 28px; } }
+@media (min-width: 701px) { body.staff.has-side .urgent-banner { margin-left: 28px; margin-right: 28px; } }
 @media (min-width: 1536px) { body.staff.has-side .urgent-banner { margin-left: auto; margin-right: auto; width: calc(100% - 56px); } }
-@media (max-width: 1099px) { body.staff .urgent-banner { margin: 16px 16px 0; } }
+@media (max-width: 700px) { body.staff .urgent-banner { margin: 16px 16px 0; } }
 body.staff .urgent-banner.level-high { border-color: #E9B949; }
 body.staff .urgent-banner .ub-head { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 16px; background: var(--v8-red); color: #fff; }
 body.staff .urgent-banner.level-high .ub-head { background: #FEF0C7; color: #5C2208; }
@@ -1438,7 +1448,7 @@ body.cases-page tr[class] td.mother-cell strong { font-size: 15px; font-weight: 
 
 /* ---------- the case page (frames 2a – 2c) ---------- */
 body.staff .case-head { background: #fff; border: 1px solid var(--v8-line); border-radius: 14px; margin: 0 0 14px; padding: 14px 18px; top: 64px; }
-@media (max-width: 1099px) { body.staff .case-head { top: 56px; } }
+@media (max-width: 700px) { body.staff .case-head { top: 56px; } }
 body.staff .case-head .case-av { width: 46px; height: 46px; background: #007A6E; color: #fff; font-size: 15px; font-weight: 600; }
 body.staff .case-head h1 { font: 600 26px/32px var(--v8-serif); }
 /* the next step: a green panel, its main button first */
@@ -1681,7 +1691,7 @@ body.staff .sound-prompt .btn.danger { flex: 1; }
 body.staff .urgent-banner[hidden] { display: none; }
 body.staff .urgent-banner.nurse-frame { border: 1.5px solid var(--v8-red); box-shadow: 0 6px 18px rgba(180,35,24,.1); }
 body.staff .urgent-banner.nurse-frame.only-ward { border-color: #E9B949; box-shadow: none; }
-@media (min-width: 1100px) { body.staff.has-side:is(.nurse, .doctor) .urgent-banner { width: auto; margin-left: 28px; margin-right: 28px; } }
+@media (min-width: 701px) { body.staff.has-side:is(.nurse, .doctor) .urgent-banner { width: auto; margin-left: 28px; margin-right: 28px; } }
 @media (min-width: 1784px) { body.staff.has-side:is(.nurse, .doctor) .urgent-banner { margin-left: auto; margin-right: auto; width: 1424px; } }
 .nf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 16px; background: var(--v8-red); color: #FFDAD5; font-size: 13px; line-height: 20px; }
 .nf-head strong { color: #fff; font-size: 15px; font-weight: 600; }
@@ -1849,7 +1859,7 @@ body.staff .rb .ra .go { flex: 1; background: var(--v8-red); border-color: var(-
 .remind-next b { font-weight: 600; } .remind-next .link { margin-left: auto; font-weight: 600; text-decoration: none; white-space: nowrap; }
 
 /* a narrower window, a tablet, a phone */
-@media (max-width: 1099px) { .staff-side .who-more { position: static; } .staff-side .who-menu .role-name { padding-right: 0; } }
+@media (max-width: 700px) { .staff-side .who-more { position: static; } .staff-side .who-menu .role-name { padding-right: 0; } }
 @media (max-width: 900px) {
   .nf-row, .nf-row.ward { grid-template-columns: minmax(0, 1fr) 150px; } .nf-what { grid-column: 1 / -1; grid-row: 2; } .nf-row .nb, .nf-row form { grid-column: 1 / -1; }
   .nl-row { grid-template-columns: minmax(0, 1fr) auto; } .nl-what { grid-column: 1 / -1; grid-row: 2; } .nl-row .btn.nb, .nl-row form { grid-column: 1 / -1; }
@@ -1859,9 +1869,9 @@ body.staff .rb .ra .go { flex: 1; background: var(--v8-red); border-color: var(-
   .ntable .c-what { grid-column: 1 / -1; } .ntable .c-status { grid-row: 1; grid-column: 3; text-align: right; } .ntable .c-due { grid-column: 1 / 3; } .ntable .c-act { width: auto; }
   .nn-row { grid-template-columns: 42px minmax(0, 1fr) auto; } .nn-row time { grid-column: 2; text-align: left; } .nn-row .btn.nb, .nn-row form { width: auto; } .nn-text { grid-column: 2 / -1; }
   .staff-top .live-time { display: none; }
-  body:is(.nurse, .doctor) .staff-side .who-menu { position: relative; } body:is(.nurse, .doctor) .staff-side .who-list { position: absolute; right: 0; top: 100%; z-index: 30; min-width: 180px; padding: 8px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; background: var(--v8-side); }
 }
 @media (max-width: 700px) {
+  body:is(.nurse, .doctor) .staff-side .who-menu { position: relative; } body:is(.nurse, .doctor) .staff-side .who-list { position: absolute; right: 0; top: 100%; z-index: 30; min-width: 180px; padding: 8px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; background: var(--v8-side); }
   /* no room for the product name beside the buttons: the logo stays, the name is kept for screen readers */
   table.rt th:first-child { width: 150px; } table.rt { min-width: 900px; } .rt-who .rn-av { display: none; } table.rt .rt-group th:first-child { white-space: normal; } .rt-seg { margin-left: 0; }
   .staff-side .side-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2146,5 +2156,7 @@ body.doctor .doc-case .side-panel td .tag.source { padding: 0; border: 0; backgr
   body.staff.has-side .staff-top .top-refresh { flex: 1; justify-content: center; } body.staff.has-side .staff-top .sound-toggle { flex: 1 0 100%; justify-content: center; margin: 0; }
   body.doctor .ntable tr .c-by { grid-column: 1 / -1; }
 }
+/* D-213 (proposed): the mother's "Understood" is what staff look for in an answer they sent: a clear line, not a grey note */
+body.staff .heard { display: inline-flex; width: fit-content; margin: 8px 0 0; padding: 6px 12px; border: 1.5px solid var(--v8-green); border-radius: 10px; background: #DDF3E4; color: #004D25; font-size: 15px; line-height: 20px; font-weight: 700; }
 /* the pages without the left menu (sign-in, error): no room kept for it */
 body.staff:not(.has-side) { padding-left: 0; } body.staff:not(.has-side) .staff-top { margin-left: 0; }

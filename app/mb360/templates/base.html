@@ -21,10 +21,10 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261227c">
+  <link rel="stylesheet" href="/static/tci.css?v=20261227h">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
-  <script src="/static/app.js?v=20261227a" defer></script>
+  <script src="/static/app.js?v=20261227f" defer></script>
   {% include "_speculation.html" %}
 </head>
 <body class="app" data-mother>
@@ -51,8 +51,9 @@
   </nav>
   {% endif %}
   {% if in_app %}{% set news = unread(user.user_id) %}
-  {#- D-206 (proposed): the banner of Home, for any screen; app.js shows it when the number grows while she is here -#}
-  <template data-news="{{ news }}"><a href="/m/{{ user.user_id }}/notices" class="notice-toast" role="status"><span class="ic40 notice-bell">{{ icon.bell() }}</span><span class="t-body b">{{ _("You have {n} new notices", n=news) }}</span></a></template>
+  {#- D-206 (proposed): the banner of Home, for any screen; app.js shows it when a newer one comes while she is here (D-213) -#}
+  {% set newest = newest_notice(user.user_id) %}
+  <template data-news="{{ news }}"><a href="/m/{{ user.user_id }}/notices" class="notice-toast" role="status" data-newest="{{ newest.n if newest else 0 }}"><span class="ic40 notice-bell">{{ icon.bell() }}</span><span><span class="t-body b">{{ _("You have {n} new notices", n=news) }}</span>{% if newest %}<span class="t-cap">{{ newest.title | t_known }}</span>{% endif %}</span></a></template>
   {% set answer_user = user.user_id if request.url.path.rsplit("/", 1)[-1] not in ("consent", "guide", "setup") else "" %}
   {% include "_answer.html" %}
   {% endif %}

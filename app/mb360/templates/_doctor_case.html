@@ -116,7 +116,7 @@
 {% if own %}
 <section class="card" data-sent>
   <div class="dc-row"><h2>{{ _("Guidance already sent") }}</h2>{% if line.seen in ("seen", "unseen") %}<span class="nd nd-{{ 'green' if line.seen == 'seen' else 'amber' }} dc-seen" data-seen="{{ line.seen }}"><i aria-hidden="true"></i>{{ _("The mother opened it") ~ " " ~ line.seen_at | short_time(today) if line.seen == "seen" else _("Not opened by the mother yet") }}</span>{% endif %}</div>
-  {% for r in own %}<div class="dc-sent"><p class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</p><p class="ns">{{ _("Dr. {name}", name=r.full_name | display_name) }} · {{ r.sent_at | short_time(today) }}{% if r.understood_at %} · <span data-mother-understood>{{ _("Mother understood · {time}", time=r.understood_at | short_time(today)) }}</span>{% endif %}</p></div>{% endfor %}
+  {% for r in own %}<div class="dc-sent"><p class="resp-text">{{ r.template_text | t_known }} {{ r.custom_text | t_known }}</p><p class="ns">{{ _("Dr. {name}", name=r.full_name | display_name) }} · {{ r.sent_at | short_time(today) }}</p>{% if r.understood_at %}<p class="heard" data-mother-understood>✓ {{ _("Mother understood · {time}", time=r.understood_at | short_time(today)) }}</p>{% endif %}</div>{% endfor %}
   {% if asked %}{{ dp.visit_asked(asked, next_visit) }}{% endif %}
   {% if "guidance" in can %}<details class="dc-more"><summary class="link">{{ _("Send more guidance") }}</summary>{{ guidance_form(more=True) }}</details>{% endif %}
 </section>

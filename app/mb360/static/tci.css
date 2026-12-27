@@ -409,7 +409,7 @@ a.tile{color:var(--t1)}
 .sheet{animation:sheet-up .3s cubic-bezier(.2,.8,.2,1) both;z-index:5;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 dialog.dlg-n[open]{animation:rise .2s both}
 /* On a computer the app is one column beside the 300 px demo panel (gap 40 px): a dialog is centred on the app, not on the window */
-@media(min-width:1000px){html:not([data-panel=off]) body.app:has(>.showcase) dialog.dlg-n{translate:170px}}
+@media(min-width:1000px){html:not([data-panel=off]) body.app:has(>.showcase) dialog.dlg-n{translate:170px} html:not([data-panel=off]) body.app:has(>.showcase) .photos{translate:170px}}
 .gl{display:flex;gap:10px;align-items:flex-start}
 .gl i{width:6px;height:6px;border-radius:3px;background:var(--p);flex:none;margin-top:7px}
 @keyframes toast-in{from{opacity:0;transform:translateY(-8px)}}
@@ -1151,7 +1151,7 @@ body.app[data-mother]{
 .journey-summary h2{font-size:24px;line-height:28px;letter-spacing:-.025em;margin:0 0 4px;color:var(--pp)}
 .journey-summary .t-cap{color:#304c41;text-wrap:balance}
 .journey-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:14px}
-.journey-counts>div{display:grid;justify-items:center;align-content:start;border-radius:17px;background:#ffffffbf;border:1px solid #ffffffd9;padding:10px 2px}
+.journey-counts>:is(div,button){display:grid;justify-items:center;align-content:start;border-radius:17px;background:#ffffffbf;border:1px solid #ffffffd9;padding:10px 2px}
 .journey-counts svg{width:21px;height:21px;color:var(--p)}
 .journey-counts>div:nth-child(2) svg{color:#a74b15}
 .journey-counts strong{font-size:24px;line-height:28px;margin-top:4px}
@@ -1175,6 +1175,31 @@ body.app[data-mother]{
   .journey-content :is(.journey-summary,[data-week]){padding:12px}
   .journey-counts{gap:4px}
 }
+
+/* D-211 (proposed): the photo count opens the ring of diary photos; a tap shows one full screen */
+.journey-counts>button{font:inherit;color:var(--p);background:#fff;border-color:var(--p);cursor:pointer}
+.journey-counts>button strong{color:var(--t1)}.journey-counts>button .t-cap{color:var(--p);font-weight:600}
+.photos{width:min(100%,540px);height:min(100dvh,880px);max-width:100%;max-height:100%;margin:auto;padding:0;border:0;border-radius:30px;overflow:hidden;color:var(--t1);background:#fafaf8}
+.photos::backdrop{background:#0009}
+.photos[open]{animation:fade .2s both}
+.pv{position:absolute;inset:0;display:flex;flex-direction:column;padding-bottom:max(20px,env(safe-area-inset-bottom));transition:opacity .25s,visibility .25s}
+.pv[hidden]{display:flex;opacity:0;visibility:hidden}
+.pv-top{flex:none;display:flex;align-items:center;height:64px;padding:0 8px}.pv-top b{flex:1;text-align:center;font-size:20px}
+.pv-top .ib{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;font-size:28px;cursor:pointer}
+.pv-stage{flex:1;min-height:0;position:relative;overflow:hidden;perspective:1100px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.pv-it{position:absolute;left:50%;top:50%;width:min(62vw,250px);aspect-ratio:3/4;max-height:92%;translate:-50% -50%;border-radius:10px;overflow:hidden;background:#dfe3e0;box-shadow:0 14px 30px -14px #1118;transition:transform .5s cubic-bezier(.22,.7,.2,1),opacity .4s}
+.pv-it img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pv-it i{position:absolute;inset:0;background:#fafaf8;opacity:0;transition:opacity .4s}
+.drag :is(.pv-it,.pv-it i){transition:none}
+.pv-cap{flex:none;min-height:56px;padding:0 24px;text-align:center}.pv-cap b{display:block;font-size:19px;line-height:28px}.pv-cap span{color:var(--t2);font-size:15px}
+.pv-range{flex:none;width:calc(100% - 96px);height:44px;margin:0 48px;accent-color:var(--p)}.pv-range[hidden]{display:none}
+.pv-hint{flex:none;min-height:44px;border:0;background:none;color:var(--p);font:inherit;font-size:15px;cursor:pointer}
+.pv-full{background:#0d100f;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}.pv-full .pv-top b{font-size:16px;font-weight:500}
+.pv-pic{flex:1;min-height:0}.pv-pic img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pv-text{flex:none;padding:14px 20px 0}.pv-text b{display:block;font-size:18px}.pv-text span{color:#b9c4be;font-size:15px}
+.pv-text p{margin:8px 0 4px;max-height:96px;overflow:auto;touch-action:pan-y;font-size:17px;line-height:24px}.pv-text a{display:inline-flex;align-items:center;min-height:44px;color:#8fe0b8;font-weight:600;text-decoration:none}
+@media(max-width:540px){.photos{border-radius:0}}
+@media(prefers-reduced-motion:reduce){.photos,.pv,.pv-it,.pv-it i{animation:none;transition:none}}
 
 /* Full journey recap */
 .recap [hidden],.recap-open[hidden],[data-check-in][hidden]{display:none!important}
@@ -1434,7 +1459,7 @@ body:has(.tour) .notice-toast{display:none}
 /* D-163 (proposed): Home and the symptom report made easier to read (Hải Anh, 22/12/2026) */
 .home-countdown{margin:0;padding:0;font-size:17px;line-height:24px;color:#103e30;text-wrap:balance}.home-countdown b{font-size:24px;color:#00593a;font-variant-numeric:tabular-nums}
 .notice-toast{position:fixed;z-index:40;top:12px;left:50%;width:min(560px,calc(100% - 24px));translate:-50% 0;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 18px 36px -14px #0b3d2a77}
-.notice-toast>span{display:grid}
+.notice-toast>span{display:grid;min-width:0}
 [data-mood-diary]{gap:8px}
 .ecg{display:block;height:22px;overflow:hidden;margin:4px 0 2px;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .ecg svg{display:block;width:100%;height:22px}
@@ -1531,7 +1556,7 @@ details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
 .report-pin .pin-text b{color:#91251f;font-variant-numeric:tabular-nums}
 .pin-text small{font-size:15px;line-height:19px;color:#55665d}
 .my-reports-row>svg:first-child{width:22px;height:22px;flex:none;color:var(--p)}
-.notice-understood{margin:0;padding:10px 14px;border-radius:12px;background:#e6f5ec;color:#11633b;font-weight:600;font-size:15px}
+.notice-understood{margin:0;padding:10px 14px;border-radius:12px;border:1.5px solid var(--p);background:#e6f5ec;color:#0b4a2b;font-weight:700;font-size:17px;line-height:24px}
 .notice-detail>*{min-width:0;max-width:100%;box-sizing:border-box}
 /* D-181 (proposed): the confirmation of a booking */
 .booking-summary{display:grid;gap:14px;padding:16px}
@@ -1772,4 +1797,9 @@ main:has(>.guide){flex:1;min-height:0;display:flex}
 .answer-pop.now .ic40{background:#fdecea;color:#c62828}
 .answer-pop.now h2{color:#c62828}
 .answer-text{margin:0;white-space:pre-line;overflow-wrap:anywhere;max-height:38vh;overflow-y:auto}
-body:has(.answer-pop[open]) .notice-toast{display:none}
+dialog.dlg-n.answer-pop{transition:opacity .22s ease,transform .32s cubic-bezier(.2,.85,.25,1),overlay .22s allow-discrete,display .22s allow-discrete;opacity:0;transform:translateY(14px) scale(.97)}
+dialog.dlg-n.answer-pop[open]{animation:none;opacity:1;transform:none}
+.answer-pop::backdrop{opacity:0;transition:opacity .22s ease,overlay .22s allow-discrete,display .22s allow-discrete}
+.answer-pop[open]::backdrop{opacity:1}
+@starting-style{dialog.dlg-n.answer-pop[open]{opacity:0;transform:translateY(14px) scale(.97)}.answer-pop[open]::backdrop{opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog.dlg-n.answer-pop,.answer-pop::backdrop{transition:none}}

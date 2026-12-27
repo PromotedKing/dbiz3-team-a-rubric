@@ -1135,6 +1135,10 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Daily mood and journey | Words for your little one to read someday. | Những lời yêu thương dành cho con đọc một ngày nào đó. |
 | Daily mood and journey | Weeks with memories | Tuần có kỷ niệm |
 | Daily mood and journey | Your story continues, one day at a time. | Mẹ và bé còn nhiều ngày để viết tiếp câu chuyện của mình. |
+| Photo ring on S-105 (D-211) | Photo memories | Ảnh kỷ niệm |
+| Photo ring on S-105 (D-211) | Tap the photo to see it in full | Chạm vào ảnh để xem to |
+| Photo ring on S-105 (D-211) | Go to another photo | Tới ảnh khác |
+| Photo ring on S-105 (D-211) | Read this diary entry | Đọc trang nhật ký này |
 | Daily mood and journey | Next card | Thẻ tiếp theo |
 | Daily mood and journey | Back to full journey | Về cả hành trình |
 | Daily mood and journey | Visits | Lần khám |

@@ -178,7 +178,9 @@ def visit_requests(conn: sqlite3.Connection, user_id: str, now: datetime) -> lis
 def requested_visits(conn: sqlite3.Connection, user_id: str, now: datetime) -> list[dict]:
     """QA BUG-11 (D-122 proposed): the requests her Home and visits page show. Appointments stay in the TCI app (spec-APT,
     D-88), so the sub-app does not create one: the card carries a booking link filled in. One card per day."""
-    days = {a["day"]: a for a in reversed(visit_requests(conn, user_id, now)) if a["state"] in ("open", "coming")}
+    # D-214 (proposed): "come in now" takes the place of the visits asked for before it; the booked visit stays
+    at_once = max((a["sent_at"] for a in _asks(conn, user_id, now) if a["text"] == visit_invite.AT_ONCE), default="")
+    days = {a["day"]: a for a in reversed(visit_requests(conn, user_id, now)) if a["state"] in ("open", "coming") and (a["now"] or a["sent_at"] > at_once)}
     return sorted(days.values(), key=lambda a: (not a["now"], a["at"]))
 
 

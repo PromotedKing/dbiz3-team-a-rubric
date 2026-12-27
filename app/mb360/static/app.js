@@ -22,7 +22,8 @@
     var s = document.querySelector("[data-tabbar]") ? [] : stack();
     if (store(SENT)) { s.pop(); store(SENT, ""); }
     for (var i = 0; i < s.length; i++) if (pathOf(s[i]) === location.pathname) { s = s.slice(0, i); break; }
-    s.push(location.pathname + location.search);
+    s = s.filter(function (u) { return !/\/alert$/.test(pathOf(u)); });      /* D-213: the alert sheet is shown once, "←" never opens it again */
+    s.push(location.pathname + (/[?&]tour=/.test(location.search) ? "" : location.search));   /* or "←" to Home would start the tour's last card again */
     stack(s);
   })();
 
@@ -30,6 +31,16 @@
     var s = stack();
     while (s.length && pathOf(s[s.length - 1]) === location.pathname) s.pop();
     return s.length ? s[s.length - 1] : null;
+  }
+
+  /* D-213 (proposed): "←" goes back in the browser's own history when the screen is there, so the phone's back button after it
+     does not lead forward into the screen she just left */
+  function goBack(href) {
+    var nav = window.navigation, list = nav && nav.entries ? nav.entries() : [], to = new URL(href, location.href).href;
+    for (var i = nav && nav.currentEntry ? nav.currentEntry.index - 1 : -1; i >= 0; i--) {
+      if (list[i].url === to) { nav.traverseTo(list[i].key); return; }
+    }
+    location.href = href;
   }
 
   /* D-142 (proposed): the next screen is fetched while the finger is still down (pointer down comes about a tenth of a
@@ -86,7 +97,7 @@
         && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting(10000);
     if (a.hasAttribute("data-back")) {
       var back = backHref();
-      if (back) { e.preventDefault(); location.href = back; }
+      if (back) { e.preventDefault(); goBack(back); }
     }
   });
 
@@ -101,7 +112,8 @@
     return c.textContent.replace(/\s+/g, " ").trim();
   }
   function state(doc) { return words(doc.querySelector(".scr .body")) + "|" + !!doc.querySelector("[data-notice-toast]"); }
-  function news(doc) { var t = doc.querySelector("template[data-news]"); return t ? +t.dataset.news : 0; }
+  /* D-213 (proposed): the newest unread notice, not how many: a case counts once, so "passed to a doctor" after "viewed" added nothing */
+  function news(doc) { var a = doc.querySelector("template[data-news]"); a = a && a.content.firstElementChild; return a ? +a.dataset.newest : 0; }
   /* What the server sent, before this script changes any text (a greeting, an opened notice): never a reload for our own change */
   var sent = state(document), replies = document.querySelectorAll("[data-response]").length;
   var meta = document.querySelector("meta[name=mb360-version]"), version = meta && meta.content;
@@ -120,7 +132,8 @@
   }
   function banner() {
     var t = document.querySelector("template[data-news]");
-    if (!t || !+t.dataset.news || /\/notices$/.test(location.pathname) || document.querySelector(".notice-toast")) return;
+    if (!t || !+t.dataset.news || /\/notices$/.test(location.pathname)) return;
+    document.querySelectorAll(".notice-toast").forEach(function (x) { x.remove(); });
     var a = t.content.firstElementChild.cloneNode(true);
     document.querySelector(".scr").appendChild(a);
     setTimeout(function () { a.remove(); }, 6500);
@@ -128,14 +141,19 @@
   /* D-210 (proposed): a new answer from clinical staff opens by itself, once, on whatever screen she is on; it waits while
      she types or touches the screen, while another dialog is open and until the tour is over */
   var ANSWER = "mb360-answer", answerTimer;
+  function unseen() {
+    var t = document.querySelector("template[data-answer]");
+    return !!t && !!t.dataset.answer && store(ANSWER) !== t.dataset.answer;
+  }
   function answer() {
     clearTimeout(answerTimer);
-    var t = document.querySelector("template[data-answer]"), id = t && t.dataset.answer;
-    if (!id || store(ANSWER) === id) return;
+    if (!unseen()) return;
+    var t = document.querySelector("template[data-answer]"), id = t.dataset.answer;
     if (Date.now() < leavingUntil || Date.now() - touched < 1200 || document.querySelector("dialog[open], .tour")) { answerTimer = setTimeout(answer, 600); return; }
     var d = t.content.querySelector("dialog").cloneNode(true);
+    document.querySelectorAll(".notice-toast").forEach(function (x) { x.remove(); });      /* the dialog says it already */
     document.querySelector(".scr").appendChild(d);
-    d.addEventListener("close", function () { store(ANSWER, id); d.remove(); answer(); });
+    d.addEventListener("close", function () { store(ANSWER, id); setTimeout(function () { d.remove(); answer(); }, 240); });
     d.querySelector("a").addEventListener("click", function () { d.close(); });
     d.showModal();
   }
@@ -150,18 +168,18 @@
       if (!fresh || !fresh.querySelector(".scr .body")) return;
       var more = news(fresh) > news(document);
       held = state(fresh) !== sent;
+      [".tabs", "template[data-news]", "template[data-answer]"].forEach(function (sel) {
+        var old = document.querySelector(sel), neu = fresh.querySelector(sel);
+        if (old && neu && old.outerHTML !== neu.outerHTML) old.replaceWith(document.importNode(neu, true));
+      });
+      if (unseen()) { answer(); tabsAhead(); return; }          /* first the answer; the screen behind it follows once it is closed */
       if (held && !busy()) {
         if (fresh.querySelectorAll("[data-response]").length > replies) store(REPLY, location.pathname);
         if (more || document.querySelector(".scr > .notice-toast")) store(NEWS, "1");
         location.reload();
         return;
       }
-      [".tabs", "template[data-news]", "template[data-answer]"].forEach(function (sel) {
-        var old = document.querySelector(sel), neu = fresh.querySelector(sel);
-        if (old && neu && old.outerHTML !== neu.outerHTML) old.replaceWith(document.importNode(neu, true));
-      });
       if (more) banner();
-      answer();
       tabsAhead();
     }).catch(function () { asking = false; });
   }
@@ -188,7 +206,7 @@
     if (e.persisted || (n && n.deliveryType)) check();
   });
   window.addEventListener("load", function () {
-    if (store(NEWS)) { store(NEWS, ""); banner(); }
+    if (store(NEWS)) { store(NEWS, ""); if (!unseen()) banner(); }
     answer();
     setTimeout(tabsAhead, 400);
   });
@@ -667,6 +685,77 @@
   document.addEventListener("scroll", hide, true);
   document.addEventListener("pointerleave", hide);
   document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+})();
+
+// D-211 (proposed): the ring of diary photos on S-105. Swipe, tap a side photo to bring it here, tap the middle one to see it full screen.
+(function () {
+  const box = document.querySelector("dialog[data-ring]"), open = document.querySelector("[data-ring-open]");
+  if (!box || !open || !box.showModal) return;
+  const items = Array.from(box.querySelectorAll(".pv-it")), stage = box.querySelector(".pv-stage"), range = box.querySelector(".pv-range");
+  const views = box.querySelectorAll(".pv"), pic = box.querySelector(".pv-pic"), big = pic.firstElementChild, last = items.length - 1;
+  const STEP = 130, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let at = last;
+  const clamp = n => Math.max(0, Math.min(last, n));
+  const put = (view, name, text) => { view.querySelector("[data-show=" + name + "]").textContent = text; };
+  function draw(moved) {
+    items.forEach((it, i) => {
+      const o = i - at + moved, far = Math.abs(o), side = o < 0 ? -1 : 1, near = Math.min(far, 1), rest = Math.max(0, far - 1);
+      if (far <= 4 && it.dataset.src) { it.firstElementChild.src = it.dataset.src; delete it.dataset.src; }
+      it.style.transform = "translateX(" + side * (near * 128 + rest * 46) + "px) translateZ(" + (-170 * near - 60 * rest) + "px) rotateY(" + -side * 38 * near + "deg)";
+      it.style.zIndex = 99 - Math.min(90, Math.round(far * 4));
+      it.style.opacity = far > 3 ? 0 : 1;
+      it.lastElementChild.style.opacity = Math.min(.75, far * .28);
+    });
+    const now = items[clamp(Math.round(at - moved))].dataset;
+    put(views[0], "date", now.date); put(views[0], "sub", now.sub);
+    if (!moved) range.value = at;
+  }
+  function go(n) { at = clamp(n); draw(0); }
+  function fill() {
+    const d = items[at].dataset, img = items[at].firstElementChild, link = views[1].querySelector("a");
+    big.src = img.src; big.alt = img.alt; link.href = d.href;
+    put(views[1], "date", d.date); put(views[1], "sub", d.sub); put(views[1], "text", d.text); put(views[1], "count", at + 1 + " / " + items.length);
+  }
+  function full(on) {
+    if (on) fill();
+    views[0].inert = on; views[1].hidden = !on;
+    box.querySelector(on ? "[data-shut]" : "[data-full]").focus({preventScroll:true});
+    if (!on || still) return;
+    const a = items[at].getBoundingClientRect(), b = pic.getBoundingClientRect();
+    big.animate([{transform:"translate(" + (a.x + a.width / 2 - b.x - b.width / 2) + "px," + (a.y + a.height / 2 - b.y - b.height / 2) + "px) scale(" + a.width / b.width + ")"}, {transform:"none"}], {duration:320, easing:"cubic-bezier(.22,.7,.2,1)"});
+  }
+  function turn(n) {
+    const old = at;
+    go(at + n);
+    if (at === old) return;
+    fill();
+    if (!still) big.animate([{transform:"translateX(" + n * 60 + "px)", opacity:0}, {transform:"none", opacity:1}], {duration:240, easing:"ease-out"});
+  }
+  function drag(el, move, end) {
+    let from = null;
+    el.addEventListener("pointerdown", e => { if (!e.isPrimary) return; from = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointermove", e => { if (from) move(e.clientX - from[0]); });
+    el.addEventListener("pointerup", e => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; end(x, y, e); });
+    el.addEventListener("pointercancel", () => { if (from) { from = null; end(0, 99); } });
+  }
+  drag(stage, x => { if (Math.abs(x) > 5) { stage.classList.add("drag"); draw(x / STEP); } }, (x, y, e) => {
+    stage.classList.remove("drag"); void stage.offsetWidth;
+    if (Math.abs(x) < 6 && Math.abs(y) < 6) {
+      const mid = items[at].getBoundingClientRect();
+      if (e.clientX < mid.left) go(at - 1); else if (e.clientX > mid.right) go(at + 1); else if (e.clientY > mid.top && e.clientY < mid.bottom) full(true);
+    } else go(at + (Math.round(-x / STEP) || (Math.abs(x) > 35 ? -Math.sign(x) : 0)));
+  });
+  drag(pic, () => {}, (x, y) => { if (y > 70 && y > Math.abs(x)) full(false); else if (Math.abs(x) > 40) turn(x < 0 ? 1 : -1); });
+  range.addEventListener("input", () => go(+range.value));
+  open.addEventListener("click", () => { views[0].inert = false; views[1].hidden = true; go(last); box.showModal(); });
+  box.querySelector("[data-close]").addEventListener("click", () => box.close());
+  box.querySelector("[data-shut]").addEventListener("click", () => full(false));
+  box.querySelector("[data-full]").addEventListener("click", () => full(true));
+  box.addEventListener("cancel", e => { if (!views[1].hidden) { e.preventDefault(); full(false); } });
+  box.addEventListener("keydown", e => {
+    const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (n && e.target !== range) { if (views[1].hidden) go(at + n); else turn(n); }
+  });
 })();
 
 // The recap is a local view over the full journey. Store only the seen flag.
