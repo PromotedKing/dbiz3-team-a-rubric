@@ -14,7 +14,7 @@ from pathlib import Path
 
 from jinja2 import BytecodeCache
 
-from . import audit
+from . import audit, measuring
 from .acc import tour
 
 REF = Path(__file__).resolve().parents[2] / "docs" / "ui-label-reference.md"
@@ -285,6 +285,6 @@ def install(templates) -> None:
     """Give a Jinja2Templates instance the label lookup, the shared formats and the shell helpers."""
     env = templates.env
     env.bytecode_cache = COMPILED
-    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, newest_notice=newest_notice, HOTLINE=HOTLINE, answer=answer, showcase=lambda: SHOWCASE, TOUR=tour,
+    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, newest_notice=newest_notice, HOTLINE=HOTLINE, MEASURE=measuring, answer=answer, showcase=lambda: SHOWCASE, TOUR=tour,
                        data_since=lambda: DATA_SINCE, chatbot_engine=_chatbot_engine, language=language_name, data_version=data_version)
     env.filters.update(symptom_label=lambda s: SYMPTOM_LABELS.get(s, s), t=t, t_list=t_list, t_known=t_known, t_parts=t_parts, dmy=dmy, show_date=dmy, show_time=show_time, display_name=display_name)

@@ -1,6 +1,7 @@
 {#- S-025A; design: screens/ui-final Màn 5. Metric tabs = every Group 2 metric, in one order for every mother (D-164, D-198); a report goes to clinical staff, not straight to a doctor (U5). -#}
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
+{% import "_measure.html" as measure %}
 {% set page_title = "Report metric / symptom" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/home" %}
 {% set white = true %}
@@ -23,6 +24,8 @@
       {% if flag.note %}<p class="t-body" style="color:#6F6F6F">{{ flag.note | t_known }}</p>{% endif %}
     </div>
     {% endif %}
+    {% set how = {"Blood pressure": "bp", "Blood glucose": "glu", "Urine protein": "uri"}.get(metric) %}
+    {% if how %}{{ measure.card(how) }}{% endif %}
     {% if metric == "Blood pressure" %}
     <div class="grid2">
       <div class="fld"><label for="sys">{{ _("Systolic") }}</label><div class="unit"><input id="sys" class="inp{% if errors.get('systolic') %} er{% endif %}" name="systolic" inputmode="numeric" value="{{ form.get('systolic', '') }}"><span>mmHg</span></div>{{ err("systolic") }}</div>
@@ -91,4 +94,5 @@
     <p class="t-cap" style="text-align:center">{{ _("Clinical staff view and respond under") }} <a href="/m/{{ user.user_id }}/notices">{{ _("From doctor") }}</a></p>
   </div>
 </form>
+{% if metric != "Symptom" %}{{ measure.sheet() }}{% endif %}
 {% endblock %}
