@@ -121,3 +121,8 @@ spec-ALR BR-018. When the value is in the "Severe check" range or an alarm sympt
 ## D-175 — instructions follow each visit (built 22/12/2026)
 
 - The guidance shown for an earlier report stays the one the mother saw, because an edited instruction is a new row (`spec-CLI.md` BR-030, DM-15).
+
+## Proposed D-191 — fewer call buttons (23/12/2026)
+
+- With the red block: “Gọi cấp cứu 115” and “Gọi hotline bệnh viện” are only in the block. Without it: one “Gọi hotline bệnh viện” button above the two below.
+- “Đóng” and “Xem trạng thái” stay visible at the bottom of the sheet while it scrolls. Text #9 (“Track progress in My reports.”) is removed. The guidance starts on the same line as the text inside the boxes above it.

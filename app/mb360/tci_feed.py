@@ -55,11 +55,30 @@ def appointments(conn, user_id, now):
     return current, history[::-1]
 
 
+def show_day(day):
+    """dd/mm/yyyy, or "" when the link carries no real date."""
+    try:
+        return datetime.strptime(day, "%Y-%m-%d").strftime("%d/%m/%Y")
+    except ValueError:
+        return ""
+
+
+def appointment(conn, user_id, appointment_id, now):
+    """One of her own host appointments for the detail screen (S-106, D-189 proposed); None for any other ID."""
+    current, history = appointments(conn, user_id, now)
+    for row in current + history:
+        if row["appointment_id"] == appointment_id:
+            when, past = datetime.fromisoformat(row["appointment_at"]), row in history
+            return {**dict(row), "history": past, "missed": past and row["status"] in ("Pending", "Confirmed"),
+                    "days": (when.date() - now.date()).days, "long_day": LONG_DAYS[when.weekday()]}
+    return None
+
+
 def next_appointment(conn, user_id, now):
     current, _ = appointments(conn, user_id, now)
     if not current:
         return None
     row = current[0]
     when = datetime.fromisoformat(row["appointment_at"])
-    return {"long_day": LONG_DAYS[when.weekday()], "at": when.strftime("%d/%m/%Y · %H:%M"),
+    return {"id": row["appointment_id"], "long_day": LONG_DAYS[when.weekday()], "at": when.strftime("%d/%m/%Y · %H:%M"),
             "days": (when.date() - now.date()).days, "place": row["facility"], "doctor": row["doctor"], "specialty": row["specialty"]}

@@ -1,38 +1,15 @@
+{#- D-189 (proposed): every appointment is one row and opens its detail; used by S-106 and by the simulated TCI list -#}
 {% import "_icons.html" as icon %}
-<nav class="schedule-switch" aria-label="Lịch hẹn">
-  <a href="{{ path }}" {% if not history %}aria-current="page"{% endif %}>Lịch hiện tại</a>
-  <a href="{{ path }}?tab=history" {% if history %}aria-current="page"{% endif %}>Lịch sử đặt</a>
-</nav>
+{% set labels = {"Pending": "Chờ xác nhận", "Confirmed": "Đã đặt", "Cancelled": "Đã hủy", "Completed": "Đã khám"} %}
 {% for row in rows %}
-<article class="card schedule-entry" {% if is_tci %}data-appointment-id="{{ row.appointment_id }}"{% endif %} id="appointment-{{ row.appointment_id }}">
-  <header>
-    <span class="schedule-date">{{ icon.cal() }}<time datetime="{{ row.appointment_at | replace(' ', 'T') }}">{{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}</time></span>
-    <div class="schedule-status">
-      {% if not is_tci and not history and row.appointment_at[:10] == today %}<span class="tag">Hôm nay</span>{% endif %}
-      <span class="tag" data-status="{{ row.status }}">{{ labels[row.status] }}</span>
-    </div>
-  </header>
-  <div class="schedule-details">
-    {% if is_tci and row.reason %}<p><strong>{{ row.reason }}</strong></p>{% endif %}
-    <p class="schedule-doctor{% if not row.doctor %} schedule-doctor-missing{% endif %}">{{ row.doctor or "Chưa ghi nhận bác sĩ" }}</p>
-    <p class="schedule-location">{{ row.specialty }} · {{ row.facility }}</p>
-  </div>
-  {% if not is_tci and row.status == "Completed" and row.result_day %}
-  <a class="lnk schedule-result" href="/m/{{ user.user_id }}/timeline/day/{{ row.result_day }}">Xem kết quả ›</a>
-  {% elif history and row.status in ("Pending", "Confirmed") %}
-  <p>Đã qua giờ hẹn, chưa ghi nhận lần khám.</p>
-  {% elif is_tci and not history and not row.visit_id %}
-    {# QA BUG-17 (D-121 proposed): cancelling asks once more, with the date and time #}
-    <details data-cancel>
-      <summary class="btn so" style="min-height:44px">Hủy lịch</summary>
-      <p class="t-body" style="margin-top:8px">Mẹ chắc chắn muốn hủy lịch khám {{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}? Lịch đã hủy không khôi phục được; nếu chỉ muốn đổi giờ, mẹ đặt lịch mới trước rồi hủy lịch này.</p>
-      <form method="post" action="/tci/appointments/{{ row.appointment_id }}/cancel" style="margin-top:8px">
-        <input type="hidden" name="confirm" value="1">
-        <button class="btn full" style="min-height:44px">Xác nhận hủy lịch</button>
-      </form>
-    </details>
-  {% endif %}
-</article>
+{% set missed = history and row.status in ("Pending", "Confirmed") %}
+<a class="vis{% if history %} past{% endif %}" id="appointment-{{ row.appointment_id }}" data-visit-row href="{{ path }}/{{ row.appointment_id }}">
+  <span class="vis-top"><span class="vis-ic">{{ icon.cal() }}</span>
+    <span class="vis-t"><b><time datetime="{{ row.appointment_at | replace(' ', 'T') }}">{{ row.appointment_at[:10] | dmy }} · {{ row.appointment_at[11:] }}</time></b>
+      <small>{{ _("Dr. {name}", name=row.doctor | display_name) if row.doctor else row.reason | t_known }}</small>
+      {% if missed %}<small>Đã qua giờ hẹn, chưa ghi nhận lần khám.</small>{% endif %}</span>
+    <span class="vis-end"><span class="vis-st">{{ "Đã qua" if missed else "Hôm nay" if not history and row.appointment_at[:10] == today else labels[row.status] }}</span>{{ icon.chev() }}</span></span>
+</a>
 {% else %}
 <div class="card schedule-empty"><span class="ic40">{{ icon.cal() }}</span><p>{% if is_tci %}Bạn chưa có lịch hẹn nào!{% else %}{{ _("No visits appointment context") if history else _("No upcoming appointment") }}{% endif %}</p></div>
 {% endfor %}

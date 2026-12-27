@@ -313,7 +313,31 @@ for k, doc, kind, note, f, t in [
 ]:
     add('PATIENT_ASSIGNMENT', kind, note, user_id=U[k], doctor_id=S[doc], valid_from=f, valid_to=t)
 
-# ---- GUIDANCE_TEMPLATE (content is the template title only, not clinical text; the hospital supplies the real text — D-24)
+# ---- GUIDANCE_TEMPLATE (D-197, proposed: each template carries its own text; before it, the title stood in — D-24)
+# The team's wording of 24/12/2026; "* " written as "- " so each line is a to-do for the mother.
+CONTENT = {
+    'G01': """Vì sao mẹ nhận hướng dẫn này: Chỉ số mẹ vừa báo cao hơn mức bác sĩ đặt cho mẹ. Điều dưỡng Khoa Sản TCI đã nhận báo cáo và sẽ kiểm tra.
+Mẹ làm ngay:
+- Nếu là huyết áp: ngồi nghỉ yên 5 phút rồi đo lại, báo kết quả trong app (Báo cáo chỉ số).
+- Nếu là đường huyết hoặc đạm niệu: kiểm tra lại đúng hướng dẫn riêng của từng chỉ số (không áp dụng nghỉ 5 phút rồi đo lại như huyết áp), sau đó báo kết quả trong app.
+- Mẹ đến viện ngay hoặc gọi Trực sản 24/24: 0936 245 499 nếu có: Đau đầu dữ dội; nhìn mờ; phù mặt, tay hoặc chân đột ngột; ra máu; ra nước ối; đau bụng dữ dội; bé ít đạp hơn thường ngày.
+Theo dõi: Điều dưỡng và bác sĩ sẽ trả lời mẹ trong mục Từ bác sĩ. Mẹ không tự dùng thuốc khi chưa hỏi bác sĩ.""",
+    'G02': """Vì sao mẹ nhận hướng dẫn này: Bác sĩ Khoa Sản TCI muốn theo dõi huyết áp của mẹ sát hơn trong thời gian này.
+Cách đo: Đo 2 lần/ngày (07:00 và 20:00). Ngồi nghỉ yên 5 phút trên ghế có tựa lưng, chân đặt phẳng trên sàn, tay ngang mức tim, không nói chuyện. Đo 2 lượt cách nhau 1–2 phút và ghi kết quả trung bình (trừ khi bác sĩ dặn quy tắc khác).
+Mẹ đến viện ngay nếu có: Đau đầu dữ dội, nhìn mờ, phù mặt hoặc tay đột ngột, đau vùng thượng vị/hạ sườn phải, khó thở, ra máu, ra nước ối, đau bụng dữ dội, bé ít đạp hơn thường ngày.
+Theo dõi: Mẹ báo ngay trong app mỗi lần đo theo lịch bác sĩ dặn.""",
+    'G03': """Vì sao mẹ nhận hướng dẫn này: Bác sĩ muốn theo dõi đường huyết của mẹ.
+Cách đo: Đo theo lịch bác sĩ dặn (lúc đói hoặc sau ăn 1–2 giờ tính từ lúc bắt đầu ăn; ghi rõ thời điểm và bữa ăn).
+Ăn uống: Chia bữa đều, nhiều rau, hạn chế đồ ngọt và nước ngọt.
+Xử trí hạ đường huyết & liên hệ: Nếu có dấu hiệu hạ đường huyết (run tay, vã mồ hôi, chóng mặt, bủn rủn), nạp 15g carbohydrate hấp thu nhanh, đợi 15 phút rồi đo lại đường huyết.
+Mẹ đến viện ngay nếu có: Đường huyết tăng rất cao kèm buồn nôn/khó thở, hoặc có dấu hiệu sản khoa: ra máu, ra nước ối, đau bụng dữ dội, bé ít đạp hơn thường ngày, đau đầu dữ dội, nhìn mờ, phù đột ngột.""",
+    'G04': """Vì sao mẹ nhận hướng dẫn này: Bác sĩ muốn kiểm tra đạm trong nước tiểu của mẹ.
+Cách thử: Lấy mẫu theo hướng dẫn (ưu tiên nước tiểu giữa dòng), nhúng que thử và đọc kết quả đúng thời gian trên bao bì. Mẹ báo kết quả trong app ngay sau khi đọc.
+Mẹ đến viện ngay nếu có: Đau đầu dữ dội, nhìn mờ, phù mặt hoặc tay đột ngột, ra máu, ra nước ối, đau bụng dữ dội, bé ít đạp hơn thường ngày.""",
+    'G05': """Bác sĩ muốn mẹ đến khám lại để kiểm tra kỹ hơn. Mẹ đặt lịch trong mục Lịch khám (app TCI), mang theo sổ khám thai và kết quả xét nghiệm gần nhất. Nếu trước ngày khám mẹ thấy ra máu, ra nước ối, đau bụng dữ dội hoặc bé ít đạp hơn thường ngày, mẹ đến viện ngay, không chờ đến lịch hẹn.""",
+    'G08': """Mẹ ngồi nghỉ yên 5 phút ở nơi yên tĩnh, không nói chuyện khi đo (nếu là lần đo lại sau cảnh báo vượt ngưỡng và có chỉ định giãn cách, có thể nghỉ 5–15 phút theo dặn dò của bác sĩ), rồi đo lại và báo kết quả trong app. Nếu lần đo lại vẫn cao hơn mức bác sĩ đặt, hoặc mẹ có đau đầu dữ dội, nhìn mờ, phù đột ngột, ra máu, ra nước ối, đau bụng dữ dội, bé ít đạp hơn thường ngày, mẹ gọi 0936 245 499 hoặc đến viện ngay.""",
+    'G06': """Bác sĩ cần trao đổi trực tiếp với mẹ. Mẹ vui lòng gọi 0936 245 499 (trực sản 24/24) hoặc 0901 793 122 (cấp cứu 24/24) hôm nay. Nếu mẹ có dấu hiệu bất thường như ra máu, đau bụng dữ dội, ra nước ối hoặc bé ít đạp hơn thường ngày, mẹ đến viện ngay.""",
+}
 G = {k: uid('tpl-' + k) for k in ['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08']}
 for k, kind, note, title, metric, dflt, by in [
     ('G01', 'ordinary', 'hospital default template (BR-013), loaded from seed', 'Default above-threshold guidance', None, True, None),
@@ -325,7 +349,7 @@ for k, kind, note, title, metric, dflt, by in [
     ('G06', 'empty', 'no metric, no author', 'Contact the hospital', None, False, None),
     ('G07', 'boundary', 'content exactly 1000 characters (D-46); title exactly 100', text_of_len('Please submit the report again', 100), None, False, 'S04'),
 ]:
-    content = text_of_len('Please submit the report again', 1000) if kind == 'boundary' else title   # Session 8 review: no "[Placeholder …]" prefix on screen
+    content = text_of_len('Please submit the report again', 1000) if kind == 'boundary' else CONTENT[k]
     add('GUIDANCE_TEMPLATE', kind, note, template_id=G[k], title=title, content=content, is_default=dflt, metric=metric,
         created_by=S[by] if by else None)
 

@@ -184,5 +184,5 @@ def test_three_listed_mothers_cover_the_cases_and_agree_with_their_visits(db, us
     for user, soon in ((lan, True), (mai, False)):
         app.cookies.set(entry.COOKIE, entry._new_session(db, user, NOW))
         page = app.get(f"/m/{user}/home").text
-        # D-181 (proposed): with a visit the doctor asked for (Mai), the booked one is the short row instead
-        assert ("next-count soon" in page) == soon and ("next-count" in page or "booked-row" in page)
+        # D-189 (proposed): with a visit the doctor asked for (Mai), the booked one is the short row under it instead
+        assert ('class="vis soon"' in page) == soon and ('class="vis ask"' in page) != soon and "data-appointment" in page

@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% import "_bits.html" as bits %}
+{% import "_fruits.html" as fruits %}
 {% set page_title = "Pregnancy timeline" %}
 {% set active_tab = "timeline" %}
 {% block content %}
@@ -22,12 +23,16 @@
     {% if w.next is not none %}<a href="/m/{{ user.user_id }}/timeline?week={{ w.next }}" class="ib" data-week-next aria-label="{{ _('Week {n} ›', n=w.next) }}">{{ icon.next() }}</a>{% endif %}
   </div>
   <p class="t-cap week-dates">{{ w.start | dmy }} – {{ w.end | dmy }}</p>
-  {% if growth %}
+  {% if growth or size_of %}
   <figure class="growth">
-    <div class="growth-halo" aria-hidden="true">
+    {% if growth %}
+    {#- D-192 (proposed): decoration only; what the baby "says" is never about her health -#}
+    <button type="button" class="growth-halo" data-baby="{{ [_("Hello Mum!"), _("I love you, Mum!"), _("I am growing every day!")] | join("|") }}" aria-label="{{ _("Touch the baby") }}">
       <span data-stage-row="{{ growth.y // 50 }}" style="background-position-x:{{ growth.x }}%"></span>
-    </div>
-    {% if size_of %}<figcaption class="size-of" data-size-of><i aria-hidden="true">{{ size_of[1] }}</i><span>{{ _("Your baby is about the size of") }}<b>{{ _(size_of[0]) }}</b></span></figcaption>{% endif %}
+    </button>
+    <p class="baby-says" role="status" data-baby-says>{{ _("Touch me, Mum!") }}</p>
+    {% endif %}
+    {% if size_of %}<figcaption class="size-of" data-size-of><i aria-hidden="true">{{ fruits.picture(size_of) }}</i><span>{{ _("Your baby is about the size of") }}<b>{{ _(size_of[0]) }}</b></span></figcaption>{% endif %}
   </figure>
   {% endif %}
   <div class="week7">
@@ -51,6 +56,15 @@
   {% endif %}
 </div>
 
+{#- D-215 (proposed), Hải Anh's mock-up 27/12: her newest diary photos, fanned; a tap opens the ring of D-211 with all of them -#}
+{% if photos %}
+<button type="button" class="card photo-card" data-ring-open>
+  <span class="pin-text"><b class="t-title">{{ _("Photo memories") }}</b><span class="t-cap">{{ _("{n} photos in your diary", n=photos | length) }}</span></span>
+  <span class="fan" aria-hidden="true">{% for p in photos[-3:] %}<img src="/media/{{ p.file }}" alt="" loading="lazy">{% endfor %}</span>
+  {{ icon.chev() }}
+</button>
+{% include "_photos.html" %}
+{% endif %}
 <div class="bl">
   <div class="sec"><p class="t-title">{{ _("This week") }}</p><a class="lnk" style="flex:none" href="/m/{{ user.user_id }}/journey">{{ _("My journey") }} ›</a></div>
   {% for d in strip | reverse if d.has_visit or d.has_diary or d.has_rows %}

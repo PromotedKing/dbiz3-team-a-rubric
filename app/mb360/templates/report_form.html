@@ -1,4 +1,4 @@
-{#- S-025A; design: screens/ui-final Màn 5. Metric tabs = every Group 2 metric, the mother's active instructions first (D-164, D-175); a report goes to clinical staff, not straight to a doctor (U5). -#}
+{#- S-025A; design: screens/ui-final Màn 5. Metric tabs = every Group 2 metric, in one order for every mother (D-164, D-198); a report goes to clinical staff, not straight to a doctor (U5). -#}
 {% extends "base.html" %}
 {% import "_icons.html" as icon %}
 {% set page_title = "Report metric / symptom" %}
@@ -7,20 +7,11 @@
 {% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block header_actions %}<a class="ib" href="/m/{{ user.user_id }}/my-reports" aria-label="{{ _('My reports') }}">{{ icon.clock(24) }}</a>{% endblock %}
 {% block main %}
-{#- D-164: every Group 2 metric, assigned or not (ALR-02 revised); D-175: the assigned ones first, the rest under "Other metrics" -#}
-{% macro tab(m) %}<button name="metric" value="{{ m }}"{% if m == metric %} class="on" aria-pressed="true"{% endif %}>{{ m | t }}</button>{% endmacro %}
-{% set first = assigned or others %}
+{#- D-164: every Group 2 metric, assigned or not (ALR-02 revised); D-198 (proposed): one row in the same order for every mother -#}
 <div class="body" style="gap:12px;padding-bottom:0;flex:none">
-  <form method="get" action="/m/{{ user.user_id }}/report" class="seg" style="grid-template-columns:repeat({{ first | length + 1 }},minmax(0,1fr))" aria-label="{{ _('Change metric ▾') }}">
-    {% for m in first %}{{ tab(m) }}{% endfor %}
-    {{ tab("Symptom") }}
+  <form method="get" action="/m/{{ user.user_id }}/report" class="seg one-line" aria-label="{{ _('Change metric ▾') }}">
+    {% for m in metrics + ["Symptom"] %}<button name="metric" value="{{ m }}"{% if m == metric %} class="on" aria-pressed="true"{% endif %}>{{ m | t }}</button>{% endfor %}
   </form>
-  {% if assigned and others %}
-  <p class="t-cap" id="other-metrics">{{ _("Other metrics") }}</p>
-  <form method="get" action="/m/{{ user.user_id }}/report" class="seg" style="grid-template-columns:repeat({{ others | length }},minmax(0,1fr))" aria-labelledby="other-metrics">
-    {% for m in others %}{{ tab(m) }}{% endfor %}
-  </form>
-  {% endif %}
 </div>
 <form class="fw" method="post" action="/m/{{ user.user_id }}/report" data-live-rules='{{ live_rules | tojson }}'>
   <div class="body" style="gap:20px">
@@ -29,7 +20,7 @@
     {% if flag %}
     <div class="card bd bl8" style="padding:12px 14px">
       <div class="sec"><p class="t-body b">{{ _("Doctor's instructions") }}</p><span class="tag src">{{ _("Doctor-assigned") }}</span></div>
-      {% if flag.note %}<p class="t-body" style="color:#6F6F6F">{{ flag.note }}</p>{% endif %}
+      {% if flag.note %}<p class="t-body" style="color:#6F6F6F">{{ flag.note | t_known }}</p>{% endif %}
     </div>
     {% endif %}
     {% if metric == "Blood pressure" %}

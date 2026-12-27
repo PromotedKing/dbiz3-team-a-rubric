@@ -15,13 +15,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mẹ &amp; Bé 360">
   <title>{% if page_title %}{{ _(page_title) }} · {% endif %}{{ _("Mother & Baby 360") }}</title>
+  {#- D-206 (proposed): what this screen shows; app.js asks every two seconds whether it is still current. Not on an answer
+      to a form (a POST): loading its address again would lose what she typed -#}
+  {% if in_app and request.method == "GET" %}<meta name="mb360-version" content="{{ data_version() }}">{% endif %}
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261223e">
+  <link rel="stylesheet" href="/static/tci.css?v=20261227k">
   {#- D-162: the same screen shown again (a form sent back to it, a refresh) plays no entrance motion; see app.js "same" -#}
   <script>try{if(sessionStorage.getItem("mb360-last")===location.pathname)document.documentElement.classList.add("same")}catch(e){}</script>
-  <script src="/static/app.js?v=20261223a" defer></script>
+  <script src="/static/app.js?v=20261227h" defer></script>
   {% include "_speculation.html" %}
 </head>
 <body class="app" data-mother>
@@ -30,7 +33,7 @@
   {% block header %}
   <div class="hdr">
     {% if back_url %}<a class="ib" href="{{ back_url }}" aria-label="{{ _('Back') }}" data-back{% if back_auto | default(false) %}="auto"{% endif %}>{{ icon.back() }}</a>{% endif %}
-    <h1>{{ _(page_title) }}</h1>
+    <h1>{{ _(page_title) | replace(" / ", "\u00a0/ ") }}</h1>
     {% block header_actions %}{% endblock %}
     {% if show_close | default(false) %}<button type="button" class="ib" aria-label="{{ _('Close Mother & Baby 360?') }}" data-close-app onclick="document.getElementById('close-sheet').showModal()">{{ icon.close() }}</button>{% endif %}
   </div>
@@ -46,6 +49,13 @@
     </a>
     {% endfor %}
   </nav>
+  {% endif %}
+  {% if in_app %}{% set news = unread(user.user_id) %}
+  {#- D-206 (proposed): the banner of Home, for any screen; app.js shows it when a newer one comes while she is here (D-213) -#}
+  {% set newest = newest_notice(user.user_id) %}
+  <template data-news="{{ news }}"><a href="/m/{{ user.user_id }}/notices" class="notice-toast" role="status" data-newest="{{ newest.n if newest else 0 }}"><span class="ic40 notice-bell">{{ icon.bell() }}</span><span><span class="t-body b">{{ _("You have {n} new notices", n=news) }}</span>{% if newest %}<span class="t-cap">{{ newest.title | t_known }}</span>{% endif %}</span></a></template>
+  {% set answer_user = user.user_id if request.url.path.rsplit("/", 1)[-1] not in ("consent", "guide", "setup") else "" %}
+  {% include "_answer.html" %}
   {% endif %}
   {% block overlay %}{% endblock %}
   {% if show_close | default(false) %}
@@ -64,5 +74,6 @@
   </dialog>
   {% endif %}
 </div>
+{% set tour_at = TOUR.start(request, active_tab) if in_app else 0 %}{% if tour_at %}{% include "_tour.html" %}{% endif %}
 </body>
 </html>

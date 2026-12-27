@@ -6,9 +6,16 @@ wording is changed there and nowhere else. A label missing from the table is sho
 recorded in MISSING (the tests fail on it).
 """
 import re
+import secrets
+import sqlite3
 from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
+
+from jinja2 import BytecodeCache
+
+from . import audit
+from .acc import tour
 
 REF = Path(__file__).resolve().parents[2] / "docs" / "ui-label-reference.md"
 MISSING: set[str] = set()
@@ -50,10 +57,34 @@ def use_connection(conn) -> None:
     _conn = conn
 
 
+_STARTED = secrets.token_hex(4)      # the count below starts again with the process
+
+
+def data_version() -> str:
+    """D-206 (proposed): changes whenever a row was written, whoever wrote it, so an open screen knows that it is out of
+    date. One connection serves every request, so SQLite's own count is complete; the access log (a page that was only
+    looked at) does not count. It says nothing about what changed."""
+    return f"{_STARTED}-{_conn.total_changes - audit.rows(_conn)}"
+
+
 def unread(user_id: str) -> int:
     """Unread notifications of the mother (NOTIFICATION.read_at, ACC FR-025): badge on the "From doctor" tab, one per case (D-115)."""
     from .acc.notices import UNREAD_CARDS
     return _conn.execute(UNREAD_CARDS, (user_id,)).fetchone()[0]
+
+
+HOTLINE = "0936 245 499"   # Thu Cuc obstetrics on call, 24/24 (benhvienthucuc.vn, given by Hải Anh 27/12/2026; D-216 proposed, BOT Q8)
+
+
+def newest_notice(user_id: str) -> sqlite3.Row | None:
+    """D-213 (proposed): the newest unread notice; its rowid only grows, so an open screen can tell that one came."""
+    return _conn.execute("SELECT rowid AS n, title FROM NOTIFICATION WHERE user_id = ? AND read_at IS NULL ORDER BY rowid DESC LIMIT 1", (user_id,)).fetchone()
+
+
+def answer(user_id: str) -> dict | None:
+    """D-210 (proposed): what the dialog of a new answer shows (acc.notices.new_answer)."""
+    from .acc.notices import new_answer
+    return new_answer(_conn, user_id)
 
 
 def _pairs(en: str, vi: str):
@@ -228,9 +259,32 @@ def show_time(text: str | None) -> str:
     return datetime.strptime(text, "%Y-%m-%d %H:%M").strftime("%d/%m/%Y · %H:%M") if text else ""
 
 
+class _Compiled(BytecodeCache):
+    """D-207 (proposed): each module has its own Jinja environment; a template compiled by one serves the others."""
+
+    def __init__(self):
+        self.kept: dict[tuple[str, str], object] = {}
+
+    def load_bytecode(self, bucket) -> None:
+        bucket.code = self.kept.get((bucket.key, bucket.checksum))
+
+    def dump_bytecode(self, bucket) -> None:
+        self.kept[bucket.key, bucket.checksum] = bucket.code
+
+
+COMPILED = _Compiled()
+
+
+def warm(templates) -> None:
+    """D-207 (proposed): compile every page before the first visitor asks for it (up to 0.4 s per page on a laptop)."""
+    for name in templates.env.list_templates(extensions=["html"]):
+        templates.env.get_template(name)
+
+
 def install(templates) -> None:
     """Give a Jinja2Templates instance the label lookup, the shared formats and the shell helpers."""
     env = templates.env
-    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, showcase=lambda: SHOWCASE,
-                       data_since=lambda: DATA_SINCE, chatbot_engine=_chatbot_engine, language=language_name)
+    env.bytecode_cache = COMPILED
+    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, newest_notice=newest_notice, HOTLINE=HOTLINE, answer=answer, showcase=lambda: SHOWCASE, TOUR=tour,
+                       data_since=lambda: DATA_SINCE, chatbot_engine=_chatbot_engine, language=language_name, data_version=data_version)
     env.filters.update(symptom_label=lambda s: SYMPTOM_LABELS.get(s, s), t=t, t_list=t_list, t_known=t_known, t_parts=t_parts, dmy=dmy, show_date=dmy, show_time=show_time, display_name=display_name)

@@ -158,4 +158,5 @@ def test_week_illustration(client, user_id):
     path = "/m/" + user_id("tci-000123") + "/timeline"
     page = client.get(path + "?week=24").text
     assert "growth-halo" in page and "Bé lớn khoảng bằng" not in page and "<figcaption>" not in page
+    assert "data-baby=" in page and vi("Touch me, Mum!") in page                    # D-192
     assert "growth-halo" not in client.get(path + "?week=41").text

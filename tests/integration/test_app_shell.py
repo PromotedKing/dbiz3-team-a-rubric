@@ -4,6 +4,7 @@ import re
 import pytest
 
 from mb360.acc import entry
+from tests.acc_helpers import tci_home
 from tests.acc_helpers import NOW, new_identity
 from tests.alr_status_helpers import RPT002, report_id
 from tests.integration.helpers import bp_form, vi
@@ -115,7 +116,7 @@ def test_alert_shows_only_the_template_guidance(client, db, user_id):
     page = client.get(client.post(f"/m/{u04}/report", data=bp_form(150, 95, ["No symptoms"])).headers["location"]).text
     assert "nghiêng trái" not in page                                    # sample text of the package (U8)
     default = db.execute("SELECT content FROM GUIDANCE_TEMPLATE WHERE is_default = 1").fetchone()[0]
-    assert default not in page and "data-guidance-pending" in page      # title-only seed template (QA BUG-07, D-121)
+    assert default.splitlines()[0] in page and "data-guidance-pending" not in page   # D-197: the default template has text
 
 
 def test_report_tabs_show_every_group_2_metric(client, user_id):
@@ -145,7 +146,7 @@ def test_book_tab_opens_tci_form_without_writing(client, db):
     before = db.total_changes
     page = client.get("/tci/booking").text
     assert "Đặt lịch khám" in page and "Phí khám dự kiến" in page and db.total_changes == before    # APT BR-002
-    home = client.get("/tci").text          # 09/12/2026: the TCI home is decoration except the Mẹ & Bé 360 tile
+    home = tci_home(client, "tci-000123")          # 09/12/2026: the TCI home is decoration except the Mẹ & Bé 360 tile
     assert 'href="/tci/booking"' in home and 'href="/tci/appointments"' in home and "data-open-subapp" in home
 
 
@@ -162,7 +163,7 @@ def test_profile_tab(client, user_id):
 def test_theme_tokens_are_served(client):
     css = client.get("/static/tci.css")
     assert css.status_code == 200
-    for token in ("--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
+    for token in (".chips label{position:relative", "dialog.dlg-n{translate:170px}", "--p:#00803F", "--bg:#F5F5F5", "--al-bg:#FEEDE1", "border-radius:16px"):      # --p darker for WCAG AA (QA BUG-24, D-122)
         assert token in css.text, token
     assert client.get("/static/staff.css").status_code == 200
 
@@ -174,7 +175,7 @@ def test_the_app_starts_on_the_tci_home(client):
 
 def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
     page = client.get(f"/m/{user_id('tci-000133')}/home").text
-    grid = page.split('class="grid2 metric-grid"', 1)[1].split("data-diary-metrics-link", 1)[0]
+    grid = page.split("data-baby-values", 1)[1].split("data-tabbar", 1)[0]
     for metric in ("Blood pressure", "Blood glucose", "Fetal heart rate", "Weight"):
         assert vi(metric) in grid
     assert grid.count(vi("Not assessed")) == 4
@@ -184,4 +185,4 @@ def test_home_keeps_all_metric_tiles_without_readings(client, user_id):
     assert positions == sorted(positions)
     visit = page.split("data-empty-appointment", 1)[1].split("</section>", 1)[0]
     assert "data-routine-visit" in visit
-    assert visit.count('href="/tci/booking?source=mb360"') == 1
+    assert visit.count('href="/tci/booking?source=mb360&amp;why=routine&amp;week=') == 1      # D-189

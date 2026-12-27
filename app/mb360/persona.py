@@ -13,6 +13,9 @@ from .tml.diary import MEDIA_DIR
 
 TCI_REF = "tci-000200"
 DEMO_MOTHERS = (TCI_REF, "tci-000133", "tci-000123")   # the /tci/accounts list (D-145): one mother per appointment case
+HIDDEN_MOTHERS = ("tci-000126", "tci-000128")           # D-204 (proposed): left out of the served app, staff pages included
+HIDDEN_DOCTORS = ("dr.phamquocdung", "dr.vuminhhai")          # D-210 (proposed): no mother's case reaches them, so the served app leaves them out
+STAND_IN = "dr.nguyenvana"
 GESTATIONAL_DAYS = 24 * 7 + 4
 DAYS_LEFT = 280 - GESTATIONAL_DAYS
 FACILITY = "Bệnh viện Thu Cúc"
@@ -36,21 +39,19 @@ VISITS = (
 # (days before today, HH:MM, value): home blood pressure reports with no case (normal, no symptoms)
 BP_HOME = ((26, "20:10", "116/76"), (23, "07:05", "118/78"), (19, "20:15", "121/77"), (15, "07:10", "117/75"), (12, "20:05", "119/78"),
            (9, "07:05", "121/77"), (6, "20:15", "120/78"), (4, "07:15", "118/76"))
-GUIDANCE = "Nằm nghỉ nghiêng trái 15 phút rồi đo lại.\nĐau đầu không giảm, mờ mắt hoặc đau vùng trên rốn: đến viện ngay."
 # 19/12/2026 (UI): named by what it says, so it is not read as a second "Hướng dẫn về huyết áp" (seed "Blood pressure guidance")
-GUIDANCE_TITLE = "Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lại"
+RETIRED_TEMPLATE = "Huyết áp cao: nghỉ nghiêng trái 15 phút rồi đo lại"   # D-197: the demo's own blood pressure template, no longer written or offered
 BP_RESPONSE = ("Chỉ số vượt ngưỡng theo dõi. Mẹ chưa có dấu hiệu nguy hiểm, nhưng cần theo dõi sát 3 ngày tới và khám lại sớm hơn lịch.\n"
                "- Nằm nghỉ nghiêng trái 15 phút rồi đo lại, báo kết quả ở Trang chủ.\n"
                "- Đo sáng và tối mỗi ngày đến buổi khám.\n"
-               "- Đến viện ngay nếu đau đầu dữ dội, mờ mắt hoặc đau vùng thượng vị.\n"
-               "Hẹn khám: {follow_up}")
+               "- Đến viện ngay nếu đau đầu dữ dội, mờ mắt hoặc đau vùng thượng vị.")
 
 
 def onboard(conn: sqlite3.Connection, now: datetime) -> None:
     """D-100 (proposed): the sample mother after the first opening — consent given and pregnancy set up, through the same
     functions the screens use (ACC FR-011, FR-005). mb360.server calls it when it builds a new database at start-up, so a
-    restart of the hosted app (sleep, deploy) does not send her through consent and setup again; "Chạy lại từ lần mở đầu
-    tiên" (/showcase/reset) still installs her without it, to show the first-opening flow."""
+    restart of the hosted app (sleep, deploy) does not send her through consent and setup again. The first opening is shown
+    after each sign-in on the TCI side instead, without changing the data (D-208, proposed)."""
     from .acc import entry, setup
     acc = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id = ?", (USER,)).fetchone()
     entry.agree(conn, {**dict(acc), "sex": "Female"}, True, now)
@@ -59,13 +60,43 @@ def onboard(conn: sqlite3.Connection, now: datetime) -> None:
                             "first_visit_date": first or ""}, now)
 
 
-def forget_onboarding(conn: sqlite3.Connection) -> None:
-    """D-147 (proposed): after "Chạy lại từ lần mở đầu tiên" the seed mothers of the demo list start at consent, like the
-    sample mother; their visits, reports and diary stay. The other seed mothers keep their profile for the clinical web."""
-    marks = ", ".join("?" * len(DEMO_MOTHERS))
-    for table in ("CONSENT_RECORD", "PREGNANCY_PROFILE"):
-        conn.execute(f"DELETE FROM {table} WHERE user_id IN (SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks}))", DEMO_MOTHERS)
-    conn.commit()
+def start_shift(conn: sqlite3.Connection, now: datetime) -> None:
+    """D-209 (proposed): the demo nurse has started her shift. Otherwise nobody is present until somebody opens a nurse's
+    page, and an Urgent report goes straight to the doctor on duty (CLI BR-023, D-169). Only the served app."""
+    assign.check_in(conn, NURSE, now)
+
+
+def hide(conn: sqlite3.Connection) -> None:
+    """D-204 (proposed): a mother taken off the demo is on no staff page either. Her account goes, then every row that
+    pointed at it, level by level. Only the served app: data/seed/ and the tests keep her."""
+    conn.commit()                                          # PRAGMA foreign_keys does nothing inside a transaction
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        _hide_doctors(conn)
+        conn.executemany("DELETE FROM USER_ACCOUNT WHERE tci_account_ref = ?", [(ref,) for ref in HIDDEN_MOTHERS])
+        while orphans := conn.execute("PRAGMA foreign_key_check").fetchall():
+            for row in orphans:
+                conn.execute(f"DELETE FROM {row[0]} WHERE rowid = ?", (row[1],))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
+def _hide_doctors(conn: sqlite3.Connection) -> None:
+    """What they signed (templates, visits) goes to the doctor who stays, so nothing else disappears with them."""
+    ids = [r[0] for r in conn.execute("SELECT staff_id FROM STAFF WHERE login_account IN (?, ?)", HIDDEN_DOCTORS)]
+    if not ids:
+        return
+    stays = conn.execute("SELECT staff_id FROM STAFF WHERE login_account = ?", (STAND_IN,)).fetchone()[0]
+    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+    links = [(t, fk[3]) for t in tables for fk in conn.execute(f"PRAGMA foreign_key_list({t})") if fk[2] == "STAFF"]
+    links += [(t, "doctor_id") for t in (tci_feed.APPOINTMENTS, "VISIT_INVITE") if t in tables]      # simulated tables: no foreign key
+    for table, column in links:
+        conn.executemany(f"UPDATE OR IGNORE {table} SET {column} = ? WHERE {column} = ?", [(stays, i) for i in ids])
+    conn.executemany("DELETE FROM STAFF WHERE staff_id = ?", [(i,) for i in ids])
 
 
 def _copy_art() -> None:
@@ -174,8 +205,7 @@ def install(conn: sqlite3.Connection, now: datetime, sample_alerts: bool = True)
             record(f"v{week}/glu", "Blood glucose", "Group 2", glucose, "mmol/L", when, "From visit", week, vid, "fasting")
 
     latest_visit = _id("visit/24")
-    template = _id("guidance/bp")
-    conn.execute("INSERT INTO GUIDANCE_TEMPLATE (template_id, title, content, is_default, metric, created_by) VALUES (?, ?, ?, 0, 'Blood pressure', ?)", (template, GUIDANCE_TITLE, GUIDANCE, DOCTOR))
+    template = conn.execute("SELECT template_id FROM GUIDANCE_TEMPLATE WHERE title = 'Blood pressure guidance'").fetchone()[0]
     flags = {"Blood pressure": ("Đo sáng (07:00) và tối (20:00), ngồi nghỉ 5 phút trước khi đo.", template, 2),
              "Blood glucose": ("Đo lúc đói và sau ăn 2 giờ, 3 ngày mỗi tuần.", None, 30),
              "Urine protein": ("Thử que nước tiểu buổi sáng, 2 lần mỗi tuần.", None, 2)}
@@ -220,29 +250,31 @@ def install(conn: sqlite3.Connection, now: datetime, sample_alerts: bool = True)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)""", (_id(f"n/{key}"), USER, kind, title, subtitle, when, read, cid, visit))
 
     # Yesterday: blood pressure above the threshold, escalated, the doctor answered (unread) and asked for a visit.
-    # D-181 (proposed): in the served demo the doctor has also closed it, so Home has no red card but keeps the visit
-    # the doctor asked for; the tests keep it open
-    follow_up = today + timedelta(days=2)
-    submitted_at = at(1, "08:42")
-    # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
-    # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
-    rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
-    closed = {} if sample_alerts else {"closed": at(1, "09:12"), "closed_by": DOCTOR}
-    cid = case("bp-high", "Metric report", "Escalated to doctor" if sample_alerts else "Resolved", submitted_at, report_id=rep, doctor=DOCTOR, **closed)
-    history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
-    history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
-    if not sample_alerts:
-        history(cid, "Resolved", at(1, "09:12"), DOCTOR, "Doctor")
-    respond("bp-high", cid, DOCTOR, "Doctor", BP_RESPONSE.format(follow_up=f"{follow_up:%d/%m/%Y} · 08:00"), at(1, "09:12"))
-    notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
+    # D-190 (proposed): only for the tests; the served demo has no trace of this report, so Mai opens without a notice
+    follow_up = f"Hẹn khám: {today + timedelta(days=2):%d/%m/%Y} · 08:00"
+    if sample_alerts:
+        submitted_at = at(1, "08:42")
+        # QA BUG-12 (D-122 proposed): the doctor's answer says there is no danger sign yet, so the report has no symptom;
+        # with a severe headache the same answer would contradict itself ("đến viện ngay nếu đau đầu dữ dội")
+        rep = report("bp-high", "BC-M030", "Blood pressure", "146/94", "mmHg", 1, "08:40", ["No symptoms"], submitted_at=submitted_at)
+        cid = case("bp-high", "Metric report", "Escalated to doctor", submitted_at, report_id=rep, doctor=DOCTOR)
+        history(cid, "Viewed", at(1, "08:55"), NURSE, "Nurse")
+        history(cid, "Escalated to doctor", at(1, "09:00"), NURSE, "Nurse")
+        respond("bp-high", cid, DOCTOR, "Doctor", f"{BP_RESPONSE}\n{follow_up}", at(1, "09:12"))
+        notice("bp-high", "Report", "Huyết áp 146/94 mmHg cao hơn ngưỡng", f"Về huyết áp mẹ báo sáng {today - timedelta(days=1):%d/%m/%Y}", at(1, "09:12"), cid=cid)
     notice("visit", "Visit result", "Khám thai tuần 24: ổn định", "Tiếp tục đo huyết áp, đường huyết và protein niệu tại nhà, báo cáo ở Trang chủ.", at(2, "11:40"), read=at(2, "12:10"), visit=latest_visit)
 
-    # Six days ago: fetal movement symptom, closed by the nurse without a doctor
+    # Six days ago: fetal movement symptom, closed by the nurse without a doctor. D-190 (proposed): in the served demo the
+    # doctor closes it and asks for the earlier visit in that answer, which she has read
+    closer, role = (NURSE, "Nurse") if sample_alerts else (DOCTOR, "Doctor")
     sym = report("sym", "BC-M031", "Symptom", None, None, 6, "14:20", ["Absence of fetal movement"])
-    sid = case("sym", "Symptom", "Resolved", at(6, "14:20"), report_id=sym, closed=at(6, "15:05"), closed_by=NURSE)
+    sid = case("sym", "Symptom", "Resolved", at(6, "14:20"), report_id=sym, doctor=None if sample_alerts else DOCTOR, closed=at(6, "15:05"), closed_by=closer)
     history(sid, "Viewed", at(6, "14:30"), NURSE, "Nurse")
-    history(sid, "Resolved", at(6, "15:05"), NURSE, "Nurse")
-    respond("sym", sid, NURSE, "Nurse", "Đã gọi tư vấn, bé cử động bình thường trở lại. Mẹ tiếp tục đếm cử động mỗi tối.", at(6, "15:05"))
+    if not sample_alerts:
+        history(sid, "Escalated to doctor", at(6, "14:35"), NURSE, "Nurse")
+    history(sid, "Resolved", at(6, "15:05"), closer, role)
+    respond("sym", sid, closer, role, "Đã gọi tư vấn, bé cử động bình thường trở lại. Mẹ tiếp tục đếm cử động mỗi tối."
+            + ("" if sample_alerts else f"\n{follow_up}"), at(6, "15:05"))
     notice("sym", "Report", "Về báo cáo thai máy giảm", "Đã gọi tư vấn, bé cử động bình thường trở lại.", at(6, "15:05"), read=at(6, "15:30"), cid=sid)
 
     # Chatbot: one question passed to the nurse, then an ordinary question

@@ -11,6 +11,7 @@ from markupsafe import escape
 from mb360 import clock, persona, tci_feed, ui
 from mb360.acc import entry
 from mb360.bot import llm
+from tests.acc_helpers import tci_home
 
 
 @pytest.fixture
@@ -80,31 +81,13 @@ def test_another_mothers_page_still_needs_her_own_session(start):
     assert r.status_code == 303 and r.headers["location"] == "/session-expired"
 
 
-def test_the_reset_button_still_shows_the_first_opening(start):
+def test_reset_goes_to_the_sign_in_screen(start):
+    """D-208: the sample data as at a new start, and nobody signed in on this browser."""
     server, client = start()
-    assert client.post("/showcase/reset").status_code == 303
-    r = open_from_tci(client, server)
-    assert r.status_code == 200 and "/tci/consent" in r.text                # S-001 state 2: consent again, on purpose
-
-
-@pytest.mark.parametrize("ref", ["tci-000133", "tci-000123"])
-def test_the_reset_button_shows_the_first_opening_of_every_listed_mother(start, ref):
-    """D-147: An Nhiên and Lan too, from consent to Home, with the hospital's due date and their own data kept."""
-    server, client = start()
-    client.post("/showcase/reset")
-    me = dict(server.conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref=?", (ref,)).fetchone())
-    uid, visits = me["user_id"], server.conn.execute("SELECT COUNT(*) FROM VISIT WHERE user_id=?", (me["user_id"],)).fetchone()[0]
-    ident = {k: v for k, v in me.items() if v is not None}
-    assert "/tci/consent" in client.post("/tci/open", data=ident).text
-    assert client.post("/tci/consent", data=ident | {"action": "agree", "agree": "on"}).headers["location"] == f"/m/{uid}/guide"
-    assert client.get(f"/m/{uid}/guide/done").headers["location"] == f"/m/{uid}/setup"
-    edd = tci_feed.hospital_edd(server.conn, uid)
-    assert f'value="{edd}"' in client.get(f"/m/{uid}/setup").text
-    done = client.post(f"/m/{uid}/setup", data={"date_type": "EDD", "date": edd})
-    assert done.status_code == 303 and done.headers["location"].startswith(f"/m/{uid}/home")
-    assert client.get(f"/m/{uid}/home").status_code == 200
-    assert client.post("/tci/open", data=ident).headers["location"] == f"/m/{uid}/home"      # only the first opening
-    assert server.conn.execute("SELECT COUNT(*) FROM VISIT WHERE user_id=?", (uid,)).fetchone()[0] == visits
+    tci_home(client)
+    r = client.post("/showcase/reset")
+    assert r.status_code == 303 and r.headers["location"] == "/tci"
+    assert client.get("/tci").headers["location"] == "/tci/accounts"
 
 
 def _demo_counts(conn):
@@ -118,15 +101,15 @@ def _demo_counts(conn):
     }
 
 
-def test_reset_restores_all_five_mothers_and_foreign_keys(start, monkeypatch):
+def test_reset_restores_all_shown_mothers_and_foreign_keys(start, monkeypatch):
     from datetime import datetime
 
     now = datetime(2026, 11, 18, 10)
     monkeypatch.setattr(clock, "now", lambda: now)
     server, client = start()
     before = _demo_counts(server.conn)
-    # Includes Lan's two recent diary entries and five historical visit-result notices.
-    assert tuple(map(sum, zip(*before.values()))) == (22, 288, 108, 25, 24)
+    # Counts cover the shown mothers (D-204), including Lan's expanded diary and visit-result history.
+    assert tuple(map(sum, zip(*before.values()))) == (11, 148, 63, 13, 10)
     for _ in range(2):
         assert client.post("/showcase/reset").status_code == 303
         assert _demo_counts(server.conn) == before
@@ -134,13 +117,8 @@ def test_reset_restores_all_five_mothers_and_foreign_keys(start, monkeypatch):
         assert not server.conn.execute("PRAGMA foreign_key_check").fetchall()
         anh = server.conn.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref='tci-000133'").fetchone()[0]
         assert server.conn.execute("SELECT COUNT(*) FROM NOTIFICATION WHERE user_id=? AND read_at IS NULL", (anh,)).fetchone()[0] == 0   # D-145: a new mother, no case and no visit
-        assert not entry.has_consent(server.conn, persona.USER)
-        assert server.conn.execute("SELECT 1 FROM PREGNANCY_PROFILE WHERE user_id=?", (persona.USER,)).fetchone() is None
-    assert open_from_tci(client, server).status_code == 200
-    me = dict(server.conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (persona.USER,)).fetchone())
-    response = client.post("/tci/consent", data={k: v for k, v in me.items() if v is not None} | {"action": "agree", "agree": "on"})
-    assert response.headers["location"] == f"/m/{persona.USER}/guide"
-    assert client.get(f"/m/{persona.USER}/guide/done").headers["location"] == f"/m/{persona.USER}/setup"
+        assert entry.has_consent(server.conn, persona.USER)      # D-208: the first opening comes with the sign-in, not the reset
+        assert server.conn.execute("SELECT 1 FROM PREGNANCY_PROFILE WHERE user_id=?", (persona.USER,)).fetchone()
 
 
 def test_reset_removes_interactive_booking_and_reinstalls_demo(start, monkeypatch):
@@ -184,7 +162,7 @@ def test_reset_restores_foreign_keys_when_deletion_fails(start):
 def test_demo_panel_can_be_hidden(start):
     """29/11/2026: the demo panel beside the app has "Ẩn bảng này", and "Hiện bảng demo" brings it back (kept in the browser)."""
     server, client = start()
-    page = client.get("/tci").text
+    page = client.get("/tci/accounts").text
     assert 'data-panel-toggle="off"' in page and 'data-panel-toggle="on"' in page and "mb360-panel" in page
     assert ui.t("Hide this panel") in page and ui.t("Show the demo panel") in page
 
@@ -195,9 +173,10 @@ def test_testers_see_when_the_demo_data_was_reset(start):
     assert ui.DATA_SINCE is not None
     when = ui.show_time(ui.DATA_SINCE)
     label = ui.t("Demo data was reset at {time} when the server started; reports sent before that are gone.", time=when)
-    assert "data-data-since" in client.get("/tci").text and str(escape(label)) in client.get("/tci").text
+    page = tci_home(client)
+    assert "data-data-since" in page and str(escape(label)) in page
     server, client = start()                                          # restart with the file kept (a paid disk)
-    assert ui.DATA_SINCE is None and "data-data-since" not in client.get("/tci").text
+    assert ui.DATA_SINCE is None and "data-data-since" not in tci_home(client)
 
 
 def test_a_file_built_before_a_column_was_added_is_built_again(start, tmp_path):
@@ -227,14 +206,14 @@ def test_a_file_with_the_current_schema_is_kept(start, tmp_path):
 
 
 def test_the_demo_nurse_starts_her_shift_on_the_live_demo(start):
-    """D-168 (proposed), research R13: no code starts a shift for anybody at start-up. D-169 (proposed, R1): on the live
-    demo the demo nurse's first page starts it. Her shifts never end within a week, so her start has no end and she is
-    never absent (BR-027)."""
+    """D-209 (proposed, amends D-168 research R13): the served demo starts the demo nurse's shift at start-up, nobody
+    else's. Her shifts never end within a week, so her start has no end and she is never absent (BR-027)."""
     from mb360.cli import assign
     server, client = start()
     nurse = persona.NURSE
     count = "SELECT COUNT(*) FROM STAFF_PRESENCE WHERE staff_id = ?"
-    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 0
+    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 1
+    assert [n["staff_id"] for n in assign.nurses_present(server.conn, clock.now())] == [nurse]
     assert nurse not in {n["staff_id"] for n in assign.absent_nurses(server.conn, clock.now())}
     assert "data-start-shift" not in client.get(f"/staff/{nurse}/cases").text
     assert tuple(server.conn.execute("SELECT status, until FROM STAFF_PRESENCE WHERE staff_id = ?", (nurse,)).fetchone()) == ("On", None)
@@ -260,3 +239,28 @@ def test_a_chat_question_reopens_an_expired_session_under_the_lock(start, monkey
     monkeypatch.setattr(entry, "reopen", lambda *a: (held.append(server.serial.LOCK.locked()), reopen(*a))[1])
     assert client.post(f"/m/{persona.USER}/chat", data={"text": "Bà bầu ăn gì?"}).status_code == 303
     assert held == [True]
+
+
+def test_the_hidden_mothers_are_on_no_staff_page(start):
+    """D-204 (proposed): also when the data file was built before they were hidden, and after a reset."""
+    server, client = start()
+    conn = server.conn
+    staff = [r[0] for r in conn.execute("SELECT staff_id FROM STAFF")]
+
+    def check():
+        assert conn.execute("SELECT 1 FROM USER_ACCOUNT WHERE tci_account_ref IN ('tci-000126', 'tci-000128')").fetchone() is None
+        assert conn.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0] > 0                 # the others keep their cases
+        assert conn.execute("PRAGMA foreign_key_check").fetchall() == [] and conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        for sid in staff:
+            for page in ("dashboard", "cases", "cases?filter=All", "notifications", "mothers", "assign", "metrics"):
+                text = client.get(f"/staff/{sid}/{page}", follow_redirects=True).text
+                assert "Phạm Ngọc Mai" not in text and "Đỗ Thị Hương" not in text
+    check()
+    client.post("/showcase/reset")
+    check()
+    conn.execute("""INSERT INTO USER_ACCOUNT SELECT 'a7354260-026f-5459-bc86-fdb7192e9b9c', 'tci-000126', 'Phạm Ngọc Mai', '0900000104', date_of_birth, sex, 'TC-00126', role
+                    FROM USER_ACCOUNT WHERE user_id = ?""", (persona.USER,))
+    conn.commit()
+    server, client = start()
+    conn = server.conn
+    check()

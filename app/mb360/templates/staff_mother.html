@@ -1,5 +1,7 @@
 {#- CLI FR-025, FR-048, BR-030 (D-175): the doctor reviews a mother's instructions after a visit. Nothing is chosen in advance. Screen S-107, state 2 -#}
 {% extends "staff_base.html" %}
+{% import "_icons.html" as icon %}
+{% import "_doctor_parts.html" as dp %}
 {% macro label_tag(l) %}<span class="tag {{ 'above' if l in ('Above threshold', 'Below threshold') else 'normal' if l == 'Normal' else '' }}">{{ l | t }}</span>{% endmacro %}
 {% macro fields(key, note, template_id, text) %}
   <label for="note_{{ key }}">{{ _("Note for the mother (how to measure, frequency)") }}</label>
@@ -9,10 +11,26 @@
     {% for tpl in templates %}<option value="{{ tpl.template_id }}"{% if template_id == tpl.template_id %} selected{% endif %}>{{ tpl.title | t_known }}</option>{% endfor %}</select>
   <textarea name="{{ 'add_text' if key == 'add' else 'text_' ~ key }}" maxlength="1000" rows="2" aria-label="{{ _('Add custom text for this mother (optional)…') }}" placeholder="{{ _('Add custom text for this mother (optional)…') }}">{{ text or "" }}</textarea>
 {% endmacro %}
+{% macro invite_form() %}
+<form method="post" action="/staff/{{ me.staff_id }}/mothers/{{ r.user_id }}/invite" data-invite-form>
+  <label for="invite-text">{{ _("Message to the mother") }}</label>
+  <textarea id="invite-text" name="message" maxlength="1000" rows="2">{{ _("I read your record again and would like to see you sooner. Please book this visit.") }}</textarea>
+  {{ dp.visit_picker(picker, next_visit, alone=True) }}
+  <div class="avc-send"><button class="btn nb" data-av-send disabled>{{ _("Send to the mother") }}</button></div>
+</form>
+{% endmacro %}
 {% block content %}
 <p><a class="link" href="/staff/{{ me.staff_id }}/mothers">← {{ _("Mothers after a visit") }}</a></p>
 {% if saved %}<div class="case-toast" role="status" data-done="review"><span>{{ _("Instructions saved.") }}</span></div>{% endif %}
 {% if error %}<p class="card review-error" role="alert" data-review-error>{{ _(error) }}</p>{% endif %}
+{#- D-201 (proposed): he reads her record and wants to see her sooner than the visit she booked; no case is needed -#}
+<section class="card avc" data-her-visits>
+  <h2>{{ _("The mother's visits") }}</h2>
+  {% if next_visit %}<div class="avs"><span class="av-ic">{{ icon.cal() }}</span><div><b>{{ _("Visit the mother booked: {when}", when=next_visit.when) }}</b><small>{{ next_visit.reason | t_known }}{% if next_visit.doctor %} · {{ _("Dr. {name}", name=next_visit.doctor) }}{% endif %}</small></div><span class="avc-far">{{ _("Today") if next_visit.days == 0 else _("{n} days left", n=next_visit.days) }}</span></div>
+  {% else %}<p class="caption">{{ _("The mother has no visit booked.") }}</p>{% endif %}
+  {% if asked %}{{ dp.visit_asked(asked, none) }}<details class="avc-again"><summary class="link">{{ _("Invite on another day") }}</summary>{{ invite_form() }}</details>
+  {% else %}{{ invite_form() }}{% endif %}
+</section>
 <div class="case-grid review-grid">
 <section class="card">
   <div class="row"><h2 class="grow" style="margin:0">{{ _("Doctor's instructions") }}</h2>{% if r.to_review %}<span class="tag above">{{ _("Instructions to review") }}</span>{% endif %}{% if r.missed_week %}<span class="tag above" data-missed>{{ _("Past the week {n} check-up, no new visit", n=r.missed_week) }}</span>{% endif %}</div>

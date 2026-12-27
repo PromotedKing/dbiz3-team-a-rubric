@@ -7,10 +7,10 @@
 | Actor | Mother |
 | Priority | Must (PRD M1 — D-74) |
 | Belongs to module | `spec-ACC.md` |
-| Mockup image | not drawn yet (`img/S-104.png` to be added) |
+| Mockup image | `img/S-104.png` (4 pages in one image; screenshots of the built app with sample data, 27/12/2026; Chi to review) |
 | Status | Draft (14/10/2026 — PRD alignment) |
 
-> **v1.0.0 app (07/11/2026, D-80 – D-85):** 3 pages (ACC Q20). **Current app: the last section, D-180 (proposed).**
+> **v1.0.0 app (07/11/2026, D-80 – D-85):** 3 pages (ACC Q20). **Current app: the last section, D-186 (proposed).**
 
 ## 1. Purpose
 
@@ -22,7 +22,9 @@ Introduce the main features of Mother & Baby 360 once, right after the mother's 
 
 ## 2. Mockup
 
-Not drawn yet. Until the image exists, this element inventory is the reference.
+![S-104](img/S-104.png)
+
+The image shows the four pages of D-186 (proposed), not the older inventory in §3.
 
 ## 3. Element inventory
 
@@ -87,7 +89,7 @@ Not drawn yet. Until the image exists, this element inventory is the reference.
 
 ## Completion checklist
 
-- [ ] The mockup is a separate cropped image file, named with the Screen ID. — not drawn yet (D-74)
+- [ ] The mockup is a separate cropped image file, named with the Screen ID. — `S-104.png` shows the four pages of the built app in one image (27/12/2026)
 - [x] Every visible element in the mockup appears in the element inventory. — the inventory is the reference until the image exists
 - [x] Every input element has a validation rule or an explicit `[NEEDS CLARIFICATION]` (no input fields).
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.
@@ -118,3 +120,19 @@ Replaces the pages of D-138 and the drawings, floating labels and looping motion
 - The last button is "Enter your due date" when pregnancy setup comes next, otherwise "Get started".
 - Also opened by "Show the app tour again" on `S-103`; the Home tour follows.
 - The cards rise once when the page opens; nothing moves with "reduce motion".
+
+## Proposed D-186 — four pages, one moving picture (23/12/2026)
+
+Replaces the pages and cards of D-180. Mock-up seen and approved by Hải Anh on 23/12/2026. The picture uses the mother of the Home header (S-008), in the same green and peach gradients; she stays on every page and what is around her changes.
+
+| Page | Title | Picture |
+|---|---|---|
+| 1 | "Grow with your baby, week by week" | The week counts from 8 to 40 while the baby grows; ultrasound and diary card; "Hi, Mom!" |
+| 2 | "Visit results come to the app" | Pulse line, heart, gauge and calendar, no figures |
+| 3 | "Something feels wrong? Tell a nurse" + "Emergency: call 115" (red text, not a button) | Her letter goes to a nurse and an answer comes back |
+| 4 | "Any question? Ask the chatbot" | A question and a chatbot that is typing |
+
+- The picture is an illustration: no measured value and no data of the mother, so no "Example" mark is needed.
+- "Next", "Back", swipe and the arrow keys turn the page in place; each page keeps its address (`?page=n`), so a refresh or the browser's back button works. Without script the links load each page.
+- "Skip" is hidden on page 4, where the main button does the same. The last button is unchanged: "Enter your due date" or "Get started".
+- Words in the picture stay at 14 px or more on a short phone. With "reduce motion" the picture stands still.

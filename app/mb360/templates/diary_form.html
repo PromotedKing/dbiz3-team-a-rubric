@@ -28,8 +28,8 @@
       <textarea id="text" class="inp" style="height:140px" name="text" placeholder="{{ _('When the baby kicked, something tasty, or a note for your baby…') }}">{{ form.get('text', '') }}</textarea>{{ err("text") }}
     </div>
     {#- D-136 (proposed): today's light metrics live in the diary; blood pressure, glucose and urine protein stay in "Report metric" -#}
-    <fieldset class="fld card diary-metrics" data-diary-metrics>
-      <legend class="lbl">{{ _("Today's metrics") }} <span class="opt">{{ _("(optional)") }}</span></legend>
+    <div class="fld card diary-metrics" role="group" aria-labelledby="diary-metrics" data-diary-metrics>
+      <p class="lbl" id="diary-metrics">{{ _("Today's metrics") }} <span class="opt">{{ _("(optional)") }}</span></p>
       <p class="t-cap">{{ _("Fill in what you measured today. Blood pressure and blood glucose go through \"Report metric\" so a nurse sees them.") }}</p>
       {{ err("form") }}
       <div class="grid2">
@@ -44,7 +44,7 @@
         <div class="fld"><label class="t-cap" for="wakeup">{{ _("Wake-up time") }}</label><input class="inp" id="wakeup" type="datetime-local" name="wakeup" value="{{ form.get('wakeup', '') }}" data-short></div>
       </div>
       {{ err("bedtime") }}{{ err("wakeup") }}
-    </fieldset>
+    </div>
     <div class="fld card">
       <p class="lbl">{{ _("Photos") }} <span class="opt">{{ _("(optional)") }}</span></p>
       <div class="ph-row" data-photo-list>

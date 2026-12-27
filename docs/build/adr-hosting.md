@@ -23,7 +23,7 @@ Rejected: Vercel and Netlify (no state kept between calls, so SQLite does not fi
 | The service sleeps after 15 idle minutes | The first visit waits about a minute; waking starts again from the sample data (QA BUG-28) | Kept awake by `.github/workflows/keep-awake.yml` since D-124 (below) |
 | The disk is not kept | Each deploy or restart returns to the sample data; uploaded diary photos are lost | There is only invented data, and a clean start suits a demo; the app now says when the data was reset (D-124) |
 | One sample mother for all visitors | Testers see each other's reports | Enough for Session 11 and 12; to review before the street tests of Session 13 |
-| One shared staff password (D-82) | Not real accounts | Real staff sign-in stays open (spec-CLI §10 Q11) |
+| No password on the clinical web, the account list and the reset (D-205, proposed 26/12/2026; one shared password before, D-82) | Anybody with the link can act as a sample staff member, read what testers typed and empty the demo | The data is invented and the lecturers type nothing; `/metrics` and `/docs` keep the password; real staff sign-in stays open (spec-CLI §10 Q11) |
 | Requests run one at a time | A slow chatbot call delays others | Traffic is a few testers, and one SQLite connection stays safe |
 
 ## Limits

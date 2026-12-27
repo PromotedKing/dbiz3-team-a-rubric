@@ -69,7 +69,7 @@ def test_personal_question_without_notice_and_decline(client, db, user_id):
     before = db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0]
     client.post(form, data={"choice": "decline"})
     after_page = client.get(url).text
-    assert "1900 xxxx" in after_page and vi("Connect to nurse") + "</button>" not in after_page
+    assert "0936 245 499" in after_page and vi("Connect to nurse") + "</button>" not in after_page
     assert db.execute("SELECT COUNT(*) FROM CARE_CASE").fetchone()[0] == before
 
 
@@ -100,4 +100,4 @@ def test_small_talk_and_hospital_information_on_the_page(client, user_id):
     assert vi("You're welcome, Mom! Ask me anytime.") not in page
     assert "Chào mẹ!" in text(page) and vi("For reference only; does not replace your doctor's advice.") not in page
     _, page = ask(client, uid, "Giá khám thai ở Thu Cúc bao nhiêu?")
-    assert "mẹ xem trong app TCI hoặc gọi 1900 xxxx" in text(page)
+    assert "mẹ xem trong app TCI hoặc gọi 0936 245 499" in text(page)

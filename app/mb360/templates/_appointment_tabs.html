@@ -1,0 +1,4 @@
+<nav class="schedule-switch" aria-label="Lịch hẹn">
+  <a href="{{ path }}" {% if not history %}aria-current="page"{% endif %}>Lịch hiện tại</a>
+  <a href="{{ path }}?tab=history" {% if history %}aria-current="page"{% endif %}>Lịch sử đặt</a>
+</nav>

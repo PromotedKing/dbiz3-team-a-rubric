@@ -1,23 +1,34 @@
-{#- FR-030, D-158 (proposed): the Home tour. Without script it stays hidden and Home works as usual. -#}
-<div class="tour" data-tour hidden>
+{#- FR-030, D-188 (proposed): the app tour. Without script it stays hidden and the screen works as usual. -#}
+{% import "_icons.html" as icon %}
+<div class="tour" data-tour data-start="{{ tour_at }}" data-home="/m/{{ user.user_id }}/" hidden>
+  <div class="tour-dim" data-tour-dim></div>
   <div class="tour-spot" data-tour-spot aria-hidden="true"></div>
-  <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+  <section class="tour-card" data-tour-card tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
     <div class="tour-header">
-      <p class="t-cap tour-count" data-tour-count aria-live="polite"></p>
-      <button type="button" class="lnk tour-skip" data-tour-skip>{{ _("Skip") }}</button>
+      <span class="tour-when" data-tour-when></span>
+      <button type="button" class="tour-skip" data-tour-skip>{{ _("Skip") }}</button>
     </div>
     <h2 class="tour-title" id="tour-title" data-tour-title></h2>
     <p class="tour-text" id="tour-text" data-tour-text></p>
-    <div data-tour-how></div>
+    <p class="tour-urgent" data-tour-urgent></p>
     <div class="tour-actions">
-      <button type="button" class="btn o tour-back" data-tour-back>{{ _("Back") }}</button>
-      <button type="button" class="btn tour-next" data-tour-next data-next="{{ _('Next') }}" data-done="{{ _('Got it') }}">{{ _("Next") }}</button>
+      <span class="tour-dots" role="img" data-tour-count>{% for s in TOUR.STEPS %}<i></i>{% endfor %}</span>
+      <button type="button" class="tour-back" data-tour-back>{{ _("Back") }}</button>
+      <button type="button" class="btn" data-tour-next data-next="{{ _('Next') }}" data-done="{{ _('Got it') }}">{{ _("Next") }}</button>
     </div>
   </section>
+  <section class="tour-end" data-tour-end tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tour-end-title" hidden>
+    <h2 id="tour-end-title">{{ _("Just remember 4 things") }}</h2>
+    <ul>{% for when, what, name in TOUR.REMEMBER %}
+      <li{% if name == "phone" %} class="urgent"{% endif %}><i>{{ icon.pen() if name == "pen" else icon.pulse() if name == "pulse" else icon.phone(22) if name == "phone" else icon.tab_icon("chatbot") }}</i><span>{{ _(when) }}</span><b>{{ _(what) }}</b></li>{% endfor %}
+    </ul>
+    <button type="button" class="btn full" data-tour-close>{{ _("Start using the app") }}</button>
+    <p>{{ _("Forgot something? Open Profile and tap “Show the app tour again”.") }}</p>
+  </section>
   <ol hidden>
-    {% for target, title, text, how in tour_steps %}
-    <li data-tour-step data-target="{{ target }}" data-count="{{ _('Step {n} of {total}', n=loop.index, total=loop.length) }}"><b>{{ _(title) }}</b><span>{{ _(text) }}</span>{% set list = "ol" if loop.first else "ul" %}<{{ list }} class="guide-steps">{% for line in how %}<li>{{ _(line) }}</li>{% endfor %}</{{ list }}></li>
+    {% for tab, target, when, title, text, urgent in TOUR.STEPS %}
+    <li data-tour-step data-tab="{{ tab }}" data-path="{% for key, label, path in TABS if key == tab %}{{ path }}{% endfor %}" data-target="{{ target }}" data-count="{{ _('Step {n} of {total}', n=loop.index, total=loop.length) }}"><i>{{ _(when) }}</i><b>{{ _(title) }}</b><span>{{ _(text) }}</span>{% if urgent %}<em>{{ _(urgent) }}</em>{% endif %}</li>
     {% endfor %}
   </ol>
 </div>
-<script src="/static/tour.js?v=20261222c" defer></script>
+<script src="/static/tour.js?v=20261223c" defer></script>

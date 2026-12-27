@@ -46,7 +46,7 @@ def test_one_card_per_case(db, flow):
 
 
 def test_the_list_shows_the_answer_once(client, flow):
-    page = client.get(f"/m/{flow['uid']}/notices").text
+    page = client.get(f"/m/{flow['uid']}/notices").text.split("<template data-answer")[0]
     assert page.count(ANSWER) == 1
     assert vi("Your question is Resolved") == "Câu hỏi của mẹ đã được xử lý xong" and vi("Your question is Resolved") in page
     assert "Doctor " not in page

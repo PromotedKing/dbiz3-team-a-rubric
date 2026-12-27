@@ -2,7 +2,9 @@
 
 | Method | Path | Screen | Behaviour | Spec |
 |---|---|---|---|---|
-| GET | `/tci` | S-001 state 1 (simulated TCI app) | "Mother & Baby 360" tile per seed TCI account + form to simulate another TCI account | R1 |
+| GET | `/tci` | S-001 state 1 (simulated TCI app) | Home of the account signed in, with the "Mother & Baby 360" tile; not signed in → 303 `/tci/accounts` (D-208, proposed) | R1 |
+| GET | `/tci/accounts` | Sign-in screen of the simulated TCI app | Three sample mothers; `new=1`: form for a test account (D-208, proposed) | R1 |
+| POST | `/tci/login` | Same | `account`, or `full_name`, `date_of_birth`, `phone` → 303 `/tci`; wrong values → 422; an account not listed → 404. The first opening is shown next (D-208, proposed) | R1 |
 | POST | `/tci/open` | S-001 | identity fields → notice (not female, 200), consent sheet (first opening, 200), or 303 to setup / home (returning) | FR-015, BR-004, BR-006, BR-007 |
 | POST | `/tci/consent` | S-001 state 2 | `action` = agree / later, `agree` checkbox, identity fields. Later → 303 `/tci`; unticked → 422 sheet with the error at the checkbox; agree → 303 `/m/{user_id}/guide` | FR-011, FR-015, BR-004 |
 | GET | `/m/{user_id}/guide?page=` | S-104 | pages 1 – 3, Next, Skip, Get started | FR-028 |

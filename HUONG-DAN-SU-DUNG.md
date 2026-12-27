@@ -19,9 +19,10 @@ uv sync
 uv run python -m uvicorn mb360.server:app --app-dir app --port 8000
 ```
 
-- Địa chỉ gốc `/` tự chuyển sang **app TCI mô phỏng** (`/tci`), là nơi mẹ mở Mẹ & Bé 360.
-- Trên máy tính, bên cạnh khung app có **bảng demo**, gồm các nút: "Chạy lại từ lần mở đầu tiên", "Web nhân viên y tế (bác sĩ, y tá) ↗", "Mở bằng tài khoản TCI khác ›" và "Ẩn bảng này". Trên điện thoại, bảng này không hiện.
+- Địa chỉ gốc `/` mở **màn đăng nhập của app TCI mô phỏng** (D-208, đề xuất): chọn một mẹ → trang chủ TCI → bấm **Mẹ & Bé 360**.
+- Trên máy tính, bên cạnh khung app có **bảng demo**, gồm các nút: "Đặt lại dữ liệu mẫu", "Web nhân viên y tế (bác sĩ, y tá) ↗", "Về màn đăng nhập ›" và "Ẩn bảng này". Trên điện thoại, bảng này không hiện.
 - Nút "Tiếng Anh" / "Tiếng Việt" đổi ngôn ngữ giao diện.
+- App và web **tự cập nhật** khoảng 2 giây sau khi có thay đổi (báo cáo mới, câu trả lời, số thông báo), không cần tải lại trang. Đang gõ dở thì nội dung trang chờ gõ xong mới đổi (D-206, đề xuất).
 - Dữ liệu trên máy được giữ trong `.local/mb360-app.sqlite` (git-ignored). Mỗi lần merge vào `main`, Render deploy lại và dữ liệu mẫu được nạp lại từ đầu.
 
 ## 2. Thông tin đăng nhập
@@ -30,36 +31,31 @@ uv run python -m uvicorn mb360.server:app --app-dir app --port 8000
 
 Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TCI, nên mẹ mở từ app TCI là vào thẳng, không đăng nhập lại (ACC FR-015). Cách app TCI thật chuyển danh tính sang chưa được quyết định (spec-ACC §10 Q9), nên repo dùng một app TCI mô phỏng.
 
-- **Tài khoản mặc định**: mở `/tci` → bấm ô **Mẹ & Bé 360**. Hệ thống vào bằng tài khoản Nguyễn Thị Mai.
-- **Đổi sang tài khoản khác**: trên bảng demo bấm **Mở bằng tài khoản TCI khác ›** (`/tci/accounts`) → bấm **Mở** cạnh tên mẹ. Trên bản host, trang này hỏi mật khẩu nhóm (mục 2.3).
-- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu và trên web nhân viên y tế.
+- **Đăng nhập app TCI**: mở link → chọn một trong 3 mẹ, không cần mật khẩu → vào trang chủ TCI bằng tài khoản mẹ đó → bấm ô **Mẹ & Bé 360**.
+- **Đổi sang mẹ khác**: bấm **Đổi** ở góc phải trang chủ TCI, hoặc **Về màn đăng nhập ›** trên bảng demo.
+- **Mỗi lần đăng nhập** sẽ đi lại phần mở đầu (Điều khoản → Hướng dẫn → Khai báo thai kỳ), chỉ trên trình duyệt đó. Người khác đang dùng cùng mẹ không bị ảnh hưởng; lần khám, báo cáo và nhật ký giữ nguyên. Đóng rồi mở lại Mẹ & Bé 360 thì vào thẳng Trang chủ.
+- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu, không hiện ở đâu trên app (D-204).
 - Mỗi lúc chỉ dùng được một mẹ trên một trình duyệt: mở mẹ khác thì phiên của mẹ trước hết hạn.
 
 | Họ tên | Mã tài khoản TCI | Ngày sinh | Số điện thoại | Mã hồ sơ khám | Dùng để xem |
 |---|---|---|---|---|---|
-| **Nguyễn Thị Mai** (mặc định) | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca đều đã xử lý (từ D-181 không có sẵn ca vượt ngưỡng; muốn xem thì tự báo cáo như mục 3.2), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
+| **Nguyễn Thị Mai** | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca đều đã xử lý (từ D-181 không có sẵn ca vượt ngưỡng; muốn xem thì tự báo cáo như mục 3.2), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
 | Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, chưa có ca nào, nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
-| Phạm Ngọc Mai | `tci-000126` | 14/02/1990 | 0900000104 | TC-00126 | 2 lần khám, theo dõi huyết áp, 2 ca (1 đã chuyển bác sĩ, 1 từ chatbot). Bác sĩ phụ trách: BS. Nguyễn Văn A. |
-| Đỗ Thị Hương | `tci-000128` | 09/01/1986 | +84 (0)900 000 1060 | TC-00128 | 9 lần khám, theo dõi huyết áp, 2 ca. Phân công BS. Phạm Quốc Dũng đã hết hạn ngày 27/09/2026. Số điện thoại có định dạng quốc tế. |
 | Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. |
 
-**Tạo một mẹ mới (luồng lần đầu mở app)**: trên `/tci/accounts`, điền mục **Mô phỏng tài khoản TCI khác** (họ tên, ngày sinh, giới tính, số điện thoại; mã hồ sơ khám không bắt buộc) rồi mở app. Mẹ mới sẽ đi qua các bước ở [mục 3.1](#31-mẹ-mở-app-lần-đầu).
-- Chọn giới tính **Nam** để xem màn báo app chỉ dành cho nữ.
-- Chỉ nhập dữ liệu giả.
+**Tạo một mẹ mới**: ở màn đăng nhập bấm **Tạo tài khoản thử**, nhập họ tên, ngày sinh, số điện thoại (chỉ nhập dữ liệu giả). Tài khoản thử không có trong danh sách chọn: bấm **Đổi** rồi thì phải tạo lại.
 
-**Chạy lại từ đầu (cả An Nhiên, Lan và Mai)**: bấm **Chạy lại từ lần mở đầu tiên** trên bảng demo. Toàn bộ dữ liệu bị xóa và nạp lại dữ liệu mẫu, rồi mở mẹ nào trong 3 mẹ cũng đi lại các bước Điều khoản → Hướng dẫn → Khai báo thai kỳ (ngày dự sinh điền sẵn từ bệnh viện). Khi web chỉ khởi động lại hoặc deploy, 3 mẹ vào thẳng Trang chủ. Trên bản host, nút này cũng hỏi mật khẩu nhóm, và nó xóa dữ liệu của mọi người đang dùng thử.
+**Đặt lại dữ liệu mẫu**: nút trên bảng demo, xóa toàn bộ dữ liệu đã nhập rồi nạp lại dữ liệu mẫu và về màn đăng nhập. Nút này xóa dữ liệu của mọi người đang dùng thử, nên app hỏi lại một lần trước khi làm. Chỉ muốn xem lại phần mở đầu thì đăng nhập lại, không cần nút này.
 
 ### 2.2 Nhân viên y tế (web nhân viên y tế)
 
-Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên bảng demo) → chọn tên → **Đăng nhập**. Chưa có tài khoản riêng cho từng nhân viên (spec-CLI §10 Q11 còn mở), nên không có mật khẩu cá nhân. Trên bản host, cả trang này hỏi một mật khẩu chung của nhóm (mục 2.3).
+Mở `/staff` (hoặc **Web nhân viên y tế (bác sĩ, y tá) ↗** trên bảng demo) → chọn tên → **Đăng nhập**. Chưa có tài khoản riêng cho từng nhân viên (spec-CLI §10 Q11 còn mở), nên không có mật khẩu cá nhân. Trên bản host cũng không cần mật khẩu (D-205, đề xuất).
 
 | Họ tên | Vai trò | Tên đăng nhập (dữ liệu mẫu) | Dùng để xem |
 |---|---|---|---|
 | **Phạm Thị Lan** | Y tá | `yt.lan` | Y tá của kịch bản demo, có ca trực cả ngày lẫn đêm nên demo giờ nào cũng được: nhận ca của mẹ Nguyễn Thị Mai, phản hồi, chuyển bác sĩ. |
-| **Trần Thu Hà** | Bác sĩ | `bs.thuha` | Bác sĩ phụ trách mẹ Nguyễn Thị Mai: nhận ca được chuyển, gửi hướng dẫn, đóng ca. |
-| Nguyễn Văn A | Bác sĩ | `dr.nguyenvana` | Phụ trách Nguyễn Thị Lan và Phạm Ngọc Mai. Trạng thái: Có mặt. |
-| Phạm Quốc Dũng | Bác sĩ | `dr.phamquocdung` | Phụ trách cũ của Đỗ Thị Hương. Trạng thái: Vắng. |
-| Vũ Minh Hải | Bác sĩ | `dr.vuminhhai` | Bác sĩ đang trực: nhận ca khi bác sĩ phụ trách vắng (D-96, D-97). |
+| **Trần Thu Hà** | Bác sĩ | `bs.thuha` | Bác sĩ đang trực, phụ trách mẹ Nguyễn Thị Mai: nhận ca được chuyển, gửi hướng dẫn, đóng ca. |
+| Nguyễn Văn A | Bác sĩ | `dr.nguyenvana` | Phụ trách Nguyễn Thị Lan. Trạng thái: Có mặt. |
 | Hoàng Thị Yến | **Điều dưỡng trưởng** | `nurse.hoangthiyen` | Phân công ca, xem ca bị trễ, giao lại ca. Trực 07:00 – 19:00. |
 | Trần Thị B | Y tá | `nurse.tranthib` | Trực 07:00 – 19:00. |
 | Lê Thị Hạnh | Y tá | `nurse.lethihanh` | Trực 19:00 – 07:00. |
@@ -75,7 +71,9 @@ Menu theo vai trò:
 
 ### 2.3 Mật khẩu nhóm trên bản host
 
-Bản host khóa các trang người lạ không được vào bằng **1234dbiz** (HTTP Basic, D-82): `/staff`, `/tci/accounts`, `/showcase` (gồm cả nút "Chạy lại từ lần mở đầu tiên") và `/metrics`.
+> **Từ 26/12/2026 (D-205, đề xuất) thầy cô không cần nhập gì:** app của mẹ, danh sách tài khoản, web nhân viên y tế và nút "Đặt lại dữ liệu mẫu" đều mở thẳng. Mật khẩu nhóm chỉ còn dùng cho `/metrics` và `/docs`; các dòng dưới đây áp dụng cho hai trang đó.
+
+Bản host khóa các trang người lạ không được vào bằng **1234dbiz** (HTTP Basic, D-82): `/staff`, `/tci/accounts`, `/showcase` (gồm cả nút "Đặt lại dữ liệu mẫu") và `/metrics`.
 
 - Khi trình duyệt hỏi: ô **tên người dùng** nhập gì cũng được (ví dụ `team`); ô **mật khẩu** nhập mật khẩu nhóm.
 - **Lấy mật khẩu**: Render tự sinh. Xem tại Render → service `mother-baby-360` → **Environment** → biến `MB360_STAFF_PASSWORD`, hoặc hỏi Sang. Nhóm gửi mật khẩu cho giảng viên hoặc người chấm qua kênh riêng (tin nhắn, email), **không ghi vào repo**, issue hay pull request.
@@ -99,9 +97,9 @@ uv run python app/mb360/bot/llm.py
 
 ### 3.1 Mẹ mở app lần đầu
 
-Trên bảng demo bấm **Chạy lại từ lần mở đầu tiên** (xóa dữ liệu thử, xem mục 2.1), hoặc tạo một mẹ mới ở `/tci/accounts`.
+Ở màn đăng nhập (`/tci/accounts`), chọn một mẹ hoặc tạo tài khoản thử.
 
-1. `/tci` → bấm **Mẹ & Bé 360** → màn đồng ý nói rõ app dùng thông tin nào, để làm gì. Chưa tích ô đồng ý thì không đi tiếp được.
+1. Ở trang chủ TCI bấm **Mẹ & Bé 360** → màn đồng ý nói rõ app dùng thông tin nào, để làm gì. Chưa tích ô đồng ý thì không đi tiếp được.
 2. **Hướng dẫn 3 trang**: kết quả khám tự về, nhật ký và chỉ số của mẹ, khi mẹ thấy bất thường. Bấm **Tiếp**, hoặc **Bỏ qua**.
 3. **Khai báo thai kỳ**: nhập ngày dự sinh. Không nhớ thì bấm **Mẹ không biết? Tính từ kỳ kinh cuối**. Chiều cao, cân nặng không bắt buộc. Bấm **Bắt đầu**.
 4. Trang chủ mở ra kèm 3 bước chỉ chỗ: nút báo cáo, Chatbot, Thông báo.
@@ -132,13 +130,15 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 2. **Việc của tôi** → bấm **Nhận ca** ở ca vừa gửi (ca khẩn nằm trong khung đỏ); app mở luôn trang ca. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
 4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Việc của tôi**: ca khẩn nằm trong khung đỏ, các ca khác ở **Cần bạn trả lời** → bấm **Trả lời mẹ** (ca khẩn giao thẳng cho bác sĩ thì bấm **Nhận ca** trước, hoặc **Chuyển bác sĩ khác**).
-5. Viết hướng dẫn → **Gửi hướng dẫn**. Bên app của mẹ, mở thông báo rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
+5. Viết hướng dẫn → **Gửi hướng dẫn**. Bên app của mẹ, lời nhắn tự hiện lên sau khoảng 2 giây dù mẹ đang ở màn nào (D-210, đề xuất); bấm **Xem hướng dẫn** rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
 7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
 
 ### 3.5 Phân ca và lịch trực
 
 - Ca mới tự giao cho một y tá đang trực: ưu tiên người đang theo dõi mẹ, rồi người ít việc nhất. Y tá không nhận kịp thì hệ thống chuyển ca cho người khác; bác sĩ không trả lời kịp thì ca về điều dưỡng trưởng.
+- **Báo cáo khẩn đi đâu**: có y tá đang trực thì báo cáo tới y tá trước, y tá bấm **Chuyển bác sĩ** thì ca mới sang bác sĩ. Không có y tá nào đang trực, hoặc y tá không xử lý kịp, thì ca khẩn chuyển thẳng cho bác sĩ trực. Bản demo cho Phạm Thị Lan vào ca sẵn khi khởi động (D-209, đề xuất).
+- **Đăng nhập bác sĩ nào**: ca của Nguyễn Thị Mai và An Nhiên chuyển tới **BS. Trần Thu Hà**; ca của Nguyễn Thị Lan chuyển tới **BS. Nguyễn Văn A**. Demo chỉ có hai bác sĩ này (D-210, đề xuất).
 - Y tá bắt đầu ca trực ngay khi mở trang đầu tiên trong giờ trực. **Tạm vắng** để không nhận ca mới; **Kết thúc ca** thì viết ghi chú bàn giao cho từng ca còn mở.
 - **Lịch trực** cho mọi nhân viên xem ai làm ca nào trong tuần và ai đang trực, tạm vắng hay chưa vào ca hôm nay. Bấm vào một ca để xem chi tiết; lọc theo ca đêm, ca ngày; xem tuần trước, tuần sau.
 - **Giao ca** (điều dưỡng trưởng) để giao hoặc giao lại ca: các ca quá hạn được xếp theo nhóm, bấm **Giao người khác** để chọn y tá. Các mốc thời gian là bản nháp của nhóm, chờ bệnh viện xác nhận.
@@ -161,6 +161,7 @@ Chi tiết: `docs/build/measurement-plan.md`. Cách deploy: `docs/build/adr-host
 
 ## 5. Lưu ý
 
-- Không nhập dữ liệu thật của bệnh nhân hay nhân viên vào bản host: ai có đường link đều mở được app của mẹ.
+- Không nhập dữ liệu thật của bệnh nhân hay nhân viên vào bản host: ai có đường link đều mở được app của mẹ và web nhân viên y tế.
+- Nút gọi hotline mở đúng số Trực sản 24/24 của bệnh viện (0936 245 499, D-216) và nút 115 là số cấp cứu thật: khi demo, không bấm gọi.
 - Không ghi mật khẩu, API key hay token vào bất kỳ file nào trong repo, kể cả file này (AGENTS.md quy tắc 3).
 - Danh sách tài khoản ở trên lấy từ `data/seed/` và `app/mb360/persona.py`. Khi các file này đổi, cập nhật lại mục 2.

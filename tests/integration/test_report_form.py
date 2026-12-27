@@ -26,8 +26,8 @@ def test_instruction_note_only_for_an_assigned_metric(client, user_id, protein_i
 def test_instruction_box_shown_for_a_metric_hidden_in_symptom_mode(client, user_id):
     u01 = user_id("tci-000123")
     note = "Measure twice a day, morning and evening"  # W01 note
-    assert note in client.get(f"/m/{u01}/report", params={"metric": "Blood pressure"}).text
-    assert note not in client.get(f"/m/{u01}/report", params={"metric": "Symptom"}).text
+    assert vi(note) in client.get(f"/m/{u01}/report", params={"metric": "Blood pressure"}).text
+    assert vi(note) not in client.get(f"/m/{u01}/report", params={"metric": "Symptom"}).text
 
 
 def test_threshold_card_comes_from_threshold_rule(client, db, user_id, protein_instruction_mother):

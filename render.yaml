@@ -12,7 +12,7 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.3
-      - key: MB360_STAFF_PASSWORD       # Render generates it: read it on the service's Environment page
+      - key: MB360_STAFF_PASSWORD       # /metrics and /docs only since D-205. Render generates it: read it on the service's Environment page
         generateValue: true
       - key: GROQ_MODEL                 # Groq free plan (D-84); used when GROQ_API_KEY is set
         value: openai/gpt-oss-120b

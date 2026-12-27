@@ -145,3 +145,7 @@ Note: the annotation boxes "[New] …", "[After agreeing] …", "[Later] …" on
 ## Proposed D-180 — what each item is used for (22/12/2026)
 
 State 2: the "⇄" icon (#10) and the ticks (#13) are gone. Each item of the permission list has a line under it: "so that you do not register again", "so that your profile is right", "to find your own record", "to show your blood pressure, fetal heart rate and ultrasound images". The items, the AI notice, the tick box and the buttons do not change.
+
+## Proposed D-187 — one left edge (23/12/2026)
+
+State 2: the title and the opening sentence are centred; the list, the AI notice, the tick box and the buttons share one left edge, the tick box level with its text. The opening sentence is shorter in Vietnamese. Items, reasons, AI notice, tick box text, error and buttons do not change.

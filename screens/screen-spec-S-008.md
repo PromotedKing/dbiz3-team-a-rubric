@@ -198,3 +198,59 @@ This supersedes the shared selector and Home tile destinations above (S-008, S-0
 ## Proposed D-180 — Home tour in three steps (22/12/2026)
 
 FR-030. "Report metric / symptom", the Chatbot tab, the From doctor tab. Each step says what it is for and, in two or three lines, how to use it. "Step n of 3"; no progress bar. The part of Home it talks about is scrolled to the top so that the card never covers it.
+
+## Proposed D-188 — app tour in eight steps (23/12/2026)
+
+FR-030. Replaces the three steps of D-180. Each card: when she needs it (chip), what she does (title), how (one or two sentences), dots for the place in the tour, "Back", "Next", "Skip".
+
+| Step | Tab | Lit | When | What |
+|---|---|---|---|---|
+| 1 | Home | mood and diary card | Every day | Write a diary for your baby |
+| 2 | Home | visit card | When you need a check-up | See and book your visits |
+| 3 | Home | report card | When something feels wrong | Tell a nurse (red line: 115 first in an emergency) |
+| 4 | Home | first box of the baby's values | After each visit | See your baby's values and yours |
+| 5 | Timeline | baby picture of the week | Every week | See how your baby grows |
+| 6 | Chatbot | question box | When you have a question | Ask the chatbot |
+| 7 | From doctor | newest notification, or "You have no notifications." | When you see a red number | Read what your doctor and nurse sent |
+| 8 | Profile | guide and album buttons | When you forget how | Open Profile |
+
+Last card, on Home: "Just remember 4 things" (diary, nurse, chatbot, 115) and "Start using the app"; "Skip" and Escape also lead here. From step 5 the tab itself is lit too. A part longer than the screen is lit from its top. The notice pop-up comes after the tour.
+
+## Proposed D-189 — one visit card (23/12/2026)
+
+| Case | Card | Button | Row under it |
+|---|---|---|---|
+| No appointment | Mint, “Gợi ý”: the routine visit of her week and its source, or “Chưa có lịch khám sắp tới” | Đặt lịch khám | Tất cả lịch khám |
+| The doctor asked for a visit, not booked | Peach, “Chưa đặt”: date · time | Đặt lịch khám này | Lịch mẹ đã đặt + date, or Tất cả lịch khám |
+| Booked appointment | Mint; mint to peach when it is today or tomorrow; days left, date · time, doctor | Xem chi tiết (S-106 detail) | Tất cả lịch khám, or the routine visit that comes before it |
+
+This replaces the look of D-177, D-129 and D-181 for this card; what is shown and when stays as in BR-005 and FR-016 (spec-APT).
+
+## Proposed D-190 — the visit a doctor asked for (23/12/2026)
+
+One card, two parts. Peach: “Bác sĩ hẹn khám sớm”, “Chưa đặt”, date · time, buttons “Không đặt” and “Đặt lịch này”. Mint, under it: “Lịch mẹ đã đặt”, date · time, “Còn n ngày”; it opens the S-106 detail. “Không đặt” opens a dialog (“Quay lại” / “Không đặt”); after it Home shows the booked-visit card. When the asked visit goes away by itself: BR-005 (spec-APT).
+
+## Proposed D-192 — red block, diary, faces (23/12/2026)
+
+- “Xem trạng thái” is the last line inside the red block and stays when the block is collapsed.
+- The diary card at the bottom (D-140) is removed; “Viết nhật ký hôm nay” in the mood card is the one way into S-051.
+- Each mood face moves in its own way; after a choice only the chosen one moves. Nothing moves with “reduce motion”.
+
+## Proposed D-193 — warmer Home (23/12/2026)
+
+- Countdown: “Còn {n} ngày nữa mẹ được ôm con rồi!”, 17 px, the number at 24 px; on the due date “Hôm nay là ngày dự sinh, mẹ sắp được gặp con rồi!”; hidden after it.
+- With no booked visit, the suggestion card is an invitation: the week, one sentence, the baby picture of the week (weeks 4 – 40), the source (WHO), one full button “Đặt lịch khám”, then “Tất cả lịch khám”.
+- “Không đặt” holds only for the demo data it was tapped on.
+
+## Proposed D-195 — the baby's values (23/12/2026)
+
+- One card “Chỉ số của con”: heart rate, a bar with the reference range from THRESHOLD_RULE (display only, no label), the baby picture of the week, estimated weight with the change since the earlier scan, length, “Theo lần khám {date}”. Each value opens its history. With no value yet: “Chưa đánh giá”.
+- The mother's tiles and charts are unchanged.
+
+## Proposed D-196 — moving values (23/12/2026)
+
+- Each metric tile and the baby's card move once, when scrolled into view: the number counts up (under 1 s), the chart draws itself, then only the icon and the last point move. Off with reduced motion.
+
+## Proposed D-201 — the doctor's words, and "come in now" (26/12/2026)
+
+The peach card of D-190 also shows the doctor's message. Red card for an Urgent case: "Bác sĩ mời mẹ đến khám ngay", "Đến Bệnh viện Thu Cúc lúc này", the doctor's words, "Gọi bệnh viện" and "Mẹ sẽ đến"; then "✓ Đã báo bác sĩ là mẹ sẽ đến." and "Xem hướng dẫn". Her booked visit stays under it. With two booked visits, the card of the next one says that the later one is still in S-106.

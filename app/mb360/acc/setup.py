@@ -84,7 +84,10 @@ def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> N
     stamp = now.strftime("%Y-%m-%d %H:%M")
     try:
         conn.execute("""INSERT INTO PREGNANCY_PROFILE (user_id, edd, lmp, edd_source, height_cm, first_visit_date)
-                        VALUES (?, ?, ?, 'Self-entered', ?, ?)""",
+                        VALUES (?, ?, ?, 'Self-entered', ?, ?)
+                        ON CONFLICT (user_id) DO UPDATE SET edd = excluded.edd, lmp = excluded.lmp, edd_source = excluded.edd_source,
+                            height_cm = COALESCE(excluded.height_cm, height_cm),
+                            first_visit_date = COALESCE(excluded.first_visit_date, first_visit_date)""",   # D-208: setup shown again
                      (user_id, calc["edd"].isoformat(), form["date"] if form["date_type"] == "LMP" else None,
                       float(height) if height else None, (form.get("first_visit_date") or "").strip() or None))
         if weight:   # FR-005, D-42: the weight is the first Health Metric Record (Self-entered)

@@ -1,8 +1,9 @@
 /* Clinical web: pages change without a flash or a jump (19/12/2026). Every page still works without this file.
    1. After a form, the page comes back where the staff member was, not at the top.
    2. One click, one send: a button that was clicked waits, a second click sends nothing.
-   3. List pages fetch themselves every minute and swap only what changed (no full reload, no lost scroll,
-      nothing swapped while she is typing or choosing).
+   3. Every page fetches itself two seconds after anything was written (D-206, proposed; GET /changes), and every minute,
+      and swaps only what changed: no full reload, no lost scroll. While she is typing or choosing, the menu, its counts
+      and the red frame still change; the page itself waits until she is done.
    5. After an action the case page says what was done; the note leaves the address, so a reload does not repeat it.
    6. D-27: date fields keep the browser's picker but always show dd/mm/yyyy.
    7. D-159 (proposed): the menu folds to its icons. 8. D-159: the case page's right column is three tabs.
@@ -19,6 +20,11 @@
   function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
   function pathOf(u) { var a = document.createElement("a"); a.href = u || location.href; return a.pathname; }
+
+  /* What the server sent, part by part, before this script changes anything: the next copy is compared with it (see 3) */
+  var PARTS = [".staff-side .who", "[data-live-time]", ".staff-nav", "dialog[data-ack-popup]", "[data-reminders]", ".urgent-banner", "main"], sent = {};
+  function part(doc, sel) { var e = doc.querySelector(sel); return e ? e.outerHTML : ""; }
+  PARTS.forEach(function (sel) { sent[sel] = part(document, sel); });
 
   /* 1. Back where she was */
   try {
@@ -71,6 +77,43 @@
   window.addEventListener("pageshow", function () {
     document.querySelectorAll("form[data-sent]").forEach(function (f) { delete f.dataset.sent; });
     document.querySelectorAll(".busy").forEach(function (b) { b.classList.remove("busy"); });
+  });
+
+  /* 15. D-197: a tap on a guidance template writes its text into the box; words she changed herself are asked about first */
+  var picked = null;
+  document.addEventListener("change", function (e) {
+    var radio = e.target;
+    if (!radio.matches || !radio.matches("[data-template-chips] input[name=template_id]")) return;
+    var chips = radio.closest("[data-template-chips]"), box = radio.form && radio.form.querySelector("textarea[name=custom_text]");
+    if (!box) return;
+    var filled = box.dataset.filled || "", text = radio.dataset.content || "";
+    var typed = box.value.trim() !== "" && box.value !== filled;
+    if (typed && text && !window.confirm(chips.dataset.replace)) {
+      (picked && chips.contains(picked) ? picked : chips.querySelector("input[value='']")).checked = true;
+      return;
+    }
+    picked = radio;
+    if (text) { box.value = text; box.dataset.filled = box.value; box.rows = 12; }
+    else if (!typed) { box.value = ""; delete box.dataset.filled; box.rows = 3; }
+  });
+
+  /* 16. D-200 (proposed): guidance with nothing in the box is not sent; the page says so under the box and stays */
+  function emptyText(form, bad) {
+    var box = form.querySelector("textarea[name=custom_text]");
+    form.querySelector("[data-empty-text]").hidden = !bad;
+    if (bad) { box.setAttribute("aria-invalid", "true"); box.focus(); } else box.removeAttribute("aria-invalid");
+  }
+  document.addEventListener("submit", function (e) {          /* capture: before "one click, one send" */
+    var form = e.target;
+    if (!form.matches("[data-needs-text]") || form.elements.custom_text.value.trim()) return;
+    e.preventDefault(); e.stopPropagation();
+    emptyText(form, true);
+  }, true);
+  ["input", "change"].forEach(function (name) {
+    document.addEventListener(name, function (e) {
+      var form = e.target.form;
+      if (form && form.matches("[data-needs-text]") && form.elements.custom_text.value.trim()) emptyText(form, false);
+    });
   });
 
   /* 5. What the action did */
@@ -168,6 +211,8 @@
   /* 7. D-159 (proposed): the menu can be folded to its icons; the choice stays on this browser */
   var toggle = document.querySelector("[data-side-toggle]");
   if (toggle) {
+    /* D-212 (proposed): in a narrow window the menu is its icons; opened there, it lies over the page and is not remembered */
+    var root = document.documentElement.classList, narrow = matchMedia("(min-width: 701px) and (max-width: 1099px)");
     var paintSide = function () {
       var closed = document.documentElement.classList.contains("side-closed");
       toggle.setAttribute("aria-expanded", closed ? "false" : "true");
@@ -177,9 +222,21 @@
     paintSide();
     toggle.addEventListener("click", function () {
       var closed = document.documentElement.classList.toggle("side-closed");
-      try { localStorage.setItem("mb360-side", closed ? "closed" : "open"); } catch (e) {}
+      if (!narrow.matches) try { localStorage.setItem("mb360-side", closed ? "closed" : "open"); } catch (e) {}
       paintSide();
     });
+    narrow.addEventListener("change", function () {
+      var kept = null;
+      try { kept = localStorage.getItem("mb360-side"); } catch (e) {}
+      root.toggle("side-float", narrow.matches);
+      root.toggle("side-closed", narrow.matches || kept === "closed");
+      paintSide();
+    });
+    /* folded, the person at the foot opens the menu: language and sign-out are there */
+    document.addEventListener("click", function (e) { if (e.target.closest(".staff-side .who") && root.contains("side-closed")) { root.remove("side-closed"); paintSide(); } });
+    var fold = function () { if (narrow.matches && !root.contains("side-closed")) { root.add("side-closed"); paintSide(); } };
+    document.addEventListener("click", function (e) { if (!e.target.closest(".staff-side, [data-side-toggle]")) fold(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") fold(); });
   }
 
   /* 8. D-159 (proposed): the mother's context on the case page in three tabs — Pregnancy, Readings, Case history.
@@ -406,8 +463,10 @@
   /* the guidance box: how much is written, and nothing empty can be sent */
   function countText(area) {
     var form = area.form, n = area.value.length, out = form.querySelector("[data-counter]");
-    if (out) out.textContent = out.dataset.text.replace("{n}", n);
-    form.querySelector("[data-send]").disabled = !area.value.trim();
+    var visit = form.elements.invite && form.elements.invite.value, max = visit ? 950 : 1000;     // D-201: the visit is a line of the same text
+    area.required = !visit;
+    if (out) out.textContent = out.dataset.text.replace("1000", max).replace("{n}", n);
+    form.querySelector("[data-send]").disabled = n > max || !(area.value.trim() || visit);
   }
   function guidance() { document.querySelectorAll("[data-count]").forEach(countText); }
   document.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-count]")) countText(e.target); });
@@ -421,13 +480,14 @@
   remind();
   setInterval(function () { waitClock(); remind(); }, 15000);
 
-  /* 3. Live list pages */
-  var live = document.querySelector('meta[name="mb360-live"]');
-  if (!live) return;
-  var every = parseInt(live.getAttribute("content") || "60", 10) * 1000, last = Date.now(), running = false;
+  /* 3. Every page is current by itself */
+  var version = (document.querySelector('meta[name="mb360-version"]') || {}).content;
+  if (!version) return;
+  var last = Date.now(), running = false, held = false;
 
   function dirty() {
     var a = document.activeElement;
+    if (document.querySelector("main [data-av][data-touched]")) return true;      // D-201: a visit he is choosing
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
     if (document.querySelector("form[data-sent], form[data-waiting], dialog[open], main details.instr-details[open], main details.dc-more[open]")) return true;
     var fields = document.querySelectorAll("main input, main textarea, main select");
@@ -444,42 +504,58 @@
     return !!(window.getSelection && String(window.getSelection()));
   }
   function swap(doc, sel, before) {
-    var old = document.querySelector(sel), neu = doc.querySelector(sel);
-    if (old && neu) { if (old.innerHTML !== neu.innerHTML || old.className !== neu.className) { old.replaceWith(document.importNode(neu, true)); return true; } return false; }
+    var old = document.querySelector(sel), neu = doc.querySelector(sel), text = part(doc, sel);
+    if (text === sent[sel]) return false;
+    sent[sel] = text;
+    if (old && neu) { old.replaceWith(document.importNode(neu, true)); return true; }
     if (old) { old.remove(); return true; }
     if (neu && before) { before.parentNode.insertBefore(document.importNode(neu, true), before); return true; }
     return false;
   }
-  function refresh() {
-    if (running || document.hidden || dirty()) return;
+  function refresh(now) {
     running = true;
     var here = location.href;
     fetch(here, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.ok && !r.redirected ? r.text() : null;
     }).then(function (html) {
-      running = false;
-      if (!html || location.href !== here || dirty()) return;
-      last = Date.now();
-      var doc = new DOMParser().parseFromString(html, "text/html");
+      running = false; version = now; last = Date.now(); held = false;
+      if (!html || location.href !== here || document.querySelector("form[data-sent]")) return;
+      var doc = new DOMParser().parseFromString(html, "text/html"), wait = dirty();
       var y = window.scrollY;
       if (!document.querySelector(".who-menu[open]")) swap(doc, ".staff-side .who");
       swap(doc, "[data-live-time]");
       swap(doc, ".staff-nav");
-      if (swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
+      if (!wait && swap(doc, "dialog[data-ack-popup]", document.querySelector("main"))) popup();
       swap(doc, "[data-reminders]");
       var changed = swap(doc, ".urgent-banner", document.querySelector("main"));
-      var wide = document.querySelector(".rt-wrap"), x = wide ? wide.scrollLeft : 0;
-      if (swap(doc, "main")) {
+      held = wait && ["main", "dialog[data-ack-popup]"].some(function (sel) { return part(doc, sel) !== sent[sel]; });
+      var boxes = "main .rt-wrap, main .side-queue, main .board, main .table-wrap, main .ntabs, main .hscroll";     /* what scrolls inside the page */
+      var at = [].map.call(document.querySelectorAll(boxes), function (b) { return [b.scrollLeft, b.scrollTop]; });
+      var open = [].map.call(document.querySelectorAll("main details[open] > summary"), function (s) { return s.textContent; });
+      if (!wait && swap(doc, "main")) {
+        document.querySelectorAll("main details > summary").forEach(function (s) { if (open.indexOf(s.textContent) >= 0) s.parentNode.open = true; });
         dates(document.querySelector("main")); sideTabs(); guidance(); waitClock();
-        if (x) document.querySelector(".rt-wrap").scrollLeft = x;
+        document.querySelectorAll(boxes).forEach(function (b, i) { if (at[i]) { b.scrollLeft = at[i][0]; b.scrollTop = at[i][1]; } });
         document.dispatchEvent(new CustomEvent("mb360:refreshed"));
+        window.scrollTo(0, y);
       }
-      window.scrollTo(0, y);
       if (changed) urgent();
-    }, function () { running = false; });
+    }).catch(function () { running = false; });
   }
-  setInterval(function () { if (Date.now() - last >= every) refresh(); }, 5000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - last >= every) refresh(); });
+  function check() {
+    if (running || document.hidden || (held && dirty())) return;
+    running = true;
+    fetch("/changes?v=" + encodeURIComponent(version), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (now) {
+      running = false;
+      if (now && (now !== version || held || Date.now() - last > 60000)) refresh(now);
+    }).catch(function () { running = false; });
+  }
+  setInterval(check, 2000);
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", function (e) {            /* from the browser's cache, or fetched before the click (D-207) */
+    var n = performance.getEntriesByType("navigation")[0];
+    if (e.persisted || (n && n.deliveryType)) check();
+  });
 })();
 
 /* Roster (D-182, proposed; frame 9b): a tap on a shift opens its details beside it; a second tap, Esc or a tap elsewhere
@@ -528,4 +604,74 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) close(true); });
   document.addEventListener("mb360:refreshed", function () { var c = open && cell(open); if (c) show(c); else open = ""; });
   document.addEventListener("scroll", function (e) { if (open && e.target.classList && e.target.classList.contains("rt-wrap")) close(); }, true);
+})();
+
+/* D-199 (proposed): on Measures each drawing moves once, when it is scrolled into view. The number counts up to exactly what the server wrote. */
+(function () {
+  var cards = document.querySelectorAll("[data-hm]");
+  if (!cards.length || !window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function count(el) {
+    var real = el.textContent, start = performance.now(), over = false;
+    if (!/\d/.test(real)) return;
+    setTimeout(function () { over = true; el.textContent = real; }, 1000);
+    (function step(now) {
+      if (over) return;
+      var left = 1 - Math.min(1, Math.max(0, now - start) / 950);
+      el.textContent = real.replace(/\d+/g, function (n) { return Math.round(n * (1 - left * left * left)); });
+      requestAnimationFrame(step);
+    })(start);
+  }
+  var seen = new IntersectionObserver(function (list) {
+    list.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+      seen.unobserve(e.target);
+      e.target.style.setProperty("--d", i * 0.09 + "s");
+      e.target.classList.replace("hm-wait", "hm-in");
+      e.target.querySelectorAll("[data-hm-n]").forEach(count);
+    });
+  }, { threshold: 0.12 });
+  cards.forEach(function (c) { c.classList.add("hm-wait"); seen.observe(c); });
+})();
+
+/* 18. The visit the doctor asks for (D-201): open, choose, keep, change or drop. The form sends it only while "invite" is set. */
+(function () {
+  function frames(box) {
+    var day = box.querySelector("[name=visit_day]:checked"), now = day && day.value === "now", hour = +(day && day.getAttribute("data-hour") || 0);
+    var other = box.querySelector("[data-av-other]"), date = box.querySelector("[data-av-date]"), note = box.querySelector("[data-av-now]");
+    box.querySelector("[data-av-date-box]").hidden = !other.checked;
+    other.value = date.value;
+    box.querySelector("[data-av-frames]").hidden = now;
+    if (note) note.hidden = !now;
+    var all = Array.prototype.slice.call(box.querySelectorAll("[name=visit_frame]"));
+    all.forEach(function (f) { f.disabled = +f.getAttribute("data-end") <= hour; if (f.disabled) f.checked = false; });
+    if (!all.some(function (f) { return f.checked; })) all.filter(function (f) { return !f.disabled; })[0].checked = true;
+    box.querySelector("[data-av-ok]").disabled = !day || !day.value || !date.checkValidity();
+  }
+  function show(box, part) {
+    box.querySelector("[data-av-open]").hidden = part !== "open";
+    box.querySelector("[data-av-pick]").hidden = part !== "pick";
+    box.querySelector("[data-av-done]").hidden = part !== "done";
+    var form = box.closest("form"), send = form.querySelector("[data-av-send]"), area = form.querySelector("[data-count]");
+    form.elements.invite.value = part === "done" ? "1" : "";
+    if (send) send.disabled = part !== "done";
+    if (area) area.dispatchEvent(new Event("input", { bubbles: true }));
+    if (part === "open") box.removeAttribute("data-touched"); else box.setAttribute("data-touched", "");
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-av] button"), box = b && b.closest("[data-av]");
+    if (!box) return;
+    if (b.matches("[data-av-open], [data-av-edit]")) { show(box, "pick"); frames(box); box.querySelector("[name=visit_day]:checked").focus(); }
+    else if (b.matches("[data-av-cancel], [data-av-drop]")) { show(box, "open"); box.querySelector("[data-av-open]").focus(); }
+    else if (b.matches("[data-av-ok]")) {
+      var day = box.querySelector("[name=visit_day]:checked"), now = day.value === "now", out = box.querySelector("[data-av-text]");
+      var when = day.getAttribute("data-text") || day.value.split("-").reverse().join("/");
+      out.textContent = now ? when : out.getAttribute("data-words").replace("{when}", when + " · " + box.querySelector("[name=visit_frame]:checked").getAttribute("data-text"));
+      box.querySelector("[data-av-done]").classList.toggle("now", now);
+      show(box, "done");
+      box.querySelector("[data-av-edit]").focus();
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var box = e.target.closest && e.target.closest("[data-av]");
+    if (box) { box.setAttribute("data-touched", ""); frames(box); }
+  });
 })();

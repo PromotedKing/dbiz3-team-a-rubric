@@ -1,57 +1,54 @@
-{#- "Measures" of the head nurse (D-113; D-183, proposed), frame 6 of her design canvas: five figures with a ring, the cases per day
-    against the period before, the first answer, one row per level, and where cases, mothers and questions stand. Counts, shares
-    and times only; the figures left out here stay on /metrics. The chart is drawn on the server and works without JavaScript. -#}
+{#- "Measures" of the head nurse (D-113; D-183; D-199, proposed): seven drawings, each of the kind that answers its question. Counts, shares
+    and times only; the figures left out here stay on /metrics. Drawn on the server, works without JavaScript; staff.js only adds the motion. -#}
 {% extends "staff_base.html" %}
 {% macro mins(v) %}{% if v is none %}–{% else %}{{ v | waited }}{% endif %}{% endmacro %}
-{% macro delta(v, good_up=True, unit="%") %}{% if v is not none %}<em class="{{ 'q' if v == 0 else 'g' if (v > 0) == good_up else 'r' }}">{{ "▲" if v > 0 else "▼" if v < 0 else "=" }} {{ v | abs }}{{ unit }}</em>{% endif %}{% endmacro %}
-{% macro ring(pct, bad=False) %}<svg class="hm-ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#E6ECE8" stroke-width="7"/>{% if pct %}<circle cx="30" cy="30" r="24" fill="none" stroke="{{ '#B42318' if bad else '#00873F' }}" stroke-width="7" stroke-dasharray="{{ (pct * 1.508) | round(1) }} 150.8" transform="rotate(-90 30 30)"/>{% endif %}<text x="30" y="34.5" text-anchor="middle">{% if pct is none %}–{% else %}{{ pct | round | int }}%{% endif %}</text></svg>{% endmacro %}
-{% macro bar(label, value, part, whole) %}<div class="hm-bar"><span>{{ label }}</span><b>{{ value }}</b><u><i style="width:{{ [100, (part * 100 / whole) | round | int] | min if whole else 0 }}%"></i></u></div>{% endmacro %}
+{% macro delta(v, unit="%") %}{% if v is not none %}<em class="{{ 'q' if v == 0 else 'g' if v > 0 else 'r' }}">{{ "▲" if v > 0 else "▼" if v < 0 else "=" }} {{ v | abs }}{{ unit }}</em>{% endif %}{% endmacro %}
 {% block content %}
-{% set c = m.care %}{% set b = m.chatbot %}{% set u = m.mothers %}
-{% set base = "/staff/" ~ me.staff_id %}
+{% set c = m.care %}{% set b = m.chatbot %}{% set u = m.mothers %}{% set cols = m.columns %}
+{% set base = "/staff/" ~ me.staff_id %}{% set span = "&amp;days=" ~ m.days if m.days else "" %}
 <div class="nurse-page head-page hm" data-measures>
 <div class="hm-top"><div class="hh"><h1>{{ _("Measures") }}</h1><p class="ns">{{ _("Numbers only, no mother is named.") }}{% if m.days %} {{ _("Compared with the {n} days before.", n=m.days) }}{% endif %}</p></div>
   <nav class="rt-seg" aria-label="{{ _('Period') }}">{% for d, label in periods %}<a href="?days={{ d }}"{% if d == m.days %} class="on" aria-current="page"{% endif %}>{{ _(label) }}</a>{% endfor %}</nav></div>
-<div class="hm-five">
-  {% set miss = c.above_within_target_pct is not none and c.above_within_target_pct < 95 %}
-  <div class="hm-k" data-kpi="above-within-target"><span>{{ _("Above-threshold cases answered within {m} min", m=m.target) }}</span><div><div><b>{{ c.above_within_target }}/{{ c.above_counted }}</b>{{ delta(m.delta_above) }}</div>{{ ring(c.above_within_target_pct, miss) }}</div><small>{% if c.above_within_target_pct is none %}{{ _("No case yet") }}{% elif miss %}{{ _("Below the target of {n}%", n=95) }}{% else %}{{ _("On target, from {n}%", n=95) }}{% endif %}</small></div>
-  <div class="hm-k" data-kpi="overdue"><span>{{ _("Above-threshold cases overdue, no answer yet") }}</span><div><div><b>{{ _("{n} cases", n=c.above_overdue_open) }}</b></div>{{ ring(c.above_overdue_open * 100 / c.above if c.above else 0, True) }}</div><small>{{ _("On target, 0 cases") if not c.above_overdue_open else _("The target is 0 cases") }}</small></div>
-  <div class="hm-k" data-kpi="agreed"><span>{{ _("Mothers who agreed to the terms") }}</span><div><div><b>{{ u.agreed }}/{{ u.accounts }}</b>{% if m.agreed_new %}<em class="g">▲ {{ _("{n} mothers", n=m.agreed_new) }}</em>{% endif %}</div>{{ ring(m.agreed_pct) }}</div><small>{{ _("{n} mothers have not agreed", n=[u.accounts - u.agreed, 0] | max) }}</small></div>
-  <div class="hm-k" data-kpi="set-up"><span>{{ _("Mothers set up after agreeing") }}</span><div><div><b>{{ u.set_up }}/{{ u.agreed }}</b></div>{{ ring(u.set_up_pct) }}</div><small>{{ _("{n} mothers not finished", n=[u.agreed - u.set_up, 0] | max) }}</small></div>
-  <div class="hm-k" data-kpi="answered"><span>{{ _("Questions the chatbot answered itself") }}</span><div><div><b>{{ m.own }}/{{ b.questions }}</b>{{ delta(m.delta_answered) }}</div>{{ ring(b.answered_pct) }}</div><small>{{ _("{n} questions got the nurse offer", n=b.handoff_offered) }}</small></div>
-</div>
-<div class="hm-mid">
-  <section class="card hm-chart">
-    <div class="hm-ch"><h2>{{ _("Cases per day") if not wide else _("Cases over time") }}</h2><span>{{ m["from"].strftime("%d/%m") }} – {{ m.to | dmy }}</span></div>
-    {% for key, chart in m.chart.items() %}<input type="radio" name="hm" id="hm-{{ loop.index }}"{% if loop.first %} checked{% endif %}>{% endfor %}
-    <div class="hm-tabs">{% for key, chart in m.chart.items() %}<label for="hm-{{ loop.index }}">{{ (key | t) if key else _("All") }} ({{ chart.total }})</label>{% endfor %}</div>
-    {% for key, chart in m.chart.items() %}
-    <div class="hm-view v{{ loop.index }}"><svg viewBox="0 0 640 262" role="img" aria-label="{{ (key | t) if key else _('All') }}: {{ _('{n} cases', n=chart.total) }}{% if chart.past_total is not none %}; {{ _('period before') }}: {{ _('{n} cases', n=chart.past_total) }}{% endif %}">
-      {% for y, v in chart.grid %}<line x1="34" x2="630" y1="{{ y }}" y2="{{ y }}" stroke="{{ '#C6D1CA' if not v else '#E8EDEA' }}"/><text x="26" y="{{ y + 4 }}" text-anchor="end">{{ v }}</text>{% endfor %}
-      {% for k in chart.marks %}{% if (chart.marks | length - 1 - loop.index0) % m.every == 0 %}<text x="{{ 638 if loop.last else k.x }}" y="256" text-anchor="{{ 'end' if loop.last else 'middle' }}">{{ k.day.strftime("%d/%m") }}</text>{% endif %}{% endfor %}
-      {% if chart.past_line %}<polyline points="{{ chart.past_line }}" fill="none" stroke="#93A39A" stroke-width="1.6" stroke-dasharray="4 4"/>{% endif %}
-      <polyline points="{{ chart.line }}" fill="none" stroke="#00873F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-      {% for k in chart.marks %}<g class="hm-h"><rect x="{{ k.left }}" y="10" width="{{ k.w }}" height="228" fill="transparent"/><g class="tp"><line x1="{{ k.x }}" x2="{{ k.x }}" y1="14" y2="236" stroke="#5B6B62" stroke-dasharray="2 3"/><circle cx="{{ k.x }}" cy="{{ k.y }}" r="4.5" fill="#00873F" stroke="#fff" stroke-width="1.5"/>
-        <rect x="{{ k.tip }}" y="4" width="128" height="{{ 58 if k.old is not none else 42 }}" rx="5" fill="#fff" stroke="#AEBBB3"/><text x="{{ k.tip + 9 }}" y="20">{{ _("Day {d}", d=k.day.strftime("%d/%m")) }}</text><text class="s" x="{{ k.tip + 9 }}" y="37">{{ _("This period: {n} cases", n=k.n) }}</text>{% if k.old is not none %}<text x="{{ k.tip + 9 }}" y="53">{{ _("Period before: {n} cases", n=k.old) }}</text>{% endif %}</g></g>{% endfor %}
-    </svg></div>{% endfor %}
-    <p class="hm-legend"><span><i></i>{{ _("This period") }}</span>{% if m.chart[""].past_line %}<span><i class="p"></i>{{ _("{n} days before", n=m.days) }}</span>{% endif %}</p>
+<div class="hm-r hm-r1">
+  {% set pct = c.above_within_target_pct %}
+  <section class="hm-hero" data-hm data-kpi="above-within-target"><h2>{{ _("Above-threshold cases answered within {m} min", m=m.target) }}</h2>
+    <div class="hm-gauge"><svg viewBox="0 0 240 132" aria-hidden="true"><defs><linearGradient id="hm-g"><stop stop-color="#35b56f"/><stop offset="1" stop-color="#a6f0c4"/></linearGradient></defs><path class="bg" d="M20 120A100 100 0 0 1 220 120"/>{% if pct %}<path class="fg" d="M20 120A100 100 0 0 1 220 120" pathLength="100" style="--v:{{ pct }}"/>{% endif %}<path class="tk" d="M40 120A80 80 0 0 1 200 120" pathLength="100"/><circle class="goal" cx="218.8" cy="104.4" r="6"/></svg>
+      <p><b data-hm-n>{% if pct is none %}–{% else %}{{ pct | round | int }}%{% endif %}</b><span>{{ _("{a} of {b} cases", a=c.above_within_target, b=c.above_counted) }}</span></p></div>
+    <p class="hm-state"><i></i>{% if pct is none %}{{ _("No case yet") }}{% elif pct < 95 %}{{ _("Below the target of {n}%", n=95) }}{% else %}{{ _("On target, from {n}%", n=95) }}{% endif %} {{ delta(m.delta_above) }}</p>
+    <dl><div data-section="care"><dt>{{ _("First answer") }}</dt><dd>{{ mins(c.first_response_p50) }}</dd></div><div><dt>{{ _("Slowest") }}</dt><dd>{{ mins(c.first_response_p95) }}</dd></div><div data-kpi="overdue"><dt>{{ _("Overdue now") }}</dt><dd>{{ _("{n} cases", n=c.above_overdue_open) }}</dd></div></dl>
   </section>
-  <section class="hm-first" data-section="care">
-    <h2>{{ _("First answer") }}</h2>
-    <p class="n">{% if c.first_response_p50 is none %}–{% else %}{{ c.first_response_p50 | waited }}{% endif %}</p>
-    <p>{{ _("Typical. The slowest: {t}.", t=mins(c.first_response_p95)) if c.first_response_p50 is not none else _("No case yet") }}</p>
-    <dl>{% for l in m.levels %}<div data-taken-level="{{ l.level }}"><dt><span>{{ _("{level}: taken in time", level=l.level | t) }}</span><b>{% if l.taken.pct is none %}–{% else %}{{ l.taken.pct | round | int }}%{% endif %}</b></dt><dd><i style="width:{{ l.taken.pct or 0 }}%"></i></dd></div>{% endfor %}</dl>
+  <section class="card hm-card" data-hm>
+    <div class="hm-head"><div><h2>{{ _({"day": "Cases per day", "week": "Cases per week", "month": "Cases per month"}[cols.unit]) }}</h2>
+      <p class="hm-big"><b data-hm-n>{{ c.cases }}</b><span>{{ _("cases in {n} days", n=m.days) if m.days else _("cases, all data") }}</span>{% if m.delta_cases is not none %}<em class="q">{{ _("{n} against the period before", n="%+d" | format(m.delta_cases) if m.delta_cases else "0") }}</em>{% endif %}</p></div>
+      <ul class="hm-key">{% for s in m.sources %}<li><i class="s{{ loop.index }}"></i>{{ s | t }}</li>{% endfor %}</ul></div>
+    <ol class="hm-cols{% if cols.cols | length > 7 %} many{% endif %}">{% for k in cols.cols %}<li style="--k:{{ loop.index0 }}"><div class="tube"><b>{{ k.n }}</b>{% if k.n %}<div class="stack" style="height:{{ (k.n * 82 / cols.peak) | round | int }}%">{% for n in k.parts | reverse %}{% if n %}{% set s = m.sources[loop.revindex0] %}<i class="s{{ loop.revindex }}" style="flex:{{ n }}" title="{{ s | t }}: {{ _('{n} cases', n=n) }}"><span class="sr">{{ s | t }} </span>{{ n }}</i>{% endif %}{% endfor %}</div>{% endif %}</div>
+      <span>{% if cols.unit == "month" %}{{ k.start.strftime("%m/%Y") }}{% elif cols.unit == "day" %}{{ _("Today") if loop.last else k.start.strftime("%d/%m") }}{% elif loop.last %}{{ _("The current week") }}{% elif loop.revindex == 2 %}{{ _("The week before") }}{% else %}{{ k.start.strftime("%d/%m") }} – {{ k.end.strftime("%d/%m") }}{% endif %}</span></li>{% endfor %}</ol>
   </section>
 </div>
-<section class="card hm-levels">
-  <div class="hm-ch"><h2>{{ _("By level") }}</h2><span>{{ _("{n} cases", n=c.cases) }}</span></div>
-  <div class="hscroll"><table class="htable"><thead><tr><th scope="col">{{ _("Level") }}</th><th scope="col">{{ _("Cases") }}</th><th scope="col">{{ _("Taken in time") }}</th>{% if m.days %}<th scope="col">{{ _("Against the period before") }}</th>{% endif %}<th scope="col">{{ _("Typical answer") }}</th><th scope="col">{{ _("Answered late") }}</th><th></th></tr></thead>
-    <tbody>{% for l in m.levels %}<tr><td><b class="nd{% if l.level == 'Urgent' %} nd-red{% endif %}">{{ l.level | t }}</b>{% if l.rule %}<span class="ns">{{ _("Take within {a} min, handle within {b} min", a=l.rule.take_within_min, b=l.rule.act_within_min) }}</span>{% endif %}</td><td>{{ l.n }}</td><td>{{ l.taken.within }}/{{ l.taken.counted }}</td>{% if m.days %}<td>{{ delta(l.delta) or "–" }}</td>{% endif %}<td>{{ mins(l.typical) }}</td><td>{{ _("{n} cases", n=l.late) }}</td><td class="c-act"><a class="link" href="{{ base }}/cases?status=All&amp;level={{ l.level }}{% if m.days %}&amp;days={{ m.days }}{% endif %}">{{ _("View cases") }}</a></td></tr>{% endfor %}</tbody></table></div>
-</section>
-<div class="hm-three">
-  <section class="card"><h2>{{ _("Where cases are") }}</h2>{{ bar(_("Done"), _("{n} cases", n=m.where.done), m.where.done, c.cases) }}{{ bar(_("Waiting for the doctor"), _("{n} cases", n=m.where.doctor), m.where.doctor, c.cases) }}{{ bar(_("With a nurse"), _("{n} cases", n=m.where.nurse), m.where.nurse, c.cases) }}</section>
-  <section class="card" data-section="mothers"><h2>{{ _("How far mothers get in the app") }}</h2>{{ bar(_("Agreed to the terms"), _("{n} mothers", n=u.agreed), u.agreed, u.agreed) }}{{ bar(_("Set up the pregnancy profile"), _("{n} mothers", n=u.set_up), u.set_up, u.agreed) }}{{ bar(_("Sent at least 1 report"), _("{n} mothers", n=u.reporting), u.reporting, u.agreed) }}{{ bar(_("Asked the chatbot"), _("{n} mothers", n=u.chatting), u.chatting, u.agreed) }}{{ bar(_("Wrote in the diary"), _("{n} mothers", n=u.writing), u.writing, u.agreed) }}</section>
-  <section class="card" data-section="chatbot"><h2>{{ _("Chatbot, {n} questions", n=b.questions) }}</h2>{{ bar(_("Answered itself"), m.own, m.own, b.questions) }}{{ bar(_("Offered a nurse"), b.handoff_offered, b.handoff_offered, b.questions) }}{{ bar(_("Declined as out of scope"), m.declined, m.declined, b.questions) }}{{ bar(_("Held by the output check (all time)"), b.held, b.held, b.ai_answers) }}</section>
+<div class="hm-r hm-r2">
+  <section class="card hm-card" data-hm><h2>{{ _("Where cases are") }}</h2>
+    {% macro tile(w) %}<div class="hm-tile {{ w.name }}" style="flex:{{ [w.n, c.cases * 0.18, 1] | max }}"><small>{{ _(w.label) }}</small><strong><b data-hm-n>{{ w.n }}</b> {{ _("cases") }}</strong>{% if w.pct is not none %}<em>{{ w.pct | round | int }}%</em>{% endif %}<p>{% for l, n in w.levels %}<span>{{ l | t }} {{ n }}</span>{% endfor %}</p></div>{% endmacro %}
+    <div class="hm-tree"><div style="flex:{{ [m.where[0].n, c.cases * 0.3, 1] | max }}">{{ tile(m.where[0]) }}</div><div style="flex:{{ [m.where[1].n + m.where[2].n, c.cases * 0.3, 1] | max }}">{{ tile(m.where[1]) }}{{ tile(m.where[2]) }}</div></div>
+  </section>
+  <section class="card hm-card" data-hm><h2>{{ _("Taken in time") }}</h2>
+    <svg class="hm-rings" viewBox="0 0 200 200" aria-hidden="true">{% for l in m.levels %}{% set r = 82 - loop.index0 * 21 %}<circle class="bg" cx="100" cy="100" r="{{ r }}"/>{% if l.taken.pct %}<circle class="fg l{{ loop.index }}" cx="100" cy="100" r="{{ r }}" pathLength="100" style="--v:{{ l.taken.pct }}" transform="rotate(-90 100 100)"/>{% endif %}{% endfor %}</svg>
+    <ul class="hm-lv">{% for l in m.levels %}<li data-taken-level="{{ l.level }}"{% if l.rule %} title="{{ _('Take within {a} min, handle within {b} min', a=l.rule.take_within_min, b=l.rule.act_within_min) }}"{% endif %}><i class="l{{ loop.index }}"></i><div><a href="{{ base }}/cases?status=All&amp;level={{ l.level }}{{ span | safe }}" aria-label="{{ l.level | t }}, {{ _('View cases') }}">{{ l.level | t }} ›</a><small>{% if l.n %}{{ _("Answer {t} · {n} late", t=mins(l.typical), n=l.late) }}{% else %}{{ _("No case yet") }}{% endif %}</small></div>{{ delta(l.delta) }}<b>{{ l.taken.within }}/{{ l.taken.counted }}</b></li>{% endfor %}</ul>
+  </section>
+</div>
+<div class="hm-r hm-r3">
+  <section class="card hm-card" data-hm><h2>{{ _("When cases come in") }}</h2>
+    <table class="hm-heat"><thead><tr><td></td>{% for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun") %}<th scope="col">{{ _(d) }}</th>{% endfor %}</tr></thead><tbody>{% for r in m.heat.rows %}<tr><th scope="row">{{ r.hours }}</th>{% for x in r.cells %}<td><i class="h{{ x.shade }}" style="--k:{{ loop.index0 }}" title="{{ r.hours }}: {{ _('{n} cases', n=x.n) }}">{{ x.n or "" }}</i></td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    <p class="hm-scale">{{ _("Few") }}{% for i in range(5) %}<i class="h{{ i }}"></i>{% endfor %}{{ _("Many") }}</p>
+  </section>
+  <section class="card hm-card" data-hm data-section="mothers"><h2>{{ _("How far mothers get in the app") }}</h2>
+    <svg class="hm-funnel" viewBox="0 -4 280 188" role="img" aria-label="{% for f in m.funnel %}{{ _(f.label) }}: {{ _('{n} mothers', n=f.n) }}. {% endfor %}">{% for f in m.funnel %}{% set y = loop.index0 * 63 %}<g{% if loop.index < 3 %} data-kpi="{{ ('agreed', 'set-up')[loop.index0] }}"{% endif %} style="--k:{{ loop.index0 }}"><path class="p{{ loop.index }}" d="M{{ 140 - f.top }} {{ y }}H{{ 140 + f.top }}L{{ 140 + f.bottom }} {{ y + 52 }}H{{ 140 - f.bottom }}Z"/><text x="140" y="{{ y + 23 }}">{{ _(f.label) }}</text><text class="v" x="140" y="{{ y + 42 }}">{{ _("{n} mothers", n=f.n) }}{% if f.pct is not none %} · {{ f.pct | round | int }}%{% endif %}</text></g>{% endfor %}</svg>
+    <p class="hm-two"><span>{{ _("Asked the chatbot") }}<b>{{ _("{n} mothers", n=u.chatting) }}</b></span><span>{{ _("Wrote in the diary") }}<b>{{ _("{n} mothers", n=u.writing) }}</b></span></p>
+  </section>
+  <section class="card hm-card" data-hm data-section="chatbot" data-kpi="answered"><h2>{{ _("Chatbot answers") }}</h2>
+    {% set parts = [("Answered itself", m.own), ("Offered a nurse", b.handoff_offered), ("Declined as out of scope", m.declined)] %}{% set whole = [parts | sum(attribute=1), 1] | max %}{% set at = namespace(v=0) %}
+    <div class="hm-donut"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="bg" cx="80" cy="80" r="62"/>{% for l, n in parts %}{% if n %}<circle class="q{{ loop.index }}" cx="80" cy="80" r="62" pathLength="100" stroke-dasharray="{{ [(n * 100 / whole - (1.6 if n < whole else 0)), 0.5] | max | round(1) }} 200" stroke-dashoffset="{{ (-at.v * 100 / whole) | round(1) }}" transform="rotate(-90 80 80)"/>{% set at.v = at.v + n %}{% endif %}{% endfor %}</svg><p><b data-hm-n>{{ b.questions }}</b><span>{{ _("questions") }}</span></p></div>
+    <ul class="hm-dl">{% for l, n in parts %}<li><i class="q{{ loop.index }}"></i>{{ _(l) }}{% if loop.first %} {{ delta(m.delta_answered) }}{% endif %}<b>{{ n }}</b></li>{% endfor %}{% if b.held %}<li><i></i>{{ _("Held by the output check (all time)") }}<b>{{ b.held }}</b></li>{% endif %}</ul>
+  </section>
 </div>
 </div>
 {% endblock %}

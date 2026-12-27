@@ -1,0 +1,10 @@
+{#- The error screen of the clinical web (D-200, proposed): in the look of the staff pages and in words for staff, not for the mother -#}
+{% extends "staff_base.html" %}
+{% block content %}
+<section class="card staff-error" data-error="{{ status }}">
+  <h1>{{ _("Could not complete this") }}</h1>
+  <p>{{ _(message) }}</p>
+  {% if detail %}<p class="caption">{{ detail }}</p>{% endif %}
+  <div class="actions"><a href="javascript:history.back()" class="btn">{{ _("Back") }}</a><a href="{{ home_url }}" class="btn outline">{{ _(home_label) }}</a></div>
+</section>
+{% endblock %}

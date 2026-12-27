@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set page_title = "Appointment details" %}
+{% set back_url = "/m/" ~ user.user_id ~ "/appointments" ~ ("?tab=history" if row.history else "") %}
+{% block main %}
+<div class="body"><div class="vlist">{% include "_appointment_detail.html" %}</div></div>
+{#- the sub-app only reads: changing and cancelling stay in the TCI app (spec-APT BR-001) -#}
+{% if row.status == "Completed" and row.result_day %}
+<div class="foot"><a class="btn" href="/m/{{ user.user_id }}/timeline/day/{{ row.result_day }}">Xem kết quả khám</a></div>
+{% elif not row.history %}
+<div class="foot"><a class="btn o" href="/tci/appointments?source=mb360&amp;open={{ row.appointment_id }}">{{ _("Change or cancel in the TCI app ↗") }}</a></div>
+{% endif %}
+{% endblock %}

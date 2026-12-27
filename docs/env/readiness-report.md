@@ -9,7 +9,7 @@ One row per member (Setup Guide Part D). Each member runs T1, T2 and T3 on their
 | Setup machine — *member name to add* | PromotedKing | Windows 11 Home 10.0.26200 | A | Claude Code 2.1.281 (claude-opus-5-5) | — | WARN (§2, W1) | PASS (§2) | Answer key §3.2; fresh-session run to record | 30/09/2026 | Repository set up from this machine |
 | Trung | | | | | | Not run | Not run | Not run | | |
 | Tâm | | | | | | Not run | Not run | Not run | | |
-| Ánh | | | | | | Not run | Not run | Not run | | |
+| Ánh | lipton1232005-boop | macOS 26.7.3 | B | Antigravity (Gemini Helium High) | Gemini Helium, Gemini Hydrogen; paid plan only: Gemini Carbon, Gemini Neon, Claude Opus 5.5, Claude Sonnet 5.5 | PASS (26 PASS, 0 WARN, 0 FAIL) | PASS | PASS (matches §3.2) | 27/12/2026 | |
 | Chi | | | | | | Not run | Not run | Not run | | |
 | Hải Anh | | | | | | Not run | Not run | Not run | | |
 | Sang | | | | | | Not run | Not run | Not run | | |
@@ -17,6 +17,8 @@ One row per member (Setup Guide Part D). Each member runs T1, T2 and T3 on their
 When the member who owns the setup machine fills their own row, delete the "Setup machine" row and keep its results in theirs.
 
 ## 2. T1 and T2 on the setup machine (30/09/2026)
+
+This is the record of that day. T2 now prints `OK — 30 tables, 186 rows`.
 
 T1 — `uv run tools/check_env.py --repo --path A`: no FAIL.
 
@@ -43,7 +45,7 @@ The Setup Guide prompt points to `docs/spec/spec-document.md` §5.1 and §6. Thi
 Read-only task. Do not create, edit or delete any file, and do not run any
 command that changes the repository.
 1. From data/data-model-MB360.md section 2, list the stored entity names
-   (the 26 entities, not the ones marked "not stored").
+   (the 30 entities, not the ones marked "not stored").
 2. For each seed data file under data/seed/, report the number of data records
    (exclude header rows).
 3. State ALR BR-002 from specs/spec-ALR.md section 5.2 in one sentence.
@@ -53,20 +55,23 @@ Answer as one table.
 
 ### 3.2 Answer key (computed from the files, not by an agent)
 
-1. **26 entities:** USER_ACCOUNT, SESSION, PREGNANCY_PROFILE, CONSENT_RECORD, EMR_LINKAGE_REQUEST, NOTIFICATION, NOTIFICATION_PREFERENCE, HEALTH_METRIC_RECORD, VISIT, PATIENT_CLINICAL_PROFILE, WATCH_FLAG, METRIC_REPORT, REPORT_SYMPTOM, CARE_CASE, CASE_STATUS_HISTORY, STAFF_RESPONSE, GUIDANCE_TEMPLATE, THRESHOLD_RULE, STAFF, PATIENT_ASSIGNMENT, DIARY_ENTRY, DIARY_IMAGE, FAMILY_MESSAGE, CONVERSATION, CHAT_MESSAGE, AI_RESPONSE_LOG.
-2. **Records per seed file (272 in total; REPORT_SYMPTOM 16 → 15 after the D-73 symptom list, WATCH_FLAG 8 → 9 for ALR BR-006 (RPT-006), 14/10/2026):**
+Recomputed on 27/12/2026: the key of 30/09/2026 (26 entities, 272 rows) no longer matched the files.
+
+1. **30 entities:** USER_ACCOUNT, SESSION, PREGNANCY_PROFILE, CONSENT_RECORD, EMR_LINKAGE_REQUEST, NOTIFICATION, NOTIFICATION_PREFERENCE, HEALTH_METRIC_RECORD, VISIT, PATIENT_CLINICAL_PROFILE, WATCH_FLAG, METRIC_REPORT, REPORT_SYMPTOM, CARE_CASE, CASE_STATUS_HISTORY, STAFF_RESPONSE, GUIDANCE_TEMPLATE, THRESHOLD_RULE, STAFF, STAFF_SHIFT, STAFF_PRESENCE, CASE_ASSIGNMENT, RESPONSE_RULE, PATIENT_ASSIGNMENT, DIARY_ENTRY, DIARY_IMAGE, FAMILY_MESSAGE, CONVERSATION, CHAT_MESSAGE, AI_RESPONSE_LOG.
+2. **Records per seed file (186 in total, 30 files):**
 
 | File | Rows | File | Rows | File | Rows |
 |---|---|---|---|---|---|
-| 01_STAFF | 7 | 10_NOTIFICATION_PREFERENCE | 10 | 19_HEALTH_METRIC_RECORD | 19 |
-| 02_THRESHOLD_RULE | 7 | 11_PATIENT_ASSIGNMENT | 9 | 20_WATCH_FLAG | 9 |
-| 03_USER_ACCOUNT | 10 | 12_PATIENT_CLINICAL_PROFILE | 10 | 21_METRIC_REPORT | 11 |
-| 04_CONSENT_RECORD | 11 | 13_PREGNANCY_PROFILE | 9 | 22_CARE_CASE | 10 |
-| 05_CONVERSATION | 9 | 14_SESSION | 10 | 23_REPORT_SYMPTOM | 15 |
-| 06_DIARY_ENTRY | 8 | 15_VISIT | 8 | 24_CASE_STATUS_HISTORY | 22 |
-| 07_EMR_LINKAGE_REQUEST | 10 | 16_AI_RESPONSE_LOG | 8 | 25_NOTIFICATION | 9 |
-| 08_FAMILY_MESSAGE | 7 | 17_CHAT_MESSAGE | 16 | 26_STAFF_RESPONSE | 8 |
-| 09_GUIDANCE_TEMPLATE | 8 | 18_DIARY_IMAGE | 12 | | |
+| 01_STAFF | 7 | 11_PATIENT_ASSIGNMENT | 3 | 21_METRIC_REPORT | 5 |
+| 02_THRESHOLD_RULE | 22 | 12_PATIENT_CLINICAL_PROFILE | 3 | 22_CARE_CASE | 5 |
+| 03_USER_ACCOUNT | 4 | 13_PREGNANCY_PROFILE | 4 | 23_REPORT_SYMPTOM | 7 |
+| 04_CONSENT_RECORD | 4 | 14_SESSION | 3 | 24_CASE_STATUS_HISTORY | 11 |
+| 05_CONVERSATION | 4 | 15_VISIT | 4 | 25_NOTIFICATION | 5 |
+| 06_DIARY_ENTRY | 5 | 16_AI_RESPONSE_LOG | 4 | 26_STAFF_RESPONSE | 3 |
+| 07_EMR_LINKAGE_REQUEST | 3 | 17_CHAT_MESSAGE | 8 | 27_RESPONSE_RULE | 3 |
+| 08_FAMILY_MESSAGE | 4 | 18_DIARY_IMAGE | 9 | 28_STAFF_SHIFT | 4 |
+| 09_GUIDANCE_TEMPLATE | 8 | 19_HEALTH_METRIC_RECORD | 14 | 29_STAFF_PRESENCE | 8 |
+| 10_NOTIFICATION_PREFERENCE | 4 | 20_WATCH_FLAG | 3 | 30_CASE_ASSIGNMENT | 15 |
 
 3. **ALR BR-002:** only a report whose value is above threshold creates an "Alert" (S-028); a report with symptoms but no above-threshold value still goes to the nurse queue without being called an Alert, and a Normal report with no symptoms does not notify clinical staff.
 4. **First hard rule:** "The repository is the source of truth: build only what `docs/prd.md`, `specs/`, `screens/` and `data/` state; if they disagree or a value is missing, stop and ask — never guess, and never resolve a `[NEEDS CLARIFICATION: …]` or `[PENDING CLIENT: D-xx]` marker yourself."

@@ -5,7 +5,8 @@ Read only, as `nurse_view`: every case, limit and move comes from `queue`, `assi
 every number of minutes from RESPONSE_RULE (BR-017). This module only groups them and puts them into words; no rule,
 limit, right or stored value is decided here."""
 import sqlite3
-from datetime import datetime, timedelta
+from collections import Counter
+from datetime import date, datetime, timedelta
 
 from .. import kpi
 from . import actions, assign, dashboard, duty, nurse_view, queue
@@ -53,7 +54,7 @@ def _story(conn: sqlite3.Connection, r: dict, at: datetime, rules: dict) -> dict
         if k is None:
             return {"who": None, "doctor": False, "held": None, "accepted": False, "reminded": 0, "over": _between(moved, at)}
         before = found[k]
-        mark = assign._anchor(found[:i])
+        mark = assign._anchor(found[:i], r["level"] == queue.URGENT)
         anchor = nurse_view.minutes(r["created_at"], moved) if mark is None else _between(assign._time(found[mark]["assigned_at"]), moved)
         took = before["acknowledged_at"] is not None
         return {"who": before["name"], "doctor": bool(before["reason"] in assign.DOCTOR_STEPS), "held": _between(assign._time(before["assigned_at"]), moved),
@@ -258,37 +259,47 @@ def _delta(now, before):
     return None if now is None or before is None else round(now - before)
 
 
-def _points(values: list[int], top: int) -> list[tuple[float, float]]:
-    n = max(1, len(values) - 1)
-    return [(round(34 + i * 590 / n, 1), round(236 - v * 222 / top, 1)) for i, v in enumerate(values)]
+def _columns(rows: list[dict], first: date, today: date, days: int) -> dict:
+    """The cases per day (7 days), per week, or per month when the weeks would be too many, one stack of the sources each."""
+    unit = "day" if days == 7 else "week" if (today - first).days <= 70 else "month"
+
+    def key(d: date) -> date:
+        return d if unit == "day" else d - timedelta(days=d.weekday()) if unit == "week" else d.replace(day=1)
+    keys, d = [], key(first)
+    while d <= today:
+        keys.append(d)
+        d = d + timedelta(days=1 if unit == "day" else 7) if unit != "month" else (d + timedelta(days=32)).replace(day=1)
+    keys = keys[-12:]        # shortcut: a year of months at most, add a choice of period when the ward has more data
+    count = Counter((key(_day(r)), r["case_source"]) for r in rows)
+    cols = [{"start": k, "end": k + timedelta(days=6), "parts": [count[k, s] for s in dashboard.SOURCES]} for k in keys]
+    for c in cols:
+        c["n"] = sum(c["parts"])
+    return {"unit": unit, "cols": cols, "peak": max(3, *(c["n"] for c in cols))}
 
 
-def _chart(rows: list[dict], before: list[dict], days: list, span: int) -> dict:
-    """One line of the chart: cases per step of `span` days, this period and the one before, on a 640 × 262 drawing."""
-    def count(found, first):
-        out = [0] * len(days)
-        for r in found:
-            i = (datetime.strptime(r["created_at"][:10], "%Y-%m-%d").date() - first).days // span
-            if 0 <= i < len(out):
-                out[i] += 1
-        return out
-    values = count(rows, days[0])
-    past = count(before, days[0] - timedelta(days=len(days))) if before is not None else None
-    peak = max(values + (past or []) + [1])
-    step = next(s for s in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 10 ** 6) if s * 6 >= peak)
-    top = step * max(1, -(-peak // step))
-    pts, old = _points(values, top), _points(past, top) if past is not None else []
-    wide = 590 / max(1, len(values) - 1)
-    return {"total": sum(values), "past_total": sum(past) if past is not None else None,
-            "line": " ".join(f"{x},{y}" for x, y in pts), "past_line": " ".join(f"{x},{y}" for x, y in old),
-            "grid": [(round(236 - v * 222 / top, 1), v) for v in range(0, top + 1, step)],
-            "marks": [{"x": x, "y": y, "n": values[i], "old_y": old[i][1] if old else None, "old": past[i] if past is not None else None, "day": days[i],
-                       "left": round(max(0, x - wide / 2), 1), "w": round(wide, 1), "tip": round(min(max(x - 62, 4), 500), 1)} for i, (x, y) in enumerate(pts)]}
+def _day(r: dict) -> date:
+    return datetime.strptime(r["created_at"][:10], "%Y-%m-%d").date()
+
+
+def _heat(rows: list[dict]) -> dict:
+    """How many cases came in per weekday and block of four hours; shade 0 - 4 for the drawing."""
+    count = Counter((int(r["created_at"][11:13]) // 4, _day(r).weekday()) for r in rows)
+    peak = max(count.values(), default=0)
+    return {"rows": [{"hours": f"{b * 4}–{b * 4 + 4}h", "cells": [{"n": count[b, d], "shade": -(-count[b, d] * 4 // max(4, peak))} for d in range(7)]} for b in range(6)]}
+
+
+def _funnel(steps: list[tuple[str, int]]) -> list[dict]:
+    """Half widths of each step on a drawing 280 wide; a small step stays wide enough for its words."""
+    whole = max(1, steps[0][1])
+    half = [max(80, min(134, round(134 * n / whole))) for _, n in steps]
+    return [{"label": label, "n": n, "pct": kpi.share(n, whole), "top": half[i], "bottom": round((half[i] + (half[i + 1] if i + 1 < len(half) else half[i] * .8)) / 2)}
+            for i, (label, n) in enumerate(steps)]
 
 
 def measures(conn: sqlite3.Connection, at: datetime, days: int) -> dict:
     """The page "Measures" (D-113) as the design lays it out: the figures of `kpi.measure`, the same figures for the period
-    just before where the data has a date for them, the cases per day, and one row per level."""
+    just before where the data has a date for them, the cases per day, week or month, where they are, when they come in,
+    and one row per level."""
     m = kpi.measure(conn, at, days)
     since = (at - timedelta(days=days)).strftime(DB_TIME) if days else None
     start = (at - timedelta(days=2 * days)).strftime(DB_TIME) if days else None
@@ -310,23 +321,24 @@ def measures(conn: sqlite3.Connection, at: datetime, days: int) -> dict:
                          "late": sum(w > rule["act_within_min"] for w in waited) + len(silent) if rule else 0,
                          "delta": _delta(taken["pct"], old["pct"]) if old else None})
     today = at.date()
-    oldest = min([datetime.strptime(r["created_at"][:10], "%Y-%m-%d").date() for r in rows] or [today])
-    shown = days or max(7, (today - oldest).days + 1)
-    span = 1 if shown <= 45 else -(-shown // 40)
-    n = -(-shown // span)
-    steps = [today - timedelta(days=(n - 1 - i) * span + span - 1) for i in range(n)]
-    chart = {key: _chart([r for r in rows if not key or r["case_source"] == key],
-                         [r for r in before if not key or r["case_source"] == key] if before is not None and span == 1 else None, steps, span)
-             for key in ("", *dashboard.SOURCES)}
+    first_day = today - timedelta(days=days) if days else min([_day(r) for r in rows] or [today])
     agreed_now = m["mothers"]["agreed"]
     agreed_then = conn.execute("SELECT COUNT(DISTINCT user_id) FROM CONSENT_RECORD WHERE accepted_at < ?", (since,)).fetchone()[0] if since else None
     accounts = m["mothers"]["accounts"]
     b = m["chatbot"]
     own = sum(b["by_intent"].get(k, 0) for k in ("general", "lookup", "small_talk", "hospital_info"))
-    return {**m, "chart": chart, "from": steps[0], "to": today, "every": max(1, -(-n // 9)), "levels": by_level, "then": then,
+    places = (("Done", "done", lambda r: r["status"] == RESOLVED), ("Waiting for the doctor", "doctor", lambda r: r["status"] == ESCALATED),
+              ("With a nurse", "nurse", lambda r: r["status"] in queue.OPEN))
+    where = []
+    for label, name, here in places:
+        found = [levels.get(r["case_id"]) for r in rows if here(r)]
+        where.append({"label": label, "name": name, "n": len(found), "pct": kpi.share(len(found), len(rows)), "levels": [(x, found.count(x)) for x in LEVELS if x in found]})
+    u = m["mothers"]
+    return {**m, "columns": _columns(rows, first_day, today, days), "heat": _heat(rows), "levels": by_level, "then": then, "sources": dashboard.SOURCES,
+            "delta_cases": len(rows) - len(before) if before is not None else None,
+            "funnel": _funnel([("Agreed to the terms", u["agreed"]), ("Set up the pregnancy profile", u["set_up"]), ("Sent at least 1 report", u["reporting"])]),
             "agreed_pct": kpi.share(agreed_now, accounts), "agreed_new": agreed_now - agreed_then if agreed_then is not None else None,
             "own": own, "asked_nurse": b["by_intent"].get("needs_nurse", 0), "declined": b["by_intent"].get("out_of_scope", 0),
-            "where": {"done": sum(r["status"] == RESOLVED for r in rows), "doctor": sum(r["status"] == ESCALATED for r in rows),
-                      "nurse": sum(r["status"] in queue.OPEN for r in rows)},
+            "where": where,
             "delta_above": _delta(m["care"]["above_within_target_pct"], past["care"]["above_within_target_pct"]) if past else None,
             "delta_answered": _delta(b["answered_pct"], past["chatbot"]["answered_pct"]) if past else None}

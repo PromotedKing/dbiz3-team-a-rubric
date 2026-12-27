@@ -13,7 +13,7 @@ from mb360.alr import validation
 from mb360.bot import classify
 from mb360.cli import actions
 from mb360.main import create_app
-from tests.acc_helpers import NOW
+from tests.acc_helpers import NOW, tci_home
 
 from .helpers import bp_form, vi
 
@@ -73,7 +73,7 @@ def test_an_unsigned_identity_is_refused_on_the_hosted_app(db, user_id):
     r = client.post("/tci/open", data={k: v for k, v in stranger.items() if v is not None and k != "user_id"})
     assert r.status_code == 403
     assert db.execute("SELECT full_name FROM USER_ACCOUNT WHERE user_id = ?", (user_id("tci-000123"),)).fetchone()[0] == stranger["full_name"]
-    forged = {**_tci_form(client.get("/tci").text), "full_name": "Người khác"}      # a signed form with one value changed
+    forged = {**_tci_form(tci_home(client, "tci-000123")), "full_name": "Người khác"}      # a signed form with one value changed
     assert client.post("/tci/open", data=forged).status_code == 403
 
 
@@ -81,7 +81,7 @@ def test_the_signed_form_of_the_tci_home_still_opens_the_sub_app(db, user_id):
     app = create_app(db)
     app.state.trusted_tester = lambda request: False
     client = TestClient(app, follow_redirects=False)
-    r = client.post("/tci/open", data=_tci_form(client.get("/tci").text))
+    r = client.post("/tci/open", data=_tci_form(tci_home(client, "tci-000123")))
     assert r.status_code in (200, 303)                                  # consent or the sub-app, not 403
 
 
@@ -200,5 +200,5 @@ def test_a_booking_error_is_shown_at_its_field_and_keeps_what_was_typed(host, db
 
 
 def test_tci_tiles_that_open_nothing_say_so(host):
-    page = host.get("/tci").text
+    page = tci_home(host)
     assert page.count("Sắp có") >= 3

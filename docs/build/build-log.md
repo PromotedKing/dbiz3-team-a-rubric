@@ -4,6 +4,26 @@
 
 - The fresh demo adds diary entries for the last two elapsed days of Lan's current pregnancy week using the existing sample journal. The six recorded visits each have a read result notification in S-009, using the ALR FR-019 notification handler. The appointment reminder remains unread.
 - `data/seed/generate_seed.py` regenerates `data/seed/appointment-demo.json` with the extended diary schedule. `app/mb360/demo_clinical.py` replays the existing visit results for the demo. `tests/integration/test_demo_diaries.py` checks the added days, visit links and read times. The CSV seed and the D-145 appointment scenario retain their existing values.
+- Updated the reset test after syncing `main` so it counts Lan's added history among the three demo mothers shown under D-204.
+
+## 27/12/2026 — Demo video added (Sang, with Claude Code)
+
+- **User request**: "cải thiện, refine lại demo video" (improve the demo video), then "up bản mới lên repo" (put the new version in the repository).
+- **Added**: `docs/demo/mb360-demo.mp4`, 3 min 30 s, 1920×1080, 30 frames a second, 23 MB; linked from `docs/team-sheet.md` and `README.md`.
+- **Shown**: the mother's app alone (Home, diary, week by week, visit result, a normal reading, the chatbot, booking), then the app beside the clinical web: a mild symptom, an Urgent case up to "Mẹ sẽ đến" (D-201, D-203), a case nobody accepted that reaches the head nurse, an instruction the doctor changes.
+- **How**: filmed frame by frame from the app at `fe502af` on this computer, with a scratch database and placeholder names; waiting times are shortened. No app code, spec or seed changed.
+- **Checked**: 6,300 frames, sound at -16.3 LUFS, stills of every scene. The sound was measured, not listened to.
+
+## 26/12/2026 — No password for the lecturers, screens that update themselves, faster page changes (D-205 – D-207 proposed, Sang, with Claude Code)
+
+- **User request**: "Bỏ nhập account + mật khẩu ở app và để thầy cô vào đỡ phải nhập; sửa luồng thông báo để đỡ phải ấn quay ra quay vào mới update; làm cho việc chuyển trang mượt mà, seamless" (no account and password for the lecturers; updates without leaving the screen, in the app and on the web; smooth page changes).
+- **Built**: the clinical web, the account list and "Start again" open without the password, "Start again" asks first (D-205); `GET /changes` and the check every two seconds in `app.js` and `staff.js`, on every page (D-206); tabs fetched ahead, links on hover, templates compiled at the start (D-207).
+- **Found while checking**: fetching on hover would have written "viewed this case" in the access log (D-174) for a mouse that only passed over the link; the pages of a case and of a mother stay on pointer down.
+- **Chain**: spec-CLI v1.25.0, spec-ACC v1.19.0 → their snapshots (001, 003, 007 and 011 also caught up with earlier changes of spec-ALR and spec-TML) → S-026 → one label → guide, README, hosting notes. No schema, seed, rule limit or threshold change.
+- **Tests**: `test_live_and_open_2612.py` is new (24; 21 of the first 23 failed before the change). Changed to the new rules: `test_gate.py`, `test_smooth_navigation.py`; removed: the test that only four screens listen. 1735 passed, 1 xfailed.
+- **Checked in Edge** with two browsers side by side: a report reached the nurse's list in 2.0 s, a passed-on case the doctor's page in 2.0 s, an answer the mother's Profile screen in 1.0 s, all without a reload; words being typed stayed on both sides; a question sent to the chatbot was not interrupted. With 200 ms added to every request, the wait for the server fell from 139 – 263 ms to 7 – 10 ms on the tabs and from 163 – 173 ms to 35 – 57 ms on the staff menu.
+- **Not checked**: a real iPhone, and the hosted app under several testers.
+- **Left**: Trung, Tâm, Chi and Hải Anh to confirm.
 
 ## 23/12/2026 — CLI Q43 answered, S-061D and S-064D redrawn (D-185, Sang, with Claude Code)
 
@@ -2690,3 +2710,192 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Tests**: new `tests/integration/test_head_nurse_canvas_2212.py`; 21 earlier tests that read the head nurse's old markup now read the new one (or the doctor's page, which keeps the old one).
 - **Readings for the reviewer**: (1) an overdue case is already the head nurse's, so the text says who let it run late, not who holds it; (2) "Done today … in time" = first response, escalation or closing within `act_within_min`; (3) the case list opens on every day, not on today, so an older open case is never hidden.
 - **Checks**: full suite 1658 passed, 1 xfailed; every page in Chrome at 1440 and 390 px; giving a case, Undo and "Đã nhận" clicked through.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): onboarding guide with one moving picture (D-186 proposed)
+
+- **Asked**: an onboarding that does not give the inside of the app away, moves, has four pages, in the gradient style of the mother on Home; mock-ups first. The mock-up was approved ("đẹp r, căn mẹ vào giữa khung … là xong"), then "Làm vào app".
+- **Code**: `guide.html` rewritten (four pages in one document, inline SVG, places of every part in `POSE`), new `static/guide.js` (turns the pages in place, swipe, arrow keys, browser back), `tci.css` (old guide styles removed, new block at the end, `?v=20261223f`), `app.js` (the guide's old swipe removed, `?v=20261223b`), `acc/routes.py` (`GUIDE_PAGES`; the guide no longer reads her visits).
+- **Docs**: D-186; spec-ACC v1.16.0 (BR-008, §10 Q20) and its snapshots; screen spec S-104; 10 labels added, 14 no longer used removed.
+- **Tests**: `test_acc_onboarding_flow.py`, `test_mother_feedback_1209.py` (four pages with links that work without script, both languages, no data of the mother in the picture).
+- **Checked** in Edge (headless) at 390 × 844, 375 × 667, 360 × 560 and 1366 × 634: Next, Back, swipe, browser back, refresh, finish, "reduce motion", no script. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): consent sheet and pregnancy setup (D-187 proposed)
+
+- **Asked**: the text of the TCI consent sheet looked messy and heavy on the left; due date and last period should be two tabs side by side, not a link that loads the page again. Mock-ups first; Hải Anh chose the version with the list, then asked to commit and merge.
+- **Code**: `setup.html` (two tabs, one panel each), `acc/routes.py` (`setup_page` gives both panels; a wrong date is named on preview), `app.js` (tabs in place, week by POST; `?v=20261223c`), `tci.css` (`?v=20261223g`).
+- **Docs**: D-187; spec-ACC v1.17.0 and its snapshots; screen specs S-001, S-007, S-046; labels: 3 added, 2 reworded, 1 removed.
+- **Tests**: `test_acc_setup_page.py` (both tabs on the page, only the chosen date is sent, a wrong date is named at once and nothing is saved).
+- **Checked** in Edge (headless) at 390 × 844, 375 × 667, 360 × 560 and 1366 × 634: tabs by click and arrow key, future and too early period, empty date, own due date, saving, no script. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): app tour in eight steps (D-188 proposed)
+
+- **Asked**: the tour left most of the app out; choose the features and write them so that they are easy to understand and remember; mock-up first. Then: it must work for all three demo mothers.
+- **Code**: new `acc/tour.py` (steps, one list for every mother), `_tour.html` and `tour.js` rewritten (opens the other tabs, last card), included from `base.html`; `tci.css` (old tour styles removed), `app.js` (the notice pop-up waits for the tour), `profile.html` (one wrapper).
+- **Docs**: D-188; spec-ACC v1.18.0 (FR-030, §5.1) and its snapshots; screen specs S-008, S-103; function list row 29; labels: 10 no longer used removed, the new ones added.
+- **Tests**: `test_home_tour.py` (every step opens its tab and finds its part, for a mother without data and for the seed demo mothers).
+- **Checked** in Edge (headless), An Nhiên, Lan and Mai from the consent sheet to the last card: 390 × 780, 360 × 560 and 1366 × 634. Found and fixed: Lan's two-line notice pop-up covered the lit part; her next-visit box was wider than its card. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): visits and booking (D-189 proposed)
+
+- **Asked**: the three kinds of visit card on Home looked like three designs; the two tabs of the list stood one above the other and a visit could not be opened; the booking screen was too long: time frames instead of single times, the reason chosen before typing. Mock-up first (four rounds), then for all three demo mothers.
+- **Code**: `_visit_card.html`, `_appointment_tabs.html`, `_appointment_detail.html`, `appointment_detail.html`, `tci_appointment_detail.html` new; `home.html`, `appointments.html`, `_appointment_list.html`, `tci_appointments.html`, `tci_booking.html` rewritten; three partials removed; `tci_booking.py` (frames, reasons, "any obstetrician" is one who is free, detail route), `tci_feed.py`, `acc/routes.py`, `tci.css`.
+- **Found and fixed**: a stray `}` in `tci.css` (left by D-187) had switched off the rule that puts the two tabs side by side. With frames, a second mother asking for "any obstetrician" in the same frame would always have been refused, because the first doctor of the list was always taken. "Edit details" used the browser's Back, which sometimes lost her choices; the server now gives them back (`/tci/booking/edit`).
+- **Docs**: D-189; spec-APT v1.9.0 and its snapshot; screen specs S-008, S-106; function list; labels (10 no longer used removed, the new ones added).
+- **Tests**: new in `test_tci_booking.py` (detail only for its mother, chosen or typed reason, frames hold every slot once, any obstetrician is free); five older checks follow the new screens.
+- **Checked** in Edge (headless), An Nhiên, Lan and Mai, at 390 × 844 and 360 × 640: Home, list, history, detail, TCI list and detail, booking to the confirmation and back. Not tried on a real phone.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): the visit a doctor asked for, clean demo start (D-190 proposed)
+
+- **Asked**: the notice "Về huyết áp mẹ báo sáng …" still came up on Mai's Home; the asked visit needs a way to say no and must go away when she comes earlier anyway; the booked visit in green with the days left, in the same card. Mock-up shown first.
+- **Code**: `persona.py` (no 146/94 report in the served demo; the request is in the answer to the older report), `acc/notices.py` (`_came_earlier`, two-day rule), `acc/routes.py` (`POST …/requested-visits/{id}/skip`, a cookie), `server.py` (reset clears it), `_visit_card.html`, `home.html`, `tci.css`.
+- **Docs**: D-190; spec-APT v1.10.0 and its snapshot; S-008; labels.
+- **Tests**: new in `test_tci_booking.py` (five booking cases, "Do not book" hides Home only); `test_mother_understood.py` (Mai opens with no unread notice); the counts in `test_server_restart.py`.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): metric alert with two calls (D-191 proposed)
+
+- **Asked**: too many call buttons on the alert; keep 115 and the hospital hotline at the top, "View status" and "Close" below; the content leaned left. Mock-up shown first.
+- **Code**: `metric_alert.html`, `tci.css` (buttons stay at the bottom, no scroll bar pushing the content, the guidance in line with the text of the boxes above), labels.
+- **Docs**: D-191, S-028. **Tests**: one hotline button per alert in `test_mother_feedback_1209.py`.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): red block, moving faces, touch the baby (D-192 proposed)
+
+- **Asked**: “View status” inside the red block; the mood faces should move; remove the second diary card from Home; the shapes around the baby should move and the baby should react to a touch.
+- **Code**: `_bits.html`, `home.html`, `timeline.html`, `tci.css`, `app.js`, `acc/routes.py` (one query less). Only translate, rotate, scale and opacity are animated, so the picture is not repainted.
+- **Docs**: D-192, S-008, S-048, labels. **Tests**: `test_mother_feedback_1209.py`, `test_app_shell.py`, `test_tml_pages.py`.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): warmer Home, aligned rows (D-193 proposed)
+
+- **Asked**: Mai's suggested visit was gone; the baby's bubble was off to one side; uneven letters in the notice toolbar; profile rows not in line; a warmer and clearer countdown; a check-up card that makes her want to book; Lan's red block (a test report on the local copy, cleared).
+- **Code**: `acc/routes.py` (`skip_key`: “Do not book” is tied to the demo data it was tapped on; the browser kept it after a restart), `home.html`, `profile.html`, `_icons.html` (one icon), `tci.css`.
+- **Docs**: D-193, S-008, S-009, S-048, labels. **Tests**: new in `test_tci_booking.py` (the choice is forgotten with the old data); two checks follow the new wording.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): answers appear by themselves, visit details, text size (D-194 proposed)
+
+- **Asked**: a tester had to leave the report before the doctor's answer showed; the visit detail was squeezed at the top; some text too small; a better look for the metrics (mock-up only, no code yet).
+- **Code**: `app.js` (check every 10 seconds on four screens; the comparison uses what the server sent, so the app's own changes never cause a reload), `_appointment_detail.html`, `tci.css`.
+- **Docs**: D-194, S-026, S-106. **Tests**: `test_app_shell.py` (which screens check by themselves).
+- **Checked** in the browser: a report sent, the nurse on duty passed it on, the doctor answered; the mother's screen showed the answer with no touch, and did not reload while nothing changed.
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): baby card, back from booking, sliding frame (D-195 proposed)
+
+- **Asked**: the baby's values as in the chosen mock-up, the mother's as before; a way out of the booking form; the report screen slid up after a tap on a symptom.
+- **Cause of the slide**: the hidden checkbox of a chip was positioned against the app frame, so the browser scrolled the frame to show it (measured: 224 px at 900 × 634; 0 after the change).
+- **Code**: `home.html`, `tci_booking.html`, `tci.css`. **Docs**: D-195, S-008, labels.
+- **Tests**: `test_app_shell.py`, `test_hlt_history_page.py`, `test_tci_booking.py` follow the new markup.
+- **Also**: on the consent sheet (S-001) the AI notice and the agreement line start where the text of the box above starts (`tci.css`).
+
+## 23/12/2026 — Hải Anh — Claude Code (Opus 5.6): dialogs inside the app, moving values (D-196 proposed)
+
+- **Asked**: the “Do not book” dialog hung out of the app frame on a computer; motion for the values.
+- **Cause**: a dialog is centred on the window, while the app is one column beside the demo panel (170 px off). The chart motion already existed but ran at page load, before she scrolled to it.
+- **Code**: `tci.css`, `app.js`. **Docs**: D-196, S-008.
+- **Checked**: dialog and app centres are equal with the panel shown and hidden; the final numbers equal the server's; all tests pass.
+
+## 23/12/2026 — Ánh, Chi — Claude: "Assign" button beside the nurse picker on the case page
+
+- **Asked**: the button dropped under the picker and looked out of place.
+- **Code**: `staff.css` (picker 360px, button on the same line at the same height; it still wraps on a narrow screen).
+- **Checked**: screenshots of the case page on a local server, desktop and phone width. No flow, rule or label change.
+
+## 24/12/2026 — Ánh, Chi — Claude: guidance templates with their text (D-197 proposed); “Assign” button cache
+
+- **Asked**: a tap on a template shows its text in the box, to edit and send; keep the template's name and the words sent; the seven texts given by the team; the “Assign” button still dropped on her computer.
+- **Cause (button)**: `staff.css` changed without a new `?v=`, and a versioned file is cached for a year (D-181), so the old style stayed. Now `?v=20261224a`.
+- **Code**: `generate_seed.py`, `persona.py`, `cli/actions.py`, `cli/routes.py`, `cli/case_detail.py`, `cli/doctor_view.py`, `alr/status.py`, `acc/notices.py` (a comment keeps its lines), `case.html`, `notice_detail.html`, `staff_base.html`, `staff.js`, `staff.css`, `tools/update_guidance_templates.py`, tests.
+- **Checked**: all tests; on a database made before the change: the update command, every chip, edit and send by a nurse, the mother's notification.
+
+## 25/12/2026 — Hải Anh — Claude Code (Opus 5.6): one order of the metrics on the report screen (D-198 proposed)
+
+- **Asked**: mother Lan's report screen put urine protein on its own row, unlike the other mothers.
+- **Code**: `report_form.html`, `main.py`, `tci.css`; the stored instruction text is translated on this screen too. **Docs**: D-198, spec-ALR FR-011, S-025A.
+- **Tests**: `test_instructions_per_visit.py` and `test_report_form.py` follow the one order and the page's language.
+
+## 25/12/2026 — Hải Anh — Claude Code (Opus 5.6): the head nurse's Measures (D-199 proposed)
+
+- **Asked**: the page had no motion and looked unprofessional; the mock-up was changed three times (varied charts, two easier ones) and approved by Hải Anh.
+- **Code**: `head_view.py` (columns, map, places, funnel instead of the line chart), `head_measures.html`, `staff.css`, `staff.js`; 17 labels. **Docs**: D-199.
+- **Tests**: `test_head_nurse_canvas_2212.py` checks that every drawing adds up to the same number of cases in the three periods.
+
+## 25/12/2026 — Hải Anh — Claude Code (Opus 5.6): guidance with no text (D-200 proposed)
+
+- **Asked**: sending guidance with nothing written threw the nurse to the mother's error screen; the mock-up was approved by Hải Anh.
+- **Code**: `case.html`, `staff.js`, `staff.css`, new `staff_error.html`, `errors.py`; 3 labels. **Docs**: D-200, S-064.
+- **Tests**: `test_guidance_templates.py`: the empty message is on the page, the server still refuses an empty text, and staff see the staff error page.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): the doctor asks for an earlier visit (D-201 proposed)
+
+- **Asked**: two cases, her booked visit is too far, and an urgent report while she already has a visit; an interactive mock-up of both sides was approved by Hải Anh.
+- **Code**: new `visit_invite.py` (picker, technical table `VISIT_INVITE`), `notices.py` (which requests are open, booked or covered), routes in `acc` and `cli`, `_visit_card.html`, `_doctor_parts.html`, `_doctor_case.html`, `staff_mother.html`, `notice_detail.html`, `staff.js`, styles; labels. **Docs**: D-201, spec-CLI, spec-APT, S-008, S-064D, S-107.
+- **Tests**: new `test_visit_invite.py`: both cases from invitation to answer, days that cannot be booked, and who may invite. Both cases were also clicked through on a local copy.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): new weekly size comparison (D-202 proposed)
+
+- **Asked**: the 40 items of the "Bump to Baby" picture; the mock-up of all 40 weeks was approved by Hải Anh.
+- **Code**: `tml/weeks.py`, new `_fruits.html` (19 drawings), `timeline.html`, `tci.css`, 40 labels. **Docs**: D-202, spec-TML, S-048.
+- **Tests**: `test_lecturer_review_1209.py`: every week 1 – 40 has a name and a picture; week 2 shows the card alone.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): urgent cases reach every nurse on duty (D-203 proposed)
+
+- **Asked**: two nurses on duty but only one is told; an urgent case should reach both, a less serious one may go to one nurse first. Only the flow changes, not the screens.
+- **Code**: `assign.py` (`offered`, and the clock kept from the mother's report), `actions.py`, `queue.py`, `nurse_view.py`, `head_view.py`, `notices.py`. **Docs**: D-203, spec-CLI v1.24.0.
+- **Tests**: new `test_urgent_to_all.py`: both are told, the first to accept holds it, the other is refused, High and Routine cases stay with one nurse, a nurse chosen by the head nurse keeps her case.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): look of the screens changed in D-198 – D-203 checked again
+
+- **Asked**: the text of the nurse's reminder pop-up was cut off; check every changed screen.
+- **Code** (look only): `staff.css` — the roster's table rules no longer reach the pop-up, the three case lists keep room for the problem below 1320 px, the readings beside a doctor's case fit their card, the phone's top bar wraps, one font on every staff page, no empty strip on sign-in and error pages; `staff_base.html`, `base.html` (the report title no longer breaks before "/").
+- **Tests**: every changed page measured for cut text and overflow at four widths for staff and two for the mother, then looked at; the full test suite.
+
+## 26/12/2026 — Hải Anh — Claude Code (Opus 5.6): Phạm Ngọc Mai and Đỗ Thị Hương hidden on the staff pages (D-204 proposed)
+
+- **Asked**: they were taken off the demo mothers but nurses, the head nurse and doctors still saw their cases.
+- **Code**: `persona.py` (`hide`), `server.py` (at start and after a reset). **Docs**: D-204, `HUONG-DAN-SU-DUNG.md`. The seed files are not changed.
+- **Tests**: `test_server_restart.py`: they are on no page of any staff member, on a new data file, after a reset and on an older file.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): sign-in screen, then the TCI home, then the first opening (D-208 proposed)
+
+- **Asked**: enter through the "choose a mother" screen, redesigned as a sign-in, then the TCI app, then the onboarding; a clickable mock-up was approved by Hải Anh first.
+- **Code**: `acc/routes.py` (`/tci/login`, first opening kept in a cookie), `acc/entry.py`, `acc/setup.py`, `tci_booking.py`, `persona.py`, `server.py`, `tci_accounts.html`, `tci_base.html`, `_showcase.html`, `tci.css`, 13 labels. **Docs**: D-208, spec-ACC v1.20.0, `http-routes.md`, `HUONG-DAN-SU-DUNG.md`.
+- **Tests**: new `test_tci_sign_in_2712.py`: every mother and a new account from sign-in to Home, two browsers on the same mother, data kept, wrong values refused. Older tests of the former entry and of the reset button follow the new flow.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): urgent reports reach a nurse first on the demo, time frames only faded (D-209 proposed)
+
+- **Asked**: why an urgent report goes to the doctor and not to a nurse; no strike-through on the unavailable time frames; check how smooth the app is.
+- **Code**: `persona.py` and `server.py` (the demo nurse is on shift at start and after a reset), `assign.py` (a nurse who arrives in the same minute gets the case), `tci.css`. **Docs**: D-209, `HUONG-DAN-SU-DUNG.md`.
+- **Tests**: new `test_urgent_nurse_first_2712.py`. An urgent report of each of the three mothers was followed from sending to closing on a local server.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): an answer opens by itself for the mother, two doctors in the demo (D-210 proposed)
+
+- **Asked**: fewer doctors, because a tester who picks one without a case sees nothing; the mother should see the doctor's advice at once, without looking for it.
+- **Code**: `notices.py` (`new_answer`), `_answer.html`, `app.js`, `tci.css`, `base.html`, `tci_base.html`, `ui.py`, `visit_invite.py`, `persona.py` (`_hide_doctors`), 1 label. **Docs**: D-210, spec-ACC v1.21.0, `HUONG-DAN-SU-DUNG.md`.
+- **Tests**: new `test_answer_popup_2712.py`; the dialog and the doctor's page were watched in a browser while a case went through.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): the answer dialog opens once and softly (D-210, no rule changed)
+
+- **Asked**: the dialog should pop up and feel smooth, without a 3D effect.
+- **Found**: a new answer reloaded the screen behind it before the dialog opened, and the "new notice" banner came again after the dialog was closed.
+- **Code**: `app.js` (the dialog opens first, the screen behind follows once it is closed; no banner for the same answer), `tci.css` (fades and rises on opening, fades on closing; still with reduced motion).
+- **Tests**: 1745 passed, 1 xfailed. In a browser the dialog opened 1.8 s after the nurse sent her guidance, with no second notice. Frame rate and a real phone not measured.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): photo ring, narrow clinical web, and five problems found on the live site (D-211 – D-214 proposed)
+
+- **Asked**: the ring of photos in the journey; the left menu that disappeared on a narrow window, with a look at every nurse and doctor screen; then: "Mother understood" too pale, no notice when a case goes to a doctor, "←" confusing, the card "four things to remember" that kept coming back, and the old visit suggestion beside "come in now".
+- **Found**: the banner compared a count that holds one per case, so "passed to a doctor" after "Viewed" showed nothing; the tour's last card came back because its address with the step number was the screen "←" returned to; "←" added a new entry to the browser's history each time.
+- **Code**: `_photos.html`, `journey.html`, `app.js`, `tci.css`, `base.html`, `ui.py`, `notice_detail.html`, `acc/notices.py` (`requested_visits`), `case.html`, `_doctor_case.html`, `staff_base.html`, `staff.css`, `staff.js`, 4 labels. No schema, seed, threshold or rule-limit change.
+- **Docs**: D-211 – D-214; spec-ACC v1.22.0, spec-CLI v1.26.0, spec-TML v1.10.0, spec-APT v1.12.0 and their snapshots (plans and tasks not rerun: these are changes to built screens).
+- **Tests**: new `test_photo_ring_2712.py`, `test_mother_flow_2712.py`; whole suite: 1751 passed, 1 xfailed. In Edge the mother's walk (report, alert, status, back, case passed on, answers of nurse and doctor, "I am coming") was followed step by step, and every screen of a nurse, the head nurse and a doctor was measured at 1366, 1024, 833, 720 and 390 px. A real phone and the English screens were not checked.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): photo card, hotline, notification list, Profile, diary on iPhone (D-215 – D-217 proposed)
+
+- **Asked**: the photo ring where people see it (mock-up 1 chosen), the hospital's hotline, a layout fault in the diary on an iPhone, a better look for Notifications and Profile (mock-ups approved).
+- **Found**: "Today's metrics" was a `legend`, which Safari draws on the border of its box; it is now a heading of a named group.
+- **Code**: `timeline.html`, `journey.html`, `journey.py`, `notices.html`, `acc/notices.py` (`days_for`), `diary_form.html`, `_bits.html`, `tci_home.html`, `ui.py` (`HOTLINE`, one place), `bot/chat.py`, `app.js`, `tci.css` (31 rules of the old list removed), labels.
+- **Docs**: D-215 – D-217, D-211 corrected (diary photos only); spec-ACC v1.23.0, spec-TML v1.11.0, spec-BOT and their snapshots. No schema, seed or threshold change. BOT Q8 stays open: the hospital has not confirmed the number.
+- **Tests**: new `test_hotline_2712.py` and one test of the photo card; five tests follow the new number or list; whole suite on Python 3.11: 1753 passed, 1 xfailed. Seen in Edge at 390 and 320 px; the diary fault was not checked again on a real iPhone.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): the baby's simulated heartbeat on Home (D-218 proposed)
+
+- **Asked**: of the two demos seen, build the heartbeat only, in the card "Baby's measurements" on Home, not on the pregnancy tab. The visit summary for the doctor is dropped.
+- **Code**: `home.html` (the baby is a button of its own; the rest of the row still opens the history), `app.js` (Web Audio, no file and no package), `tci.css`, labels.
+- **Docs**: D-218; spec-HLT v1.12.0 and its snapshots. No schema, seed or threshold change.
+- **Tests**: new `test_heartbeat_2712.py`; whole suite on Python 3.11: 1754 passed, 1 xfailed. Tried in Edge with real clicks: 14 beats in 6 seconds at 146 beats a minute, stops after 20 seconds and on a second touch, the number opens the history. The sound itself was not listened to, and no real phone was used.

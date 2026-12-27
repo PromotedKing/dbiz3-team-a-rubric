@@ -1,4 +1,4 @@
-"""D-82: the password on the pages a stranger must not reach, and the clock of the hosted app."""
+"""D-82, D-205: the password on the pages only the team needs, and the clock of the hosted app."""
 import base64
 from datetime import datetime, timedelta, timezone
 
@@ -11,13 +11,14 @@ def basic(password: str) -> str:
     return "Basic " + base64.b64encode(f"nhom:{password}".encode()).decode()
 
 
-@pytest.mark.parametrize("path", ["/staff", "/staff/abc/cases", "/showcase/reset", "/tci/accounts"])
+@pytest.mark.parametrize("path", ["/metrics", "/docs", "/openapi.json"])
 def test_protected_pages(path):
     assert gate.is_protected(path)
 
 
-@pytest.mark.parametrize("path", ["/", "/tci", "/tci/open", "/m/abc/home", "/static/app.js", "/staffing"])
-def test_the_mothers_pages_stay_open(path):
+@pytest.mark.parametrize("path", ["/", "/tci", "/tci/open", "/m/abc/home", "/static/app.js", "/changes",
+                                  "/staff", "/staff/abc/cases", "/tci/accounts", "/showcase/reset"])      # D-205: the lecturers type nothing
+def test_the_app_and_the_clinical_web_are_open(path):
     assert not gate.is_protected(path)
 
 

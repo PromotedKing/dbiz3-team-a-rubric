@@ -33,5 +33,5 @@
 {% if showcase() and data_since() %}<p class="t-cap" data-data-since>{{ _("Demo data was reset at {time} when the server started; reports sent before that are gone.", time=data_since() | show_time) }}</p>{% endif %}
 {% endblock %}
 {% block floating %}
-<a href="#" data-hotline-pending="{{ _('The hospital will confirm this number before launch: {hotline}.', hotline='1900 xxxx') }}" aria-label="{{ _('Call hotline / nurse') }}" class="call-fab">{{ icon.phone(24) }}</a>
+<a href="tel:{{ HOTLINE | replace(' ', '') }}" data-hotline-call aria-label="{{ _('Call hotline / nurse') }}" class="call-fab">{{ icon.phone(24) }}</a>
 {% endblock %}

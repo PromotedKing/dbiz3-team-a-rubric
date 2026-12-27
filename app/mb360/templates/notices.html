@@ -19,32 +19,37 @@
   <span class="pin-text"><b>{{ _("My reports") }}</b><small>{{ _("See the status of each report") }}</small></span>
   {{ icon.chev() }}
 </a>
-<p class="t-cap">{{ _("Doctors and nurses send these after a visit or after viewing your report.") }}</p>
-<nav class="notice-tabs" aria-label="{{ _('Notifications') }}">
-  <a class="{% if not unread_only %}on{% endif %}" href="/m/{{ user.user_id }}/notices{% if active %}?type={{ active | urlencode }}{% endif %}"{% if not unread_only %} aria-current="page"{% endif %}>{{ _("All") }}</a>
-  <a class="{% if unread_only %}on{% endif %}" href="/m/{{ user.user_id }}/notices?unread=1{% if active %}&amp;type={{ active | urlencode }}{% endif %}"{% if unread_only %} aria-current="page"{% endif %}>{{ _("Unread") }} · {{ unread_count }}</a>
-</nav>
-<div class="notice-toolbar">
-  <form method="post" action="/m/{{ user.user_id }}/notices/read-all">
-    <button class="lnk notice-read-all" type="submit"{% if not unread_count %} disabled{% endif %}>{{ _("Mark all as read") }}</button>
+{#- D-217 (proposed), Hải Anh's mock-up 27/12: one plain list by day; only what she has not read is bold and tinted, only an
+    above-threshold report is red. A staff answer she has not read stays first (QA BUG-16), under its own heading -#}
+{% set base = "/m/" ~ user.user_id ~ "/notices" %}
+<nav class="nt-nav" aria-label="{{ _('Notifications') }}">
+  <a class="{% if not unread_only %}on{% endif %}" href="{{ base }}{% if active %}?type={{ active | urlencode }}{% endif %}"{% if not unread_only %} aria-current="page"{% endif %}>{{ _("All") }}</a>
+  <a class="{% if unread_only %}on{% endif %}" href="{{ base }}?unread=1{% if active %}&amp;type={{ active | urlencode }}{% endif %}"{% if unread_only %} aria-current="page"{% endif %}>{{ _("Unread") }}{% if unread_count %} ({{ unread_count }}){% endif %}</a>
+  <form method="get" action="{{ base }}" data-active-type="{{ active }}">
+    {% if unread_only %}<input type="hidden" name="unread" value="1">{% endif %}
+    <select id="notice-type" class="nt-type" aria-label="{{ _('Notification type') }}" name="type" onchange="this.form.requestSubmit()">
+      <option value=""{% if not active %} selected{% endif %}>{{ _("All types") }}</option>
+      {% for ty in types %}<option value="{{ ty }}"{% if active == ty %} selected{% endif %}>{{ ty | t }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn s" type="submit">{{ _("Filter") }}</button></noscript>
   </form>
-<form class="notice-filter-form" method="get" action="/m/{{ user.user_id }}/notices" data-active-type="{{ active }}">
-  {% if unread_only %}<input type="hidden" name="unread" value="1">{% endif %}
-  <select id="notice-type" class="notice-select" aria-label="{{ _('Notification type') }}" name="type" onchange="this.form.requestSubmit()">
-    <option value=""{% if not active %} selected{% endif %}>{{ _("All notifications") }}</option>
-    {% for ty in types %}<option value="{{ ty }}"{% if active == ty %} selected{% endif %}>{{ ty | t }}</option>{% endfor %}
-  </select>
-  <noscript><button class="btn s" type="submit">{{ _("Filter") }}</button></noscript>
-</form>
-</div>
-{% for c in rows %}
-<a href="/m/{{ user.user_id }}/notices/{{ c.n.notification_id }}" class="card notice-card{% if c.unread %} unread{% endif %}" data-notice data-no-prefetch>
-  <div class="notice-meta"><div class="notice-tags"><span class="tag inf">{{ c.n.type | t }}</span>{% if c.tag[0] != c.n.type %}<span class="tag {{ c.tag[1] }}">{{ c.tag[0] | t }}</span>{% endif %}</div>
-    <span class="t-cap notice-time">{% if c.unread %}<span class="nd"></span>{{ _("New notice") }} · {% endif %}{{ c.n.created_at | show_time }}</span></div>
-  <h2 class="notice-title">{{ c.n.title | t_known }}</h2>
-  {% if c.preview %}<p class="t-body clamp2 notice-preview">{% if c.translate_preview %}{{ c.preview | t_parts }}{% else %}{{ c.preview | t_known }}{% endif %}</p>{% endif %}
-  <p class="t-cap notice-sender">{% if c.doctor %}{{ _("Dr. {name}", name=c.doctor) if c.role == "Doctor" else _("Nurse {name}", name=c.doctor) }}{% endif %}{% if c.doctor and not c.unread %} · {% endif %}{% if not c.unread %}{{ _("Read") }}{% endif %}</p>
-</a>
+</nav>
+{% set today = now_iso[:10] %}
+{% for day, cards in days %}
+<section class="nt-day">
+  <div class="nt-head"><h2>{{ _("New notice") if day == "new" else _("Today") if day == today else day | dmy }}</h2>
+    {% if loop.first and unread_count %}<form method="post" action="{{ base }}/read-all"><button class="nt-read" type="submit">{{ _("Mark all as read") }}</button></form>{% endif %}</div>
+  <div class="nt-list">
+  {% for c in cards %}{% set red = c.tag[0] == "Above threshold" %}
+  <a href="{{ base }}/{{ c.n.notification_id }}" class="notice-card{% if c.unread %} unread{% endif %}" data-notice data-no-prefetch>
+    <span class="nt-ic{% if red %} red{% endif %}" aria-hidden="true">{{ icon.warn(21, "currentColor") if red else icon.pulse(21) if c.n.type == "Report" else icon.o('<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>', 21) if c.n.type == "Visit result" else icon.cal() if c.n.type == "Appointment" else icon.clock(21) }}</span>
+    <span class="nt-main"><span class="nt-top"><b>{{ c.n.title | t_known }}</b><small>{{ c.n.created_at | show_time if day == "new" and c.n.created_at[:10] != today else c.n.created_at[11:16] }}</small></span>
+      <span class="sr">{% if c.unread %}{{ _("Unread") }}. {% endif %}{{ c.n.type | t }}{% if c.tag[0] != c.n.type %}. {{ c.tag[0] | t }}{% endif %}</span>
+      {% if c.preview %}<span class="nt-text">{% if c.doctor and c.doctor not in (c.n.title | t_known) %}{{ _("Dr. {name}", name=c.doctor) if c.role == "Doctor" else _("Nurse {name}", name=c.doctor) }}: {% endif %}{% if c.translate_preview %}{{ c.preview | t_parts }}{% else %}{{ c.preview | t_known }}{% endif %}</span>{% endif %}</span>
+  </a>
+  {% endfor %}
+  </div>
+</section>
 {% else %}
 <div class="card quiet-state"><span class="ic40">{{ icon.bell() }}</span><p class="t-body">{{ _("You have no notifications.") }}</p></div>
 {% endfor %}

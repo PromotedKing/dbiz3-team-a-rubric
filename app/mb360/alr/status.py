@@ -39,7 +39,7 @@ def progress(conn: sqlite3.Connection, case_id: str) -> list[dict]:
 def responses(conn: sqlite3.Connection, case_id: str) -> list[dict]:
     out = []
     for r in conn.execute(
-        """SELECT r.sent_at, r.responder_role, s.full_name, r.custom_text, t.content AS template_text
+        """SELECT r.sent_at, r.responder_role, s.full_name, r.custom_text, CASE WHEN r.custom_text IS NULL THEN t.content END AS template_text
            FROM STAFF_RESPONSE r JOIN STAFF s ON s.staff_id = r.responder_id
            LEFT JOIN GUIDANCE_TEMPLATE t ON t.template_id = r.template_id
            WHERE r.case_id = ? ORDER BY r.sent_at""", (case_id,)):

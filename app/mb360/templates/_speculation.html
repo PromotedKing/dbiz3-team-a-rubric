@@ -2,8 +2,11 @@
     computer), so the tap opens it without waiting for the server. Only pages of the sub-app and the clinical web;
     never a page that changes something when it opens (a notification is marked read: /m/…/notices/<id>, and by the answer on S-026: /m/…/reports/<id>, /m/…/cases/<id>), never a
     hand-off to the TCI app. Nothing runs on a prefetched page; it is only kept ready for 5 minutes.
-    D-181 (proposed): only on pointer down (conservative), never at page load (eager) or on hover: a copy fetched
-    minutes before the tap showed a case status or a notification from before the staff member acted. -#}
+    D-181 (proposed) allowed this only on pointer down: a copy fetched minutes before the tap showed a case status or a
+    notification from before the staff member acted. D-207 (proposed): on hover again (moderate), because GET /changes now
+    makes the browser drop those copies as soon as anything changes, and a page that opens checks its version.
+    The page of a case or of a mother stays on pointer down: opening it is written in the access log (D-174), and passing
+    the mouse over a link is not looking at her data. -#}
 <script type="speculationrules">
 {"prefetch": [
   {"where": {"and": [
@@ -11,6 +14,13 @@
      {"not": {"href_matches": "/m/*/notices/*"}},
      {"not": {"href_matches": "/m/*/reports/*"}},
      {"not": {"href_matches": "/m/*/cases/*"}},
+     {"not": {"href_matches": "/staff/*/cases/*"}},
+     {"not": {"href_matches": "/staff/*/mothers/*"}},
+     {"not": {"selector_matches": "[data-no-prefetch], [target], [download], [aria-current=page]"}}
+   ]},
+   "eagerness": "moderate"},
+  {"where": {"and": [
+     {"or": [{"href_matches": "/staff/*/cases/*"}, {"href_matches": "/staff/*/mothers/*"}]},
      {"not": {"selector_matches": "[data-no-prefetch], [target], [download], [aria-current=page]"}}
    ]},
    "eagerness": "conservative"}

@@ -174,10 +174,11 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
     mine = actions.visible_users(conn, viewer, today) if viewer else None
     me = conn.execute("SELECT staff_id, role, on_duty, availability FROM STAFF WHERE staff_id = ?", (viewer,)).fetchone() if viewer else None
     covers = me is not None and me["role"] == "Doctor" and me["on_duty"] == 1
+    offers = set(assign.offered_to(conn, viewer, at)) if me is not None and me["role"] == "Nurse" else set()      # D-203
     result = []
     for row in rows:
         held = row["claimed_by"]                                          # D-167: the nurse it is assigned to (BR-023)
-        if scope == MINE and held not in (None, viewer):                                                       # BR-014
+        if scope == MINE and held not in (None, viewer) and row["case_id"] not in offers:                                                       # BR-014
             continue
         if (scope == OWN and held != viewer) or (scope == FREE and (held is not None or row["status"] not in ("Not viewed", "Viewed"))):   # D-134
             continue
@@ -203,6 +204,7 @@ def list_cases(conn: sqlite3.Connection, status: str | None = None, viewer: str 
             "acknowledged": row["ack"] is not None if row["last_reason"] else row["status"] != "Not viewed",
             # BR-025: her shift ended while nobody was present to take her case over
             "left_by": row["last_nurse"] if not held and row["last_reason"] == "Shift end" and row["status"] in ("Not viewed", "Viewed") else None,
+            "offered": row["case_id"] in offers,       # D-203: an Urgent case another nurse was given and nobody accepted yet
             "last_reason": row["last_reason"],                                # D-169: a doctor step names the doctor
             # D-182 (proposed): the nurse's list shows the record code, and the symptoms sent with a measured value
             "record_code": row["record_code"],
@@ -391,12 +393,12 @@ def urgent_summary(conn: sqlite3.Connection, me, skip: str | None = None) -> dic
                         and not assign.nurses_present(conn, at)]
     else:
         # D-167 (proposed): the cases assigned to her and not acknowledged yet, then the ones nobody holds (BR-023)
-        new = [r for r in rows if r["status"] in OPEN and (r["claimed_by"] is None or (
+        new = [r for r in rows if r["status"] in OPEN and (r["claimed_by"] is None or r["offered"] or (
             r["claimed_by"] == me["staff_id"] and not r["acknowledged"]))]
         out["urgent"] = [r for r in new if r["level"] == URGENT]
         out["high"] = [r for r in new if r["level"] == HIGH]
         # FR-039: an Urgent case assigned to her and not acknowledged opens the pop-up that only "Acknowledge" closes
-        out["popup"] = [r for r in out["urgent"] if r["claimed_by"] == me["staff_id"]]
+        out["popup"] = [r for r in out["urgent"] if r["claimed_by"] == me["staff_id"] or r["offered"]]      # D-203: every nurse present
         for r in out["urgent"] + out["high"]:          # BR-024 (a): how long before it moves to a backup
             if r["claimed_by"] == me["staff_id"]:
                 r["moves_in"] = assign.left_to_backup(conn, actions._case(conn, r["case_id"]), at)

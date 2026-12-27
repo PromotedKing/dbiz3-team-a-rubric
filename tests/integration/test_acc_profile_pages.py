@@ -76,7 +76,7 @@ def test_notices_list_filter_open_and_badge(client, db, user_id):
     r = client.get(f"/m/{lan}/notices/{nid}")
     assert r.status_code == 303 and "/reports/" in r.headers["location"]
     page = client.get(f"/m/{lan}/notices").text
-    assert "data-unread" not in page and vi("Read") in page
+    assert "data-unread" not in page and 'class="notice-card"' in page
 
 
 def test_mark_all_and_empty_state(client, db, user_id):
@@ -85,7 +85,7 @@ def test_mark_all_and_empty_state(client, db, user_id):
     assert r.status_code == 303 and r.headers["location"] == f"/m/{lan}/notices"
     page = client.get(f"/m/{lan}/notices").text
     assert "data-unread" not in page
-    assert 'class="lnk notice-read-all" type="submit" disabled' in page
+    assert vi("Mark all as read") not in page                  # D-217: offered only while something is unread
     db.execute("DELETE FROM NOTIFICATION WHERE user_id = ?", (lan,))
     assert vi("You have no notifications.") in client.get(f"/m/{lan}/notices").text
 
@@ -115,7 +115,7 @@ def test_notification_filters_keep_both_selections(client, db, user_id):
     assert '<option value="Report" selected>' in page
     assert 'unread=1&amp;type=Report' in page
     assert '<input type="hidden" name="unread" value="1">' in page
-    assert '<span class="tag inf">' + vi("Report") + '</span>' in page
+    assert '<span class="sr">' + vi("Unread") + '. ' + vi("Report") + '. ' in page
     assert vi("Above threshold") in page
     db.execute("UPDATE NOTIFICATION SET read_at = '2026-09-27 12:00' WHERE user_id = ?", (lan,))
     db.commit()

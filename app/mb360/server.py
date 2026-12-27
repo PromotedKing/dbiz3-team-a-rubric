@@ -2,6 +2,7 @@
 sub-app page, data kept in a local file between restarts. mb360.main stays the plain app that the tests build.
 On the hosting platform (render.yaml, RENDER is set there): see docs/build/adr-hosting.md."""
 import os
+import threading
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from . import audit, bodyfirst, clock, gate, keepalive, observe, persona, serial
 from . import db as dbmod
 from .acc import entry
 from .bot import llm
+from .cli import routes as cli_routes
 from .main import create_app
 from .tml import diary
 
@@ -36,6 +38,7 @@ def _open():
     ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began
     persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
     persona.onboard(conn, clock.now())     # D-100: a restart must not send her through consent and setup again
+    persona.start_shift(conn, clock.now())
     return conn
 
 
@@ -49,6 +52,7 @@ llm.use_fallback(llm.LocalAnswers)
 ui.SHOWCASE = True
 conn = _open()
 app = create_app(conn)
+persona.hide(conn)                     # D-204 (proposed): after create_app, which adds missing demo accounts again
 # QA BUG-32 (D-121 proposed): an unsigned TCI identity ("Simulate another TCI account") is accepted only from the team
 app.state.trusted_tester = lambda request: gate.allowed(request.headers.get("authorization"), STAFF_PASSWORD, HOSTED)
 
@@ -97,7 +101,7 @@ def _reopen(request: Request, user_id: str):
 
 @app.middleware("http")
 async def public_internet(request: Request, call_next):
-    """D-82: password on the pages a stranger must not reach, and a demo that search engines leave out."""
+    """D-82: password on the pages only the team needs (D-205), and a demo that search engines leave out."""
     if gate.is_protected(request.url.path) and not gate.allowed(request.headers.get("authorization"), STAFF_PASSWORD, HOSTED):
         return Response("Cần mật khẩu của nhóm.", status_code=401, media_type="text/plain; charset=utf-8",
                         headers={"WWW-Authenticate": 'Basic realm="Mother & Baby 360", charset="UTF-8"'})
@@ -125,7 +129,7 @@ def service_worker():
 
 @app.post("/showcase/reset")
 def reset_sample_data():
-    """Empties the database and adds the sample mother again, so the first-opening flow can be shown once more."""
+    """Empties the database and adds the sample data again, as at a new start; then the sign-in screen (D-208, proposed)."""
     conn.execute("PRAGMA foreign_keys = OFF")
     try:
         for (name,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchall():
@@ -139,10 +143,14 @@ def reset_sample_data():
         conn.execute("PRAGMA foreign_keys = ON")
     dbmod.load_seed(conn)
     persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
-    persona.forget_onboarding(conn)
+    persona.onboard(conn, clock.now())
+    persona.start_shift(conn, clock.now())
+    persona.hide(conn)
     response = RedirectResponse("/tci", status_code=303)
-    response.delete_cookie(entry.COOKIE)
+    for cookie in (entry.COOKIE, "tci_demo_account", "mb360_skipped_visits"):
+        response.delete_cookie(cookie)
     return response
 
 
+threading.Thread(target=ui.warm, args=(cli_routes.TEMPLATES,), daemon=True).start()      # D-207 (proposed)
 keepalive.start(os.environ.get("RENDER_EXTERNAL_URL") if HOSTED else None)      # D-173 (proposed); the platform sets the address
