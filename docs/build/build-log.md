@@ -2845,3 +2845,9 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Asked**: they were taken off the demo mothers but nurses, the head nurse and doctors still saw their cases.
 - **Code**: `persona.py` (`hide`), `server.py` (at start and after a reset). **Docs**: D-204, `HUONG-DAN-SU-DUNG.md`. The seed files are not changed.
 - **Tests**: `test_server_restart.py`: they are on no page of any staff member, on a new data file, after a reset and on an older file.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): sign-in screen, then the TCI home, then the first opening (D-208 proposed)
+
+- **Asked**: enter through the "choose a mother" screen, redesigned as a sign-in, then the TCI app, then the onboarding; a clickable mock-up was approved by Hải Anh first.
+- **Code**: `acc/routes.py` (`/tci/login`, first opening kept in a cookie), `acc/entry.py`, `acc/setup.py`, `tci_booking.py`, `persona.py`, `server.py`, `tci_accounts.html`, `tci_base.html`, `_showcase.html`, `tci.css`, 13 labels. **Docs**: D-208, spec-ACC v1.20.0, `http-routes.md`, `HUONG-DAN-SU-DUNG.md`.
+- **Tests**: new `test_tci_sign_in_2712.py`: every mother and a new account from sign-in to Home, two browsers on the same mother, data kept, wrong values refused. Older tests of the former entry and of the reset button follow the new flow.
