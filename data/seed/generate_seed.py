@@ -825,7 +825,7 @@ for fixture in APPOINTMENT_DEMO:
 # Diary plans are indexed by weeks since the first recorded visit.
 SHOW_DIARIES = {
     'U04': (1, [1, 2, 1, 2, 3, 3, 3]),
-    'U01': (0, [1, 2, 1, 2, 2, 3, 2, 3] + [5] * 6 + [4] * 11),
+    'U01': (0, [1, 2, 1, 2, 2, 3, 2, 3] + [5] * 6 + [4] * 10 + [6]),
     'U06': (1, [1, 2, 1, 2, 2, 3, 2, 3] + [5] * 13 + [4] * 11),
     'U11': (0, []),
 }

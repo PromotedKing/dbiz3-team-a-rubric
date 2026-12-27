@@ -1,5 +1,11 @@
 # Build Log
 
+## 27/12/2026 — More timeline and notification history for Lan (Tâm, with Codex)
+
+- The fresh demo adds diary entries for the last two elapsed days of Lan's current pregnancy week using the existing sample journal. The six recorded visits each have a read result notification in S-009, using the ALR FR-019 notification handler. The appointment reminder remains unread.
+- `data/seed/generate_seed.py` regenerates `data/seed/appointment-demo.json` with the extended diary schedule. `app/mb360/demo_clinical.py` replays the existing visit results for the demo. `tests/integration/test_demo_diaries.py` checks the added days, visit links and read times. The CSV seed and the D-145 appointment scenario retain their existing values.
+- Updated the reset test after syncing `main` so it counts Lan's added history among the three demo mothers shown under D-204.
+
 ## 27/12/2026 — Demo video added (Sang, with Claude Code)
 
 - **User request**: "cải thiện, refine lại demo video" (improve the demo video), then "up bản mới lên repo" (put the new version in the repository).
