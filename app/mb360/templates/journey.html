@@ -4,8 +4,6 @@
 {% set page_title = "My journey" %}
 {% set back_url = "/m/" ~ user.user_id ~ "/timeline" %}{% set back_auto = true %}
 {% block main %}
-{% set photos = [] %}
-{% for w in j.weeks %}{% for e in w.diary | sort(attribute="entry_date") %}{% for f in e.photos if media_exists(f) %}{% set added = photos.append({"file": f, "day": e.entry_date, "week": w.week, "mood": e.mood, "text": e.text}) %}{% endfor %}{% endfor %}{% endfor %}
 <div class="strip journey-tabs" data-active-stage="{{ j.stage }}">
   {% for s in j.stages %}<a class="chip{% if s == j.stage %} on{% endif %}" {% if s == j.stage %}aria-current="page"{% endif %} href="/m/{{ user.user_id }}/journey?stage={{ s | urlencode }}">{{ s | t }}</a>{% endfor %}
 </div>
