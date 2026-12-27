@@ -14,6 +14,8 @@ from .tml.diary import MEDIA_DIR
 TCI_REF = "tci-000200"
 DEMO_MOTHERS = (TCI_REF, "tci-000133", "tci-000123")   # the /tci/accounts list (D-145): one mother per appointment case
 HIDDEN_MOTHERS = ("tci-000126", "tci-000128")           # D-204 (proposed): left out of the served app, staff pages included
+HIDDEN_DOCTORS = ("dr.phamquocdung", "dr.vuminhhai")          # D-210 (proposed): no mother's case reaches them, so the served app leaves them out
+STAND_IN = "dr.nguyenvana"
 GESTATIONAL_DAYS = 24 * 7 + 4
 DAYS_LEFT = 280 - GESTATIONAL_DAYS
 FACILITY = "Bệnh viện Thu Cúc"
@@ -58,12 +60,19 @@ def onboard(conn: sqlite3.Connection, now: datetime) -> None:
                             "first_visit_date": first or ""}, now)
 
 
+def start_shift(conn: sqlite3.Connection, now: datetime) -> None:
+    """D-209 (proposed): the demo nurse has started her shift. Otherwise nobody is present until somebody opens a nurse's
+    page, and an Urgent report goes straight to the doctor on duty (CLI BR-023, D-169). Only the served app."""
+    assign.check_in(conn, NURSE, now)
+
+
 def hide(conn: sqlite3.Connection) -> None:
     """D-204 (proposed): a mother taken off the demo is on no staff page either. Her account goes, then every row that
     pointed at it, level by level. Only the served app: data/seed/ and the tests keep her."""
     conn.commit()                                          # PRAGMA foreign_keys does nothing inside a transaction
     conn.execute("PRAGMA foreign_keys = OFF")
     try:
+        _hide_doctors(conn)
         conn.executemany("DELETE FROM USER_ACCOUNT WHERE tci_account_ref = ?", [(ref,) for ref in HIDDEN_MOTHERS])
         while orphans := conn.execute("PRAGMA foreign_key_check").fetchall():
             for row in orphans:
@@ -74,6 +83,20 @@ def hide(conn: sqlite3.Connection) -> None:
         raise
     finally:
         conn.execute("PRAGMA foreign_keys = ON")
+
+
+def _hide_doctors(conn: sqlite3.Connection) -> None:
+    """What they signed (templates, visits) goes to the doctor who stays, so nothing else disappears with them."""
+    ids = [r[0] for r in conn.execute("SELECT staff_id FROM STAFF WHERE login_account IN (?, ?)", HIDDEN_DOCTORS)]
+    if not ids:
+        return
+    stays = conn.execute("SELECT staff_id FROM STAFF WHERE login_account = ?", (STAND_IN,)).fetchone()[0]
+    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+    links = [(t, fk[3]) for t in tables for fk in conn.execute(f"PRAGMA foreign_key_list({t})") if fk[2] == "STAFF"]
+    links += [(t, "doctor_id") for t in (tci_feed.APPOINTMENTS, "VISIT_INVITE") if t in tables]      # simulated tables: no foreign key
+    for table, column in links:
+        conn.executemany(f"UPDATE OR IGNORE {table} SET {column} = ? WHERE {column} = ?", [(stays, i) for i in ids])
+    conn.executemany("DELETE FROM STAFF WHERE staff_id = ?", [(i,) for i in ids])
 
 
 def _copy_art() -> None:

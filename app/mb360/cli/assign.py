@@ -402,6 +402,8 @@ def _doctors_began_alone(conn, found: list) -> bool:
     i = len(found) - 1
     while i > 0 and found[i - 1]["reason"] in DOCTOR_STEPS:
         i -= 1
+    if i == 0:                            # `assign_new` starts with a doctor only then; a nurse may arrive in the same minute
+        return True
     return not nurses_present(conn, _time(found[i]["assigned_at"]))
 
 

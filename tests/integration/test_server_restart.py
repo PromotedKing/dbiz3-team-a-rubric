@@ -206,14 +206,14 @@ def test_a_file_with_the_current_schema_is_kept(start, tmp_path):
 
 
 def test_the_demo_nurse_starts_her_shift_on_the_live_demo(start):
-    """D-168 (proposed), research R13: no code starts a shift for anybody at start-up. D-169 (proposed, R1): on the live
-    demo the demo nurse's first page starts it. Her shifts never end within a week, so her start has no end and she is
-    never absent (BR-027)."""
+    """D-209 (proposed, amends D-168 research R13): the served demo starts the demo nurse's shift at start-up, nobody
+    else's. Her shifts never end within a week, so her start has no end and she is never absent (BR-027)."""
     from mb360.cli import assign
     server, client = start()
     nurse = persona.NURSE
     count = "SELECT COUNT(*) FROM STAFF_PRESENCE WHERE staff_id = ?"
-    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 0
+    assert server.conn.execute(count, (nurse,)).fetchone()[0] == 1
+    assert [n["staff_id"] for n in assign.nurses_present(server.conn, clock.now())] == [nurse]
     assert nurse not in {n["staff_id"] for n in assign.absent_nurses(server.conn, clock.now())}
     assert "data-start-shift" not in client.get(f"/staff/{nurse}/cases").text
     assert tuple(server.conn.execute("SELECT status, until FROM STAFF_PRESENCE WHERE staff_id = ?", (nurse,)).fetchone()) == ("On", None)
