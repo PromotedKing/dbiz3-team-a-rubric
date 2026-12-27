@@ -723,10 +723,10 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | ACC screens (specs/009, D-80) | Last menstrual period | Kỳ kinh cuối |
 | ACC screens (specs/009, D-80) | Gestational age now | Tuổi thai hiện tại |
 | ACC screens (specs/009, D-80) | {w} weeks {d} days | {w} tuần {d} ngày |
-| ACC screens (specs/009, D-80) | Monitor at home, as your doctor asked | BÁC SĨ DẶN THEO DÕI TẠI NHÀ |
+| ACC screens (specs/009, D-80) | Monitor at home, as your doctor asked | Bác sĩ dặn theo dõi tại nhà |
 | ACC screens (specs/009, D-80) | See the instructions | Xem chỉ dẫn |
 | ACC screens (specs/009, D-80) | None yet | Chưa có |
-| ACC screens (specs/009, D-80) | Data & privacy | DỮ LIỆU & QUYỀN RIÊNG TƯ |
+| ACC screens (specs/009, D-80) | Data & privacy | Dữ liệu & quyền riêng tư |
 | ACC screens (specs/009, D-80) | Data sharing consent | Đồng ý chia sẻ dữ liệu |
 | ACC screens (specs/009, D-80) | Agreed | Đã đồng ý |
 | ACC screens (specs/009, D-80) | Not agreed | Chưa đồng ý |
@@ -753,7 +753,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | ACC screens (specs/009, D-80) | Read | Đã đọc |
 | ACC screens (specs/009, D-80) | New notice | Mới |
 | ACC screens (specs/009, D-80) | Unread | Chưa đọc |
-| ACC screens (specs/009, D-80) | Doctors and nurses send these after a visit or after viewing your report. | Bác sĩ, y tá gửi sau khi khám hoặc xem báo cáo của mẹ. |
 | ACC screens (specs/009, D-80) | You can read notifications here. To send an update to your care team, select | Mẹ xem thông báo ở đây nhé. Để gửi thông tin cho nhân viên y tế, mẹ chọn |
 | ACC screens (specs/009, D-80) | New visit results available | Có kết quả khám mới |
 | ACC screens (specs/009, D-80) | Appointment reminder | Nhắc lịch hẹn |
@@ -822,7 +821,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Mother app v1.0.0 (D-81) | See the timeline | Xem dòng thời gian |
 | Mother app v1.0.0 (D-81) | Take / choose photo | Chụp / chọn ảnh |
 | Mother app v1.0.0 (D-81) | Tell Mother & Baby 360 your pregnancy date so it can work out your week. | Cho Mẹ & Bé 360 biết mốc thai kỳ để tính tuần thai cho mẹ. |
-| Mother app v1.0.0 (D-81) | The hospital will confirm this number before launch: {hotline}. | Số tổng đài chờ bệnh viện xác nhận trước khi phát hành: {hotline}. |
 | Responsive web view (29/11/2026) | The mother's app, embedded in the TCI app. The page fits any screen: full screen on a phone, one column on a computer. | App dành cho mẹ, nhúng trong app TCI. Trang tự vừa mọi màn hình: toàn màn hình trên điện thoại, một cột trên máy tính. |
 | Responsive web view (29/11/2026) | Hide this panel | Ẩn bảng này |
 | Responsive web view (29/11/2026) | Show the demo panel | Hiện bảng demo |
@@ -916,6 +914,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Notification filter dropdown (10/11/2026) | Notification type | Loại thông báo |
 | Notification filter dropdown (10/11/2026) | Filter | Lọc |
 | Notification dropdown review (11/11/2026) | All notifications | Tất cả thông báo |
+| Notifications as a list (D-217) | All types | Mọi loại |
 | Instruction card below report responses (18/11/2026) | Current monitoring instructions | Chỉ dẫn theo dõi đang áp dụng |
 | Clinical notifications (D-109) | Cases waiting for a first look. | Ca đang chờ xem lần đầu. |
 | Clinical notifications (D-109) | Cases a nurse escalated to you. | Ca y tá đã chuyển cho bạn. |
@@ -1136,6 +1135,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Daily mood and journey | Weeks with memories | Tuần có kỷ niệm |
 | Daily mood and journey | Your story continues, one day at a time. | Mẹ và bé còn nhiều ngày để viết tiếp câu chuyện của mình. |
 | Photo ring on S-105 (D-211) | Photo memories | Ảnh kỷ niệm |
+| Photo ring on S-105 (D-211) | {n} photos in your diary | {n} ảnh nhật ký |
 | Photo ring on S-105 (D-211) | Tap the photo to see it in full | Chạm vào ảnh để xem to |
 | Photo ring on S-105 (D-211) | Go to another photo | Tới ảnh khác |
 | Photo ring on S-105 (D-211) | Read this diary entry | Đọc trang nhật ký này |

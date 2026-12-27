@@ -97,10 +97,10 @@ def test_level_3_fills_the_screen_with_the_115_call_first(client, db, user_id):
     alert_page = client.get(r.headers["location"]).text
     assert "sheet-emergency" in alert_page and 'href="tel:115"' in alert_page
     assert alert_page.index('href="tel:115"') < alert_page.index(vi("Call the emergency hotline"))
-    assert alert_page.count("data-hotline-pending=") == 1 and vi("View status") in alert_page       # D-191: 115 and one hotline, no third call
+    assert alert_page.count("data-hotline-call") == 1 and vi("View status") in alert_page       # D-191: 115 and one hotline, no third call
     mild = client.post(f"/m/{u}/report", data=bp_form(142, 88, ["No symptoms"]))
     mild_page = client.get(mild.headers["location"]).text
-    assert 'href="tel:115"' not in mild_page and mild_page.count("data-hotline-pending=") == 1
+    assert 'href="tel:115"' not in mild_page and mild_page.count("data-hotline-call") == 1
     home = client.get(f"/m/{u}/home").text
     assert '<details class="em-description" open>' in home
     assert 'class="em-status"' in home.split("data-emergency", 1)[1].split("</section>", 1)[0]       # D-192: inside the red block

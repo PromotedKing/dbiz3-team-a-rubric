@@ -27,6 +27,12 @@ def _visit_count(conn: sqlite3.Connection, user_id: str, edd: date, stage: dict,
                         (user_id, start.isoformat(), end.isoformat())).fetchone()[0]
 
 
+def photos(j: dict | None, exists) -> list[dict]:
+    """D-211 (proposed): the diary photos of a loaded stage, oldest first, for the ring; a missing file is left out."""
+    return [{"file": f, "day": e["entry_date"], "week": w["week"], "mood": e["mood"], "text": e["text"]}
+            for w in (j["weeks"] if j else ()) for e in sorted(w["diary"], key=lambda e: e["entry_date"]) for f in e["photos"] if exists(f)]
+
+
 def load(conn: sqlite3.Connection, user_id: str, stage_name: str | None, now: datetime) -> dict | None:
     row = conn.execute("SELECT edd FROM PREGNANCY_PROFILE WHERE user_id = ?", (user_id,)).fetchone()
     if row is None:

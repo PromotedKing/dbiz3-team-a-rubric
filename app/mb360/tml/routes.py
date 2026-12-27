@@ -61,7 +61,8 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             return RedirectResponse(f"/m/{user_id}/setup", status_code=303)
         today = clock.now().date()
         strip = weeks.week_days(w, today)
-        return page(request, "timeline.html", user=user, w=w, saved=saved, media_exists=media_exists, strip=strip,
+        photos = journey.photos(journey.load(conn, user_id, "Full journey", clock.now()), media_exists)   # D-215
+        return page(request, "timeline.html", user=user, w=w, saved=saved, media_exists=media_exists, strip=strip, photos=photos,
                     growth=weeks.illustration(w["week"]), size_of=weeks.size_of(w["week"]), week_options=range(weeks.FIRST_WEEK, weeks.LAST_WEEK + 1),
                     today_cell=next((d for d in strip if d["is_today"]), None))
 
@@ -142,7 +143,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         j = journey.load(conn, user_id, stage, clock.now())
         if j is None:
             return RedirectResponse(f"/m/{user_id}/setup", status_code=303)
-        return page(request, "journey.html", user=user, j=j, media_exists=media_exists)
+        return page(request, "journey.html", user=user, j=j, media_exists=media_exists, photos=journey.photos(j, media_exists))
 
     @app.get("/m/{user_id}/journey/album", response_class=HTMLResponse)
     def journey_album(request: Request, user_id: str, stage: str = "", print: int = 0):

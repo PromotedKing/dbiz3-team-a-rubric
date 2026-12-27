@@ -2878,3 +2878,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code**: `_photos.html`, `journey.html`, `app.js`, `tci.css`, `base.html`, `ui.py`, `notice_detail.html`, `acc/notices.py` (`requested_visits`), `case.html`, `_doctor_case.html`, `staff_base.html`, `staff.css`, `staff.js`, 4 labels. No schema, seed, threshold or rule-limit change.
 - **Docs**: D-211 – D-214; spec-ACC v1.22.0, spec-CLI v1.26.0, spec-TML v1.10.0, spec-APT v1.12.0 and their snapshots (plans and tasks not rerun: these are changes to built screens).
 - **Tests**: new `test_photo_ring_2712.py`, `test_mother_flow_2712.py`; whole suite: 1751 passed, 1 xfailed. In Edge the mother's walk (report, alert, status, back, case passed on, answers of nurse and doctor, "I am coming") was followed step by step, and every screen of a nurse, the head nurse and a doctor was measured at 1366, 1024, 833, 720 and 390 px. A real phone and the English screens were not checked.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): photo card, hotline, notification list, Profile, diary on iPhone (D-215 – D-217 proposed)
+
+- **Asked**: the photo ring where people see it (mock-up 1 chosen), the hospital's hotline, a layout fault in the diary on an iPhone, a better look for Notifications and Profile (mock-ups approved).
+- **Found**: "Today's metrics" was a `legend`, which Safari draws on the border of its box; it is now a heading of a named group.
+- **Code**: `timeline.html`, `journey.html`, `journey.py`, `notices.html`, `acc/notices.py` (`days_for`), `diary_form.html`, `_bits.html`, `tci_home.html`, `ui.py` (`HOTLINE`, one place), `bot/chat.py`, `app.js`, `tci.css` (31 rules of the old list removed), labels.
+- **Docs**: D-215 – D-217, D-211 corrected (diary photos only); spec-ACC v1.23.0, spec-TML v1.11.0, spec-BOT and their snapshots. No schema, seed or threshold change. BOT Q8 stays open: the hospital has not confirmed the number.
+- **Tests**: new `test_hotline_2712.py` and one test of the photo card; five tests follow the new number or list; whole suite on Python 3.11: 1753 passed, 1 xfailed. Seen in Edge at 390 and 320 px; the diary fault was not checked again on a real iPhone.

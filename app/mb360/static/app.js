@@ -62,7 +62,7 @@
   }
   document.addEventListener("pointerdown", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
-    if (!a || a.closest("[data-no-prefetch], [data-hotline-pending], [target], [download]")) return;
+    if (!a || a.closest("[data-no-prefetch], [target], [download]")) return;
     prefetch(a.hasAttribute("data-back") ? backHref() || a.href : a.href);
   }, { capture: true, passive: true });
 
@@ -94,7 +94,7 @@
     store(NAV, a.hasAttribute("data-back") || a.hasAttribute("data-pop") ? "pop" : a.classList.contains("tab") ? "tab" : "push");
     var href = a.getAttribute("href") || "";
     if (href && href.charAt(0) !== "#" && !/^(tel|mailto):/.test(href) && !a.target && !a.hasAttribute("download")
-        && !a.hasAttribute("data-hotline-pending") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting(10000);
+        && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0) waiting(10000);
     if (a.hasAttribute("data-back")) {
       var back = backHref();
       if (back) { e.preventDefault(); goBack(back); }
@@ -338,12 +338,6 @@
     var closing = document.querySelector("[data-close-form]");
     if (closing) closing.addEventListener("submit", function () {
       try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf("mb360") === 0) sessionStorage.removeItem(k); }); } catch (e) {}
-    });
-
-    /* Hotline: the number is pending from the hospital (BOT Q8), so no dialler opens on an invented number */
-    document.addEventListener("click", function (e) {
-      var h = e.target.closest("[data-hotline-pending]");
-      if (h) { e.preventDefault(); toast(h.dataset.hotlinePending); }
     });
 
     /* Symptoms: "No symptoms" excludes the others; the free text only with "Other" */

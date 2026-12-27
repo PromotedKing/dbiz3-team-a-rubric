@@ -31,3 +31,14 @@ def test_a_missing_file_is_left_out(client, db, user_id):
     lan = user_id("tci-000123")
     db.execute("UPDATE DIARY_IMAGE SET file = 'gone.jpg' WHERE diary_id IN (SELECT diary_id FROM DIARY_ENTRY WHERE user_id = ?)", (lan,))
     assert "data-ring" not in client.get(f"/m/{lan}/journey", params={"stage": "Full journey"}).text
+
+
+def test_the_pregnancy_tab_has_a_card_that_opens_the_same_photos(client, db, user_id):
+    """D-215 (proposed): the ring was three taps away; without a photo there is no card."""
+    lan = user_id("tci-000123")
+    db.execute("UPDATE DIARY_IMAGE SET file = 'demo/bump-1.svg'")
+    tab, full = client.get(f"/m/{lan}/timeline").text, client.get(f"/m/{lan}/journey", params={"stage": "Full journey"}).text
+    assert _ring(tab) == _ring(full) != [] and tab.count("data-ring-open") == 1
+    assert vi("{n} photos in your diary", n=len(_ring(tab))) in tab
+    db.execute("DELETE FROM DIARY_IMAGE")
+    assert "data-ring" not in client.get(f"/m/{lan}/timeline").text
