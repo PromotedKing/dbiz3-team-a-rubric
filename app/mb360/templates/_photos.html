@@ -1,0 +1,18 @@
+{#- D-211 (proposed): the photos of the stage's diary entries as a ring; a tap opens one full screen with its entry. Opened from the photo count of S-105.
+    Read-only: her own photos, already on this screen. Pictures load only near the middle (app.js). -#}
+<dialog class="photos" data-ring aria-label="{{ _('Photo memories') }}">
+  <div class="pv">
+    <div class="pv-top"><button type="button" class="ib" data-close aria-label="{{ _('Back') }}">{{ icon.back() }}</button><b>{{ _("Photo memories") }}</b><span class="ib"></span></div>
+    <div class="pv-stage">
+      {% for p in photos %}<div class="pv-it" data-src="/media/{{ p.file }}" data-date="{{ p.day | dmy }}" data-sub="{{ _('Week {n}', n=p.week) }}{% if p.mood %} · {{ p.mood | t }}{% endif %}" data-text="{{ p.text or '' }}" data-href="/m/{{ user.user_id }}/timeline/day/{{ p.day }}"><img alt="{{ _('Diary photo, {date}', date=p.day | dmy) }}" draggable="false"><i></i></div>{% endfor %}
+    </div>
+    <div class="pv-cap" aria-live="polite"><b data-show="date"></b><span data-show="sub"></span></div>
+    <input type="range" class="pv-range" min="0" max="{{ photos | length - 1 }}" aria-label="{{ _('Go to another photo') }}"{% if photos | length < 2 %} hidden{% endif %}>
+    <button type="button" class="pv-hint" data-full>{{ _("Tap the photo to see it in full") }}</button>
+  </div>
+  <div class="pv pv-full" hidden>
+    <div class="pv-top"><button type="button" class="ib" data-shut aria-label="{{ _('Close') }}">×</button><b data-show="count"></b><span class="ib"></span></div>
+    <div class="pv-pic"><img alt="" draggable="false"></div>
+    <div class="pv-text"><b data-show="date"></b><span data-show="sub"></span><p data-show="text"></p><a>{{ _("Read this diary entry") }} ›</a></div>
+  </div>
+</dialog>
