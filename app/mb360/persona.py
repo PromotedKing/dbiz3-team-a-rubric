@@ -48,23 +48,14 @@ BP_RESPONSE = ("Chỉ số vượt ngưỡng theo dõi. Mẹ chưa có dấu hi�
 def onboard(conn: sqlite3.Connection, now: datetime) -> None:
     """D-100 (proposed): the sample mother after the first opening — consent given and pregnancy set up, through the same
     functions the screens use (ACC FR-011, FR-005). mb360.server calls it when it builds a new database at start-up, so a
-    restart of the hosted app (sleep, deploy) does not send her through consent and setup again; "Chạy lại từ lần mở đầu
-    tiên" (/showcase/reset) still installs her without it, to show the first-opening flow."""
+    restart of the hosted app (sleep, deploy) does not send her through consent and setup again. The first opening is shown
+    after each sign-in on the TCI side instead, without changing the data (D-208, proposed)."""
     from .acc import entry, setup
     acc = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id = ?", (USER,)).fetchone()
     entry.agree(conn, {**dict(acc), "sex": "Female"}, True, now)
     first = conn.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id = ?", (USER,)).fetchone()[0]
     setup.save(conn, USER, {"date_type": "EDD", "date": tci_feed.hospital_edd(conn, USER), "height_cm": "", "weight_kg": "",
                             "first_visit_date": first or ""}, now)
-
-
-def forget_onboarding(conn: sqlite3.Connection) -> None:
-    """D-147 (proposed): after "Chạy lại từ lần mở đầu tiên" the seed mothers of the demo list start at consent, like the
-    sample mother; their visits, reports and diary stay. The other seed mothers keep their profile for the clinical web."""
-    marks = ", ".join("?" * len(DEMO_MOTHERS))
-    for table in ("CONSENT_RECORD", "PREGNANCY_PROFILE"):
-        conn.execute(f"DELETE FROM {table} WHERE user_id IN (SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref IN ({marks}))", DEMO_MOTHERS)
-    conn.commit()
 
 
 def hide(conn: sqlite3.Connection) -> None:

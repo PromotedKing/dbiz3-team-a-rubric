@@ -112,14 +112,16 @@ def register(app, conn, page):
                             samesite="lax", secure=entry.SECURE_COOKIE)
         return response
 
-    def account(request):
+    def signed_in(request):
+        """The account chosen on the sign-in screen of the simulated TCI app (D-208), or None."""
         cookie = request.cookies.get("tci_demo_account", "")
         user, _, signature = cookie.partition(".")
         if user and hmac.compare_digest(signed(user), signature):
-            row = conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (user,)).fetchone()
-            if row is not None:
-                return row
-        return tci_feed.host_account(conn)
+            return conn.execute("SELECT * FROM USER_ACCOUNT WHERE user_id=?", (user,)).fetchone()
+        return None
+
+    def account(request):
+        return signed_in(request) or tci_feed.host_account(conn)
 
     def owner(request):
         user = account(request)
@@ -314,4 +316,4 @@ def register(app, conn, page):
                 raise HTTPException(409, "Chỉ hủy được lịch tương lai chưa khám.")
         return RedirectResponse("/tci/appointments?tab=history", status_code=303)
 
-    return account, remember
+    return account, signed_in, remember

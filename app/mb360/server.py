@@ -128,7 +128,7 @@ def service_worker():
 
 @app.post("/showcase/reset")
 def reset_sample_data():
-    """Empties the database and adds the sample mother again, so the first-opening flow can be shown once more."""
+    """Empties the database and adds the sample data again, as at a new start; then the sign-in screen (D-208, proposed)."""
     conn.execute("PRAGMA foreign_keys = OFF")
     try:
         for (name,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchall():
@@ -142,11 +142,11 @@ def reset_sample_data():
         conn.execute("PRAGMA foreign_keys = ON")
     dbmod.load_seed(conn)
     persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
-    persona.forget_onboarding(conn)
+    persona.onboard(conn, clock.now())
     persona.hide(conn)
     response = RedirectResponse("/tci", status_code=303)
-    response.delete_cookie(entry.COOKIE)
-    response.delete_cookie("mb360_skipped_visits")
+    for cookie in (entry.COOKIE, "tci_demo_account", "mb360_skipped_visits"):
+        response.delete_cookie(cookie)
     return response
 
 

@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .. import appointment_demo, clock, moods, persona, tci_booking, tci_feed, ui, visit_plan, webguard
+from .. import appointment_demo, clock, moods, tci_booking, tci_feed, ui, visit_plan, webguard
 from ..alr import my_reports
 from ..alr.reports import gestational_week
 from ..alr.validation import GROUP2
@@ -18,6 +18,8 @@ from . import entry, notices, profile, setup, tour
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
 ui.install(TEMPLATES)
+FIRST = "mb360_first_opening"      # D-208 (proposed): signing in shows the first opening on this browser; "consent", then "setup"
+DEMO_STATE = {"tci-000133": "No visit yet", "tci-000200": "The doctor asked her to come early", "tci-000123": "Check-up tomorrow"}
 SKIPPED = "mb360_skipped_visits"   # D-190 (proposed): the visits a doctor asked for that she chose not to book
 
 
@@ -69,20 +71,58 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         ident["tci_account_ref"] = ident["tci_account_ref"] or f"tci-sim-{uuid.uuid4().hex[:8]}"
         return ident
 
-    host_account, remember_host = tci_booking.register(app, conn, page)
+    host_account, signed_in_tci, remember_host = tci_booking.register(app, conn, page)
     app.state.tci_account = host_account          # mb360.server reopens the sub-app from it (D-100)
 
     @app.get("/tci", response_class=HTMLResponse)
     def tci_home(request: Request):
-        """Màn 1: the home screen of the TCI app, signed in as one account."""
-        return page(request, "tci_home.html", account=host_account(request), fields=IDENTITY, today=clock.now().date())
+        """Màn 1: the home screen of the TCI app, signed in as the account chosen on the sign-in screen (D-208, proposed)."""
+        account = signed_in_tci(request)
+        if account is None:
+            return RedirectResponse("/tci/accounts", status_code=303)
+        return page(request, "tci_home.html", account=account, fields=IDENTITY, today=clock.now().date())
 
     @app.get("/tci/accounts", response_class=HTMLResponse)
-    def tci_accounts(request: Request):
-        """Test tool: open the sub-app as another TCI account (spec-ACC §10 Q9 is still open)."""
+    def tci_accounts(request: Request, new: bool = False):
+        """D-208 (proposed): the sign-in screen of the simulated TCI app (spec-ACC §10 Q9 is still open)."""
+        return sign_in_page(request, new)
+
+    def sign_in_page(request: Request, new: bool, form=None, status: int = 200):
         # D-145 (proposed): one mother per appointment case: none yet (An Nhiên), tomorrow (Lan), later but asked to come earlier (Mai)
-        accounts = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref IN (?, ?, ?) ORDER BY full_name", persona.DEMO_MOTHERS).fetchall()
-        return page(request, "tci_accounts.html", accounts=accounts, fields=IDENTITY)
+        today, mothers = clock.now().date(), []
+        for ref, state in DEMO_STATE.items():
+            account = conn.execute("SELECT * FROM USER_ACCOUNT WHERE tci_account_ref = ?", (ref,)).fetchone()
+            if account is not None:
+                edd = tci_feed.hospital_edd(conn, account["user_id"])
+                mothers.append({"ref": ref, "name": account["full_name"], "state": state,
+                                "week": gestational_week(date.fromisoformat(edd), today) if edd else None})
+        return page(request, "tci_accounts.html", status, mothers=mothers, new=new, form=form or {}, today=today)
+
+    @app.post("/tci/login", response_class=HTMLResponse)
+    async def tci_login(request: Request):
+        """D-208 (proposed): one of the listed mothers, or a new invented one; then the TCI home under her name."""
+        form = {k: str(v) for k, v in (await request.form()).items()}
+        if "account" in form:
+            row = conn.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = ?", (form["account"],)).fetchone()
+            if form["account"] not in DEMO_STATE or row is None:       # BUG-32: nobody else's account can be opened here
+                raise HTTPException(404, "Unknown account")
+            user_id = row["user_id"]
+        else:
+            user_id = entry.simulate_account(conn, *(form.get(k, "") for k in ("full_name", "date_of_birth", "phone")), clock.now())
+            if user_id is None:
+                return sign_in_page(request, True, form, 422)
+        response = remember_host(RedirectResponse("/tci", status_code=303), user_id)
+        for cookie in (entry.COOKIE, "tci_mb360_return", tour.COOKIE):
+            response.delete_cookie(cookie)
+        return first_opening(response, "consent")
+
+    def first_opening(response: RedirectResponse, step: str) -> RedirectResponse:
+        """Kept in the browser, not in the data: several people can use the demo as the same mother at once."""
+        response.set_cookie(FIRST, step, httponly=True, samesite="lax", secure=entry.SECURE_COOKIE)
+        return response
+
+    def next_step(request: Request, user_id: str) -> str:
+        return "setup" if FIRST in request.cookies else entry.next_step(conn, user_id)
 
     @app.post("/tci/open", response_class=HTMLResponse)
     async def tci_open(request: Request):
@@ -90,8 +130,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         outcome, user_id = entry.open_subapp(conn, ident, clock.now())
         if outcome == "not_female":
             return page(request, "not_female.html")
-        if outcome == "consent":
+        if outcome == "consent" or request.cookies.get(FIRST) == "consent":
             return page(request, "consent.html", ident=ident, error=None)
+        outcome = next_step(request, user_id)
         return remember_host(signed_in(user_id, outcome), user_id)
 
     @app.post("/tci/consent", response_class=HTMLResponse)
@@ -104,17 +145,18 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             user_id = entry.agree(conn, ident, form.get("agree") == "on", clock.now())
         except entry.EntryError as e:
             return page(request, "consent.html", 422, ident=ident, error=e)
-        return signed_in(user_id, "guide")
+        response = remember_host(signed_in(user_id, "guide"), user_id)
+        return first_opening(response, "setup") if FIRST in request.cookies else response
 
     @app.get("/m/{user_id}/guide", response_class=HTMLResponse)
     def guide(request: Request, user_id: str, page_no: int = 1, page: int = 0):
         n = min(max(page or page_no, 1), len(GUIDE_PAGES))
-        return page_of(request, "guide.html", user=mother(user_id), n=n, GUIDE_PAGES=GUIDE_PAGES, setup_next=entry.next_step(conn, user_id) == "setup")
+        return page_of(request, "guide.html", user=mother(user_id), n=n, GUIDE_PAGES=GUIDE_PAGES, setup_next=next_step(request, user_id) == "setup")
 
     @app.get("/m/{user_id}/guide/done")
-    def guide_done(user_id: str):
+    def guide_done(request: Request, user_id: str):
         mother(user_id)
-        return go(user_id, entry.next_step(conn, user_id))
+        return go(user_id, next_step(request, user_id))
 
     def setup_page(request: Request, user, form: dict, errors: dict, status: int = 200):
         today, hospital_edd = clock.now().date(), tci_feed.hospital_edd(conn, user["user_id"]) or ""
@@ -132,7 +174,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.get("/m/{user_id}/setup", response_class=HTMLResponse)
     def setup_get(request: Request, user_id: str, date_type: str = "EDD", date: str = ""):
         user = mother(user_id)
-        if entry.next_step(conn, user_id) == "home":   # BR-006
+        if next_step(request, user_id) == "home":      # BR-006
             return go(user_id, "home")
         prefill = tci_feed.hospital_edd(conn, user_id) if date_type == "EDD" and "date" not in request.query_params else ""
         form = {"date_type": date_type, "date": date or prefill or ""}
@@ -143,7 +185,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
     @app.post("/m/{user_id}/setup", response_class=HTMLResponse)
     async def setup_post(request: Request, user_id: str):
         user = mother(user_id)
-        if entry.next_step(conn, user_id) == "home":
+        if next_step(request, user_id) == "home":
             return go(user_id, "home")
         form = {k: v for k, v in (await request.form()).items()}
         # D-180 (proposed): the week is worked out again, or the kind of date changed, without saving; a POST, so that her
@@ -158,7 +200,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             setup.save(conn, user_id, form, clock.now())
         except setup.SetupError as e:
             return setup_page(request, user, form, e.errors, 422)
-        return with_tour(go(user_id, "home"))
+        response = with_tour(go(user_id, "home"))
+        response.delete_cookie(FIRST)
+        return response
 
     def with_tour(response: RedirectResponse) -> RedirectResponse:
         """FR-030: the next Home shows the tour once; a cookie, so "←" back to Home never starts it again."""

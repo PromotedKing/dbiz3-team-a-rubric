@@ -29,7 +29,7 @@ def test_the_lecturers_type_no_password_on_the_hosted_app(start, monkeypatch):
     assert client.get(f"/staff/{nurse}/cases").status_code == 200
     # what only the team needs still asks
     assert all(client.get(p).status_code == 401 for p in ("/metrics", "/docs", "/openapi.json"))
-    # "Simulate another TCI account" makes a new invented mother; the code of an existing one is still refused unsigned
+    # an identity without a code makes a new invented mother; the code of an existing one is still refused unsigned
     invented = {"full_name": "Lê Thị Thử", "date_of_birth": "1996-01-01", "sex": "Female", "phone": "0900000000"}
     assert client.post("/tci/open", data=invented).status_code == 200
     assert client.post("/tci/open", data=invented | {"tci_account_ref": LAN}).status_code == 403
@@ -38,7 +38,7 @@ def test_the_lecturers_type_no_password_on_the_hosted_app(start, monkeypatch):
 def test_starting_again_asks_first(start):
     """Without the password anybody can press it, and it empties the demo for everyone."""
     _, client = start()
-    form = re.search(r'<form method="post" action="/showcase/reset"[^>]*>', client.get("/tci").text).group(0)
+    form = re.search(r'<form method="post" action="/showcase/reset"[^>]*>', client.get("/tci/accounts").text).group(0)
     assert "confirm(" in form
 
 
