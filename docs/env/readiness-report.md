@@ -9,7 +9,7 @@ One row per member (Setup Guide Part D). Each member runs T1, T2 and T3 on their
 | Setup machine — *member name to add* | PromotedKing | Windows 11 Home 10.0.26200 | A | Claude Code 2.1.281 (claude-opus-5-5) | — | WARN (§2, W1) | PASS (§2) | Answer key §3.2; fresh-session run to record | 30/09/2026 | Repository set up from this machine |
 | Trung | | | | | | Not run | Not run | Not run | | |
 | Tâm | | | | | | Not run | Not run | Not run | | |
-| Ánh | | | | | | Not run | Not run | Not run | | |
+| Ánh | lipton1232005-boop | macOS 26.7.3 | B | Antigravity (Gemini Helium High) | Gemini Helium, Gemini Hydrogen; paid plan only: Gemini Carbon, Gemini Neon, Claude Opus 5.5, Claude Sonnet 5.5 | PASS (26 PASS, 0 WARN, 0 FAIL) | PASS | PASS (matches §3.2) | 27/12/2026 | |
 | Chi | | | | | | Not run | Not run | Not run | | |
 | Hải Anh | | | | | | Not run | Not run | Not run | | |
 | Sang | | | | | | Not run | Not run | Not run | | |
