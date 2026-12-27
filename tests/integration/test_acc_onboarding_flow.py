@@ -1,18 +1,19 @@
 """T005 — ACC US-1 #1 - #6 (S-001 states, notice, S-104)."""
 import re
 
-from tests.acc_helpers import count, new_identity, seed_identity
+from tests.acc_helpers import count, new_identity, seed_identity, tci_home
 from tests.integration.helpers import vi
 
 
 def test_tci_home_opens_the_sub_app_for_the_signed_in_account(client):
-    page = client.get("/tci").text
+    page = tci_home(client, "tci-000123")
     assert vi("Mother & Baby 360") in page and "data-open-subapp" in page and 'action="/tci/open"' in page
 
 
-def test_test_tool_lists_accounts_and_the_simulate_form(client):
+def test_the_sign_in_screen_lists_accounts_and_the_test_account(client):
     page = client.get("/tci/accounts").text
-    assert "Nguyễn Thị An Nhiên" in page and "Nguyễn Thị Lan" in page and "Phạm Ngọc Mai" not in page and vi("Simulate another TCI account") in page
+    assert "Nguyễn Thị An Nhiên" in page and "Nguyễn Thị Lan" in page and "Phạm Ngọc Mai" not in page and vi("Create a test account") in page
+    assert 'type="password"' not in page and 'class="tabs"' not in page
 
 
 def test_first_opening_shows_the_consent_sheet(client):
@@ -58,7 +59,7 @@ def test_returning_mother_goes_home(client, db):
 
 
 def test_no_alert_word_on_entry_pages(client):
-    pages = [client.get("/tci").text, client.post("/tci/open", data=new_identity()).text,
+    pages = [client.get("/tci/accounts").text, tci_home(client, "tci-000123"), client.post("/tci/open", data=new_identity()).text,
              client.post("/tci/open", data=new_identity(sex="Male")).text]
     for p in pages:
         assert "alert" not in re.sub(r"<[^>]+>", " ", p).lower()
