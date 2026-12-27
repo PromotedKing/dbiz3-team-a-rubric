@@ -6,6 +6,7 @@ import sqlite3
 
 NORMAL, ABOVE, NOT_ASSESSED = "Normal", "Above threshold", "Not assessed"
 BELOW = "Below threshold"        # D-123 (proposed, QA BUG-09): a reading under a low row of THRESHOLD_RULE
+GLUCOSE_LABELS = {"fasting": "Fasting", "post_1h": "1 h after meal", "post_2h": "2 h after meal"}
 FLAGGED = (ABOVE, BELOW)         # a label that opens a case whatever the symptoms (BR-008 branch 1)
 
 # Order of the dipstick scale (ALR FR-013); the threshold level itself comes from THRESHOLD_RULE.

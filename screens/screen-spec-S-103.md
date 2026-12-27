@@ -139,3 +139,7 @@ Note: the boxes "[Support] … [Edit profile] … [Link] …" and "[Pending link
 ## Proposed D-180 — see the guide again (22/12/2026)
 
 "Show the app tour again" opens the guide (`S-104`), then the app tour, which starts on Home (`S-008`) and ends its steps here (D-188 proposed).
+
+## Proposed D-219 — AI summaries of her calls (27/12/2026)
+
+In "Data & privacy", under the mood switch: "Allow AI to summarise my calls with the nurse", off until she turns it on, with the line that the recording goes to an outside AI service as it is, that the nurse still asks her in each call, and that saved notes stay in her record. Each change is kept with its time (`spec-CLI.md` BR-031).

@@ -5,14 +5,18 @@ set; GeminiLLM (Google AI Studio, D-83) when GEMINI_API_KEY is set; otherwise th
 mb360.main, LocalAnswers (a few written answers, no network) for mb360.server. Keys are read from the environment or the
 local, git-ignored `.env`, never from the repository. Only the question, the earlier general turns of the conversation and
 the gestational week are ever passed in (BR-001; BOT §5.3 E-3) — and, since D-119 (proposed), the matching entry of the
-app's public knowledge base (knowledge.json, FR-016), so that the answer follows a named source."""
+app's public knowledge base (knowledge.json, FR-016), so that the answer follows a named source.
+`complete` and `transcribe` serve the note of a phone call, not the chatbot (D-219, proposed): the words are masked by
+cli.ai_text first."""
 import json
 import os
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+SUMMARY_TOKENS, SUMMARY_TIMEOUT = 2500, 60.0        # a summary is longer than a chat answer, and nobody else waits for it
 SYSTEM_PROMPT = (
     "You are the first-line assistant of the Mother & Baby 360 app of Thu Cuc Hospital. Answer only general questions "
     "about pregnancy, prenatal care, nutrition and postpartum wellness, briefly and in the language of the question. "
@@ -163,6 +167,13 @@ class GeminiLLM:
         parts = data["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
+    def complete(self, system: str, text: str) -> str:
+        """D-219 (proposed): one JSON object about one text, for the note of a phone call (cli.call_notes)."""
+        data = GeminiLLM(self.api_key, self.model, SUMMARY_TIMEOUT)._post(f"{self.BASE}/models/{self.model}:generateContent", {
+            "systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": text}]}],
+            "generationConfig": {"maxOutputTokens": SUMMARY_TOKENS, "responseMimeType": "application/json"}})
+        return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"] if not p.get("thought"))
+
     def answer(self, question: str, context: dict) -> str:
         self._prompt = prompt_for(context)
         turns = self._turns(question, context)
@@ -193,6 +204,8 @@ class GroqLLM:
     questions, only the question, the earlier general turns and the gestational week (BR-001, BR-002); any failure raises."""
     name = "groq"
     URL = "https://api.groq.com/openai/v1/chat/completions"
+    AUDIO_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+    AUDIO_MODEL = "whisper-large-v3"        # on the free plan, files up to 25 MB (checked 27/12/2026)
     MAX_TOKENS = 1024        # reasoning models count their thinking here too
 
     def __init__(self, api_key: str, model: str, timeout: float = 15.0):
@@ -205,15 +218,35 @@ class GroqLLM:
         week = context.get("gestational_week")
         messages.append({"role": "user", "content": with_reference(f"(Tuần thai {week}) {question}" if week is not None else question, context)})
         body = {"model": self.model, "messages": messages, "max_completion_tokens": self.MAX_TOKENS}
-        req = urllib.request.Request(self.URL, data=json.dumps(body).encode("utf-8"), method="POST", headers={
-            "Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}",
+        return self._chat(body, self.timeout)
+
+    def _post(self, url: str, data: bytes, content_type: str, timeout: float) -> dict:
+        req = urllib.request.Request(url, data=data, method="POST", headers={
+            "Content-Type": content_type, "Authorization": f"Bearer {self.api_key}",
             "User-Agent": "mb360-chatbot/1.0"})       # Groq's edge refuses the default Python agent
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _chat(self, body: dict, timeout: float) -> str:
+        data = self._post(self.URL, json.dumps(body).encode("utf-8"), "application/json", timeout)
         text = (data["choices"][0]["message"].get("content") or "").strip()
         if not text:
             raise ValueError("empty answer from Groq")
         return text
+
+    def complete(self, system: str, text: str) -> str:
+        """D-219 (proposed): one JSON object about one text, for the note of a phone call (cli.call_notes)."""
+        return self._chat({"model": self.model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
+                           "max_completion_tokens": SUMMARY_TOKENS, "response_format": {"type": "json_object"}}, SUMMARY_TIMEOUT)
+
+    def transcribe(self, data: bytes, kind: str) -> str:
+        """D-219 (proposed): the words of a recording. The file goes out as "call.<kind>": its own name may hold a name."""
+        mark = uuid.uuid4().hex
+        fields = "".join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'
+                         for k, v in (("model", self.AUDIO_MODEL), ("language", "vi"), ("response_format", "json")))
+        head = f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="call.{kind}"\r\nContent-Type: application/octet-stream\r\n\r\n'
+        body = (fields + head).encode() + data + f"\r\n--{mark}--\r\n".encode()
+        return (self._post(self.AUDIO_URL, body, f"multipart/form-data; boundary={mark}", SUMMARY_TIMEOUT).get("text") or "").strip()
 
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"          # Google's suggestion for new projects, free tier (checked 07/11/2026)

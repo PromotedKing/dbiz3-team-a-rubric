@@ -1,0 +1,12 @@
+{#- CLI FR-050, BR-032 (D-220, proposed): the past visits summed up by the app for her doctor (S-064D, S-107) -#}
+{% macro at(r) %}{% if r.week is not none %}{{ _("Week {n}", n=r.week) }}{% else %}{{ r.date | show_date }}{% endif %}{% endmacro %}
+<section class="card visit-summary" id="visit-summary" data-visit-summary>
+  <h2>{{ _("Summary of {n} visits", n=vsum.n) }}</h2>
+  <p class="caption">{{ vsum.first.visit_date | show_date }} – {{ vsum.last.visit_date | show_date }}. {{ _("Put together by the app from the visit records.") }}</p>
+  {% if vsum.metrics %}<h3>{{ _("How it changed over the visits") }}</h3>
+  <ul class="vs-metrics">{% for m in vsum.metrics %}<li><span class="k">{{ m.metric | t }}{% if m.context and m.context in glucose_labels %} <small>({{ glucose_labels[m.context] | t }})</small>{% endif %}</span>
+    <ol>{% for r in m.shown %}<li{% if r.label %} data-outside{% endif %}><b>{{ r.value | t_known }}{% if r.unit %} {{ r.unit }}{% endif %}</b> <small>{{ at(r) }}{% if r.label %} · {{ r.label | t }}{% endif %}</small></li>{% endfor %}</ol></li>{% endfor %}</ul>
+  {% if vsum.rated and not vsum.outside %}<p class="caption">{{ _("No visit reading was outside the thresholds.") }}</p>{% endif %}{% endif %}
+  {% if vsum.said %}<h3>{{ _("What the doctors wrote") }}</h3>
+  <ul class="vs-said">{% for v in vsum.said %}<li><small>{% if v.week is not none %}{{ _("Week {n}", n=v.week) }} · {% endif %}{{ v.date | show_date }}</small>{% for w in v.words %}<span>{{ w | t_known }}</span>{% endfor %}</li>{% endfor %}</ul>{% endif %}
+</section>
