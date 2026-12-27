@@ -17,6 +17,11 @@ from pathlib import Path
 
 ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 SUMMARY_TOKENS, SUMMARY_TIMEOUT = 2500, 60.0        # a summary is longer than a chat answer, and nobody else waits for it
+# What the speech service is told to expect (its limit: 224 tokens): a hint for the spelling, nothing about the mother. No reading
+# in it and nothing that says all is well: on a silent part the service may write the hint itself (tried 27/12/2026)
+AUDIO_HINT = ("Y tá Bệnh viện Thu Cúc gọi cho sản phụ. Chị có triệu chứng gì không, có khó thở, nhìn mờ, đau bụng hay ra máu không ạ? "
+              "Dạ, em hơi chóng mặt. Em tự đo huyết áp ở nhà bằng máy, đơn vị mmHg.")
+UNSURE = "[?]"                 # before a line the speech service was not sure of
 SYSTEM_PROMPT = (
     "You are the first-line assistant of the Mother & Baby 360 app of Thu Cuc Hospital. Answer only general questions "
     "about pregnancy, prenatal care, nutrition and postpartum wellness, briefly and in the language of the question. "
@@ -240,13 +245,24 @@ class GroqLLM:
                            "max_completion_tokens": SUMMARY_TOKENS, "response_format": {"type": "json_object"}}, SUMMARY_TIMEOUT)
 
     def transcribe(self, data: bytes, kind: str) -> str:
-        """D-219 (proposed): the words of a recording. The file goes out as "call.<kind>": its own name may hold a name."""
+        """D-219 (proposed): the words of a recording, one line for each part it heard; "[?]" before a part it was not sure of
+        (Groq: avg_logprob of -0.5 or lower; Whisper's own limits for silence and for repeated words). The file goes out as "call.<kind>": its own name may hold a name."""
         mark = uuid.uuid4().hex
         fields = "".join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'
-                         for k, v in (("model", self.AUDIO_MODEL), ("language", "vi"), ("response_format", "json")))
+                         for k, v in (("model", self.AUDIO_MODEL), ("language", "vi"), ("prompt", AUDIO_HINT), ("response_format", "verbose_json")))
         head = f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="call.{kind}"\r\nContent-Type: application/octet-stream\r\n\r\n'
         body = (fields + head).encode() + data + f"\r\n--{mark}--\r\n".encode()
-        return (self._post(self.AUDIO_URL, body, f"multipart/form-data; boundary={mark}", SUMMARY_TIMEOUT).get("text") or "").strip()
+        answer = self._post(self.AUDIO_URL, body, f"multipart/form-data; boundary={mark}", SUMMARY_TIMEOUT)
+        lines = []
+        for part in answer.get("segments") or []:
+            unsure = part.get("avg_logprob", 0) <= -0.5 or part.get("no_speech_prob", 0) > 0.6 or part.get("compression_ratio", 0) > 2.4
+            words = (part.get("text") or "").strip()
+            unsure = unsure or "subscribe" in words.lower() or "cho kênh" in words.lower()      # Whisper's own words for a silent part
+            if lines and words and lines[-1].removeprefix(UNSURE).strip() == words:         # it repeats itself when it hears nothing new
+                lines[-1] = f"{UNSURE} {words}"
+            elif words:
+                lines.append(f"{UNSURE} {words}" if unsure else words)
+        return "\n".join(lines) or (answer.get("text") or "").strip()
 
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"          # Google's suggestion for new projects, free tier (checked 07/11/2026)

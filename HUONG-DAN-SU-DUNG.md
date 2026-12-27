@@ -155,7 +155,7 @@ Cùng trang này có thẻ **Tóm tắt các lần khám** (D-220, đề xuất)
 
 0. Mẹ phải tự bật **Hồ sơ → Cho phép AI tóm tắt cuộc gọi của mẹ với y tá**. Bản demo bật sẵn cho **Nguyễn Thị Mai**; các mẹ khác đang tắt.
 1. Đăng nhập **Phạm Thị Lan** → **Cuộc gọi** → chọn mẹ. Mẹ chưa bật thì chỉ có nút **Tự viết ghi chú, không dùng AI**.
-2. Tải tệp ghi âm lên hoặc dán lời thoại. Khi demo, bấm **Dùng cuộc gọi mẫu**.
+2. Tải tệp ghi âm lên hoặc dán lời thoại. Khi demo, bấm **Dùng cuộc gọi mẫu**. Máy chép lời có thể sai, nhất là số đo: xem các dòng có **[?]** và khung **Cụm từ không rõ nghĩa**, rồi hỏi lại mẹ.
 3. Đánh dấu ô xác nhận mẹ đã đồng ý trong cuộc gọi này → **Tóm tắt cuộc gọi này**.
 4. Đọc lại bản nháp, sửa chỗ sai. Dòng ghi "Không thấy trong lời thoại, cần kiểm tra" là dòng AI viết mà app không tìm thấy trong cuộc gọi.
 5. Bấm **Đã đọc lại, lưu vào hồ sơ**. Ghi chú hiện ở trang ca và trang **Các mẹ sau khám**, sau đó không sửa được nữa.

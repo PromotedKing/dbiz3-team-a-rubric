@@ -106,7 +106,7 @@ The target is breadth with a source for every line, not hundreds of unchecked ar
 
 The clinical web uses the service of §1 for one more thing, `spec-CLI.md` FR-049. It never goes through the chatbot, and only for a mother who turned it on in her Profile and agreed again in the call.
 
-- **Recording to words**: Groq `whisper-large-v3`. The recording is sent as it is, under the name `call.mp3` (or its type). The app does not keep it. Gemini cannot do this here: the nurse pastes the words.
+- **Recording to words**: Groq `whisper-large-v3`. The recording is sent as it is, under the name `call.mp3` (or its type). The app does not keep it. Gemini cannot do this here: the nurse pastes the words. With the recording goes a fixed hint of usual words (`AUDIO_HINT`). Tried on 27/12/2026 with one simulated call of 66 seconds and the same model on a computer: the hint corrected "huyết áp", "triệu chứng", "lịch khám" and "tự đo"; "chóng mặt" and the blood pressure value stayed wrong, with a high confidence, so "[?]" does not find every error.
 - **Words to draft**: the model of §1. It receives the words of the call without the mother's name, date of birth, record code, phone and other long numbers, full dates and staff names. It never receives her record.
 - **What cannot be masked**: the names of other people, addresses, and a name that is also an ordinary word at the start of a sentence ("Mai").
 - **Check**: a line without a passage of the call behind it, or with a number that is not in the passage, is marked for the nurse. Nothing is saved without her.

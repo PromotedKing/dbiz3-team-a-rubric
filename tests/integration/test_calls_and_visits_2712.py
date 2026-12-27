@@ -398,3 +398,59 @@ def test_groq_gets_the_recording_under_a_name_that_says_nothing(monkeypatch):
     seen["reply"] = {"choices": [{"message": {"content": "{}"}}]}
     assert groq.complete("trả về JSON", "x") == "{}"
     assert json.loads(seen["body"])["response_format"] == {"type": "json_object"}
+
+
+def heard(monkeypatch, answer):
+    seen = {}
+    monkeypatch.setattr(llm.GroqLLM, "_post", lambda self, url, body, kind, timeout: seen.update(body=body) or answer)
+    return llm.GroqLLM("k", "m").transcribe(MP3, "mp3"), seen["body"].decode("utf-8", "replace")
+
+
+def test_each_part_of_a_recording_is_a_line_and_the_doubtful_ones_are_marked(monkeypatch):
+    part = lambda text, logprob=-0.1, silence=0.0, ratio=1.5: {"text": text, "avg_logprob": logprob, "no_speech_prob": silence, "compression_ratio": ratio}
+    words, body = heard(monkeypatch, {"text": "all", "segments": [
+        part(" Em bị đau đầu từ sáng"), part(" Mai báo 150cm mìm.", -0.8), part("ra máu", silence=0.9), part("dạ dạ dạ dạ", ratio=3.0), part(" "), part("Hãy subscribe cho kênh")]})
+    assert words == "Em bị đau đầu từ sáng\n[?] Mai báo 150cm mìm.\n[?] ra máu\n[?] dạ dạ dạ dạ\n[?] Hãy subscribe cho kênh"
+    assert "verbose_json" in body and "chóng mặt" in body and "huyết áp" in body       # the words it should know
+    assert heard(monkeypatch, {"text": " alo "})[0] == "alo"                                   # an answer without parts
+
+
+def test_the_hint_for_the_listener_fits_its_limit_and_names_nobody(app, db):
+    assert len(llm.AUDIO_HINT.split()) <= 75                                    # the service takes 224 tokens
+    assert "[" not in ai_text.mask(db, MAI, llm.AUDIO_HINT)
+
+
+def test_a_denial_the_machine_was_not_sure_of_clears_nothing():
+    assert call_notes.signs("[?] Em không ra máu.")["open"][0]["word"] == "ra máu"
+    assert call_notes.signs("Em có ra máu không?\n[?] Dạ không ạ.")["open"]
+    assert call_notes.signs("[?] Dạ vâng. Em không ra máu.")["open"]
+    assert call_notes.signs("[?] Nếu ra máu thì đến viện ngay.")["open"]
+
+
+def test_a_number_cut_in_two_lines_is_still_masked(app, db):
+    words = ai_text.mask(db, MAI, "số 0912\n[?] 000 678 nhé, mã TC\n00200, không chín một hai\n[?] không không không sáu bảy tám")
+    assert "678" not in words and "0912" not in words and "00200" not in words and "sáu" not in words
+
+
+def test_words_that_make_no_sense_are_listed_and_a_misheard_sign_is_shown(app, db, ai):
+    ai.answer_json = json.dumps(ANSWER | {"told": [{"text": "Chóng mặt khi đứng lên", "quote": "hơi chóng nữa"}], "unclear": [
+        {"text": "150/90", "quote": "Mai báo 150cm mìm"}, {"text": "x", "quote": "không có trong cuộc gọi"}]}, ensure_ascii=False)
+    where = post_call(app, transcript="Mai báo 150cm mìm. Em bị đau đầu từ sáng, lúc đứng lên thì hơi chóng nữa.").headers["location"]
+    page = app.get(where).text
+    card = page.split("data-danger", 1)[1].split("</section>", 1)[0]
+    assert "chóng mặt" in card and "hơi chóng nữa" in card and vi("the machine may have misheard it") in card
+    listed = page.split("data-unclear", 1)[1].split("</ul>", 1)[0]
+    assert listed.count("<li>") == 1 and "Mai báo 150cm mìm" in listed and "150/90" not in page        # its guess is not shown
+
+
+def test_the_ai_never_clears_a_sign_and_a_repeated_line_is_kept_once(monkeypatch):
+    call = {"transcript": "Từ sáng em bị ra máu.", "draft": {"told": [{"text": "không ra máu", "quote": "ra máu"}]}}
+    assert [s["word"] for s in call_notes.call_signs(call)["open"]] == ["ra máu"]
+    assert heard(monkeypatch, {"segments": [{"text": " Chị giữ gìn sức khỏe."}, {"text": " Chị giữ gìn sức khỏe."}, {"text": "Vâng."}]})[0] == "[?] Chị giữ gìn sức khỏe.\nVâng."
+
+
+def test_a_sign_only_the_ai_understood_is_shown_but_not_one_the_words_clear():
+    words = "Lúc đứng lên thì hơi chóng nữa chị ạ. Em có nhìn mờ hay ra máu không? Dạ không ạ."
+    told = [{"text": "Chóng mặt khi đứng lên", "quote": "hơi chóng nữa", "ok": True}, {"text": "Không nhìn mờ hay ra máu", "quote": "Dạ không ạ", "ok": True}]
+    found = call_notes.call_signs({"transcript": words, "draft": {"told": told}})
+    assert found["open"] == [{"word": "chóng mặt", "quote": "hơi chóng nữa", "guess": True}] and "ra máu" in found["cleared"]

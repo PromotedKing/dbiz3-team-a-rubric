@@ -43,7 +43,7 @@ def register(app: FastAPI, conn: sqlite3.Connection, page, staff, nurse_on_shift
         return call
 
     def call_page(request: Request, me: dict, call: dict, error: str = "", status: int = 200):
-        return page(request, "staff_call.html", me=me, call=call, sections=call_notes.SECTIONS, signs=call_notes.signs(call["transcript"]),
+        return page(request, "staff_call.html", me=me, call=call, sections=call_notes.SECTIONS, signs=call_notes.call_signs(call),
                     allowed=call_notes.allowed(conn, call["user_id"]), ai=ai_text.helper("complete") is not None, too_long=len(call["transcript"]) > call_notes.AI_MAX, error=error,
                     badge=notices.count(conn, me["staff_id"], me["role"]), nav="calls", status_code=status)
 
