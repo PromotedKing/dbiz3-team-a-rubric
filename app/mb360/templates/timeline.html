@@ -74,8 +74,8 @@
     {% else %}<div class="ic40" style="width:56px;height:56px{% if d.has_visit %};background:#FEEDE1;color:#C4520A{% endif %}">{% if d.has_visit %}{{ icon.cal() }}{% elif d.has_diary %}{{ icon.pen(24) }}{% else %}{{ icon.pulse(24) }}{% endif %}</div>{% endif %}
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><p class="t-body b">{% if d.is_today %}{{ _("Today") }}{% else %}{{ _(d.long) }}{% endif %} {{ d.num }}/{{ d.iso[5:7] }}</p>
-        {% if d.has_visit %}<span class="tag al">{{ _("Visit day") }}</span>{% endif %}
         {% if d.mood %}<span class="journey-mood" role="img" aria-label="{{ d.mood | t }}">{{ face(d.mood) }}</span>{% endif %}
+        {% if d.has_visit %}<span class="tag al">{{ _("Visit day") }}</span>{% endif %}
       </div>
       {% if d.visit_line %}<p class="t-cap clamp2">{{ d.visit_line }}{% if d.has_diary %} · {{ _("has diary") }}{% endif %}</p>
       {% elif d.diary_texts %}<p class="t-cap clamp2">{{ d.diary_texts | join(" ") }}</p>

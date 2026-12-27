@@ -1,5 +1,9 @@
 # Build Log
 
+## 27/12/2026 - Mood icon beside the date (Tâm, with Codex)
+
+- S-048 and S-105 place the mood icon beside the diary date.
+
 ## 27/12/2026 - Recap date size (Tâm, with Codex)
 
 - Corrected the diary date on the recap cover to the 14 px minimum checked by the lecturer review suite.

@@ -1117,7 +1117,8 @@ body.app[data-mother]{
 .journey-content :is(.journey-visit,.journey-entry,.journey-letters){padding:12px;border-radius:16px;background:#f4f8f6;gap:6px}
 .journey-content .journey-visit{background:var(--mist-card)}
 .journey-mood,.journey-letters>.t-cap{display:flex;align-items:center;gap:6px}
-.journey-mood{margin-inline-start:auto;flex:none}
+.journey-content .journey-entry>.sec{justify-content:flex-start;gap:8px}
+.journey-mood{flex:none}
 .journey-mood>span{display:grid;border-radius:50%;width:26px;height:26px;color:#231d35}
 .journey-content .journey-letters{background:linear-gradient(115deg,#fff1e4,#fff8f2);gap:10px}
 .journey-letters>.t-cap{color:#954119;font-size:17px}
