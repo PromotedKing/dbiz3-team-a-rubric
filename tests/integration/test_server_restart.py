@@ -108,8 +108,8 @@ def test_reset_restores_all_shown_mothers_and_foreign_keys(start, monkeypatch):
     monkeypatch.setattr(clock, "now", lambda: now)
     server, client = start()
     before = _demo_counts(server.conn)
-    # D-181 (proposed): the served demo has no report above the threshold (Mai 146/94, D-190; Lan 150/95)
-    assert tuple(map(sum, zip(*before.values()))) == (11, 146, 63, 13, 5)      # without the two hidden mothers (D-204)
+    # Counts cover the shown mothers (D-204), including Lan's expanded diary and visit-result history.
+    assert tuple(map(sum, zip(*before.values()))) == (11, 148, 63, 13, 10)
     for _ in range(2):
         assert client.post("/showcase/reset").status_code == 303
         assert _demo_counts(server.conn) == before

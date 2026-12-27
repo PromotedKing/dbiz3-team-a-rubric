@@ -8,10 +8,16 @@
 - **Consent**: a switch on S-103, off until she turns it on, every choice kept (`CALL_CONSENT`); the nurse confirms her agreement again in each call (kept with the note); the app checks the switch before each sending; the nurse can always write without AI. In the demo only Nguyễn Thị Mai has it on.
 - **Safeguards**: name, numbers, full dates and staff names are taken out of the words before they are sent; every line needs its passage in the call; nothing is saved without the nurse; danger words come from the app's own list and open no case; the recording is never kept.
 - **Chain**: spec-CLI v1.27.0 (FR-049, FR-050, BR-031, BR-032, Q44), spec-BOT v1.26.1, spec-ACC v1.24.0 → their snapshots → S-064, S-064D, S-103, S-107, S-108 (new) → function list, screen list, labels, model card, guide, README. No seed, schema, limit or threshold change.
-- **Tests**: `test_calls_and_visits_2712.py` is new (40, with a stand-in for the AI service); `test_cli_canvas_ui.py` expects the new menu item. @@RESULT@@
+- **Tests**: `test_calls_and_visits_2712.py` is new (40, with a stand-in for the AI service); `test_cli_canvas_ui.py` expects the new menu item. 1794 passed, 1 xfailed.
 - **Checked in Chrome** on this computer with the stand-in: both states of S-108, the saved note, S-107 and S-064D, at 1360 and 390 pixels wide; a mother with the switch off, and the switch on her phone screen.
 - **Not checked**: a real recording and a real answer from Groq (no key on this computer).
 - **Left**: Trung, Chi, a doctor and the hospital to confirm; no real call before Q44 (1) is answered.
+
+## 27/12/2026 — More timeline and notification history for Lan (Tâm, with Codex)
+
+- The fresh demo adds diary entries for the last two elapsed days of Lan's current pregnancy week using the existing sample journal. The six recorded visits each have a read result notification in S-009, using the ALR FR-019 notification handler. The appointment reminder remains unread.
+- `data/seed/generate_seed.py` regenerates `data/seed/appointment-demo.json` with the extended diary schedule. `app/mb360/demo_clinical.py` replays the existing visit results for the demo. `tests/integration/test_demo_diaries.py` checks the added days, visit links and read times. The CSV seed and the D-145 appointment scenario retain their existing values.
+- Updated the reset test after syncing `main` so it counts Lan's added history among the three demo mothers shown under D-204.
 
 ## 27/12/2026 — Demo video added (Sang, with Claude Code)
 
