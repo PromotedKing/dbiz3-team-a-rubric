@@ -13,7 +13,6 @@ from . import appointment_demo, audit, clock, errors, kpi, observe, ui, visit_in
 from . import db as dbmod
 from .alr import cases, my_reports, reports, routing, status, thresholds, validation
 from .alr import status as status_mod
-from .cli import call_notes
 from .hlt import dashboard, history
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -25,7 +24,6 @@ def create_app(conn: sqlite3.Connection) -> FastAPI:
     appointment_demo.install(conn, clock.now())
     audit.install(conn)                             # D-174 (proposed): who opened or changed a case
     visit_invite.install(conn)                      # D-201 (proposed): a doctor's invitation without a case
-    call_notes.install(conn)                        # D-219 (proposed): the note of a phone call
     app = FastAPI(title="Mother & Baby 360")
 
     @app.middleware("http")

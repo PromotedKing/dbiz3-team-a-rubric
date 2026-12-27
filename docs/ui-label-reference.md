@@ -2040,74 +2040,11 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Invitation to a visit (proposed D-201) | Invite on another day | Mời ngày khác |
 | Invitation to a visit (proposed D-201) | Choose a day and a time frame that are still ahead | Hãy chọn ngày và khung giờ còn ở phía trước |
 | Demo panel (proposed D-205) | This empties the demo for everyone who is using it now. Start again? | Thao tác này xóa dữ liệu dùng thử của tất cả mọi người đang dùng. Chạy lại từ đầu? |
-| Calls and past visits (proposed D-219, D-220) | Calls | Cuộc gọi |
-| Calls and past visits (proposed D-219, D-220) | Calls with mothers | Cuộc gọi với mẹ |
-| Calls and past visits (proposed D-219, D-220) | Summarise a call | Tóm tắt cuộc gọi |
-| Calls and past visits (proposed D-219, D-220) | After the call, upload the recording or paste what was said. The AI writes a draft, you check it and save it to her record. | Gọi xong, tải ghi âm lên hoặc dán lời thoại. AI viết bản nháp, y tá đọc lại, sửa rồi lưu vào hồ sơ của mẹ. |
-| Calls and past visits (proposed D-219, D-220) | The AI is not switched on here: paste the words of the call and write the note yourself. | Bản này chưa bật AI: hãy dán lời thoại và tự viết ghi chú. |
-| Calls and past visits (proposed D-219, D-220) | Writing the draft, this can take up to a minute… | Đang viết bản nháp, có thể mất đến một phút… |
-| Calls and past visits (proposed D-219, D-220) | Recording of the call | Tệp ghi âm cuộc gọi |
-| Calls and past visits (proposed D-219, D-220) | mp3, m4a, wav, ogg, webm or flac, up to 25 MB. The app does not keep the recording. | mp3, m4a, wav, ogg, webm hoặc flac, tối đa 25 MB. App không giữ lại tệp ghi âm. |
-| Calls and past visits (proposed D-219, D-220) | Or paste the words of the call | Hoặc dán lời thoại |
-| Calls and past visits (proposed D-219, D-220) | The words of the call | Lời thoại |
-| Calls and past visits (proposed D-219, D-220) | Use the sample call (invented) | Dùng cuộc gọi mẫu (tự dựng, để dùng thử) |
-| Calls and past visits (proposed D-219, D-220) | I told the mother that the call is recorded and summarised with AI, and she agreed. | Tôi đã báo mẹ là cuộc gọi được ghi lại và tóm tắt bằng AI, mẹ đã đồng ý. |
-| Calls and past visits (proposed D-219, D-220) | The recording goes to an outside AI service (Groq) as it is, with everything said in it. From the words, the app takes out her name, phone number and record code before they are summarised. | Tệp ghi âm được gửi nguyên vẹn tới dịch vụ AI bên ngoài (Groq), gồm mọi điều nói trong đó. Với phần lời thoại, app che tên, số điện thoại và mã hồ sơ của mẹ trước khi tóm tắt. |
-| Calls and past visits (proposed D-219, D-220) | The words go to an outside AI service. The app first takes out her name, phone number and record code. | Lời thoại được gửi tới dịch vụ AI bên ngoài. App che tên, số điện thoại và mã hồ sơ của mẹ trước khi gửi. |
-| Calls and past visits (proposed D-219, D-220) | Summarise the call | Tóm tắt cuộc gọi này |
-| Calls and past visits (proposed D-219, D-220) | Write the note | Viết ghi chú |
-| Calls and past visits (proposed D-219, D-220) | My calls | Cuộc gọi của tôi |
-| Calls and past visits (proposed D-219, D-220) | Saved to her record | Đã lưu vào hồ sơ |
-| Calls and past visits (proposed D-219, D-220) | Draft, not checked yet | Nháp, chưa đọc lại |
-| Calls and past visits (proposed D-219, D-220) | No calls yet. | Chưa có cuộc gọi nào. |
-| Calls and past visits (proposed D-219, D-220) | Call noted at {time} · {name} | Ghi lúc {time} · {name} |
-| Calls and past visits (proposed D-219, D-220) | Danger signs mentioned in the call | Dấu hiệu nguy hiểm được nhắc tới trong cuộc gọi |
-| Calls and past visits (proposed D-219, D-220) | The app found these words by itself, in what the mother or the nurse said. Check with the mother. This note opens no case and tells nobody. | App tự tìm các từ này trong lời của mẹ hoặc của y tá. Hãy hỏi lại mẹ. Ghi chú này không mở ca và không báo cho ai. |
-| Calls and past visits (proposed D-219, D-220) | Also named in the call: {signs}. The mother said no, or it was only in advice (“if … then …”). | Cũng được nhắc tới trong cuộc gọi: {signs}. Mẹ nói không có, hoặc chỉ nằm trong lời dặn (“nếu … thì …”). |
-| Calls and past visits (proposed D-219, D-220) | the machine may have misheard it | máy có thể đã nghe nhầm |
-| Calls and past visits (proposed D-219, D-220) | Words that make no sense | Cụm từ không rõ nghĩa |
-| Calls and past visits (proposed D-219, D-220) | The machine may have misheard them. Listen again or ask the mother. | Máy có thể đã nghe nhầm. Hãy nghe lại hoặc hỏi lại mẹ. |
-| Calls and past visits (proposed D-219, D-220) | Note of the call | Ghi chú cuộc gọi |
-| Calls and past visits (proposed D-219, D-220) | Checked and saved by {name} at {time} | {name} đã đọc lại và lưu lúc {time} |
-| Calls and past visits (proposed D-219, D-220) | Draft to check | Bản nháp cần đọc lại |
-| Calls and past visits (proposed D-219, D-220) | Written by AI. The recording does not say who speaks, so the AI may mix up the mother and the nurse. Correct it before you save. | AI viết. Lời thoại có thể không ghi rõ ai nói nên AI có thể nhầm lời mẹ với lời y tá. Hãy sửa trước khi lưu. |
-| Calls and past visits (proposed D-219, D-220) | This call is too long for the AI. Write the note yourself from the words beside. | Cuộc gọi này quá dài với AI. Hãy tự viết ghi chú theo lời thoại bên cạnh. |
-| Calls and past visits (proposed D-219, D-220) | The AI has not summarised this call. Try again, or write the note yourself. | AI chưa tóm tắt được cuộc gọi này. Hãy thử lại hoặc tự viết ghi chú. |
-| Calls and past visits (proposed D-219, D-220) | Why she called | Vì sao mẹ gọi |
-| Calls and past visits (proposed D-219, D-220) | What she said about her health | Mẹ kể về sức khỏe |
-| Calls and past visits (proposed D-219, D-220) | Readings she gave | Chỉ số mẹ đọc |
-| Calls and past visits (proposed D-219, D-220) | What the nurse advised | Y tá đã dặn |
-| Calls and past visits (proposed D-219, D-220) | What to do next | Việc cần làm tiếp |
-| Calls and past visits (proposed D-219, D-220) | Not found in the call: check it | Không thấy trong lời thoại, cần kiểm tra: |
-| Calls and past visits (proposed D-219, D-220) | One line for each point. Once saved, the note stands in her record and can no longer be changed. | Mỗi ý một dòng. Sau khi lưu, ghi chú nằm trong hồ sơ của mẹ và không sửa được nữa. |
-| Calls and past visits (proposed D-219, D-220) | Checked, save to her record | Đã đọc lại, lưu vào hồ sơ |
-| Calls and past visits (proposed D-219, D-220) | Summarise again | Tóm tắt lại |
-| Calls and past visits (proposed D-219, D-220) | Delete this draft | Xóa bản nháp |
-| Calls and past visits (proposed D-219, D-220) | Written down by a machine from the recording: words and numbers may be wrong, and a danger sign it misheard may be missing above. It was not sure of the lines marked [?]: listen to them again. | Máy chép lời từ tệp ghi âm: từ và số có thể sai, dấu hiệu nguy hiểm máy nghe nhầm có thể bị bỏ sót ở trên. Máy nghe không chắc ở các dòng có [?], hãy nghe lại các đoạn đó. |
-| Calls and past visits (proposed D-219, D-220) | Choose the mother | Hãy chọn mẹ |
-| Calls and past visits (proposed D-219, D-220) | Tell the mother first, then tick the box | Hãy báo cho mẹ trước rồi đánh dấu vào ô |
-| Calls and past visits (proposed D-219, D-220) | Choose a recording or paste the words of the call | Hãy chọn tệp ghi âm hoặc dán lời thoại |
-| Calls and past visits (proposed D-219, D-220) | This file is not a recording the app can read (mp3, m4a, wav, ogg, webm, flac) | Tệp này không phải ghi âm mà app đọc được (mp3, m4a, wav, ogg, webm, flac) |
-| Calls and past visits (proposed D-219, D-220) | This call is too long for one note | Cuộc gọi này quá dài cho một ghi chú |
-| Calls and past visits (proposed D-219, D-220) | The app could not get the words of this recording. Try again, or paste the words of the call. | App chưa lấy được lời thoại từ tệp ghi âm này. Hãy thử lại hoặc dán lời thoại. |
-| Calls and past visits (proposed D-219, D-220) | Many requests were sent to the AI in a short time. Wait a minute, then try again. | Có nhiều yêu cầu gửi tới AI trong thời gian ngắn. Hãy đợi một phút rồi thử lại. |
-| Calls and past visits (proposed D-219, D-220) | Write at least one line before saving | Hãy viết ít nhất một dòng trước khi lưu |
-| Calls and past visits (proposed D-219, D-220) | Only the nurse who took this call can open its draft | Chỉ y tá nhận cuộc gọi này mở được bản nháp |
-| Calls and past visits (proposed D-219, D-220) | This note is saved and can no longer be changed | Ghi chú này đã lưu nên không sửa được nữa |
-| Calls and past visits (proposed D-219, D-220) | Unknown call | Không tìm thấy cuộc gọi |
-| Calls and past visits (proposed D-219, D-220) | Summary of {n} visits | Tóm tắt {n} lần khám |
-| Calls and past visits (proposed D-219, D-220) | How it changed over the visits | Diễn biến qua các lần khám |
-| Calls and past visits (proposed D-219, D-220) | Put together by the app from the visit records. | App tổng hợp từ hồ sơ các lần khám. |
-| Calls and past visits (proposed D-219, D-220) | No visit reading was outside the thresholds. | Không có chỉ số khám nào ngoài ngưỡng. |
-| Calls and past visits (proposed D-219, D-220) | What the doctors wrote | Bác sĩ đã ghi |
-| Calls and past visits (proposed D-219, D-220) | Your nurse can use such a service to summarise a call with you only if you allow it in Profile and agree again in that call. It is off by default. | Y tá chỉ được dùng dịch vụ này để tóm tắt cuộc gọi với mẹ khi mẹ cho phép trong Hồ sơ và đồng ý lại trong cuộc gọi đó. Mục này mặc định tắt. |
-| Calls and past visits (proposed D-219, D-220) | Allow AI to summarise my calls with the nurse | Cho phép AI tóm tắt cuộc gọi của mẹ với y tá |
-| Calls and past visits (proposed D-219, D-220) | The recording goes to an outside AI service (Groq) as it is. Your nurse still asks you in each call. You can turn it off at any time; notes already saved stay in your record. | Tệp ghi âm được gửi nguyên vẹn tới dịch vụ AI bên ngoài (Groq). Y tá vẫn hỏi lại mẹ trong mỗi cuộc gọi. Mẹ tắt lúc nào cũng được; ghi chú đã lưu vẫn nằm trong hồ sơ. |
-| Calls and past visits (proposed D-219, D-220) | This mother has not allowed AI summaries of her calls. Write the note yourself. | Mẹ này chưa cho phép AI tóm tắt cuộc gọi. Hãy tự viết ghi chú. |
-| Calls and past visits (proposed D-219, D-220) | Write the note myself, without AI | Tự viết ghi chú, không dùng AI |
-| Calls and past visits (proposed D-219, D-220) | Nothing of the call is then sent or kept, only what you write. | Khi đó app không gửi và không giữ lời thoại, chỉ lưu phần y tá viết. |
-| Calls and past visits (proposed D-219, D-220) | You write this note yourself, without AI. | Y tá tự viết ghi chú này, không dùng AI. |
-| Calls and past visits (proposed D-219, D-220) | She agreed on the phone, confirmed by {name} at {time} | Mẹ đã đồng ý qua điện thoại, {name} xác nhận lúc {time} |
+| Past visits (proposed D-220) | Summary of {n} visits | Tóm tắt {n} lần khám |
+| Past visits (proposed D-220) | How it changed over the visits | Diễn biến qua các lần khám |
+| Past visits (proposed D-220) | Put together by the app from the visit records. | App tổng hợp từ hồ sơ các lần khám. |
+| Past visits (proposed D-220) | No visit reading was outside the thresholds. | Không có chỉ số khám nào ngoài ngưỡng. |
+| Past visits (proposed D-220) | What the doctors wrote | Bác sĩ đã ghi |
 | How to measure in 3D (proposed D-221) | How to measure blood pressure | Cách đo huyết áp |
 | How to measure in 3D (proposed D-221) | Sit back comfortably | Ngồi tựa lưng thoải mái |
 | How to measure in 3D (proposed D-221) | Rest for 5 minutes before you measure. Lean back in the chair, both feet flat on the floor. | Mẹ nghỉ 5 phút trước khi đo. Tựa lưng vào ghế, hai bàn chân đặt phẳng trên sàn. |

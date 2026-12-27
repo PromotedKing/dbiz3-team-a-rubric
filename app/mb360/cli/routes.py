@@ -13,7 +13,7 @@ from markupsafe import Markup, escape
 from .. import audit, clock, kpi, persona, ui, visit_invite
 from ..acc import notices as mother_notices
 from ..alr import thresholds
-from . import actions, call_notes, call_routes, case_detail, dashboard, doctor_view, duty, head_view, instructions, notices, nurse_view, queue, visit_summary
+from . import actions, case_detail, dashboard, doctor_view, duty, head_view, instructions, notices, nurse_view, queue, visit_summary
 from . import assign as assigning     # D-167: `assign` below is the head nurse's route
 from . import roster as rostering     # D-168: FR-043, the roster page
 
@@ -66,8 +66,7 @@ def rich(label: str, plain: tuple = (), **fields) -> Markup:
 
 
 TEMPLATES.env.filters.update(ago=ago, short_time=short_time, problem=nurse_view.problem)
-TEMPLATES.env.globals["rich"] = rich
-TEMPLATES.env.globals.update(call_sections=call_notes.SECTIONS, glucose_labels=thresholds.GLUCOSE_LABELS)
+TEMPLATES.env.globals.update(rich=rich, glucose_labels=thresholds.GLUCOSE_LABELS)
 TEMPLATES.env.filters["given_name"] = doctor_view.given_name
 TEMPLATES.env.globals.update(doctor_status=doctor_view.STATUS, doctor_why=doctor_view.WHY)
 
@@ -436,7 +435,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         return page(request, "staff_mother.html", me=me, r=r, values=values, picker=visit_invite.picker(clock.now()),
                     next_visit=visit_invite.next_visit(conn, user_id, clock.now()), asked=next(iter(mother_notices.visit_requests(conn, user_id, clock.now())), None), form=form or {}, error=error, saved=saved,
                     templates=guidance_templates({i["template_id"] for i in r["items"]}),
-                    calls=call_notes.of_mother(conn, user_id), vsum=visit_summary.build(conn, user_id),
+                    vsum=visit_summary.build(conn, user_id),
                     badge=notices.count(conn, staff_id, me["role"]), nav="mothers", status_code=status)
 
     @app.get("/staff/{staff_id}/mothers/{user_id}", response_class=HTMLResponse)
@@ -508,7 +507,6 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                    "side": doctor_view.side(rows, line), "picker": visit_invite.picker(at), "next_visit": visit_invite.next_visit(conn, case_row["user_id"], at),
                    "asked": next((a for a in mother_notices.visit_requests(conn, case_row["user_id"], at) if a["case_id"] == case_id), None)}
         return page(request, "case.html", me=me, can=actions.allowed(conn, case_id, staff_id),
-                    calls=call_notes.of_mother(conn, case_row["user_id"]),                                       # FR-049 (D-219)
                     vsum=visit_summary.build(conn, case_row["user_id"]) if me["role"] == "Doctor" else None,     # FR-050 (D-220)
                     templates=guidance_templates(set()),
                     to_review=me["role"] == "Doctor" and instructions.may_review(conn, staff_id, case_row["user_id"], clock.now().date())
@@ -755,5 +753,3 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
             text += f"\nHẹn khám: {invited(form)}"
         return act(staff_id, case_id, actions.send_guidance, done="guidance",
                    template_id=form.get("template_id") or None, custom_text=text or None)
-
-    call_routes.register(app, conn, page, staff, nurse_on_shift)               # D-219 (proposed)

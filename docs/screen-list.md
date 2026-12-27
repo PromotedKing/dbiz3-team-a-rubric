@@ -1,8 +1,8 @@
 # Screen List (Group A)
 
-ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are existing non-DBIZ2 IDs; S-106 (D-88), S-107 (D-175) and S-108 (D-219) are proposed. Actor and Priority of in-scope screens are team inferences (DBIZ2 has neither column for screens).
+ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are existing non-DBIZ2 IDs; S-106 (D-88) and S-107 (D-175) are proposed. Actor and Priority of in-scope screens are team inferences (DBIZ2 has neither column for screens).
 
-## In-scope screens (63 DBIZ2 IDs + S-025A, S-104, S-105, proposed S-106, S-107 and S-108)
+## In-scope screens (63 DBIZ2 IDs + S-025A, S-104, S-105, proposed S-106 and S-107)
 
 | Actor | Function name | Screen ID | Screen name | Screen overview | Priority |
 |---|---|---|---|---|---|
@@ -72,7 +72,6 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 | Nurse/Doctor | CLI — Clinical Escalation (Nurse + Doctor) | S-068 | Patient Status Update Screen | Update patient status after intervention *(Wireframe title: —; DBIZ2 mockup: No; drawn: No.)* | Should |
 | Nurse/Doctor | CLI — Clinical Escalation (Nurse + Doctor) | S-069 | Care Note Screen | Create care notes or recommendations *(Wireframe title: —; DBIZ2 mockup: No; drawn: No.)* | Should |
 | Doctor | CLI — Clinical Escalation (Nurse + Doctor) | S-107 | Mothers after a visit (web) | **New ID (D-175, Chi to confirm)** — not a DBIZ2 row. The mothers in the doctor's care by latest visit, with "Instructions to review" or "Past the week N check-up, no new visit"; opens the review of one mother's Doctor's instructions (Continue / Edit / Stop), no case needed (CLI FR-048, BR-030). Screen spec file: `screen-spec-S-107.md` | Should |
-| Nurse | CLI — Clinical Escalation (Nurse + Doctor) | S-108 | Calls with mothers (web) | **New ID (D-219, proposed; Chi to confirm)** — not a DBIZ2 row. The nurse uploads the recording or pastes the words of a phone call; AI writes a draft, she checks it and saves it to the mother's record. Screen spec file: `screen-spec-S-108.md` | Could |
 | Mom | ACC — Onboarding & Session | S-083 | Close Sub-app Confirmation | Buttons Stay / Close app (in place of logout). Screen spec file: `screen-spec-S-083.md` *(Wireframe title: Close Mother & Baby 360?; DBIZ2 mockup: No; drawn: Yes.)* | Must |
 | Mom | ACC — Onboarding & Session | S-103 | Personal | FTU-Hub pattern: avatar, name, record ID; Edit profile, Pregnancy information, Hospital record link, Notification settings, language preference (D-110 proposed), Support. No logout, change password or delete account. **2 states in `img/S-103.png` (D-39):** (1) menu; (2) bottom sheet "Hospital record link" (no new ID) — link status "Linked" / "Pending link" set by seed data; no link error / Retry (ACC-01, D-61). Edit profile → S-011; Notification settings → S-010; Support → hand-off to the TCI app's support page (no screen in the sub-app) *(Wireframe title: Profile; DBIZ2 mockup: Yes; drawn: Yes.)* | Must |
 
@@ -165,12 +164,12 @@ Listed for traceability. Screen spec files for these are marked **Removed**, not
 
 ## Build scope
 
-Classification of the 69 in-scope IDs including proposed S-106, S-107 and S-108 by how each one is delivered. It is derived only from the columns above (drawn / module / notes); it does not add or remove any screen.
+Classification of the 68 in-scope IDs including proposed S-106 and S-107 by how each one is delivered. It is derived only from the columns above (drawn / module / notes); it does not add or remove any screen.
 
 | Build scope | Count | Screen IDs | What exists in this package |
 |---|---|---|---|
 | **A. Build — drawn, own screen spec + image** | 27 | S-001, S-007, S-008, S-009, S-010, S-011, S-023, S-024, S-025, S-025A, S-026, S-027, S-028, S-029, S-031, S-032, S-033, S-034, S-043, S-046, S-048, S-051, S-052, S-061, S-064, S-083, S-103 | `screens/screen-spec-{ID}.md` + `screens/img/{ID}.png`. Images to redraw after the PRD alignment (14/10/2026): S-001, S-007 / S-046, S-008, S-025A, S-034, S-048, S-064 (chatbot variant) |
-| **A2. Build — specified, no wireframe; screenshot of the built app (new IDs)** | 5 | S-104 (D-74), S-105 (D-75), S-106 (proposed D-88), S-107 (D-175), S-108 (proposed D-219) | `screens/screen-spec-{ID}.md` + `screens/img/{ID}.png` (screenshots of 27/12/2026, Chi to review; S-107 also has two proposed wireframes) |
+| **A2. Build — specified, no wireframe; screenshot of the built app (new IDs)** | 4 | S-104 (D-74), S-105 (D-75), S-106 (proposed D-88), S-107 (D-175) | `screens/screen-spec-{ID}.md` + `screens/img/{ID}.png` (screenshots of 27/12/2026, Chi to review; S-107 also has two proposed wireframes) |
 | **B. Handled by Host App (Redirect only)** | 11 | S-012 – S-022 | No screen in the sub-app; booking controls belong to the TCI host app; no sub-app Home booking CTA or Appointments tab (`spec-APT.md` §1, BR-003; D-80 / D-86). Listed for traceability only |
 | **C. Covered inside another screen or a shared template — no own spec** | 6 | S-037 (Could — not built in the MVP, BOT-02), S-038 and S-041 (shared error / loading templates, `docs/ui-label-reference.md` "UI conventions"), S-044 (the gestational-week card on S-008 opens S-048), S-045 (non-UI check), S-053 (toast "Diary entry saved" after S-051) | Described in the screen spec named in brackets |
 | **D. In scope, not drawn — delivery not decided** | 20 | S-039, S-040, S-042, S-047, S-049, S-050, S-054 – S-060, S-062, S-063, S-065 – S-069 | Listed for traceability only. `[NEEDS CLARIFICATION: for each ID — build it, merge it into a drawn screen, or drop it?]` Known links: S-047 ↔ `screen-spec-S-046.md` §9 Q5; S-049 / S-050 ↔ week arrows on S-048; S-054 / S-060 ↔ staff sign-in (`spec-CLI.md` §10 Q11); S-059 ↔ `screen-spec-S-061.md` §9 Q4 |
@@ -178,7 +177,7 @@ Classification of the 69 in-scope IDs including proposed S-106, S-107 and S-108 
 ## Reconciliation
 
 - **103 DBIZ2 screen IDs** = 63 in scope (56 module rows + 7 `SHARED`) + 6 Removed + 34 Won't.
-- **+3 IDs outside the 103:** `S-025A` (supplied report screen, D-38), `S-104` (onboarding guide, D-74) and `S-105` (journey review & album, D-75). S-106 is proposed under D-88, S-107 under D-175, S-108 under D-219.
+- **+3 IDs outside the 103:** `S-025A` (supplied report screen, D-38), `S-104` (onboarding guide, D-74) and `S-105` (journey review & album, D-75). S-106 is proposed under D-88, S-107 under D-175.
 - **Screens drawn:** 27 IDs in 23 drawings — S-001, S-007/S-046, S-008, S-009, S-010, S-011, S-023, S-024, S-025, S-025A, S-026, S-027, S-028, S-029, S-031, S-032/S-033/S-034, S-043, S-048, S-051/S-052, S-061, S-064, S-083, S-103 — plus the UI-conventions page (text in `docs/ui-label-reference.md`). S-043 is drawn in the same style but is not part of the wireframe file. **27 image files** (the 4 shared IDs S-046, S-032, S-033, S-052 have image copies — D-55).
 
 ## Open items that affect this list

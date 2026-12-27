@@ -151,17 +151,6 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 
 Cùng trang này có thẻ **Tóm tắt các lần khám** (D-220, đề xuất): chỉ số đầu và mới nhất, chỉ số ngoài ngưỡng, lời bác sĩ đã ghi, kèm tuần của từng lần khám. App tự tổng hợp từ hồ sơ, không dùng AI. Thẻ này cũng có trong trang ca của bác sĩ, tab **Thai kỳ**.
 
-### 3.7 Y tá tóm tắt cuộc gọi với mẹ (D-219, đề xuất)
-
-0. Mẹ phải tự bật **Hồ sơ → Cho phép AI tóm tắt cuộc gọi của mẹ với y tá**. Bản demo bật sẵn cho **Nguyễn Thị Mai**; các mẹ khác đang tắt.
-1. Đăng nhập **Phạm Thị Lan** → **Cuộc gọi** → chọn mẹ. Mẹ chưa bật thì chỉ có nút **Tự viết ghi chú, không dùng AI**.
-2. Tải tệp ghi âm lên hoặc dán lời thoại. Khi demo, bấm **Dùng cuộc gọi mẫu**. Máy chép lời có thể sai, nhất là số đo: xem các dòng có **[?]** và khung **Cụm từ không rõ nghĩa**, rồi hỏi lại mẹ.
-3. Đánh dấu ô xác nhận mẹ đã đồng ý trong cuộc gọi này → **Tóm tắt cuộc gọi này**.
-4. Đọc lại bản nháp, sửa chỗ sai. Dòng ghi "Không thấy trong lời thoại, cần kiểm tra" là dòng AI viết mà app không tìm thấy trong cuộc gọi.
-5. Bấm **Đã đọc lại, lưu vào hồ sơ**. Ghi chú hiện ở trang ca và trang **Các mẹ sau khám**, sau đó không sửa được nữa.
-
-Cần có `GROQ_API_KEY` để nghe tệp ghi âm. Không có khóa AI thì y tá dán lời thoại và tự viết ghi chú.
-
 ## 4. Địa chỉ kỹ thuật
 
 | Địa chỉ | Dùng để | Cần mật khẩu nhóm trên bản host |
@@ -174,7 +163,6 @@ Chi tiết: `docs/build/measurement-plan.md`. Cách deploy: `docs/build/adr-host
 
 ## 5. Lưu ý
 
-- Không tải ghi âm cuộc gọi thật lên: tệp được gửi nguyên vẹn tới Groq, và bệnh viện chưa duyệt việc này (spec-CLI §10 Q44).
 - Không nhập dữ liệu thật của bệnh nhân hay nhân viên vào bản host: ai có đường link đều mở được app của mẹ và web nhân viên y tế.
 - Nút gọi hotline mở đúng số Trực sản 24/24 của bệnh viện (0936 245 499, D-216) và nút 115 là số cấp cứu thật: khi demo, không bấm gọi.
 - Không ghi mật khẩu, API key hay token vào bất kỳ file nào trong repo, kể cả file này (AGENTS.md quy tắc 3).

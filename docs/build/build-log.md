@@ -1,5 +1,14 @@
 # Build Log
 
+## 28/12/2026 — The AI note of a phone call is taken out (D-219 withdrawn, Sang, with Claude Code)
+
+- **Asked by Sang**: "bỏ phần trò chuyện cuộc gọi này, coi như tôi reverse pr mà tôi làm về cuộc gọi…".
+- **Seen before that** on the live site with two simulated recordings: "150 trên 95" was marked as not in the call, and "trở nặng" came out as "không nặng" in the nurse's advice.
+- **Taken out**: PR 128, 129 and 132 reverted in one commit: S-108, the nurse's menu item, the cards of saved notes, the switch and the line on consent in the mother's app, the two technical tables, the recording and masking code.
+- **Kept**: "Summary of n visits" for the doctor (D-220), which came with PR 128 and uses no AI; the work of Tâm (PR 130, 131) and Hải Anh (PR 133).
+- **Chain**: spec-CLI v1.28.0, spec-ACC v1.24.1, spec-BOT v1.26.2 → their snapshots → S-064, S-064D, S-103, S-107, screen and function lists, label reference, model card, user guide. The entries below stay as they were written.
+- **Tests**: `test_visit_summary_2712.py` replaces `test_calls_and_visits_2712.py`. 1768 passed, 1 xfailed.
+
 ## 27/12/2026 — A danger sign the machine misheard in a call is still shown (D-219 proposed, Sang, with Claude Code)
 
 - **Reported by Sang** with a simulated recording: "đây là bản dịch của cuộc gọi, khá tệ, nhưng tóm tắt thì cũng ổn". "Chóng mặt" had become "chóng nữa", so the danger card stayed empty; the blood pressure had become "150cm mìm".
