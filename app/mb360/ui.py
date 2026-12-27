@@ -7,6 +7,7 @@ recorded in MISSING (the tests fail on it).
 """
 import re
 import secrets
+import sqlite3
 from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
