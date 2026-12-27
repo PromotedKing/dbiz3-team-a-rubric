@@ -5,9 +5,10 @@
 <p><a class="link" href="/staff/{{ me.staff_id }}/calls">← {{ _("Calls with mothers") }}</a></p>
 <div class="case-head"><h1>{{ call.mother | display_name }}</h1><p class="caption">{{ _("Call noted at {time} · {name}", time=call.created_at | show_time, name=call.nurse | display_name) }}</p></div>
 {% if error %}<p class="card review-error" role="alert">{{ _(error) }}</p>{% endif %}
-{% if danger %}<section class="card call-danger" data-danger role="note"><h2>{{ _("Danger signs mentioned in the call") }}</h2>
-  <p><b>{{ danger | join(", ") }}</b></p>
+{% if signs.open %}<section class="card call-danger" data-danger role="note"><h2>{{ _("Danger signs mentioned in the call") }}</h2>
+  {% for s in signs.open %}<p><b>{{ s.word }}</b>: “{{ s.quote }}”</p>{% endfor %}
   <p class="caption">{{ _("The app found these words by itself, in what the mother or the nurse said. Check with the mother. This note opens no case and tells nobody.") }}</p></section>{% endif %}
+{% if signs.cleared %}<p class="caption" data-cleared>{{ _("Also named in the call: {signs}. The mother said no, or it was only in advice (“if … then …”).", signs=signs.cleared | join(", ")) }}</p>{% endif %}
 <div class="case-grid calls-grid">
 <section class="card">
   {% if call.checked_at %}

@@ -1,6 +1,7 @@
 """D-219, D-220 (proposed): a phone call summarised for the nurse with AI, the past visits summed up for the doctor by the app.
 The AI service is a stub: what it is sent and what the app does with its answer is what these tests hold."""
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -131,6 +132,53 @@ def test_danger_words_are_found_by_the_app_and_not_by_the_ai(app, db, ai):
     page = app.get(f"{CALLS}/{the_call(db)['call_id']}").text
     assert "data-danger" in page and "ra máu" in page.split("data-danger", 1)[1].split("</section>", 1)[0]
     assert db.execute("SELECT COUNT(*) FROM CARE_CASE WHERE status = 'Not viewed' AND user_id = ?", (MAI,)).fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("talk", [
+    call_notes.SAMPLE,
+    "Em có ra máu không? Dạ không ạ.",
+    "Em có thấy ra máu gì không em? Dạ không, bé vẫn đạp tốt.",
+    "Em có ra máu không?\nMẹ: Em không bị ra máu ạ, thế có cần đến viện không chị?",
+    "Nếu ra máu hoặc nhìn mờ thì em đến viện ngay nhé.",
+    "Nếu thấy ra máu, em gọi cho chị ngay."])
+def test_a_sign_only_asked_about_and_denied_or_only_in_advice_is_not_a_danger_sign(talk):
+    found = call_notes.signs(talk)
+    assert not found["open"] and "ra máu" in found["cleared"]                    # the nurse still reads that it was left out
+
+
+@pytest.mark.parametrize("talk", [
+    "Em có ra máu không? Dạ có ạ.",
+    "Em có ra máu không? Dạ không biết nữa chị.",
+    "Em có ra máu không? Dạ không, chỉ một chút thôi.",
+    "Em có ra máu không? Dạ không. Có một ít thôi ạ.",
+    "Em có ra máu không? Dạ em đau đầu.",
+    "Em có ra máu không? Dạ không đau bụng ạ.",
+    "Em có ra máu không? Em có đau bụng không? Dạ không ạ.",
+    "Em không ra máu. Em có ra máu không? Dạ có.",
+    "Em có ra máu không? Em không ra máu. À sáng nay em có ra máu một ít.",
+    "Em có ra máu, có sao không chị? Dạ không sao em.",
+    "Em không ra máu đúng không? Dạ có ạ.",
+    "Em không còn ra máu nữa.",
+    "Nếu ra máu thì sao ạ, em bị từ sáng.",
+    "Nếu em đang ra máu thì đến viện ngay.",
+    "Nếu có gì thì gọi chị. Em bị ra máu.",
+    "em co ra mau khong da khong a"])
+def test_a_sign_stays_when_the_denial_is_not_certain(talk):
+    found = call_notes.signs(talk)["open"]
+    assert found and found[0]["word"] in ("ra máu",) and found[0]["quote"]
+
+
+def test_a_long_call_without_full_stops_is_read_quickly():
+    start = time.perf_counter()
+    assert call_notes.signs(("em có ra máu " * 4600)[:call_notes.TEXT_MAX])["open"]
+    assert time.perf_counter() - start < 5                                       # it was minutes: every request waits for it
+
+
+def test_the_page_shows_where_a_sign_was_said_and_what_was_left_out(app, db, ai):
+    page = app.get(post_call(app, transcript="Em có nhìn mờ không? Dạ không ạ. Từ tối qua em bị ra máu nhiều.").headers["location"]).text
+    card = page.split("data-danger", 1)[1].split("</section>", 1)[0]
+    assert "Từ tối qua em bị ra máu nhiều." in card and "nhìn mờ" not in card
+    assert "nhìn mờ" in page.split("data-cleared", 1)[1].split("</p>", 1)[0]
 
 
 # ------------------------------------------------------------ her own consent

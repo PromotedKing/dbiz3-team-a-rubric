@@ -5,7 +5,7 @@ or pastes the words of the call; the AI service writes a draft; the nurse checks
 it and saves it. Only a saved note stands in the mother's record. CALL_NOTE is a technical table outside the data model, as
 ACCESS_LOG and VISIT_INVITE, and so is CALL_CONSENT, until the data-model owner takes it in. The recording itself is never kept; its words are, as they were said — only what goes to the AI service is masked
 (ai_text.mask). A call opens no
-case and changes no level: the danger words found here are shown to the nurse who was on the phone."""
+case and changes no level: the danger signs found here (signs) are shown to the nurse who was on the phone."""
 import json
 import re
 import sqlite3
@@ -155,10 +155,63 @@ def discard(conn: sqlite3.Connection, call_id: str) -> None:
         conn.execute("DELETE FROM CALL_NOTE WHERE call_id = ? AND checked_at IS NULL", (call_id,))
 
 
-def danger(transcript: str) -> list[str]:
-    """The danger words of the chatbot's own list (keywords.json) said in the call and not denied. The nurse's question
-    counts too: the words do not say who speaks."""
+# "Em có nhìn mờ, đau bụng hay ra máu không?": the sign stands between "có" and a "không" that ends the sentence. A second "có"
+# or "sao", "cần" … in between is another question about a sign she has ("em có ra máu, có sao không?").
+_ASKED = (re.compile(r"\bcó\b(?:\W+\w+){0,15}\W*$"),
+          re.compile(r"^(?:\W+(?!(?:có|sao|cần|phải|nên|thế|vậy|thì|được|em|lo)\b)\w+){0,15}?\W+(?:không|chưa)(?:\W+(?:ạ|em|nhỉ|hả|vậy|con|mẹ|nhé))*\W*$"))
+_TAG = re.compile(r"^(?:\W+\w+){0,3}?\W+(?:chứ|à|hả|đúng không|phải không)\b")                  # "em không ra máu đúng không?" asks, too
+_IF = re.compile(r"\b(?:nếu|lỡ|hễ)\b(?:(?!\bthì\b).)*$")
+_THEN = re.compile(r"(?:\bthì\b|,).*\b(?:viện|gọi|báo|khám|cấp cứu|nhắn)\b")
+_NOW = re.compile(r"\b(?:đang|từ|hôm|nãy|vừa|mấy|sáng nay)\b")
+NEAR = 200                # characters read on each side of a sign: a recording without full stops is one long sentence
+_NO = re.compile(r"^(?:(?:dạ|vâng|à|ừ|ờ|thưa)\W+)*(?:(?:em|mình|con|cháu)\s+)?(?:không|chưa)(?:\s+(?:có|bị|thấy|hề|gì|đâu|ạ|chị|cả|nào))*\s*(?:[,.!;]|$)(.*)")
+_BUT = re.compile(r"\b(?:chỉ|nhưng|mà|hơi|có|thỉnh|một|lúc|từ)\b")
+
+
+def _denies(sentences: list[str], i: int, named: list[str]) -> bool:
+    """The sentence after a question is a plain "Dạ không ạ", with nothing in it or right after it that takes it back
+    ("Có một ít thôi"). A next sentence that names a sign of its own speaks of that one."""
+    answer = _NO.match(sentences[i]) if i < len(sentences) else None
+    then = sentences[i + 1] if i + 1 < len(sentences) else ""
+    return bool(answer) and not _BUT.search(answer[1]) and not (_BUT.search(then) and not classify.has_any(then, named))
+
+
+def signs(transcript: str) -> dict:
+    """The danger words of the chatbot's own list (keywords.json) said in the call. `open`: each with the sentence it was
+    said in. `cleared`: named, but asked about and then denied by the mother, denied by herself, or only in advice ("nếu …
+    thì đến viện"). The words do not say who speaks, so a sign is cleared only when that is certain; all else stays open.
+    shortcut: word rules, no understanding: "em không nhìn mờ hay ra máu" keeps the second sign open."""
     k = classify._lists()
-    text = classify.without(classify.expand_short_no(transcript, k), k.get("danger_exceptions", []))
-    said = [p.rstrip("*") for p in k["danger_phrases"] if classify.danger_hits(text, [p], k.get("negation"))[0]]
-    return [p for p in said if not any(p != other and p in other for other in said)]
+    said = [s for s in re.split(r"(?<=[.?!…])\s+|\n+", transcript) if s.strip()]
+    read = [classify.without(classify.expand_short_no(re.sub(r"^\s*[^:]{1,30}:\s", "", s), k), k.get("danger_exceptions", [])).lower().strip() for s in said]
+    bare = [text == classify.plain(text) for text in read]                     # typed without accents
+    found, cleared = {}, []
+    rx = {p: (classify._rx(p.lower()), classify._rx(classify.plain(p))) for p in k["danger_phrases"]}
+    named = [p for p in rx if any(rx[p][bare[i]].search(text) for i, text in enumerate(read))]
+    for phrase in named:
+        waiting = None                                       # the sentence that asked about it, until she denies it
+        for i, text in enumerate(read):
+            if phrase in found:
+                break
+            start = 0
+            for m in rx[phrase][bare[i]].finditer(text):
+                before, after = text[max(start, m.start() - NEAR):m.start()], text[m.end():m.end() + NEAR]
+                denied = classify.danger_hits(before + m[0], [phrase], k.get("negation"))[1]
+                start = m.end()
+                if denied and not _TAG.search(after):
+                    waiting = None
+                elif denied or (_ASKED[0].search(before) and _ASKED[1].search(after) and m.end() + NEAR > len(text)):
+                    waiting = None if _denies(read, i + 1, named) else i
+                elif not (_IF.search(before) and _THEN.search(after) and not _NOW.search(before + after)):
+                    found[phrase] = i
+                    break
+        if waiting is not None:
+            found.setdefault(phrase, waiting)
+        if phrase not in found:
+            cleared.append(phrase.rstrip("*"))
+    words = {}
+    for phrase, i in found.items():
+        at = max(said[i].lower().find(phrase.rstrip("*").lower()) - NEAR, 0)                  # a very long sentence: the part around the sign
+        words[phrase.rstrip("*")] = " ".join(said[i][at:at + 2 * NEAR].split())
+    longest = lambda some, all_: [p for p in some if not any(p != other and p in other for other in all_)]
+    return {"open": [{"word": p, "quote": words[p]} for p in longest(words, words)], "cleared": longest(cleared, cleared)}

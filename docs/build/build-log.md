@@ -1,5 +1,15 @@
 # Build Log
 
+## 27/12/2026 — A danger sign the mother denied on the phone is no longer shown as one (D-219 proposed, Sang, with Claude Code)
+
+- **Reported by Sang** with a screenshot of S-108: "nhưng trong cuộc gọi là y tá hỏi rồi mẹ phủ nhận".
+- **Cause**: the app looked for the words only; the nurse's question and her advice "nếu … thì đến viện" counted as signs.
+- **Built**: `call_notes.signs` clears a sign only when the mother denies it, answers the question with a plain "no", or it stands only in advice; any doubt keeps it. Each sign shows its sentence; the cleared ones are named in one quiet line.
+- **Also fixed**: a very long call without full stops is read in under a second; the first version of this change took minutes.
+- **Chain**: spec-CLI v1.27.1 (BR-031 (6)) → its snapshots → S-108 (text and picture), D-219, label reference.
+- **Tests**: 24 new cases in `test_calls_and_visits_2712.py`, 16 of them doubtful answers that must keep the sign. 1818 passed, 1 xfailed.
+- **Known limit**: word rules, no understanding: "em không nhìn mờ hay ra máu" keeps the second sign, with its sentence. A clinical expert has not checked the rules.
+
 ## 27/12/2026 — A phone call summarised for the nurse, the past visits summed up for the doctor (D-219, D-220 proposed, Sang, with Claude Code)
 
 - **User request**: "Khi mẹ gọi cho y tá, AI đọc script, tóm tắt lại cho y tá cuộc hội thoại với mẹ. Bác sĩ có phần summarize từ các lần khám trước của bệnh nhân" (AI reads the script of a call and sums it up for the nurse; the doctor gets a summary of the past visits).

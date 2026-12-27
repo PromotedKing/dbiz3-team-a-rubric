@@ -37,7 +37,8 @@ The line "Cân nặng 62 kg" in the picture was put there on purpose, to show ho
 | 7 | "Summarise the call" | Button | — | Yes | shows "Writing the draft…" while it works. #2 – #7 are hidden for a mother who has not turned the switch on (`S-103`), and refused by the server |
 | 7a | "Write the note myself, without AI" | Button | — | Yes | always there; opens state 2 with empty headings, nothing of the call is sent or kept |
 | 8 | "My calls" | List | her drafts first, then her latest saved notes; 20 at most | No | "No calls yet." when none |
-| 9 | State 2: "Danger signs mentioned in the call" | Card | the chatbot's danger list (`spec-BOT.md` FR-011) | No | not shown when none; opens no case |
+| 9 | State 2: "Danger signs mentioned in the call" | Card | the chatbot's danger list (`spec-BOT.md` FR-011) | No | each sign with the sentence it was said in; not shown when none; opens no case |
+| 9a | State 2: "Also named in the call: …" | Text | signs the mother denied, or named only in advice (`spec-CLI.md` BR-031 (6)) | No | not shown when none |
 | 10 | State 2: five headings | Text areas | the draft, one point per line | at least one line | ≤ 20 lines of 500 characters each |
 | 11 | State 2: the passage under each heading | Text | the call; "Not found in the call: check it" | No | a line without a passage, or with a number that is not in it |
 | 12 | State 2: "The words of the call" | Card | as they were said; stays in sight while scrolling on a wide window | Yes | read only |
