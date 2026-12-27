@@ -106,7 +106,7 @@
   var sent = state(document), replies = document.querySelectorAll("[data-response]").length;
   var meta = document.querySelector("meta[name=mb360-version]"), version = meta && meta.content;
   var fetched = Date.now(), touched = 0, asking = false, held = false, NEWS = "mb360-news";
-  ["pointerdown", "touchmove", "wheel"].forEach(function (n) {
+  ["pointerdown", "touchmove", "wheel", "keydown"].forEach(function (n) {
     document.addEventListener(n, function () { touched = Date.now(); }, { capture: true, passive: true });
   });
   function typed() {
@@ -125,6 +125,20 @@
     document.querySelector(".scr").appendChild(a);
     setTimeout(function () { a.remove(); }, 6500);
   }
+  /* D-210 (proposed): a new answer from clinical staff opens by itself, once, on whatever screen she is on; it waits while
+     she types or touches the screen, while another dialog is open and until the tour is over */
+  var ANSWER = "mb360-answer", answerTimer;
+  function answer() {
+    clearTimeout(answerTimer);
+    var t = document.querySelector("template[data-answer]"), id = t && t.dataset.answer;
+    if (!id || store(ANSWER) === id) return;
+    if (Date.now() < leavingUntil || Date.now() - touched < 1200 || document.querySelector("dialog[open], .tour")) { answerTimer = setTimeout(answer, 600); return; }
+    var d = t.content.querySelector("dialog").cloneNode(true);
+    document.querySelector(".scr").appendChild(d);
+    d.addEventListener("close", function () { store(ANSWER, id); d.remove(); answer(); });
+    d.querySelector("a").addEventListener("click", function () { d.close(); });
+    d.showModal();
+  }
   function recheck(now) {
     asking = true;
     fetch(location.href, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
@@ -142,11 +156,12 @@
         location.reload();
         return;
       }
-      [".tabs", "template[data-news]"].forEach(function (sel) {
+      [".tabs", "template[data-news]", "template[data-answer]"].forEach(function (sel) {
         var old = document.querySelector(sel), neu = fresh.querySelector(sel);
         if (old && neu && old.outerHTML !== neu.outerHTML) old.replaceWith(document.importNode(neu, true));
       });
       if (more) banner();
+      answer();
       tabsAhead();
     }).catch(function () { asking = false; });
   }
@@ -174,6 +189,7 @@
   });
   window.addEventListener("load", function () {
     if (store(NEWS)) { store(NEWS, ""); banner(); }
+    answer();
     setTimeout(tabsAhead, 400);
   });
   window.addEventListener("load", function () {      /* after the last scroll place is put back: a new answer comes into view */

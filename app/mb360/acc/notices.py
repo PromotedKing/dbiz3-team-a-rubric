@@ -271,6 +271,25 @@ def understood(conn: sqlite3.Connection, user_id: str, notification_id: str, now
     return True
 
 
+def new_answer(conn: sqlite3.Connection, user_id: str) -> dict | None:
+    """D-210 (proposed): the newest answer or invitation from clinical staff she has not opened, for the dialog on any
+    screen. The unread count cannot tell: it counts a case once, so an answer after an unread status notice adds nothing."""
+    n = conn.execute("""SELECT * FROM NOTIFICATION WHERE user_id = ? AND read_at IS NULL AND
+                        ((type = 'Report' AND title LIKE '% responded to your %') OR title = ?)
+                        ORDER BY created_at DESC, rowid DESC LIMIT 1""", (user_id, visit_invite.TITLE)).fetchone()
+    if n is None:
+        return None
+    if n["title"] == visit_invite.TITLE:
+        r = visit_invite.latest(conn, user_id)
+        text, visit, role = r["message"] or "", r["visit_line"], "Doctor"
+    else:
+        r = latest_response(conn, n["case_id"])
+        parts = parse_response(_response_text(r))
+        text, visit, role = "\n".join([parts["comment"], *(f"- {x}" for x in parts["todo"])]).strip(), parts["follow_up"], r["responder_role"]
+    return {"id": n["notification_id"], "by": ui.display_name(r["full_name"]), "role": role, "sent_at": r["sent_at"], "text": text,
+            "visit": visit, "at_once": visit == visit_invite.AT_ONCE}
+
+
 def home_notice(conn: sqlite3.Connection, user_id: str) -> tuple | None:
     """The card on Home (Màn 4): the newest unread answer from clinical staff and how many cases were answered; otherwise the newest unread notice."""
     unread = [n for n, _ in by_case(list_for(conn, user_id, UNREAD))]      # D-115: one per case
