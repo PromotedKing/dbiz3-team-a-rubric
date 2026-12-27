@@ -2064,6 +2064,9 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Calls and past visits (proposed D-219, D-220) | Danger signs mentioned in the call | Dấu hiệu nguy hiểm được nhắc tới trong cuộc gọi |
 | Calls and past visits (proposed D-219, D-220) | The app found these words by itself, in what the mother or the nurse said. Check with the mother. This note opens no case and tells nobody. | App tự tìm các từ này trong lời của mẹ hoặc của y tá. Hãy hỏi lại mẹ. Ghi chú này không mở ca và không báo cho ai. |
 | Calls and past visits (proposed D-219, D-220) | Also named in the call: {signs}. The mother said no, or it was only in advice (“if … then …”). | Cũng được nhắc tới trong cuộc gọi: {signs}. Mẹ nói không có, hoặc chỉ nằm trong lời dặn (“nếu … thì …”). |
+| Calls and past visits (proposed D-219, D-220) | the machine may have misheard it | máy có thể đã nghe nhầm |
+| Calls and past visits (proposed D-219, D-220) | Words that make no sense | Cụm từ không rõ nghĩa |
+| Calls and past visits (proposed D-219, D-220) | The machine may have misheard them. Listen again or ask the mother. | Máy có thể đã nghe nhầm. Hãy nghe lại hoặc hỏi lại mẹ. |
 | Calls and past visits (proposed D-219, D-220) | Note of the call | Ghi chú cuộc gọi |
 | Calls and past visits (proposed D-219, D-220) | Checked and saved by {name} at {time} | {name} đã đọc lại và lưu lúc {time} |
 | Calls and past visits (proposed D-219, D-220) | Draft to check | Bản nháp cần đọc lại |
@@ -2080,7 +2083,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Calls and past visits (proposed D-219, D-220) | Checked, save to her record | Đã đọc lại, lưu vào hồ sơ |
 | Calls and past visits (proposed D-219, D-220) | Summarise again | Tóm tắt lại |
 | Calls and past visits (proposed D-219, D-220) | Delete this draft | Xóa bản nháp |
-| Calls and past visits (proposed D-219, D-220) | Written down by a machine from the recording: some words may be wrong. | Máy nghe ghi âm rồi chép lại nên có thể sai vài chỗ. |
+| Calls and past visits (proposed D-219, D-220) | Written down by a machine from the recording: words and numbers may be wrong, and a danger sign it misheard may be missing above. It was not sure of the lines marked [?]: listen to them again. | Máy chép lời từ tệp ghi âm: từ và số có thể sai, dấu hiệu nguy hiểm máy nghe nhầm có thể bị bỏ sót ở trên. Máy nghe không chắc ở các dòng có [?], hãy nghe lại các đoạn đó. |
 | Calls and past visits (proposed D-219, D-220) | Choose the mother | Hãy chọn mẹ |
 | Calls and past visits (proposed D-219, D-220) | Tell the mother first, then tick the box | Hãy báo cho mẹ trước rồi đánh dấu vào ô |
 | Calls and past visits (proposed D-219, D-220) | Choose a recording or paste the words of the call | Hãy chọn tệp ghi âm hoặc dán lời thoại |

@@ -1,5 +1,15 @@
 # Build Log
 
+## 27/12/2026 — A danger sign the machine misheard in a call is still shown (D-219 proposed, Sang, with Claude Code)
+
+- **Reported by Sang** with a simulated recording: "đây là bản dịch của cuộc gọi, khá tệ, nhưng tóm tắt thì cũng ổn". "Chóng mặt" had become "chóng nữa", so the danger card stayed empty; the blood pressure had become "150cm mìm".
+- **Measured** with Sang's agreement: the same model (Whisper large-v3) on this computer gave nearly the words of the live site. A hint of usual words corrected four of them and added none. "Chóng mặt" stayed wrong in every version, with a high confidence. On a silent part the machine wrote "Hãy subscribe cho kênh…".
+- **Built**: the hint; one line for each part heard, "[?]" before the doubtful ones; words that make no sense are listed, without a guess (a first version guessed "nhuộm máu"); danger signs are also looked for in "Why she called" and "What she said" of the draft and shown with the words as the machine wrote them. A number cut in two lines is still masked.
+- **Tried** with that call and a small model on this computer: "chóng mặt" was shown, and the two wrong passages were listed.
+- **Chain**: spec-CLI v1.27.2 (BR-031) → its snapshots → S-108, D-219, model card, user guide, label reference.
+- **Tests**: 7 new in `test_calls_and_visits_2712.py`. 1825 passed, 1 xfailed.
+- **Not checked**: the live Groq service with these changes. One recording is not an evaluation.
+
 ## 27/12/2026 - Mood icon beside the date (Tâm, with Codex)
 
 - S-048 and S-105 place the mood icon beside the diary date.

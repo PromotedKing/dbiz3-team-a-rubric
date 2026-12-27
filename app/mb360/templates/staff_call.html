@@ -6,7 +6,7 @@
 <div class="case-head"><h1>{{ call.mother | display_name }}</h1><p class="caption">{{ _("Call noted at {time} · {name}", time=call.created_at | show_time, name=call.nurse | display_name) }}</p></div>
 {% if error %}<p class="card review-error" role="alert">{{ _(error) }}</p>{% endif %}
 {% if signs.open %}<section class="card call-danger" data-danger role="note"><h2>{{ _("Danger signs mentioned in the call") }}</h2>
-  {% for s in signs.open %}<p><b>{{ s.word }}</b>: “{{ s.quote }}”</p>{% endfor %}
+  {% for s in signs.open %}<p><b>{{ s.word }}</b>: “{{ s.quote }}”{% if s.guess %} · {{ _("the machine may have misheard it") }}{% endif %}</p>{% endfor %}
   <p class="caption">{{ _("The app found these words by itself, in what the mother or the nurse said. Check with the mother. This note opens no case and tells nobody.") }}</p></section>{% endif %}
 {% if signs.cleared %}<p class="caption" data-cleared>{{ _("Also named in the call: {signs}. The mother said no, or it was only in advice (“if … then …”).", signs=signs.cleared | join(", ")) }}</p>{% endif %}
 <div class="case-grid calls-grid">
@@ -38,8 +38,11 @@
 </section>
 {% if call.transcript %}<section class="card call-words">
   <h2>{{ _("The words of the call") }}</h2>
-  {% if call.source == "Recording" %}<p class="caption">{{ _("Written down by a machine from the recording: some words may be wrong.") }}</p>{% endif %}
+  {% if call.source == "Recording" %}<p class="caption">{{ _("Written down by a machine from the recording: words and numbers may be wrong, and a danger sign it misheard may be missing above. It was not sure of the lines marked [?]: listen to them again.") }}</p>{% endif %}
   {% if call.agreed_at %}<p class="caption">{{ _("She agreed on the phone, confirmed by {name} at {time}", name=call.nurse | display_name, time=call.agreed_at | show_time) }}</p>{% endif %}
+  {% if call.draft and call.draft.unclear and not call.checked_at %}<div class="call-unclear" data-unclear><h3>{{ _("Words that make no sense") }}</h3>
+    <ul>{% for words in call.draft.unclear %}<li>“{{ words }}”</li>{% endfor %}</ul>
+    <p class="caption">{{ _("The machine may have misheard them. Listen again or ask the mother.") }}</p></div>{% endif %}
   <p class="resp-text">{{ call.transcript }}</p>
 </section>{% endif %}
 </div>

@@ -39,9 +39,12 @@ The line "Cân nặng 62 kg" in the picture was put there on purpose, to show ho
 | 8 | "My calls" | List | her drafts first, then her latest saved notes; 20 at most | No | "No calls yet." when none |
 | 9 | State 2: "Danger signs mentioned in the call" | Card | the chatbot's danger list (`spec-BOT.md` FR-011) | No | each sign with the sentence it was said in; not shown when none; opens no case |
 | 9a | State 2: "Also named in the call: …" | Text | signs the mother denied, or named only in advice (`spec-CLI.md` BR-031 (6)) | No | not shown when none |
+| 9b | State 2: "the machine may have misheard it" | Text beside a sign | a sign in the draft but not in the words | No | the sentence as the machine wrote it |
 | 10 | State 2: five headings | Text areas | the draft, one point per line | at least one line | ≤ 20 lines of 500 characters each |
 | 11 | State 2: the passage under each heading | Text | the call; "Not found in the call: check it" | No | a line without a passage, or with a number that is not in it |
 | 12 | State 2: "The words of the call" | Card | as they were said; stays in sight while scrolling on a wide window | Yes | read only |
+| 12a | State 2: "Words that make no sense" | List | the draft; only words that are in the call | No | not shown when none, nor on a saved note |
+| 12b | "[?]" before a line | Text | the speech service was not sure of it | No | recordings only |
 | 13 | "Checked, save to her record" / "Delete this draft" / "Summarise again" | Buttons | the last one only when there is no draft yet | Yes | — |
 
 ## 4. States

@@ -9,9 +9,9 @@ from ..bot import classify, llm
 
 _NUMBER = re.compile(r"\d+(?:[.,/]\d+)*")
 _WORDS = "không|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|bẩy|tám|chín"
-_SPOKEN = re.compile(rf"(?<!\w)(?:{_WORDS})(?:[\s,.-]+(?:{_WORDS})){{7,}}(?!\w)", re.IGNORECASE)      # a phone number read aloud
-_LONG = re.compile(r"\+?\d(?:[ .-]{0,2}\d){7,}")                                                      # phone, identity card, insurance
-_CODE = re.compile(r"(?<!\w)[A-Z]{2,3}[ -]?\d{4,}(?!\w)", re.IGNORECASE)
+_SPOKEN = re.compile(rf"(?<!\w)(?:{_WORDS})(?:[\s,.\[?\]-]+(?:{_WORDS})){{7,}}(?!\w)", re.IGNORECASE)      # a phone number read aloud
+_LONG = re.compile(r"\+?\d(?:(?:[ .-]{0,2}|\n(?:\[\?\] )?)\d){7,}")                                                      # phone, identity card, insurance
+_CODE = re.compile(r"(?<!\w)[A-Z]{2,3}[\s-]?\d{4,}(?!\w)", re.IGNORECASE)
 _DATE = re.compile(r"(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-]\d{4}(?!\d)")
 _CALLED = r"(?:tên|em|mình|chị|cô|bạn|mẹ|bé|là|dạ|vâng)"
 
