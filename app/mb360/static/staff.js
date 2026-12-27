@@ -211,6 +211,8 @@
   /* 7. D-159 (proposed): the menu can be folded to its icons; the choice stays on this browser */
   var toggle = document.querySelector("[data-side-toggle]");
   if (toggle) {
+    /* D-212 (proposed): in a narrow window the menu is its icons; opened there, it lies over the page and is not remembered */
+    var root = document.documentElement.classList, narrow = matchMedia("(min-width: 701px) and (max-width: 1099px)");
     var paintSide = function () {
       var closed = document.documentElement.classList.contains("side-closed");
       toggle.setAttribute("aria-expanded", closed ? "false" : "true");
@@ -220,9 +222,21 @@
     paintSide();
     toggle.addEventListener("click", function () {
       var closed = document.documentElement.classList.toggle("side-closed");
-      try { localStorage.setItem("mb360-side", closed ? "closed" : "open"); } catch (e) {}
+      if (!narrow.matches) try { localStorage.setItem("mb360-side", closed ? "closed" : "open"); } catch (e) {}
       paintSide();
     });
+    narrow.addEventListener("change", function () {
+      var kept = null;
+      try { kept = localStorage.getItem("mb360-side"); } catch (e) {}
+      root.toggle("side-float", narrow.matches);
+      root.toggle("side-closed", narrow.matches || kept === "closed");
+      paintSide();
+    });
+    /* folded, the person at the foot opens the menu: language and sign-out are there */
+    document.addEventListener("click", function (e) { if (e.target.closest(".staff-side .who") && root.contains("side-closed")) { root.remove("side-closed"); paintSide(); } });
+    var fold = function () { if (narrow.matches && !root.contains("side-closed")) { root.add("side-closed"); paintSide(); } };
+    document.addEventListener("click", function (e) { if (!e.target.closest(".staff-side, [data-side-toggle]")) fold(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") fold(); });
   }
 
   /* 8. D-159 (proposed): the mother's context on the case page in three tabs — Pregnancy, Readings, Case history.
