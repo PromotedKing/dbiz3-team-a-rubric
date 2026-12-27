@@ -7,7 +7,7 @@
 | Actor | Mother |
 | Priority | Must (PRD M1 — D-74) |
 | Belongs to module | `spec-ACC.md` |
-| Mockup image | not drawn yet (`img/S-104.png` to be added) |
+| Mockup image | `img/S-104.png` (4 pages in one image; screenshots of the built app with sample data, 27/12/2026; Chi to review) |
 | Status | Draft (14/10/2026 — PRD alignment) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** 3 pages (ACC Q20). **Current app: the last section, D-186 (proposed).**
@@ -22,7 +22,9 @@ Introduce the main features of Mother & Baby 360 once, right after the mother's 
 
 ## 2. Mockup
 
-Not drawn yet. Until the image exists, this element inventory is the reference.
+![S-104](img/S-104.png)
+
+The image shows the four pages of D-186 (proposed), not the older inventory in §3.
 
 ## 3. Element inventory
 
@@ -87,7 +89,7 @@ Not drawn yet. Until the image exists, this element inventory is the reference.
 
 ## Completion checklist
 
-- [ ] The mockup is a separate cropped image file, named with the Screen ID. — not drawn yet (D-74)
+- [ ] The mockup is a separate cropped image file, named with the Screen ID. — `S-104.png` shows the four pages of the built app in one image (27/12/2026)
 - [x] Every visible element in the mockup appears in the element inventory. — the inventory is the reference until the image exists
 - [x] Every input element has a validation rule or an explicit `[NEEDS CLARIFICATION]` (no input fields).
 - [x] All states are filled in, or marked `[NEEDS CLARIFICATION]` with a reason.

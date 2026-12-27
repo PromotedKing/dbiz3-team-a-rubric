@@ -2,6 +2,10 @@
 
 **Proposed D-88** · APT FR-011–014 · GET /m/{user_id}/appointments
 
+![S-106](img/S-106.png)
+
+From left to right: current appointments, booking history, detail (screenshots of the built app with sample data, 27/12/2026; Chi to review).
+
 | Element | Behavior |
 |---|---|
 | Back | S-008. No root tab bar. |
