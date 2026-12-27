@@ -162,5 +162,6 @@ Chi tiết: `docs/build/measurement-plan.md`. Cách deploy: `docs/build/adr-host
 ## 5. Lưu ý
 
 - Không nhập dữ liệu thật của bệnh nhân hay nhân viên vào bản host: ai có đường link đều mở được app của mẹ và web nhân viên y tế.
+- Nút gọi hotline mở đúng số Trực sản 24/24 của bệnh viện (0936 245 499, D-216) và nút 115 là số cấp cứu thật: khi demo, không bấm gọi.
 - Không ghi mật khẩu, API key hay token vào bất kỳ file nào trong repo, kể cả file này (AGENTS.md quy tắc 3).
 - Danh sách tài khoản ở trên lấy từ `data/seed/` và `app/mb360/persona.py`. Khi các file này đổi, cập nhật lại mục 2.
