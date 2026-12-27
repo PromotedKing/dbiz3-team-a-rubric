@@ -258,7 +258,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
         unread_only = unread or type == notices.UNREAD
         return page(request, "notices.html", user=mother(user_id),
                     open_alert=my_reports.open_alert(conn, user_id),
-                    rows=notices.cards_for(conn, user_id, active, unread_only=unread_only), active=active,
+                    days=notices.days_for(notices.cards_for(conn, user_id, active, unread_only=unread_only)), active=active, now_iso=clock.now().isoformat(),
                     types=notices.TYPES, unread_count=notices.unread_count(conn, user_id), unread_only=unread_only)
 
     @app.post("/m/{user_id}/notices/read-all")

@@ -250,6 +250,14 @@ def cards_for(conn: sqlite3.Connection, user_id: str, type_: str | None = None, 
     return [c for c in cards if c["unread"]] if unread_only else cards
 
 
+def days_for(cards: list[dict]) -> list[tuple[str, list[dict]]]:
+    """D-217 (proposed): the list by day, newest first; a staff answer she has not read stands first under "new" (QA BUG-16)."""
+    days: dict[str, list[dict]] = {}
+    for c in cards:
+        days.setdefault("new" if c["unread"] and c["doctor"] else c["n"]["created_at"][:10], []).append(c)
+    return list(days.items())
+
+
 def detail(conn: sqlite3.Connection, user_id: str, notification_id: str) -> dict | None:
     """Màn 10, only for a notification with an answer from clinical staff; the others open their own target."""
     n = conn.execute("SELECT * FROM NOTIFICATION WHERE notification_id = ? AND user_id = ?", (notification_id, user_id)).fetchone()
