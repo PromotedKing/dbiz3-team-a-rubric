@@ -72,6 +72,12 @@ def unread(user_id: str) -> int:
     return _conn.execute(UNREAD_CARDS, (user_id,)).fetchone()[0]
 
 
+def answer(user_id: str) -> dict | None:
+    """D-210 (proposed): what the dialog of a new answer shows (acc.notices.new_answer)."""
+    from .acc.notices import new_answer
+    return new_answer(_conn, user_id)
+
+
 def _pairs(en: str, vi: str):
     """(English, Vietnamese) pairs of one table row: the whole cell, its "(UI: …)" form and each " / " part."""
     ui = None
@@ -270,6 +276,6 @@ def install(templates) -> None:
     """Give a Jinja2Templates instance the label lookup, the shared formats and the shell helpers."""
     env = templates.env
     env.bytecode_cache = COMPILED
-    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, showcase=lambda: SHOWCASE, TOUR=tour,
+    env.globals.update(_=t, TABS=TABS, initials=initials, display_name=display_name, unread=unread, answer=answer, showcase=lambda: SHOWCASE, TOUR=tour,
                        data_since=lambda: DATA_SINCE, chatbot_engine=_chatbot_engine, language=language_name, data_version=data_version)
     env.filters.update(symptom_label=lambda s: SYMPTOM_LABELS.get(s, s), t=t, t_list=t_list, t_known=t_known, t_parts=t_parts, dmy=dmy, show_date=dmy, show_time=show_time, display_name=display_name)

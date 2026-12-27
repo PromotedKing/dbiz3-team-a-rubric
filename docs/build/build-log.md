@@ -2851,3 +2851,15 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Asked**: enter through the "choose a mother" screen, redesigned as a sign-in, then the TCI app, then the onboarding; a clickable mock-up was approved by Hải Anh first.
 - **Code**: `acc/routes.py` (`/tci/login`, first opening kept in a cookie), `acc/entry.py`, `acc/setup.py`, `tci_booking.py`, `persona.py`, `server.py`, `tci_accounts.html`, `tci_base.html`, `_showcase.html`, `tci.css`, 13 labels. **Docs**: D-208, spec-ACC v1.20.0, `http-routes.md`, `HUONG-DAN-SU-DUNG.md`.
 - **Tests**: new `test_tci_sign_in_2712.py`: every mother and a new account from sign-in to Home, two browsers on the same mother, data kept, wrong values refused. Older tests of the former entry and of the reset button follow the new flow.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): urgent reports reach a nurse first on the demo, time frames only faded (D-209 proposed)
+
+- **Asked**: why an urgent report goes to the doctor and not to a nurse; no strike-through on the unavailable time frames; check how smooth the app is.
+- **Code**: `persona.py` and `server.py` (the demo nurse is on shift at start and after a reset), `assign.py` (a nurse who arrives in the same minute gets the case), `tci.css`. **Docs**: D-209, `HUONG-DAN-SU-DUNG.md`.
+- **Tests**: new `test_urgent_nurse_first_2712.py`. An urgent report of each of the three mothers was followed from sending to closing on a local server.
+
+## 27/12/2026 — Hải Anh — Claude Code (Opus 5.6): an answer opens by itself for the mother, two doctors in the demo (D-210 proposed)
+
+- **Asked**: fewer doctors, because a tester who picks one without a case sees nothing; the mother should see the doctor's advice at once, without looking for it.
+- **Code**: `notices.py` (`new_answer`), `_answer.html`, `app.js`, `tci.css`, `base.html`, `tci_base.html`, `ui.py`, `visit_invite.py`, `persona.py` (`_hide_doctors`), 1 label. **Docs**: D-210, spec-ACC v1.21.0, `HUONG-DAN-SU-DUNG.md`.
+- **Tests**: new `test_answer_popup_2712.py`; the dialog and the doctor's page were watched in a browser while a case went through.

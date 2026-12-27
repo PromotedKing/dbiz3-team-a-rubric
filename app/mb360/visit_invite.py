@@ -11,6 +11,7 @@ from . import tci_booking, tci_feed, ui
 
 STAMP = "%Y-%m-%d %H:%M"
 AT_ONCE = "Đến viện ngay"                  # the request without a day: she comes now, nothing to book
+TITLE = "Your doctor asks for an earlier visit"
 AT_ONCE_HOURS = 24                         # how long that request stays on Home (proposed, the hospital to confirm)
 NEAR_DAYS = 2                              # D-190: a booked visit this close is early enough, except for an Urgent case
 DAYS = (0, 1, 2, 3, 7)
@@ -51,8 +52,8 @@ def send(conn: sqlite3.Connection, user_id: str, doctor_id: str, line: str, mess
     with conn:
         conn.execute("INSERT INTO VISIT_INVITE VALUES (?, ?, ?, ?, ?, ?)", (invite_id, user_id, doctor_id, line, message or None, at))
         conn.execute("""INSERT INTO NOTIFICATION (notification_id, user_id, type, title, subtitle, created_at, appointment_ref)
-                        VALUES (?, ?, 'Appointment', 'Your doctor asks for an earlier visit', ?, ?, ?)""",
-                     (str(uuid.uuid4()), user_id, line, at, invite_id))
+                        VALUES (?, ?, 'Appointment', ?, ?, ?, ?)""",
+                     (str(uuid.uuid4()), user_id, TITLE, line, at, invite_id))
 
 
 def latest(conn: sqlite3.Connection, user_id: str) -> sqlite3.Row | None:

@@ -1,0 +1,19 @@
+{#- D-210 (proposed): the newest unread answer or invitation from clinical staff, in their own words. app.js opens it as a
+    dialog on whatever screen she is on, once; the element is always there so that a live check can fill it. -#}
+{% import "_icons.html" as icon %}
+{%- set a = answer(answer_user) if answer_user else none -%}
+<template data-answer="{{ a.id if a else '' }}">{% if a %}
+  <dialog class="dlg-n answer-pop{% if a.at_once %} now{% endif %}" aria-labelledby="answer-title">
+    <div class="inner">
+      <div class="answer-who">
+        <span class="ic40">{{ icon.warn(24, "currentColor") if a.at_once else icon.bell() }}</span>
+        <div><h2 id="answer-title" class="t-title">{{ _("Your doctor asks you to come in now") if a.at_once and a.role == "Doctor" else _("The hospital asks you to come in now") if a.at_once else _("You have a new answer") }}</h2>
+          <p class="t-cap">{{ _("Dr. {name}", name=a.by) if a.role == "Doctor" else _("Nurse {name}", name=a.by) }} · {{ a.sent_at | show_time }}</p></div>
+      </div>
+      {% if a.text %}<p class="t-body answer-text" tabindex="0">{{ a.text | t_known }}</p>{% endif %}
+      {% if a.visit and not a.at_once %}<p class="t-body b">{{ _("Your doctor booked an earlier visit") }}: {{ a.visit }}</p>{% endif %}
+      <a class="btn full" href="/m/{{ answer_user }}/notices/{{ a.id }}" data-no-prefetch autofocus>{{ _("See the guidance") }}</a>
+      <form method="dialog"><button class="btn o full">{{ _("Later") }}</button></form>
+    </div>
+  </dialog>
+{% endif %}</template>

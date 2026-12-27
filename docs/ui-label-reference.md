@@ -1991,6 +1991,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Invitation to a visit (proposed D-201) | Come to Thu Cuc Hospital right away | Đến Bệnh viện Thu Cúc lúc này |
 | Invitation to a visit (proposed D-201) | Your doctor knows you are coming. | Đã báo bác sĩ là mẹ sẽ đến. |
 | Invitation to a visit (proposed D-201) | See the guidance | Xem hướng dẫn |
+| New answer dialog (proposed D-210) | You have a new answer | Mẹ có lời nhắn mới |
 | Invitation to a visit (proposed D-201) | I am coming | Mẹ sẽ đến |
 | Invitation to a visit (proposed D-201) | Your visit on {day} is still in All visits | Lịch {day} vẫn còn trong mục Lịch khám |
 | Invitation to a visit (proposed D-201) | Invite the mother to a visit | Mời mẹ đến khám |

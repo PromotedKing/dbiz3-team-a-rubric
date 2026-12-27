@@ -38,6 +38,7 @@ def _open():
     ui.DATA_SINCE = clock.now().strftime("%Y-%m-%d %H:%M")   # QA BUG-28 (D-124): testers see when the demo data began
     persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
     persona.onboard(conn, clock.now())     # D-100: a restart must not send her through consent and setup again
+    persona.start_shift(conn, clock.now())
     return conn
 
 
@@ -143,6 +144,7 @@ def reset_sample_data():
     dbmod.load_seed(conn)
     persona.install(conn, clock.now(), sample_alerts=False)   # D-181 (proposed)
     persona.onboard(conn, clock.now())
+    persona.start_shift(conn, clock.now())
     persona.hide(conn)
     response = RedirectResponse("/tci", status_code=303)
     for cookie in (entry.COOKIE, "tci_demo_account", "mb360_skipped_visits"):

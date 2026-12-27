@@ -1635,7 +1635,7 @@ details.setup-group[open]>summary .chev{transform:rotate(-90deg)}
 .frame input:checked+span{background:#006b43;border-color:#006b43;color:#fff;font-weight:700}
 .frame input:focus-visible+span{outline:3px solid #8fd3b0;outline-offset:2px}
 .frame input:disabled,.frame input:disabled+span{cursor:not-allowed}
-.frame input:disabled+span{color:#73827b;text-decoration:line-through;background:#f4f6f5;border-color:#eef1ef}
+.frame input:disabled+span{color:#9aa7a0;background:#f4f6f5;border-color:#eef1ef}
 .bk-sum{display:grid;gap:8px;padding-top:16px;border-top:1px solid #dcebe3}
 .bk-sum p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:17px;line-height:24px}
 .bk-sum b{text-align:right}
@@ -1766,3 +1766,10 @@ main:has(>.guide){flex:1;min-height:0;display:flex}
 .tci-login .note{margin:0;text-align:center;color:var(--t2);font-size:14px;line-height:20px}
 .tci-me{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#006b43;font-size:14px;line-height:18px}
 .tci-me span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e3f4ea;font-weight:700;font-size:16px}
+
+/* D-210 (proposed): a new answer from clinical staff, opened by itself */
+.answer-who{display:flex;gap:12px;align-items:center}
+.answer-pop.now .ic40{background:#fdecea;color:#c62828}
+.answer-pop.now h2{color:#c62828}
+.answer-text{margin:0;white-space:pre-line;overflow-wrap:anywhere;max-height:38vh;overflow-y:auto}
+body:has(.answer-pop[open]) .notice-toast{display:none}

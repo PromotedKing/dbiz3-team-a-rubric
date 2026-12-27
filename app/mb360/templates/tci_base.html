@@ -12,8 +12,11 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261227a">
-  <script src="/static/app.js?v=20261226a" defer></script>
+  <link rel="stylesheet" href="/static/tci.css?v=20261227c">
+  <script src="/static/app.js?v=20261227a" defer></script>
+  {#- D-210 (proposed): a new answer also reaches her on the TCI home, not before her first opening is done -#}
+  {% set answer_user = account.user_id if tci_tab == "home" and "mb360_first_opening" not in request.cookies else "" %}
+  {% if answer_user %}<meta name="mb360-version" content="{{ data_version() }}">{% endif %}
   <title>{{ _("TCI app (simulated host)") }}</title>
 </head>
 <body class="app">
@@ -28,6 +31,7 @@
   <main class="body" style="padding-top:8px;gap:20px">
     {% block content %}{% endblock %}
   </main>
+  {% if answer_user %}{% include "_answer.html" %}{% endif %}
   {% block floating %}{% endblock %}
   {% block tabs %}
   {#- Same bar as the real TCI app: Trang chủ, Lịch hẹn and Đặt lịch work, the other tabs are decoration (09/12/2026). -#}
