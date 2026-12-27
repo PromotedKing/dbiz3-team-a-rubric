@@ -8,7 +8,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 
-from .. import moods
+from .. import moods, ui
 from ..alr import cases
 from ..alr.reports import gestational_week
 from . import classify, guard, knowledge, lookup
@@ -24,7 +24,7 @@ DECLINE_TEXT_WARM = ("I'd love to chat, Mom, but I can only help with your pregn
 TALK_FALLBACK = "I'm listening, Mom. Tell me more if you like. If it feels like too much, a nurse can listen too."   # D-117: a held talk answer
 
 
-HOTLINE = "1900 xxxx"   # placeholder (BOT §10 Q8)
+HOTLINE = ui.HOTLINE   # D-216 (proposed; BOT §10 Q8)
 SMALL_TALK = {          # D-95 (proposed): fixed replies, shown through the label table (no LLM)
     "greeting": "Hello, Mom! I can answer general questions about pregnancy and read your data in this app. What would you like to ask?",
     "thanks": "You're welcome, Mom! Ask me anytime.",

@@ -18,7 +18,7 @@ ui.install(TEMPLATES)
 SUGGESTED = ("What can the chatbot do?",                                               # D-111 (proposed): opens the help guide
              "Trouble sleeping during pregnancy", "Should I exercise?", "Leg cramps")   # Màn 11
 LOG = logging.getLogger("mb360.bot")
-HOTLINE = chat.HOTLINE   # placeholder (BOT §10 Q8)
+HOTLINE = chat.HOTLINE   # D-216 (proposed; BOT §10 Q8)
 NURSE_CHIP = "I want to talk to a nurse"     # D-117: a talk bubble's way to the nurse offer (a nurse request, D-93)
 def actions(user_id: str, text: str, kind: str, danger: bool, reason: str | None, mood: str | None = None) -> list[tuple[str, str]]:
     """FR-014 (D-116 proposed): next steps under a bubble — report a reading when the message names one (or a sign

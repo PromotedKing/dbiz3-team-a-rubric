@@ -43,7 +43,7 @@ def test_small_talk_never_hides_a_real_question(q):
 def test_hospital_information_is_never_guessed(talk, q):
     intent, shown, llm_input = talk(q)
     assert intent == {"intent": "hospital_info"} and llm_input is None
-    assert shown == "Giá khám, gói dịch vụ, bảo hiểm, địa chỉ và giờ làm việc của Bệnh viện Thu Cúc: mẹ xem trong app TCI hoặc gọi 1900 xxxx nhé."
+    assert shown == "Giá khám, gói dịch vụ, bảo hiểm, địa chỉ và giờ làm việc của Bệnh viện Thu Cúc: mẹ xem trong app TCI hoặc gọi 0936 245 499 nhé."
 
 
 def test_follow_ups_after_a_metric(talk):
