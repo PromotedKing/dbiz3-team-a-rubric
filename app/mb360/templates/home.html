@@ -197,7 +197,7 @@
         <p class="t-cap metric-source">{{ newest.source | t }} · {{ newest.at | show_time if newest.at else d.visit_date | dmy }}</p>
         {% include "_trend.html" %}
       {% else %}
-        <div class="metric-reading"><strong>—</strong> <span>{{ _("Not assessed") }}</span></div>
+        <div class="metric-reading"><strong>-</strong> <span>{{ _("Not assessed") }}</span></div>
       {% endif %}
       {% if metric in flags %}<span class="metric-watch">{{ _("Doctor asked to monitor") }}</span>{% endif %}
       {% if r and r.reported and r.value %}<p class="t-cap" data-visit-value>{{ _("From visit") }} {{ d.visit_date | dmy }} <strong>{{ r.value.split(" ", 1)[0] | t_known }}</strong></p>{% endif %}

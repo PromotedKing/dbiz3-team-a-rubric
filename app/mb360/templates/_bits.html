@@ -21,3 +21,17 @@
 {% macro toast(text) %}<div class="toast" role="status">{{ icon.ok(20, "#48D07C") }}<p class="t-body" style="color:#fff;flex:1">{{ text }}</p></div>{% endmacro %}
 {% macro label_tag(l) %}<span class="tag {{ 'al' if l in ('Above threshold', 'Below threshold') else 'ok' if l == 'Normal' else 'un' }}">{{ l | t }}</span>{% endmacro %}
 {% macro case_status_tag(status, id="") %}<span class="tag {{ 'un' if status in ('Resolved', 'No action needed') else 'inf' }}"{% if id %} id="{{ id }}"{% endif %}>{{ status | t }}</span>{% endmacro %}
+
+{% macro filter_menu(label, all_label, options, active, prefix) %}
+<details class="nt-filter">
+  <summary><span class="sr">{{ label }}</span><span>{{ active | t if active else all_label }}</span>{{ icon.chevw() }}</summary>
+  <div class="nt-options">
+    {% for value in [""] + options | list %}
+    <a href="{{ prefix }}{{ value | urlencode }}"{% if value == active %} aria-current="true"{% endif %}>
+      {{ value | t if value else all_label }}
+      {% if value == active %}{{ icon.o('<path d="m5 12 4 4 10-10"/>', 18) }}{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</details>
+{% endmacro %}

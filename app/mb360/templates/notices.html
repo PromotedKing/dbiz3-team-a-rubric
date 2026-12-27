@@ -25,14 +25,7 @@
 <nav class="nt-nav" aria-label="{{ _('Notifications') }}">
   <a class="{% if not unread_only %}on{% endif %}" href="{{ base }}{% if active %}?type={{ active | urlencode }}{% endif %}"{% if not unread_only %} aria-current="page"{% endif %}>{{ _("All") }}</a>
   <a class="{% if unread_only %}on{% endif %}" href="{{ base }}?unread=1{% if active %}&amp;type={{ active | urlencode }}{% endif %}"{% if unread_only %} aria-current="page"{% endif %}>{{ _("Unread") }}{% if unread_count %} ({{ unread_count }}){% endif %}</a>
-  <form method="get" action="{{ base }}" data-active-type="{{ active }}">
-    {% if unread_only %}<input type="hidden" name="unread" value="1">{% endif %}
-    <select id="notice-type" class="nt-type" aria-label="{{ _('Notification type') }}" name="type" onchange="this.form.requestSubmit()">
-      <option value=""{% if not active %} selected{% endif %}>{{ _("All types") }}</option>
-      {% for ty in types %}<option value="{{ ty }}"{% if active == ty %} selected{% endif %}>{{ ty | t }}</option>{% endfor %}
-    </select>
-    <noscript><button class="btn s" type="submit">{{ _("Filter") }}</button></noscript>
-  </form>
+  {{ bits.filter_menu(_("Notification type"), _("All types"), types, active, base ~ ("?unread=1&type=" if unread_only else "?type=")) }}
 </nav>
 {% set today = now_iso[:10] %}
 {% for day, cards in days %}

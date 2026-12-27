@@ -18,7 +18,7 @@
   {% for metric in d.instructions %}{% set r = (d.visit_rows | selectattr("metric", "eq", metric) | list or [None])[0] %}
   {% set newest = (r.reported if r and r.reported else ({"value": r.value, "label": r.label, "at": d.visit_date, "source": "From visit"} if r and r.value else None)) %}
   {% set bad = newest and newest.label in ("Above threshold", "Below threshold") %}
-  <div class="card watched{% if bad %} watched-al{% elif newest and newest.label == 'Normal' %} watched-ok{% endif %}" data-watched-metric="{{ metric }}">
+  <div class="card watched{% if bad %} watched-al{% endif %}" data-watched-metric="{{ metric }}">
     <div class="sec"><p class="t-body b">{{ metric | t }}</p>{% if newest and newest.label %}{{ bits.label_tag(newest.label) }}{% endif %}</div>
     <p class="t-cap" data-assigned>{{ _("Assigned {date}", date=d.assigned[metric] | dmy) }}</p>
     {% if newest %}

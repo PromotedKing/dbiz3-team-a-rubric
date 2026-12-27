@@ -12,8 +12,9 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/tci.css?v=20261227k">
-  <script src="/static/app.js?v=20261227h" defer></script>
+  <link rel="stylesheet" href="/static/tci.css?v=20261227s">
+  <link rel="stylesheet" href="/static/dropdowns.css?v=20261227n">
+  <script src="/static/app.js?v=20261227n" defer></script>
   {#- D-210 (proposed): a new answer also reaches her on the TCI home, not before her first opening is done -#}
   {% set answer_user = account.user_id if tci_tab == "home" and "mb360_first_opening" not in request.cookies else "" %}
   {% if answer_user %}<meta name="mb360-version" content="{{ data_version() }}">{% endif %}
