@@ -1,5 +1,9 @@
 # Build Log
 
+## 27/12/2026 - Recap date size (Tâm, with Codex)
+
+- Corrected the diary date on the recap cover to the 14 px minimum checked by the lecturer review suite.
+
 ## 27/12/2026 - Mood icons and onboarding alignment (Tâm, with Codex)
 
 - S-048 and S-105 use the same right-aligned mood faces with accessible names. The onboarding overlay on S-009 allows the empty state and first notification to scroll into the spotlight above the guide card.
