@@ -24,6 +24,16 @@ The mother views her profile and edits the parts the sub-app allows her to edit.
 
 ![S-011](img/S-011.png)
 
+### As built (28/12/2026)
+
+![S-011, current app](img/app/S-011.jpg)
+
+Screenshot of the app with sample data.
+
+- Layout of the current app; the fields and rules of §3 stay.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

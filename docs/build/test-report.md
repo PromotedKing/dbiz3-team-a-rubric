@@ -1,21 +1,21 @@
 # Test report — Mother & Baby 360°
 
-Date: 23/12/2026 (first version 21/12/2026) · Tested: branch `sang/update-packages-docs` = `main` at `ee1784b` (up to D-184) + the package versions of 23/12/2026 (`uv.lock`) + these documents · Run by Claude Code for Sang, who signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12/2026, and no member has run the checks again yet**.
+Date: 28/12/2026 (first version 21/12/2026) · Tested: branch `sang/repo-sync-2812` = `main` at `2c54139` (up to D-221, D-219 withdrawn) + these documents · Run by Claude Code for Sang. Sang signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12 and 28/12/2026, and no member has run the checks again yet**.
 
 ## 1. Result
 
-| Check | Command | Result on 23/12/2026 (another date is named) |
+| Check | Command | Result on 28/12/2026 (another date is named) |
 |---|---|---|
-| Automated tests | `uv run python -m pytest` | **1671 passed, 1 expected failure, 0 failed**, on Python 3.13 and on 3.11 (run again for D-185; 1670 before it) |
-| The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`ee1784b`, before the package update): 1670 passed, 1 expected failure |
-| Packages | `uv lock --upgrade`, `uv audit` | 17 packages updated, none added or removed; no known vulnerability in 26 packages |
+| Automated tests | `uv run python -m pytest` | **1768 passed, 1 expected failure, 0 failed**, on Python 3.11; run in parts at the same time |
+| The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`2c54139`) |
+| Packages | `uv lock --upgrade`, `uv audit` | 23/12/2026: 17 packages updated, no known vulnerability in 26 packages. Not run again |
 | Seed data | `uv run data/seed/generate_seed.py --check` | OK: 30 tables, 186 rows, all rules passed |
 | Data model and ERD against the schema | `uv run tools/check_data_model.py` | OK: 30 tables, 214 columns, 46 relationships = 46 foreign keys |
-| Spec snapshots against the Spec Documents | `uv run tools/start_feature.py --check`, one slice at a time | 18 of 18 match, after 001 and 003 were refreshed to `spec-ALR.md` v1.11.0 |
+| Spec snapshots against the Spec Documents | `uv run tools/start_feature.py --check`, one slice at a time | 18 of 18 match |
 | Repository check | `uv run tools/check_env.py --repo` | 26 PASS, 0 WARN, 0 FAIL |
 | README on a fresh clone (Windows) | the commands of `README.md` | 22/12/2026: clone and install in 44 s; `/tci`, `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200 |
-| Production link | <https://mother-baby-360.onrender.com>, after the deploy of `ee1784b` | `/tci`, `/livez`, `/readyz` answer 200; `/staff` asks for the password (401), as designed |
-| Walk through the running app | §4 | 22/12/2026: the main flow works from first opening to a closed case |
+| Production link | <https://mother-baby-360.onrender.com>, after the deploy of `2c54139` | `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200; `/tci` leads to the sign-in screen (303, D-208); `/metrics` asks for the password (401), as designed |
+| Screens of the running app | a browser at 390 px and at 1360 px, local server | §4, 28/12/2026 |
 
 The expected failure (`xfail`) is a known gap of the chatbot question set (`tests/unit/test_bot_eval_set.py`), kept visible on purpose.
 
@@ -60,7 +60,36 @@ ALR US-3 and ACC US-4 are "Won't" and have no test. D-177 (proposed) shows a cal
 
 Tests of rules that cut across the stories: fever sent to a nurse (D-176) `test_fever_to_nurse.py`; audit and review of 22/12 (D-172 – D-174, D-178 – D-179) `test_audit_2212.py`, `test_review_2212.py`; clinical web screens (D-171, slice `017-cli-canvas-ui`) `test_cli_canvas_ui.py`; the mother's "Understood" (D-181, ALR FR-018a) `test_mother_understood.py`; the screens of the nurse (D-182) `test_nurse_template_2212.py`, of the head nurse (D-183) `test_head_nurse_canvas_2212.py` and of the doctor (D-184) `test_doctor_canvas_2312.py`; the whole path mother → nurse → doctor `test_cli_loop.py`.
 
+Added since 23/12/2026:
+
+| Decisions | What is checked | Tests |
+|---|---|---|
+| D-186 – D-189 | Guide of four pages, setup tabs, app tour, visit card and booking | `test_acc_onboarding_flow.py`, `test_acc_setup_page.py`, `test_home_tour.py`, `test_appointment_demo.py`, `test_tci_booking.py` |
+| D-190 – D-193, D-195, D-202 | Home, the metric alert, the baby's card, the size of the week | `test_mother_understood.py`, `test_mother_feedback_1209.py`, `test_alr_my_reports_page.py`, `test_tci_booking.py`, `test_lecturer_review_1209.py` |
+| D-197 – D-200 | Guidance templates, order of the metrics, Measures | `test_guidance_templates.py`, `test_metric_alert.py`, `test_instructions_per_visit.py`, `test_head_nurse_canvas_2212.py` |
+| D-201, D-214 | A doctor asks the mother to come earlier | `test_visit_invite.py`, `test_mother_flow_2712.py` |
+| D-203, D-209 | An Urgent case reaches every nurse on duty; a nurse first on the served demo | `test_urgent_to_all.py`, `test_urgent_nurse_first_2712.py` |
+| D-204 – D-208 | Hidden demo mothers, no password, live screens, early pages, sign-in screen | `test_server_restart.py`, `test_gate.py`, `test_live_and_open_2612.py`, `test_smooth_navigation.py`, `test_tci_sign_in_2712.py` |
+| D-210, D-213 | An answer opens by itself; the mother hears that her case went to a doctor | `test_answer_popup_2712.py`, `test_mother_flow_2712.py` |
+| D-211, D-215 – D-218 | Photo ring, hotline, notification list, simulated heartbeat | `test_photo_ring_2712.py`, `test_hotline_2712.py`, `test_acc_profile_pages.py`, `test_heartbeat_2712.py` |
+| D-220, D-221 | Summary of past visits, "How to measure" | `test_visit_summary_2712.py`, `test_measuring_guide_2712.py` |
+
+D-194, D-196 and D-212 (motion, dialog position, narrow menu) are look only and are named in no test.
+
 ## 4. Walk through the running app
+
+### 28/12/2026
+
+A script in a browser (Chrome) on a local server with fresh sample data and no AI key; the pictures were looked at and are in `screens/img/app/`.
+
+| Flow | Result |
+|---|---|
+| Sign-in screen → TCI home → consent → setup → Home as Mai, then each tab and its pages | No error page, no script error |
+| Blood pressure 150/95 with no symptom chosen | Not sent; she must choose a symptom or "No symptoms". The user guide did not say so and is corrected |
+| The same with "No symptoms" | Alert screen with the threshold and the guidance; the case waits for the nurse |
+| Chatbot: a general question, then "Em bị ra máu và đau bụng" | Written answer with its source; danger card with 115 and the hotline |
+| Nurse Phạm Thị Lan accepts the case and escalates; the doctor opens it | The case is in the doctor's list with the time left; answering and closing were not repeated this time (`test_cli_loop.py` covers them) |
+| Head nurse: Give cases, Ward overview, Case board, Measures; Roster | Open without error |
 
 ### 22/12/2026
 
@@ -90,6 +119,18 @@ Done over HTTP against a local server with fresh sample data: a script opened ev
 | Booking | Past day, no reason, 09:17, 23:00; a valid slot | Refused; booked and shown on Home |
 
 ## 5. Defects found and fixed
+
+### 23 – 28/12/2026
+
+| Found by | Defect | Fix |
+|---|---|---|
+| Trying the live site (Hải Anh) | An answer after an unread status notice of the same case showed nothing to the mother | D-210, D-213; `test_answer_popup_2712.py`, `test_mother_flow_2712.py` |
+| Trying the live site (Hải Anh) | Right after a restart an Urgent report skipped the nurses, because nobody was present yet | D-209; `test_urgent_nurse_first_2712.py` |
+| Trying the app (Hải Anh) | Only one nurse was told of an Urgent case | D-203; `test_urgent_to_all.py` |
+| Trying the app (Hải Anh) | The nurse could press "Send guidance" with nothing written and lost the page | D-200 |
+| Trying the app (Hải Anh) | "Come in now" left older requests on Home | D-214; `test_mother_flow_2712.py` |
+| Trials with recordings (Sang) | The AI note of a phone call misheard readings and turned one piece of advice around | Withdrawn, D-219 |
+| Review of the documents, 28/12 | The user guide described the old guide, setup and tour and left out the choice of a symptom; 33 routes were in no contract; the screen specs showed only drawings of 30/09 | Guide, contracts and specs corrected; screenshots of the current app added |
 
 ### 22 – 23/12/2026, after D-180
 
@@ -141,9 +182,9 @@ Earlier rounds: `docs/build/qa-report-1217.md` (34 findings of the QA report of 
 
 ## 7. Not tested
 
-- The screens of D-181 – D-184 on the hosted app, and the walk of §4 again after them.
+- The hosted app beyond its open pages; the walk of §4 was on a local server.
+- The browsers Safari and Firefox.
 - A real phone, a screen reader, loss of network, many users at once.
-- Clicking through the hosted app behind the team password; only its open pages were requested.
 - The chatbot with a live model in this round.
 - README on macOS (`specs/001-alr-core/tasks.md` T027 stays open).
 - Whether the medical thresholds and texts are right: every one is marked **Pending SME** until a doctor of the hospital confirms it.

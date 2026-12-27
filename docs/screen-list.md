@@ -6,7 +6,7 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 
 | Actor | Function name | Screen ID | Screen name | Screen overview | Priority |
 |---|---|---|---|---|---|
-| Mom | ACC — Onboarding & Session | S-001 | Sub-app Entry & TCI Account Consent | 2 states: (1) "Mother & Baby 360" tile on the TCI app home; (2) first launch: permission to use TCI account info + accept terms. No phone/password login. No valid TCI identity (opened outside the TCI app, expired, invalid) → S-043; there is no login screen (D-50). Permission list also names the date of birth; a non-female TCI account sees a notice and returns to the TCI app (D-71, not drawn); after agreeing → S-104 (D-74) *(Wireframe title: Mother & Baby 360; DBIZ2 mockup: Yes; drawn: Yes — to redraw.)* | Must |
+| Mom | ACC — Onboarding & Session | S-001 | Sub-app Entry & TCI Account Consent | 2 states: (1) "Mother & Baby 360" tile on the TCI app home; (2) first launch: permission to use TCI account info + accept terms. No phone/password login. No valid TCI identity (opened outside the TCI app, expired, invalid) → S-043; there is no login screen (D-50). Permission list also names the date of birth; a non-female TCI account sees a notice and returns to the TCI app (D-71, not drawn); after agreeing → S-104 (D-74) *(Wireframe title: Mother & Baby 360; DBIZ2 mockup: Yes; drawn: Yes, older than the app.)* | Must |
 | Mom | ACC — Onboarding & Session | S-104 | Onboarding Guide | **New ID (D-74)** — not a DBIZ2 row. Shown once after the first agreement on S-001, before pregnancy setup; pages + "Skip" / "Next" (ACC FR-028). Screen spec file: `screen-spec-S-104.md` *(Wireframe title: —; DBIZ2 mockup: No; drawn: No; screenshot of the built app: `img/S-104.png`.)* | Must |
 | Mom | ACC — Onboarding & Session | S-007 | Pregnancy Setup | Enter due date **or** first day of last period → system computes gestational week; height, weight and the first antenatal check-up date optional (D-72). Screen spec file: `screen-spec-S-007.md` (covers S-046) *(Wireframe title: Pregnancy setup; DBIZ2 mockup: No; drawn: Yes (shared with S-046).)* | Must |
 | Mom | ACC — Onboarding & Session | S-008 | Home | Gestational week + due date (→ S-048); new visit-result notice; "My reports" card (replaces "Risk assessment" — ALR-01); "Doctor's instructions" card; 4 self-tracked metric cards with measured time; read-only next-appointment card; proposed D-177 adds the host handoff only when no upcoming appointment exists. Root bar: Home · Timeline · Chatbot · From doctor · Profile (D-80 / D-86). No "Normal" banner. "Notifications" button → S-009 (D-39) *(Wireframe title: Home; DBIZ2 mockup: Yes; drawn: Yes.)* | Must |
@@ -47,7 +47,7 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 | Mom | TML — Pregnancy Timeline & Diary | S-045 | Due Date Check Screen | System check for existing due date (non-UI logic) *(Wireframe title: —; DBIZ2 mockup: No; drawn: No.)* | Must |
 | Mom | TML — Pregnancy Timeline & Diary | S-046 | Due Date Input Screen | Drawn in the same frame as S-007; see S-007. Own full spec `screen-spec-S-046.md` (own full spec — D-55) + `img/S-046.png` (copy of the shared image) *(Wireframe title: Pregnancy setup; DBIZ2 mockup: No; drawn: Yes (shared with S-007).)* | Must |
 | Mom | TML — Pregnancy Timeline & Diary | S-047 | Due Date Confirmation Screen | Confirmation that due date is saved *(Wireframe title: —; DBIZ2 mockup: No; drawn: No.)* | Must |
-| Mom | TML — Pregnancy Timeline & Diary | S-048 | Pregnancy Timeline (weekly) | Week selection with arrows; content tied to **real visits** (ultrasound image, measurements from the visit form, doctor's note); no Tips or "Size of" content (**scope change, pending Client approval** — D-02; TML FR-001/FR-007); "Messages to Baby" (mom & dad; TML FR-011, **Must item, pending Client approval** — D-03, D-65); week diary + "+ Add diary entry" (→ S-051). **D-75:** indicators of the week listed by day + visit card on top, diary and messages below; "My journey" → S-105 *(Wireframe title: Pregnancy timeline; DBIZ2 mockup: Yes; drawn: Yes — to redraw.)* | Must |
+| Mom | TML — Pregnancy Timeline & Diary | S-048 | Pregnancy Timeline (weekly) | Week selection with arrows; content tied to **real visits** (ultrasound image, measurements from the visit form, doctor's note); no Tips or "Size of" content (**scope change, pending Client approval** — D-02; TML FR-001/FR-007); "Messages to Baby" (mom & dad; TML FR-011, **Must item, pending Client approval** — D-03, D-65); week diary + "+ Add diary entry" (→ S-051). **D-75:** indicators of the week listed by day + visit card on top, diary and messages below; "My journey" → S-105 *(Wireframe title: Pregnancy timeline; DBIZ2 mockup: Yes; drawn: Yes, older than the app.)* | Must |
 | Mom | APT | S-106 | Lịch khám | Proposed D-88 read-only current and historical host appointments, reached from S-008 and S-009 | Could |
 | Mom | TML — Pregnancy Timeline & Diary | S-105 | My Journey & Album | **New ID (D-75)** — not a DBIZ2 row. Journey review by stage (trimesters, boundaries Pending SME) and PDF keepsake album export (TML FR-013, FR-014). Screen spec file: `screen-spec-S-105.md` *(Wireframe title: —; DBIZ2 mockup: No; drawn: No; screenshot of the built app: `img/S-105.png`.)* | Must |
 | Mom | TML — Pregnancy Timeline & Diary | S-049 | Pregnancy Week Scroll Screen | Scroll through pregnancy weeks *(Wireframe title: —; DBIZ2 mockup: No; drawn: No.)* | Must |
@@ -83,7 +83,7 @@ ID scheme `S-{DBIZ2 ID}`; `S-025A` (D-38), `S-104` (D-74) and `S-105` (D-75) are
 
 The roster page `/staff/{id}/roster` ("Roster" / "Lịch trực", `specs/spec-CLI.md` FR-043, US-6) is built as a proposal of D-168 (20/12/2026): every staff member, read only — the week grid of the nurses' shifts (STAFF_SHIFT) and "Working now" (each nurse on shift with her state and open cases, the doctor on duty); no mother's data. It has no mockup and no Screen ID yet: `[NEEDS CLARIFICATION: Screen ID — CLI §10 Q37]`, for the screens owner (Chi) to decide. The "Start shift" button and its notice belong to the shared clinical header, not to a screen of their own (FR-044). *(D-169, proposed:)* the "Start shift" button and its notice are removed: the start of shift is recorded at the nurse's first request; the roster page shows the load in points and how late a nurse started; the doctor's case page (S-064D) gains "Pass to another doctor" (FR-045) — for Chi to add to the S-064D Screen Spec. *(D-170, proposed:)* the head nurse's case page (S-064) gains "Give to another doctor" with the minutes left (FR-046), her banner lists the escalated cases a doctor did not answer in time, and the roster page names the backup doctor on duty — for Chi to add to the S-064 Screen Spec.
 
-### Screens changed on 22 – 23/12/2026 (D-181 – D-184, proposed)
+### Screens changed since 22/12/2026 (D-181 – D-221, proposed)
 
 No Screen ID is added. The rows above keep the DBIZ2 text; what is built now is:
 
@@ -95,8 +95,20 @@ No Screen ID is added. The rows above keep the DBIZ2 text; what is built now is:
 | S-061D, S-064D (doctor) | "My work" is his first page; the case page leads him through accept, answer, wait until the mother opens it, close | D-184; CLI §7.8 |
 | S-059 | Notifications are sentences grouped by day, one page per role | D-182 – D-184 |
 | Roster (no ID yet, CLI Q37) | One row per nurse, today's cell instead of the "Working now" panel | D-182 |
+| S-001 | Starts at a sign-in screen of the simulated TCI app; tidier consent sheet | D-187, D-208 |
+| S-104, S-007 / S-046 | Guide of four pages; two date tabs; an app tour of eight steps follows on Home | D-186 – D-188 |
+| S-008 | Order of the cards, one visit card, the baby's card with the simulated heartbeat, answers that open by themselves | D-189, D-190, D-193, D-195, D-210, D-218 |
+| S-009 | A tab ("Thông báo"); one plain list by day, filters All / Unread and by type | D-217 |
+| S-025A, S-051 | One order of the metrics; "How to measure" in 3D | D-198, D-221 |
+| S-026, S-028, S-034 | The hotline 0936 245 499; two calls at the top of the alert | D-191, D-216 |
+| S-048, S-105 | Size comparison of the week, "Photo memories" and the photo ring, mood icon beside the diary date | D-202, D-211, D-215 |
+| S-103 | Clearer names and groups | D-217 |
+| S-106 | Visit detail, time frames, the visit a doctor asks for | D-189, D-190, D-201, D-214 |
+| S-061, S-064 | An Urgent case reaches every nurse on duty; template text in the guidance box; menu folded on a narrow window | D-197, D-200, D-203, D-212 |
+| S-064D, S-107 | Invitation to come earlier; summary of past visits | D-201, D-220 |
+| Measures (no ID yet) | Seven drawings instead of a table | D-199 |
 
-S-061D and S-064D were redrawn on 23/12/2026 (D-185; Ánh and Chi to confirm). Mockups of the other screens are still to be drawn (Ánh, Chi).
+S-061D and S-064D were redrawn on 23/12/2026 (D-185; Ánh and Chi to confirm). The other screens have a screenshot of the current app in §2 of their spec, or in `screens/img/app/` for the pages without an ID (28/12/2026; Ánh and Chi to review).
 
 ### DBIZ2 IDs `S-025`–`S-027`
 
@@ -168,7 +180,7 @@ Classification of the 68 in-scope IDs including proposed S-106 and S-107 by how 
 
 | Build scope | Count | Screen IDs | What exists in this package |
 |---|---|---|---|
-| **A. Build — drawn, own screen spec + image** | 27 | S-001, S-007, S-008, S-009, S-010, S-011, S-023, S-024, S-025, S-025A, S-026, S-027, S-028, S-029, S-031, S-032, S-033, S-034, S-043, S-046, S-048, S-051, S-052, S-061, S-064, S-083, S-103 | `screens/screen-spec-{ID}.md` + `screens/img/{ID}.png`. Images to redraw after the PRD alignment (14/10/2026): S-001, S-007 / S-046, S-008, S-025A, S-034, S-048, S-064 (chatbot variant) |
+| **A. Build — drawn, own screen spec + image** | 27 | S-001, S-007, S-008, S-009, S-010, S-011, S-023, S-024, S-025, S-025A, S-026, S-027, S-028, S-029, S-031, S-032, S-033, S-034, S-043, S-046, S-048, S-051, S-052, S-061, S-064, S-083, S-103 | `screens/screen-spec-{ID}.md` + `screens/img/{ID}.png`. The drawings of S-001, S-007 / S-046, S-008, S-025A, S-034, S-048 and S-064 are older than the PRD alignment (14/10/2026); the current app is in `screens/img/app/` (28/12/2026) |
 | **A2. Build — specified, no wireframe; screenshot of the built app (new IDs)** | 4 | S-104 (D-74), S-105 (D-75), S-106 (proposed D-88), S-107 (D-175) | `screens/screen-spec-{ID}.md` + `screens/img/{ID}.png` (screenshots of 27/12/2026, Chi to review; S-107 also has two proposed wireframes) |
 | **B. Handled by Host App (Redirect only)** | 11 | S-012 – S-022 | No screen in the sub-app; booking controls belong to the TCI host app; no sub-app Home booking CTA or Appointments tab (`spec-APT.md` §1, BR-003; D-80 / D-86). Listed for traceability only |
 | **C. Covered inside another screen or a shared template — no own spec** | 6 | S-037 (Could — not built in the MVP, BOT-02), S-038 and S-041 (shared error / loading templates, `docs/ui-label-reference.md` "UI conventions"), S-044 (the gestational-week card on S-008 opens S-048), S-045 (non-UI check), S-053 (toast "Diary entry saved" after S-051) | Described in the screen spec named in brackets |
@@ -184,4 +196,4 @@ Classification of the 68 in-scope IDs including proposed S-106 and S-107 by how 
 
 1. **Sub-app model** needs Client confirmation. If rejected, S-002 – S-006 return to scope and S-001 / S-083 / S-103 revert (D-01). S-043 also depends on D-01.
 2. **S-048 scope changes** (no Tips; "Messages to Baby" added) need Client approval (D-02, D-03). In the latest MVP Scope "Messages to Baby" is in the Must item, pending Client approval (D-65).
-3. Thresholds for blood glucose / urine protein (D-15) are team-set and need Thu Cuc doctor confirmation; valid input ranges (D-16) still open.
+3. Thresholds for blood glucose / urine protein (D-15) are team-set and need Thu Cuc doctor confirmation; valid input ranges (D-16) are built from published sources (D-123, proposed) and wait for the same doctor.

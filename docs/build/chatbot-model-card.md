@@ -32,7 +32,7 @@ A question is classified **before** any model is called (`classify.py`, FR-006).
 
 For a general question the app looks up the **knowledge base** (`app/mb360/bot/knowledge.json`, FR-016):
 
-- 21 entries in Vietnamese, each paraphrased from one public page of a medical body. Today the pages are NHS pages (UK National Health Service), read on 17/12/2026; the URL and the date are in each entry. CDC was also read for folic acid.
+- 26 entries in Vietnamese, each paraphrased from one public page of a medical body. Today the pages are NHS pages (UK National Health Service), read on 17 and 21/12/2026; the URL and the date are in each entry. CDC was also read for folic acid.
 - Topics covered:
   - diet and foods to avoid, fish, caffeine, alcohol, folic acid and vitamins, weight gain;
   - exercise, sleep and tiredness, morning sickness, heartburn, stretch marks, travel, mental health;

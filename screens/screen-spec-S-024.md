@@ -24,6 +24,12 @@
 
 ![S-024](img/S-024.png)
 
+### As built (28/12/2026)
+
+![S-024, current app](img/app/S-051.jpg)
+
+Screenshot of the app with sample data. S-024 opens S-051: the fields are "Today's metrics" there (D-136, proposed). The image is S-051.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

@@ -45,14 +45,14 @@ limitation discovered by the instructor that is not written here is.
 
 | # | Limitation | Spec reference | Planned for |
 |---|---|---|---|
-| 1 | "My reports" and the full S-026 are **done** (`specs/003-alr-status`, PR #9). Remaining: the Safety note text and the hotline number are placeholders | S-026 #18, #19; BOT §10 Q8 | When the hospital supplies them |
-| 2 | **Done** (#17, v1.0.0 app): notification list S-009 with type filter and "Mark all as read", answer detail (Màn 10), settings S-010. Remaining: no visit-insert path calls FR-019 in the demo (visits come from the seed) | ACC FR-025 – FR-027; ALR §10 Q23 | — |
+| 1 | "My reports" and the full S-026 are **done** (`specs/003-alr-status`, PR #9). Remaining: the Safety note text is a placeholder; the hotline is 0936 245 499 from the hospital's public page (D-216, proposed), not confirmed by the hospital | S-026 #18, #19; BOT §10 Q8 | When the hospital supplies them |
+| 2 | **Done** (#17, v1.0.0 app): notification list S-009 with type filter and "Mark all as read", answer detail (Màn 10), settings S-010. Now a list by day, a tab of its own (D-217, proposed). Remaining: no visit-insert path calls FR-019 in the demo (visits come from the seed) | ACC FR-025 – FR-027; ALR §10 Q23 | — |
 | 3 | No real sign-in. The mother opens the sub-app from a simulated TCI app; the sub-app now checks its session and "Close app" ends it (ACC §5.3). Staff are chosen on `/staff`; on the internet too, without a password (D-205, CLI §5.3; one shared team password until 26/12/2026, D-82) | ACC FR-015 (§10 Q9); CLI §10 Q11 | When the hospital answers Q9 / Q11 |
-| 4 | No valid-range check on reported values (only format and type are checked) | ALR §10 Q9, D-16 (Pending SME) | When the Client / SME answers |
+| 4 | **Done as a proposal**: reported values are checked against the "Valid range" rows of THRESHOLD_RULE (D-123). The ranges come from published sources; no doctor has confirmed them | ALR §10 Q9, D-16 (Pending SME) | When the Client / SME answers |
 | 5 | Report code follows a provisional pattern (`BC-MMDD-NNN`) | ALR §10 Q16 | When the team decides |
 | 6 | Blood-glucose and urine-protein thresholds are provisional values | ALR BR-004, D-15 (Pending SME) | When the SME confirms |
-| 7 | Escalation is refused when the mother has no active responsible doctor; an assignment counts as active on its `valid_to` day | CLI §10 Q10, Q15 | When the team / Client decides |
-| 8 | Metric history on S-064 is a table with the threshold, not a chart | CLI FR-008 | Session 10 (polish) |
+| 7 | A mother without an active responsible doctor goes to the doctor on duty (D-122, proposed); an assignment counts as active on its `valid_to` day | CLI §10 Q10, Q15 | When the team / Client decides |
+| 8 | **Done**: metric history on S-064 is a chart with the threshold line, and the list of values under it | CLI FR-008 | — |
 | 9 | Doctor's instructions form is **done** (`specs/004-cli-instructions`, PR #10). "Stop" and the link to the visit are **done** (D-175, `specs/018-cli-instruction-review`). Remaining: a doctor confirms the clinical choices | CLI FR-025, FR-048, BR-030; HLT §10 Q19 | Before use with real patients |
 | 10 | The transcript of a chatbot case is ordered by the stored time (minute precision); a question and its reply in the same minute keep the storage order | BOT §6, D-78; build log issue #4 | When the BOT owner decides |
 | 11 | A future "Measured at" is refused with a field error that ALR §5.1 does not state yet (it follows the HLT §6 constraint) | build log issue #3 | When Tâm updates ALR FR-014 |
@@ -62,7 +62,7 @@ limitation discovered by the instructor that is not written here is.
 | 15 | Screens are in Vietnamese (D-79); the sample mother of the v1.0.0 app has Vietnamese content, the rest of the seed (other mothers' notes, guidance templates, diary) is still English. Labels checked by Chi and Ánh on 06/11/2026; the labels added after that are proposed | D-79; `docs/ui-label-reference.md` | Seed text when the hospital supplies content (D-25) |
 | 17 | "Export PDF album" opens a print-ready page and the browser saves it as PDF; the server generates no PDF file | TML FR-014; build log spec issue #7 | When the team decides |
 | 18 | Chatbot answers are cut at 500 characters (last whole sentence), because the schema limits every CHAT_MESSAGE.text to 500 although DM-36 says answers have no limit | BOT §5.3 E-2, §7.3; DM-36 | When Tâm settles DM-36 |
-| 19 | The Overview and the Case board have no Screen ID and no screen spec yet; they only count and group existing cases (no new threshold, no time limit) | CLI §7.3; D-85 | When Chi adds the screens and Trung accepts D-85 |
+| 19 | My work, Give cases, Ward overview, Case board, Measures and Roster have no Screen ID and no screen spec yet; screenshots are in `screens/img/app/` | CLI §7.3; D-85 | When Chi adds the screens and Trung accepts D-85 |
 | 16 | No booking in the sub-app (D-80). The next-appointment card and the due-date prefill read a simulated TCI host table; the real TCI interface is not known. APT navigation documentation is aligned by D-86 (11/11/2026): no Appointments tab or Home booking CTA; the real TCI integration remains unconfirmed | D-80; spec-APT §7.3; `screens/ui-final/README.md` U2 | When the APT owner and the hospital decide |
 
 ## 4. Sign-off

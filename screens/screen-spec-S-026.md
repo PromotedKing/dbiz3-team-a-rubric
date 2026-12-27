@@ -26,6 +26,17 @@
 
 ![S-026](img/S-026.png)
 
+### As built (28/12/2026)
+
+![S-026, current app](img/app/S-026.jpg)
+
+Screenshot of the app with sample data. A report above the threshold, just sent.
+
+- The call button dials the hospital's obstetrics line, 0936 245 499, in place of "1900 xxxx" (#18; D-216, proposed; the hospital must confirm).
+- An answer of an open case has "Understood" (D-181, proposed); it is not in the image.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

@@ -28,6 +28,16 @@ The doctor's list of every case passed or given to him: how urgent it is, what t
 
 The dashed boxes and the titles in square brackets are notes, not part of the screen. Names and values are invented.
 
+### As built (28/12/2026)
+
+![S-061D, current app](img/app/S-061D.jpg)
+
+Screenshot of the app with sample data. The doctor's Case list, with one High case.
+
+- His first page is [My work](img/app/web-doctor-my-work.jpg) (D-184, proposed).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

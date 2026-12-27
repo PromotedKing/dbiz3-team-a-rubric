@@ -30,6 +30,14 @@ The wireframes of the proposal:
 
 The built page has no record number, and adds the mark #5.
 
+### As built (28/12/2026)
+
+![S-107, current app](img/app/S-107.jpg)
+
+Screenshot of the app with sample data. State 1 above, state 2 below.
+
+- State 2 has the visit she booked with an invitation to come earlier (D-201, proposed) and the summary of past visits (D-220, proposed).
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

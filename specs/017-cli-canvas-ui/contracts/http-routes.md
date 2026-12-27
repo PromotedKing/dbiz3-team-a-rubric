@@ -8,3 +8,11 @@
 | GET | `/staff/{id}/assign` | head nurse | the canvas layout; unchanged form posts (`/cases/{case_id}/assign`, `/cases/{case_id}/take` for "Handle it myself") |
 
 Every clinical-web page carries the reminders of the viewer (`[data-reminders]`, BR-029).
+
+## Added after this slice (28/12/2026)
+
+Routes of the current app that belong here and were in no contract.
+
+| Method | Path | Screen | Behaviour | Spec |
+|---|---|---|---|---|
+| POST | `/staff/{staff_id}/acknowledge` | My work, Case list | accepts the urgent cases of one mother together, each with its own history row | FR-039, D-182 |

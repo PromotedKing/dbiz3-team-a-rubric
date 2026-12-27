@@ -2,7 +2,7 @@
 
 Tài liệu cho người dùng thử và người chấm: cách mở hệ thống, các tài khoản mẫu để đăng nhập, và các bước demo chính. Mọi tên người, số điện thoại, mã hồ sơ dưới đây đều là **dữ liệu giả** (AGENTS.md quy tắc 3). Nội dung y khoa trong app là dữ liệu mẫu, đang chờ bệnh viện duyệt.
 
-> **Mật khẩu web nhân viên y tế không được ghi trong file này.** Repo đang để công khai (public), nên mọi mật khẩu hay API key ghi vào đây sẽ lộ cho bất kỳ ai. Cách lấy mật khẩu: xem [mục 2.3](#23-mật-khẩu-nhóm-trên-bản-host).
+> **Không cần mật khẩu.** App của mẹ và web nhân viên y tế mở thẳng, chỉ cần chọn tên (xem [mục 2.3](#23-không-còn-mật-khẩu)). Repo để công khai, nên không ghi API key hay mật khẩu nào vào file này.
 
 ## 1. Mở hệ thống
 
@@ -34,13 +34,13 @@ Mẹ **không có mật khẩu**: Mẹ & Bé 360 nằm trong app bệnh nhân TC
 - **Đăng nhập app TCI**: mở link → chọn một trong 3 mẹ, không cần mật khẩu → vào trang chủ TCI bằng tài khoản mẹ đó → bấm ô **Mẹ & Bé 360**.
 - **Đổi sang mẹ khác**: bấm **Đổi** ở góc phải trang chủ TCI, hoặc **Về màn đăng nhập ›** trên bảng demo.
 - **Mỗi lần đăng nhập** sẽ đi lại phần mở đầu (Điều khoản → Hướng dẫn → Khai báo thai kỳ), chỉ trên trình duyệt đó. Người khác đang dùng cùng mẹ không bị ảnh hưởng; lần khám, báo cáo và nhật ký giữ nguyên. Đóng rồi mở lại Mẹ & Bé 360 thì vào thẳng Trang chủ.
-- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (mai có lịch khám), **Mai** (còn 10 ngày tới lịch khám). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu, không hiện ở đâu trên app (D-204).
+- **Danh sách này hiện 3 mẹ**, mỗi mẹ một tình huống: **An Nhiên** (mới mang thai, chưa có gì), **Lan** (ngày mai có lịch khám), **Mai** (bác sĩ hẹn khám sớm). Phạm Ngọc Mai và Đỗ Thị Hương chỉ còn trong dữ liệu mẫu, không hiện ở đâu trên app (D-204).
 - Mỗi lúc chỉ dùng được một mẹ trên một trình duyệt: mở mẹ khác thì phiên của mẹ trước hết hạn.
 
 | Họ tên | Mã tài khoản TCI | Ngày sinh | Số điện thoại | Mã hồ sơ khám | Dùng để xem |
 |---|---|---|---|---|---|
-| **Nguyễn Thị Mai** | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 12 báo cáo, 3 ca đều đã xử lý (từ D-181 không có sẵn ca vượt ngưỡng; muốn xem thì tự báo cáo như mục 3.2), nhật ký có ảnh, lịch hẹn sau 10 ngày. Bác sĩ phụ trách: BS. Trần Thu Hà. |
-| Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 32. 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, chưa có ca nào, nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
+| **Nguyễn Thị Mai** | `tci-000200` | 12/04/1996 | 0912000678 | TC-00200 | Hồ sơ đầy đủ nhất, luôn ở tuần thai 24 + 3–4 ngày tính từ ngày tạo dữ liệu. Có 5 lần khám, 3 chỉ số bác sĩ dặn theo dõi (huyết áp, đường huyết, đạm niệu), 11 báo cáo, 2 ca đều đã xử lý (từ D-181 không có sẵn ca vượt ngưỡng; muốn xem thì tự báo cáo như mục 3.2), nhật ký có ảnh, một lịch mẹ đã đặt sau khoảng 10 ngày và một lịch bác sĩ hẹn sớm hơn, chưa đặt. Bác sĩ phụ trách: BS. Trần Thu Hà. |
+| Nguyễn Thị Lan | `tci-000123` | 12/04/1996 | 0900000101 | TC-00123 | Tuần 33 (tính ngày 28/12/2026, tự tăng theo ngày). 6 lần khám (4 lần có ảnh siêu âm), theo dõi huyết áp và đường huyết, chưa có ca nào, nhiều nhật ký, ngày mai có lịch khám. Bác sĩ phụ trách: BS. Nguyễn Văn A. |
 | Nguyễn Thị An Nhiên | `tci-000133` | 16/05/1997 | 0900000111 | (không có) | Chưa liên kết hồ sơ khám: không có lần khám nào, chưa có báo cáo, nhật ký hay lịch hẹn. |
 
 **Tạo một mẹ mới**: ở màn đăng nhập bấm **Tạo tài khoản thử**, nhập họ tên, ngày sinh, số điện thoại (chỉ nhập dữ liệu giả). Tài khoản thử không có trong danh sách chọn: bấm **Đổi** rồi thì phải tạo lại.
@@ -69,16 +69,11 @@ Menu theo vai trò:
 - **Bác sĩ**: Việc của tôi · Danh sách ca · Thông báo; **Lịch trực** và **Các mẹ sau khám** mở từ trang Việc của tôi (D-184, đề xuất).
 - **Điều dưỡng trưởng**: Giao ca · Tổng quan khoa · Lịch trực · Danh sách ca · Chỉ số · Thông báo (D-183, đề xuất).
 
-### 2.3 Mật khẩu nhóm trên bản host
+### 2.3 Không còn mật khẩu
 
-> **Từ 26/12/2026 (D-205, đề xuất) thầy cô không cần nhập gì:** app của mẹ, danh sách tài khoản, web nhân viên y tế và nút "Đặt lại dữ liệu mẫu" đều mở thẳng. Mật khẩu nhóm chỉ còn dùng cho `/metrics` và `/docs`; các dòng dưới đây áp dụng cho hai trang đó.
-
-Bản host khóa các trang người lạ không được vào bằng **1234dbiz** (HTTP Basic, D-82): `/staff`, `/tci/accounts`, `/showcase` (gồm cả nút "Đặt lại dữ liệu mẫu") và `/metrics`.
-
-- Khi trình duyệt hỏi: ô **tên người dùng** nhập gì cũng được (ví dụ `team`); ô **mật khẩu** nhập mật khẩu nhóm.
-- **Lấy mật khẩu**: Render tự sinh. Xem tại Render → service `mother-baby-360` → **Environment** → biến `MB360_STAFF_PASSWORD`, hoặc hỏi Sang. Nhóm gửi mật khẩu cho giảng viên hoặc người chấm qua kênh riêng (tin nhắn, email), **không ghi vào repo**, issue hay pull request.
-- Trên máy của nhóm: không đặt `MB360_STAFF_PASSWORD` thì các trang này mở tự do. Muốn thử màn hỏi mật khẩu thì đặt biến này trong `.env` (git-ignored).
-- Nếu mật khẩu đã từng bị ghi vào file trong repo, tài liệu hay tin nhắn công khai: vào Render → Environment, tạo giá trị mới cho `MB360_STAFF_PASSWORD` rồi lưu. Render khởi động lại service với mật khẩu mới.
+- Từ 26/12/2026 (D-205, đề xuất), app của mẹ, danh sách tài khoản, web nhân viên y tế và nút "Đặt lại dữ liệu mẫu" đều mở thẳng, không hỏi mật khẩu.
+- Vì vậy ai có đường link cũng xem được nội dung người khác đã nhập và đặt lại được dữ liệu mẫu: chỉ nhập dữ liệu giả.
+- Các trang kỹ thuật `/metrics`, `/docs`, `/redoc` và `/openapi.json` không dùng khi demo và vẫn khóa trên bản host. Người trong nhóm cần xem thì mở Render → service `mother-baby-360` → **Environment**; trên máy của nhóm các trang này mở tự do.
 
 ### 2.4 Chatbot và API key
 
@@ -100,23 +95,24 @@ uv run python app/mb360/bot/llm.py
 Ở màn đăng nhập (`/tci/accounts`), chọn một mẹ hoặc tạo tài khoản thử.
 
 1. Ở trang chủ TCI bấm **Mẹ & Bé 360** → màn đồng ý nói rõ app dùng thông tin nào, để làm gì. Chưa tích ô đồng ý thì không đi tiếp được.
-2. **Hướng dẫn 3 trang**: kết quả khám tự về, nhật ký và chỉ số của mẹ, khi mẹ thấy bất thường. Bấm **Tiếp**, hoặc **Bỏ qua**.
-3. **Khai báo thai kỳ**: nhập ngày dự sinh. Không nhớ thì bấm **Mẹ không biết? Tính từ kỳ kinh cuối**. Chiều cao, cân nặng không bắt buộc. Bấm **Bắt đầu**.
-4. Trang chủ mở ra kèm 3 bước chỉ chỗ: nút báo cáo, Chatbot, Thông báo.
+2. **Hướng dẫn 4 trang** giới thiệu app bằng hình chuyển động (D-186, đề xuất). Bấm **Tiếp**, hoặc **Bỏ qua**.
+3. **Khai báo thai kỳ**: nhập ngày dự sinh. Không nhớ thì chọn tab **Kỳ kinh cuối**. Mục **Thêm chiều cao, cân nặng** không bắt buộc. Bấm **Bắt đầu**.
+4. Trang chủ mở ra kèm **8 bước chỉ chỗ** qua cả 5 tab, cuối cùng là thẻ "4 điều cần nhớ" (D-188, đề xuất). Có thể bấm **Bỏ qua**.
 
 Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 
 ### 3.2 Mẹ báo chỉ số vượt ngưỡng (tài khoản Nguyễn Thị Mai)
 
 1. `/tci` → bấm **Mẹ & Bé 360** → Trang chủ ("Xin chào, Mẹ Mai!").
-2. Bấm **Báo cáo chỉ số / triệu chứng** → chọn **Huyết áp** → nhập `150/95` → gửi.
+2. Bấm **Báo cáo chỉ số / triệu chứng** → chọn **Huyết áp** → nhập `150` và `95` → chọn **Không có triệu chứng** (hoặc triệu chứng mẹ đang có; bỏ trống thì app không cho gửi) → **Gửi báo cáo**. Chưa biết đo thế nào thì bấm **Cách đo huyết áp** để xem hình 3D từng bước (D-221, đề xuất).
 3. Màn kết quả báo chỉ số vượt ngưỡng (S-028). Đây là màn duy nhất dùng chữ "Cảnh báo" (ALR BR-010). Ngưỡng lấy từ THRESHOLD_RULE: tâm thu ≥ 140 hoặc tâm trương ≥ 90 mmHg.
 4. Bấm **Xem trạng thái**: ca ở trạng thái "Chưa xem". Ca được giao ngay cho một y tá đang trực.
 5. Thử thêm:
    - Báo một **triệu chứng**: ca luôn vào hàng chờ y tá với trạng thái "Chưa xem", dù chỉ số có vượt ngưỡng hay không (ALR BR-007).
    - Mở **Chatbot**: hỏi một câu chung về thai kỳ, rồi hỏi một câu về sức khỏe của chính mẹ. Câu sau được đề nghị chuyển cho y tá, không được trả lời trực tiếp (BOT BR-001, BR-002).
    - Ghi **38,5 °C** vào **Viết nhật ký hôm nay**: app gợi ý **Gửi cho y tá**; bấm vào thì báo cáo đã điền sẵn triệu chứng sốt, mẹ chỉ cần kiểm tra và gửi.
-   - Mở **Thai kỳ** (dòng thời gian, nhật ký), **Thông báo** và **Hồ sơ**.
+   - Ở Trang chủ, bấm **Nghe** cạnh hình em bé: nhịp tim mô phỏng theo số đo của lần khám gần nhất, không phải máy theo dõi (D-218, đề xuất).
+   - Mở **Thai kỳ** (tuần thai, nhật ký, **Ảnh kỷ niệm**, **Hành trình của mẹ**), **Thông báo** và **Hồ sơ**.
 
 ### 3.3 Xem chỉ số của con
 
@@ -130,7 +126,7 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 2. **Việc của tôi** → bấm **Nhận ca** ở ca vừa gửi (ca khẩn nằm trong khung đỏ); app mở luôn trang ca. Nếu ca đang giao cho y tá khác, trang ca ghi tên người đó; đăng nhập bằng tên đó để xử lý. Ca có lịch sử chỉ số, các lần khám, triệu chứng và ghi chú của mẹ.
 3. Bấm **Chuyển bác sĩ**. Y tá không được đóng ca vượt ngưỡng; chỉ bác sĩ được đóng (D-98, D-99).
 4. Bấm **Đăng xuất** → chọn **BS. Trần Thu Hà** → **Việc của tôi**: ca khẩn nằm trong khung đỏ, các ca khác ở **Cần bạn trả lời** → bấm **Trả lời mẹ** (ca khẩn giao thẳng cho bác sĩ thì bấm **Nhận ca** trước, hoặc **Chuyển bác sĩ khác**).
-5. Viết hướng dẫn → **Gửi hướng dẫn**. Bên app của mẹ, lời nhắn tự hiện lên sau khoảng 2 giây dù mẹ đang ở màn nào (D-210, đề xuất); bấm **Xem hướng dẫn** rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
+5. Viết hướng dẫn → **Gửi hướng dẫn**. Muốn mẹ đến khám thì bấm **Chọn ngày giờ** ở ô **Mời mẹ đến khám** trước khi gửi; mẹ thấy lời mời ở Trang chủ (D-201, đề xuất). Bên app của mẹ, lời nhắn tự hiện lên sau khoảng 2 giây dù mẹ đang ở màn nào (D-210, đề xuất); bấm **Xem hướng dẫn** rồi bấm **Mẹ đã hiểu** (D-181, đề xuất; nút này chỉ có khi ca chưa đóng). Trang ca của bác sĩ báo **Mẹ đã xem** khi mẹ mở; lúc đó bấm **Đóng ca**. Bác sĩ chưa trả lời thì chưa đóng được ca.
 6. Quay lại app của mẹ: Trang chủ báo bác sĩ vừa gửi thông báo, và trạng thái ca chuyển thành "Đã xử lý".
 7. Đăng nhập **Hoàng Thị Yến** → mục **Chỉ số** (D-113, đề xuất) hiển thị tỷ lệ ca được phản hồi trong 30 phút, các ca trễ, chatbot và mức sử dụng của mẹ.
 
@@ -148,16 +144,17 @@ Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.
 1. Đăng nhập **BS. Trần Thu Hà** → **Việc của tôi** → **Các mẹ sau khám** ở cuối trang → chọn một mẹ.
 2. Với mỗi chỉ số đang dặn theo dõi, chọn **Tiếp tục**, **Sửa** hoặc **Ngừng**, hoặc thêm chỉ số mới → **Lưu chỉ dẫn**.
 3. Mẹ nhận một thông báo nếu có thay đổi. Bác sĩ chưa xem lại thì chỉ dẫn cũ vẫn giữ nguyên.
+4. Thấy lịch mẹ đã đặt còn quá xa thì bấm **Mời ngày khác** ở đầu trang để mời mẹ khám sớm hơn, không cần có ca (D-201, đề xuất).
 
 Cùng trang này có thẻ **Tóm tắt các lần khám** (D-220, đề xuất): chỉ số đầu và mới nhất, chỉ số ngoài ngưỡng, lời bác sĩ đã ghi, kèm tuần của từng lần khám. App tự tổng hợp từ hồ sơ, không dùng AI. Thẻ này cũng có trong trang ca của bác sĩ, tab **Thai kỳ**.
 
 ## 4. Địa chỉ kỹ thuật
 
-| Địa chỉ | Dùng để | Cần mật khẩu nhóm trên bản host |
+| Địa chỉ | Dùng để | Mở tự do trên bản host |
 |---|---|---|
-| `/livez` | Server còn chạy | Không |
-| `/readyz` | Server và cơ sở dữ liệu sẵn sàng; Render dùng làm health check | Không |
-| `/metrics` | Số liệu cho hệ thống giám sát (Prometheus) | Có |
+| `/livez` | Server còn chạy | Có |
+| `/readyz` | Server và cơ sở dữ liệu sẵn sàng; Render dùng làm health check | Có |
+| `/metrics` | Số liệu cho hệ thống giám sát (Prometheus) | Không, chỉ nhóm (mục 2.3) |
 
 Chi tiết: `docs/build/measurement-plan.md`. Cách deploy: `docs/build/adr-hosting.md` và `docs/build/mother-app-v1.md`.
 

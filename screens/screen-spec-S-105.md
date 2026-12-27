@@ -28,6 +28,14 @@ Let the mother look back over one stage of her pregnancy, or the whole journey, 
 
 The image shows the second trimester, at the top of the page.
 
+### As built (28/12/2026)
+
+![S-105, current app](img/app/S-105.jpg)
+
+Screenshot of the app with sample data. Second trimester, top of the page.
+
+- The photo count opens the photo ring (D-211, proposed); the mood icon stands beside the diary date (27/12/2026).
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

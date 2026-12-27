@@ -26,6 +26,17 @@ The screen collects the notifications sent to the mother: report status changes 
 
 ![S-009](img/S-009.png)
 
+### As built (28/12/2026)
+
+![S-009, current app](img/app/S-009.jpg)
+
+Screenshot of the app with sample data.
+
+- A tab of its own, with "My reports" at the top.
+- One plain list by day; unread rows are bold and tinted, an unread answer of staff stays first; filters are All / Unread and a type menu (D-217, proposed; replaces the chips #4).
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

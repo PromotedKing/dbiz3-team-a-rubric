@@ -26,6 +26,15 @@ The screen lists the reports the mother has submitted and the chatbot cases she 
 
 ![S-029](img/S-029.png)
 
+### As built (28/12/2026)
+
+![S-029, current app](img/app/S-029.jpg)
+
+Screenshot of the app with sample data.
+
+- Opened from the Notifications tab. Status and type are two menus; a report without a case says that nothing needs handling.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

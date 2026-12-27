@@ -12,7 +12,7 @@
 | Mockup image | `img/S-034.png` |
 | Specs for secondary IDs | `screen-spec-S-032.md` + `img/S-032.png`, `screen-spec-S-033.md` + `img/S-033.png` — own full specs (D-55). S-032 = question input (#15, #16); S-033 = "•••" (#14). |
 | Spec version | v1.8 (17/12/2026: source line #19 and help-guide line #20, D-119 proposed) — v1.7 |
-| Status | Draft (revised 14/10/2026 — medical-attention notice and out-of-scope decline, D-76; image to redraw) |
+| Status | Draft (revised 14/10/2026 — medical-attention notice and out-of-scope decline, D-76; the drawing is older, the current app is in §2) |
 
 > **v1.0.0 app (07/11/2026, D-80 – D-85):** Danger card: notice, "Mẹ cần được kiểm tra ngay", Call emergency (hotline pending) · Connect to nurse · No, thanks; after connecting "Đã chuyển cho y tá · kèm đoạn chat" and View status, no call-back promise; error "Chưa nhận được câu trả lời. Thử lại" (BOT §5.3).
 
@@ -27,6 +27,17 @@ The conversation screen between the mother and the chatbot: it answers general p
 ## 2. Mockup
 
 ![S-032 + S-033 + S-034](img/S-034.png)
+
+### As built (28/12/2026)
+
+![S-034, current app](img/app/S-034.jpg)
+
+Screenshot of the app with sample data. Part of a conversation: a general answer with its source, then a danger sign.
+
+- The danger card has "Call emergency 115", the hotline 0936 245 499 (D-216, proposed; replaces #13) and "Connect to nurse".
+- She can send this message only, without the conversation.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
 
 ## 3. Element inventory
 

@@ -25,6 +25,17 @@ Lets the mother attach photos (e.g. a photo, an ultrasound image) to a diary ent
 
 ![S-052](img/S-052.png)
 
+### As built (28/12/2026)
+
+![S-052, current app](img/app/S-051.jpg)
+
+Screenshot of the app with sample data.
+
+- "Today's metrics" are part of the diary (D-136, proposed); "How to measure" stands beside weight, temperature and heart rate (D-221, proposed).
+- A fever offers "Send to a nurse" (D-176, proposed); it is not in the image.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

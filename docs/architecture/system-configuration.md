@@ -18,7 +18,7 @@ flowchart TB
         subgraph TCIAPP["TCI app (host)"]
             SUB["Mother & Baby 360 sub-app<br/>Home · Health metrics · Report · My reports · Notifications ·<br/>Timeline & Diary · Chatbot · Profile"]
         end
-        CWEB["Clinician web<br/>Cases to handle · Mother quick profile ·<br/>Doctor's instructions form · in-web notifications"]
+        CWEB["Clinician web<br/>Nurse: My work · Case list · Case page · Roster<br/>Head nurse: Give cases · Ward overview · Measures<br/>Doctor: My work · Case page · Mothers after a visit<br/>In-web notifications for every role"]
     end
 
     subgraph C["C. Backend modules"]
@@ -33,7 +33,7 @@ flowchart TB
             APTM["Appointment redirect (APT)<br/>button / tab hand-off · read-only upcoming card · reminders"]
         end
         subgraph C2[" "]
-            CLIM["Case handling, escalation &<br/>Doctor's instructions (CLI)"]
+            CLIM["Case handling, escalation &<br/>Doctor's instructions (CLI)<br/>· automatic assignment, time limits, roster"]
         end
     end
 
@@ -45,16 +45,18 @@ flowchart TB
     subgraph E["E. External"]
         TCIID["TCI app identity & notification delivery"]
         TCIBOOK["TCI app booking flow"]
-        LLM["LLM API: Google AI Studio (Gemini) — D-76"]
-        AUTHS["Authentication service (clinician web)"]
+        LLM["LLM API: Groq, then Gemini (D-84, D-83)"]
+        AUTHS["Staff sign-in: by name in the demo (CLI Q11 open)"]
+        CDN["cdn.jsdelivr.net: three.js for the 3D measuring guide (D-221)"]
     end
 
     MOM_U --> MOBILE --> SUB
     NUR_U --> DESKTOP
     DOC_U --> DESKTOP
     DESKTOP --> CWEB
-    SUB <--> C1
+    SUB <-->|"pages + change check every 2 s (D-206)"| C1
     CWEB <--> C2
+    SUB -->|"browser loads the 3D library"| CDN
     C <--> DB
     C <--> FILES
     C <-->|"identity in (ACC), notifications out (ACC, ALR, APT), booking hand-off + upcoming appointments read (APT), questions (BOT), staff sign-in (CLI)"| E
@@ -63,7 +65,7 @@ flowchart TB
 | Element | Why it is here / what changed from DBIZ2 | Source |
 |---|---|---|
 | Sub-app inside the TCI app | Replaces the DBIZ2 "Patient Mobile App": the mother uses the signed-in TCI account, no own login | D-01 `[PENDING CLIENT: D-01]` |
-| Clinician web | Nurse and doctor screens S-061, S-064 (incl. the doctor's "Add / edit instruction" form); the escalation notification is shown here; "Messaging" of DBIZ2 and Quick notes are not built | `spec-CLI.md`; D-29; ALR-03, CLI-03 |
+| Clinician web | Nurse and doctor screens S-061, S-064, S-107 and the pages of each role (D-182 – D-184, proposed; `spec-CLI.md` §7.7, §7.8); the escalation notification is shown here; "Messaging" of DBIZ2 and Quick notes are not built | `spec-CLI.md`; D-29; ALR-03, CLI-03 |
 | Backend modules | One per module spec. Removed from DBIZ2: Knowledge Library, Medications Management, Schedule Management, native appointment booking, messaging hub | `docs/decisions.md` "Module scope and key corrections"; MVP v8 §5 (Won't) |
 | Report, threshold check & case | Merges DBIZ2 "Risk alert" and "Risk Assessment": stores the mother's report (FR-020), checks it against the threshold rules and opens the case (FR-021, also for chatbot cases); creates the mother's notifications (FR-018, FR-019, FR-022). No risk-summary screen for the mother (ALR-01) | `spec-ALR.md` BR-004, BR-008; D-52, D-64 |
 | Chatbot service | Python backend; calls the LLM API with the question and light context only | `spec-BOT.md` BR-001, BR-003 |
@@ -71,7 +73,9 @@ flowchart TB
 | File storage (team addition, not DBIZ2) | Holds diary photos (JPG/PNG ≤ 10 MB, up to 5 per entry — D-46, TML-01 pending) and the ultrasound images of the seed visits; the database keeps only the file path | `spec-TML.md` FR-009, §6 Diary Image; `spec-HLT.md` §6 Visit |
 | TCI app identity & notification delivery | Provides the signed-in identity; notifications are sent via the TCI app | D-01; S-010 SR-004 |
 | TCI app booking flow | The host app owns booking and its entry point. MB360 has no Home booking CTA or Appointments tab; it only reads the next appointment and retains the S-009 Appointment notice redirect (D-80 / D-86) | `spec-APT.md` §1, BR-001 – BR-003; D-62 |
-| Authentication service | Kept only for clinician web sign-in | `spec-CLI.md` §10 Q11 `[NEEDS CLARIFICATION]` |
+| Staff sign-in | By name in the demo, without a password (D-205, proposed); the real service is open | `spec-CLI.md` §10 Q11 `[NEEDS CLARIFICATION]` |
+| Live screens | An open screen asks the server every two seconds whether something changed and then loads only the new content (D-206, proposed). No push service | `spec-ACC.md`, `spec-CLI.md` |
+| cdn.jsdelivr.net | Serves three.js 0.170.0 to the browser for "How to measure"; without it the steps are still readable (D-221, proposed; Trung to approve the package) | `specs/001-alr-core/plan.md` |
 | **Hospital EMR — removed from the MVP diagram** | The record-number link is simulated with seed data (no EMR call); an EMR connection is for a later version | `spec-ACC.md` FR-001, FR-002 (ACC-01); D-61; DM-23 |
 | **Removed:** Maps API, Messaging Gateway, Push Notification Gateway | No feature uses them; notifications go through the TCI app | S-010 SR-004 |
 | Doctor notification channel | The high-priority notification is shown inside the clinical web (S-061 "Notifications" / S-059); no push, no SMS | `spec-ALR.md` FR-009, §10 Q13 resolved (ALR-03) |

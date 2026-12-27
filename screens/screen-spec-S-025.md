@@ -25,6 +25,16 @@
 
 ![S-025](img/S-025.png)
 
+### As built (28/12/2026)
+
+![S-025, current app](img/app/S-025.jpg)
+
+Screenshot of the app with sample data.
+
+- Metric and dates to choose, a trend chart with the threshold line, average, lowest and highest, then the values with their source.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |

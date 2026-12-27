@@ -24,6 +24,16 @@
 
 ![S-083](img/S-083.png)
 
+### As built (28/12/2026)
+
+![S-083, current app](img/app/S-083.jpg)
+
+Screenshot of the app with sample data.
+
+- Layout of the current app; the rules of this spec stay.
+
+The image above it is the earlier drawing; Ánh and Chi to review this one.
+
 ## 3. Element inventory
 
 | # | Element | Type | Content / data source | Required | Validation |
