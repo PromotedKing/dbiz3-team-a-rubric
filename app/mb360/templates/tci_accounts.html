@@ -1,30 +1,32 @@
-{#- Test tool beside the app: open the sub-app as any seed account or an invented identity, including the not-female path (BR-007). -#}
+{#- D-208 (proposed): the sign-in screen of the simulated TCI app; no password, every account is invented. -#}
 {% extends "tci_base.html" %}
 {% block content %}
-<a class="lnk" href="/tci" data-back>‹ {{ _("Back to TCI app") }}</a>
-<div class="bl" id="accounts">
-  <p class="t-title">{{ _("Open Mother & Baby 360 as") }}</p>
-  <div class="card bd np">
-    {% for a in accounts %}
-    <form method="post" action="/tci/open" class="row" style="padding-right:8px">
-      {% for f in fields %}<input type="hidden" name="{{ f }}" value="{{ a[f] or '' }}">{% endfor %}
-      <input type="hidden" name="sig" value="{{ identity_sig(a) }}">
-      <span class="grow"><span class="t-body">{{ a.full_name }}</span><br><span class="t-cap">{{ a.tci_account_ref }}</span></span>
-      <button class="btn so" data-account="{{ a.tci_account_ref }}">{{ _("Open") }}</button>
-    </form>
-    {% endfor %}
-  </div>
-</div>
-<details class="card bd">
-  <summary class="t-body b">{{ _("Simulate another TCI account") }}</summary>
-  <form method="post" action="/tci/open" class="bl" style="margin-top:12px">
-    <div class="fld"><label for="n">{{ _("Full name") }}</label><input id="n" class="inp" name="full_name" required></div>
-    <div class="fld"><label for="b">{{ _("Date of birth") }}</label><input id="b" class="inp" type="date" name="date_of_birth" required></div>
-    <div class="fld"><label for="s">{{ _("Sex") }}</label><select id="s" class="inp" name="sex"><option value="Female">{{ _("Female") }}</option><option value="Male">{{ _("Male") }}</option></select></div>
-    <div class="fld"><label for="p">{{ _("Phone number") }}</label><input id="p" class="inp" name="phone" required></div>
-    <div class="fld"><label for="r">{{ _("Medical record number (optional)") }}</label><input id="r" class="inp" name="record_code"></div>
-    <button class="btn full">{{ _("Mother & Baby 360") }}</button>
+<div class="tci-login">
+{% if new %}
+  <div><h1>{{ _("Create a test account") }}</h1><p>{{ _("Enter invented details to see the first opening of the app.") }}</p></div>
+  <form method="post" action="/tci/login" class="bl">
+    <div class="fld"><label for="n">{{ _("Full name") }}</label><input id="n" class="inp" name="full_name" value="{{ form.full_name }}" maxlength="100" required></div>
+    <div class="fld"><label for="b">{{ _("Date of birth") }}</label><input id="b" class="inp" type="date" name="date_of_birth" value="{{ form.date_of_birth }}" max="{{ today }}" required></div>
+    <div class="fld"><label for="p">{{ _("Phone number") }}</label><input id="p" class="inp" name="phone" value="{{ form.phone }}" inputmode="tel" maxlength="20" required></div>
+    {% if form %}<p class="err" role="alert">⚠ {{ _("Check the full name, date of birth and phone number.") }}</p>{% endif %}
+    <button class="btn full">{{ _("Sign in") }}</button>
   </form>
-</details>
-<p class="t-cap">{{ _("Stand-in for the Thu Cuc patient app: how the real app passes the identity is not decided yet. Every identity here is invented.") }}</p>
+  <a class="tci-alt" href="/tci/accounts">{{ _("Choose a sample account") }}</a>
+{% else %}
+  <div class="tci-photo tci-login-photo" aria-hidden="true"></div>
+  <div><h1>{{ _("Sign in") }}</h1><p>{{ _("Choose a mother's account to open the TCI app.") }}</p></div>
+  <form method="post" action="/tci/login" class="tci-mothers">
+    {% for m in mothers %}
+    <button class="tci-mother" name="account" value="{{ m.ref }}">
+      <span class="av" aria-hidden="true">{{ m.name.split()[-1][0] }}</span>
+      <span class="grow"><b>{{ m.name }}</b><small>{% if m.week is not none %}{{ _("{n} weeks pregnant", n=m.week) }} · {% endif %}{{ _(m.state) }}</small></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    {% endfor %}
+  </form>
+  <a class="tci-alt" href="/tci/accounts?new=1">{{ _("Create a test account") }}</a>
+  <p class="note">{{ _("This is a simulation; everyone here is invented.") }}</p>
+{% endif %}
+</div>
 {% endblock %}
+{% block tabs %}{% endblock %}

@@ -1746,3 +1746,23 @@ main:has(>.guide){flex:1;min-height:0;display:flex}
 /* D-201 (proposed): the doctor's own words on a visit card, and the red card "come in now" */
 .vis-say,.vis-say b{font-size:16px;line-height:23px}.vis-say{margin:0;color:#23382f;white-space:pre-line;overflow-wrap:anywhere}
 .vis.now{background:linear-gradient(140deg,#ffd9d3,#fff1ee)}.vis.now>.vis-top .vis-ic{color:#a3231a}.vis.ask.now .vis-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-color:#e3a79f;color:#a3231a;text-align:center}.vis.ask.now .vis-btn.main{border-color:#b3261e;background:#b3261e;color:#fff}.vis.now .vis-btn svg{width:20px;height:20px}
+
+/* D-208 (proposed): sign-in screen of the simulated TCI app, and the account on its home */
+.tci-login{display:flex;flex-direction:column;gap:20px;padding:4px 7px 16px}
+.tci-login h1{margin:0;font-size:24px;line-height:32px;font-weight:700}
+.tci-login h1+p{margin:4px 0 0;color:var(--t2);font-size:17px;line-height:24px}
+.tci-login .bl{gap:16px}
+.tci-login-photo{width:100%;height:180px;border-radius:16px;background-size:215.0685% auto;background-position:4.3651% 88.31%}
+@media(min-width:480px){.tci-login-photo{background-position:4.3651% 83.03%}}
+.tci-mothers{display:flex;flex-direction:column;gap:12px;margin:0}
+.tci-mother{width:100%;display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.tci-mother:hover,.tci-mother:focus-visible{border-color:var(--p);background:#f3faf6}
+.tci-mother .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#e3f4ea;color:#006b43;font-weight:700;font-size:17px}
+.tci-mother .grow{flex:1;min-width:0}
+.tci-mother b{display:block;font-size:17px;line-height:24px}
+.tci-mother small{display:block;color:var(--t2);font-size:14px;line-height:20px}
+.tci-mother svg{flex:none;color:#006b43}
+.tci-alt{display:block;text-align:center;padding:12px;color:#006b43;font-weight:700;text-decoration:none}
+.tci-login .note{margin:0;text-align:center;color:var(--t2);font-size:14px;line-height:20px}
+.tci-me{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#006b43;font-size:14px;line-height:18px}
+.tci-me span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e3f4ea;font-weight:700;font-size:16px}

@@ -353,9 +353,19 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | App shell (D-79) | TCI app (simulated host) | App TCI (mô phỏng) |
 | App shell (D-79) | Thu Cuc Health System – TCI | Hệ Thống Y Tế Thu Cúc – TCI |
 | App shell (D-79) | Lifelong health care for you! | Chăm sóc sức khoẻ trọn đời cho bạn! |
-| App shell (D-79) | Stand-in for the Thu Cuc patient app: how the real app passes the identity is not decided yet. Every identity here is invented. | Mô phỏng app bệnh nhân Thu Cúc: cách app thật chuyển danh tính chưa được quyết định. Mọi danh tính ở đây đều là giả. |
-| App shell (D-79) | Open Mother & Baby 360 as | Mở Mẹ & Bé 360 với tài khoản |
-| App shell (D-79) | Simulate another TCI account | Mô phỏng tài khoản TCI khác |
+| TCI sign-in screen (proposed D-208) | Choose a mother's account to open the TCI app. | Chọn tài khoản của mẹ để vào app TCI. |
+| TCI sign-in screen (proposed D-208) | {n} weeks pregnant | Thai {n} tuần |
+| TCI sign-in screen (proposed D-208) | No visit yet | Chưa khám lần nào |
+| TCI sign-in screen (proposed D-208) | The doctor asked her to come early | Bác sĩ hẹn khám sớm |
+| TCI sign-in screen (proposed D-208) | Check-up tomorrow | Ngày mai có lịch khám |
+| TCI sign-in screen (proposed D-208) | Create a test account | Tạo tài khoản thử |
+| TCI sign-in screen (proposed D-208) | Choose a sample account | Chọn tài khoản có sẵn |
+| TCI sign-in screen (proposed D-208) | Enter invented details to see the first opening of the app. | Nhập thông tin giả để xem lần đầu mở app. |
+| TCI sign-in screen (proposed D-208) | Check the full name, date of birth and phone number. | Mẹ xem lại họ tên, ngày sinh và số điện thoại nhé. |
+| TCI sign-in screen (proposed D-208) | This is a simulation; everyone here is invented. | Bản mô phỏng, mọi người ở đây đều là giả. |
+| TCI sign-in screen (proposed D-208) | Change account, now {name} | Đổi tài khoản, đang là {name} |
+| TCI sign-in screen (proposed D-208) | Reset the sample data | Đặt lại dữ liệu mẫu |
+| TCI sign-in screen (proposed D-208) | Back to the sign-in screen | Về màn đăng nhập |
 | App shell (D-79) | TCI app booking flow | Luồng đặt lịch của app TCI |
 | App shell (D-79) | Booking happens in the TCI app. This page stands in for it; no appointment is stored in Mother & Baby 360. | Việc đặt lịch diễn ra trong app TCI. Trang này chỉ đứng thay cho nó; Mẹ & Bé 360 không lưu lịch hẹn nào. |
 | App shell (D-79) | Back to Mother & Baby 360 | Quay lại Mẹ & Bé 360 |
@@ -377,7 +387,6 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | App shell (D-79) | Sex | Giới tính |
 | App shell (D-79) | Phone number | Số điện thoại |
 | App shell (D-79) | Medical record number | Mã hồ sơ khám |
-| App shell (D-79) | Medical record number (optional) | Mã hồ sơ khám (không bắt buộc) |
 | ACC screens (D-79) | Connect to your TCI account | Kết nối với tài khoản TCI của mẹ |
 | ACC screens (D-79) | Mother & Baby 360 will use the following information from the TCI app: | Mẹ & Bé 360 sẽ dùng các thông tin sau từ app TCI, không cần đăng nhập lại: |
 | ACC screens (D-79) | Full name, date of birth, phone number | Họ tên, ngày sinh, số điện thoại |
@@ -809,10 +818,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Proposed Home empty state | Latest visit | Lần khám gần nhất |
 | Proposed Home empty state | No visits appointment context | Mẹ chưa có lần khám nào. Lịch và lịch sử khám sẽ hiện ở đây. |
 | Proposed Home empty state | Book appointment in TCI | Đặt lịch khám, mở ứng dụng TCI |
-| Mother app v1.0.0 (D-81) | Open as another TCI account | Mở bằng tài khoản TCI khác |
 | Mother app v1.0.0 (D-81) | Sample data: everyone here is invented, and the medical wording is waiting for hospital review. | Dữ liệu mẫu: mọi tên người đều là giả, nội dung y khoa đang chờ bệnh viện duyệt. |
 | Mother app v1.0.0 (D-81) | See the timeline | Xem dòng thời gian |
-| Mother app v1.0.0 (D-81) | Start again from the first opening | Chạy lại từ lần mở đầu tiên |
 | Mother app v1.0.0 (D-81) | Take / choose photo | Chụp / chọn ảnh |
 | Mother app v1.0.0 (D-81) | Tell Mother & Baby 360 your pregnancy date so it can work out your week. | Cho Mẹ & Bé 360 biết mốc thai kỳ để tính tuần thai cho mẹ. |
 | Mother app v1.0.0 (D-81) | The hospital will confirm this number before launch: {hotline}. | Số tổng đài chờ bệnh viện xác nhận trước khi phát hành: {hotline}. |
