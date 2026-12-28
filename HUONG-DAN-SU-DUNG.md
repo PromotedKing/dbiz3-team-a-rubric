@@ -96,7 +96,7 @@ uv run python app/mb360/bot/llm.py
 
 1. Ở trang chủ TCI bấm **Mẹ & Bé 360** → màn đồng ý nói rõ app dùng thông tin nào, để làm gì. Chưa tích ô đồng ý thì không đi tiếp được.
 2. **Hướng dẫn 4 trang** giới thiệu app bằng hình chuyển động (D-186, đề xuất). Bấm **Tiếp**, hoặc **Bỏ qua**.
-3. **Khai báo thai kỳ**: nhập ngày dự sinh. Không nhớ thì chọn tab **Kỳ kinh cuối**. Mục **Thêm chiều cao, cân nặng** không bắt buộc. Bấm **Bắt đầu**.
+3. **Khai báo thai kỳ**: nhập ngày dự sinh. Không nhớ thì chọn tab **Kỳ kinh cuối**. Mẹ Mai và mẹ Lan đã liên kết hồ sơ nên ngày dự sinh khoá theo bệnh viện; muốn thử ngày khác thì bấm **Tạo tài khoản thử**. Mục **Thêm chiều cao, cân nặng** không bắt buộc. Bấm **Bắt đầu**.
 4. Trang chủ mở ra kèm **8 bước chỉ chỗ** qua cả 5 tab, cuối cùng là thẻ "4 điều cần nhớ" (D-188, đề xuất). Có thể bấm **Bỏ qua**.
 
 Muốn xem lại: **Hồ sơ** → **Xem lại hướng dẫn sử dụng**.

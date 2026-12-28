@@ -145,3 +145,8 @@ Empty / loading / error states use the shared components on the UI conventions p
 - The box under the date is always there: "Choose the date and your week shows here." until the date is valid, then "Calculated by the system" with the week, trimester and due date.
 - A refused date shows its message (FR-004) under the field at once; an empty date shows no error until "Get started".
 - The server works the week out (POST, nothing saved). Without script the tabs load the page again, as in D-180.
+
+## Proposed D-223 — linked hospital record (28/12/2026)
+
+- No tabs: the hospital's due date is read-only, with "Locked because the hospital record is linked" under it, then the week card. Height, weight and first visit date stay editable.
+- In the served demo only: "Trying the demo with another date?" with a link to "Create a test account".

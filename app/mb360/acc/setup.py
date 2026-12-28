@@ -6,7 +6,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 
-from .. import numbers
+from .. import numbers, tci_feed
 from ..tml.weeks import rebase
 from ..alr import thresholds, validation as report_rules
 
@@ -73,8 +73,16 @@ def validate(form: dict, today: date, ranges: dict | None = None) -> dict:
     return errors
 
 
+def linked_edd(conn: sqlite3.Connection, user_id: str) -> str | None:
+    """BR-003: with a linked hospital record its due date holds, not one she enters (D-223, proposed). None: she chooses."""
+    from .profile import is_linked              # profile imports this module
+    return tci_feed.hospital_edd(conn, user_id) if is_linked(conn, user_id) else None
+
+
 def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> None:
-    today = now.date()
+    today, hospital = now.date(), linked_edd(conn, user_id)
+    if hospital:
+        form = {**form, "date_type": "EDD", "date": hospital}
     errors = validate(form, today, thresholds.valid_ranges(conn))
     if errors:
         raise SetupError(errors)
@@ -84,11 +92,12 @@ def save(conn: sqlite3.Connection, user_id: str, form: dict, now: datetime) -> N
     stamp = now.strftime("%Y-%m-%d %H:%M")
     try:
         conn.execute("""INSERT INTO PREGNANCY_PROFILE (user_id, edd, lmp, edd_source, height_cm, first_visit_date)
-                        VALUES (?, ?, ?, 'Self-entered', ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?)
                         ON CONFLICT (user_id) DO UPDATE SET edd = excluded.edd, lmp = excluded.lmp, edd_source = excluded.edd_source,
                             height_cm = COALESCE(excluded.height_cm, height_cm),
                             first_visit_date = COALESCE(excluded.first_visit_date, first_visit_date)""",   # D-208: setup shown again
                      (user_id, calc["edd"].isoformat(), form["date"] if form["date_type"] == "LMP" else None,
+                      "Hospital record" if hospital else "Self-entered",
                       float(height) if height else None, (form.get("first_visit_date") or "").strip() or None))
         if weight:   # FR-005, D-42: the weight is the first Health Metric Record (Self-entered)
             conn.execute("""INSERT INTO HEALTH_METRIC_RECORD (record_id, user_id, metric, metric_group, value, unit, glucose_context,

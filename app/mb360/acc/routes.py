@@ -160,6 +160,9 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
 
     def setup_page(request: Request, user, form: dict, errors: dict, status: int = 200):
         today, hospital_edd = clock.now().date(), tci_feed.hospital_edd(conn, user["user_id"]) or ""
+        locked = setup.linked_edd(conn, user["user_id"])               # BR-003, D-223
+        if locked:
+            form = {**form, "date_type": "EDD", "date": locked}
         active = "LMP" if form.get("date_type") == "LMP" else "EDD"
 
         def way(date_type: str) -> dict:
@@ -169,7 +172,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                     "card": None if wrong else setup.calculate(date_type, date.fromisoformat(value), today)}
 
         return page(request, "setup.html", status, user=user, form=form, errors=errors, today=today, trimester_of=weeks.trimester,
-                    ways={"active": active, "list": [way("EDD"), way("LMP")]})
+                    ways={"active": active, "locked": bool(locked), "list": [way("EDD")] if locked else [way("EDD"), way("LMP")]})
 
     @app.get("/m/{user_id}/setup", response_class=HTMLResponse)
     def setup_get(request: Request, user_id: str, date_type: str = "EDD", date: str = ""):
