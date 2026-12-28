@@ -1,5 +1,13 @@
 # Build Log
 
+## 28/12/2026 — Weight and temperature are level in the diary form (Sang, with Claude Code)
+
+- **Asked by Sang**, with two phone screenshots of S-051: "Sửa phần điền nhiệt độ khớp với cân nặng trên điện thoại".
+- **Cause**: on a phone 393 px wide "Cách đo" went to a second line beside "Cân nặng" but not beside "Nhiệt độ", so the temperature input stood 24 px higher.
+- **Changed**: one rule in `measure.css`: in the two side-by-side fields "How to measure" is always under the label. Heart rate, on its own row, stays as it was. S-051 "As built" says so.
+- **Checked**: the inputs measured in a browser at 10 widths from 320 to 480 px, and at 4 widths with a wider font: level and of the same size in all of them.
+- **Tests**: no new test for one layout rule.
+
 ## 28/12/2026 — Documents brought up to the current app and web (Sang, with Claude Code)
 
 - **Asked by Sang**: "update repo theo phiên bản mới nhất của app và web cho phù hợp và hoàn thiện (tất cả các mục)".
