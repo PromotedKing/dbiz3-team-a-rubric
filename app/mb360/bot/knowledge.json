@@ -1,5 +1,5 @@
 {
-  "status": "PROVISIONAL — team draft 17/12/2026, D-119 proposed, Pending SME (spec-BOT FR-016, §10 Q22). Each entry is paraphrased in Vietnamese from the public page named in 'source', read on the 'checked' date; no entry is a hospital guideline yet. Thu Cuc's own or Vietnamese Ministry of Health guidance should replace or complete an entry when the SME provides it. Matching: bot/knowledge.py. An entry is used only for a general question (FR-006): a symptom, a danger sign or a question about her own health never reaches it (BR-002).",
+  "status": "PROVISIONAL — team draft 17/12/2026, widened 28/12/2026 to more than 100 Vietnamese and international source pages, D-119 and D-224 proposed, Pending SME (spec-BOT FR-016, §10 Q22). Each entry is paraphrased in Vietnamese from the public page named in 'source', read on the 'checked' date; no entry is a hospital guideline yet. Thu Cuc's own or Vietnamese Ministry of Health guidance should replace or complete an entry when the SME provides it. Matching: bot/knowledge.py. An entry is used only for a general question (FR-006): a symptom, a danger sign or a question about her own health never reaches it (BR-002).",
   "weekly": {"status": "Team table — decided by the BOT owner 21/12/2026 (D-156, spec-BOT FR-017, §10 Q23), built from the NHS antenatal schedule (appointments and scans by week, read 21/12/2026): each range of gestational weeks lists the knowledge-base entries that fit what usually happens then (first-trimester basics, the 11 – 14 and 18 – 21 week scans, the 24 – 28 week glucose test, swelling and sleep later, the baby's position from week 36, labour and the first days). The week picks one entry of its range in turn; the text and source are the entry's own. Thu Cuc's own week-by-week material replaces it when the hospital provides it. Matching: bot/knowledge.py for_week.", "ranges": [{"from": 1, "to": 10, "ids": ["folic-acid", "morning-sickness", "foods-to-avoid", "caffeine", "alcohol", "antenatal-care"]}, {"from": 11, "to": 14, "ids": ["screening-scans", "antenatal-care", "healthy-diet"]}, {"from": 15, "to": 17, "ids": ["fish", "exercise", "back-pain"]}, {"from": 18, "to": 21, "ids": ["screening-scans", "baby-movements", "weight-gain"]}, {"from": 22, "to": 23, "ids": ["travel", "stretch-marks", "baby-movements"]}, {"from": 24, "to": 28, "ids": ["glucose-test", "vaccinations", "heartburn", "mental-health"]}, {"from": 29, "to": 32, "ids": ["sleep", "baby-movements", "swollen-feet", "back-pain"]}, {"from": 33, "to": 35, "ids": ["hospital-bag", "swollen-feet", "signs-of-labour"]}, {"from": 36, "to": 37, "ids": ["baby-position", "signs-of-labour", "breastfeeding-first-days"]}, {"from": 38, "to": 42, "ids": ["signs-of-labour", "breastfeeding-first-days", "post-pregnancy-body"]}]},
   "entries": [
     {
@@ -70,7 +70,7 @@
       "topic": "Ốm nghén",
       "words": ["ốm nghén", "nghén", "morning sickness"],
       "text": "Ốm nghén thường hết vào khoảng tuần 16 đến 20 và không làm tăng nguy cơ cho em bé. Mẹ thử ăn nhiều bữa nhỏ, món nhạt, nhiều tinh bột và ít mỡ, uống nước từng ngụm nhỏ và nghỉ ngơi. Nếu mẹ không giữ được nước uống trong 24 giờ, hoặc hơn 8 giờ không đi tiểu, mẹ cần liên hệ bệnh viện ngay.",
-      "source": {"org": "NHS", "title": "Vomiting and morning sickness", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/", "checked": "2026-12-17"}
+      "source": {"org": "NHS", "title": "Vomiting and morning sickness", "url": "https://www.nhs.uk/pregnancy/common-symptoms/vomiting-and-morning-sickness/", "checked": "2026-12-17"}
     },
     {
       "id": "heartburn",
@@ -88,8 +88,8 @@
     },
     {
       "id": "travel",
-      "topic": "Đi lại, du lịch, đi máy bay",
-      "words": ["du lịch", "đi máy bay", "máy bay", "đi xa", "về quê", "đi công tác", "travel*", "flying", "flight"],
+      "topic": "Đi du lịch, đi xa khi mang thai",
+      "words": ["du lịch", "đi xa", "về quê", "đi công tác", "travel*"],
       "text": "Phần lớn mẹ bầu vẫn đi lại được nếu chuẩn bị kỹ. Giữa thai kỳ, khoảng tháng thứ 4 đến 6, thường là lúc dễ chịu nhất để đi xa. Khi đi máy bay hay xe lâu hơn 4 giờ, mẹ đứng dậy đi lại khoảng 30 phút một lần và uống đủ nước. Từ tuần 28, hãng bay có thể yêu cầu giấy xác nhận của bác sĩ, mẹ hỏi trước nhé.",
       "source": {"org": "NHS", "title": "Travelling in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/travelling/", "checked": "2026-12-17"}
     },
@@ -98,7 +98,7 @@
       "topic": "Sức khỏe tinh thần",
       "words": ["sức khỏe tinh thần", "sức khoẻ tinh thần", "tâm lý", "trầm cảm", "lo âu", "trầm cảm sau sinh", "mental health", "depression", "anxiety"],
       "text": "Trầm cảm và lo âu có thể bắt đầu hoặc quay lại khi mang thai và sau sinh, và điều này không phải lỗi của mẹ. Chia sẻ với người thân, vận động nhẹ và làm những việc mình thích đều giúp ích. Nếu mẹ đang dùng thuốc do bác sĩ kê, mẹ không tự ngừng. Khi thấy buồn hay lo kéo dài, mẹ hãy nói với bác sĩ hoặc y tá.",
-      "source": {"org": "NHS", "title": "Mental health in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/mental-health/", "checked": "2026-12-17"}
+      "source": {"org": "NHS", "title": "Mental health in pregnancy", "url": "https://www.nhs.uk/pregnancy/mental-health-in-pregnancy-and-after-the-birth/mental-health/", "checked": "2026-12-17"}
     },
     {
       "id": "baby-movements",
@@ -112,21 +112,21 @@
       "topic": "Dấu hiệu chuyển dạ",
       "words": ["chuyển dạ", "dấu hiệu sinh", "sắp sinh", "sắp đẻ", "cơn gò", "gò tử cung", "khi nào đi đẻ", "khi nào nhập viện", "signs of labour", "labour", "labor"],
       "text": "Dấu hiệu chuyển dạ gồm cơn gò đều và mạnh dần, đau lưng, ra nhầy hồng, vỡ ối. Khi cơn gò đến đều khoảng 5 phút một lần, mẹ liên hệ bệnh viện. Mẹ đến viện ngay nếu vỡ ối, ra máu, cơn gò kéo dài hơn 2 phút hoặc có từ 6 cơn trong 10 phút, hoặc bé máy ít đi.",
-      "source": {"org": "NHS", "title": "Signs that labour has begun", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/signs-of-labour/signs-that-labour-has-begun/", "checked": "2026-12-17"}
+      "source": {"org": "NHS", "title": "Signs that labour has begun", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/signs-that-labour-has-begun/", "checked": "2026-12-17"}
     },
     {
       "id": "hospital-bag",
       "topic": "Chuẩn bị đồ đi sinh",
       "words": ["đồ đi sinh", "túi đồ", "đồ đi đẻ", "chuẩn bị đi sinh", "chuẩn bị sinh", "mang gì đi sinh", "hospital bag"],
       "text": "Mẹ nên chuẩn bị túi đồ đi sinh ít nhất 3 tuần trước ngày dự sinh, vì chỉ khoảng 1 trong 20 bé chào đời đúng ngày. Túi gồm giấy tờ và sổ khám thai, quần áo thoải mái, đồ lót và băng vệ sinh sau sinh, đồ cho bé, đồ ăn nhẹ và bình nước. Mẹ hỏi bệnh viện danh sách đồ cụ thể khi đi khám nhé.",
-      "source": {"org": "NHS", "title": "Hospital bag checklist", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/preparing-for-the-birth/pack-your-bag-for-labour/", "checked": "2026-12-17"}
+      "source": {"org": "NHS", "title": "Hospital bag checklist", "url": "https://www.nhs.uk/best-start-in-life/pregnancy/preparing-for-labour-and-birth/hospital-bag-checklist/", "checked": "2026-12-17"}
     },
     {
       "id": "antenatal-care",
       "topic": "Khám thai định kỳ",
       "words": ["khám thai", "khám định kỳ", "bao nhiêu lần khám", "mấy lần khám", "lịch khám thai", "tiểu đường thai kỳ", "antenatal", "prenatal care", "check-up"],
       "text": "Khám thai đều giúp phát hiện sớm vấn đề của mẹ và bé, nên mẹ đi khám ngay khi biết mình có thai và giữ đúng lịch hẹn. Trong thai kỳ có các mốc siêu âm và xét nghiệm, ví dụ xét nghiệm tiểu đường thai kỳ có thể được làm vào tuần 24 đến 28. Lịch cụ thể của mẹ do bác sĩ Thu Cúc hẹn và hiện trong app.",
-      "source": {"org": "NHS", "title": "Antenatal (pregnancy) care and appointments", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/your-antenatal-appointments/", "checked": "2026-12-17"}
+      "source": {"org": "NHS", "title": "Antenatal (pregnancy) care and appointments", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/your-antenatal-care-and-appointments/", "checked": "2026-12-17"}
     },
     {
       "id": "vaccinations",
@@ -138,7 +138,7 @@
     {
       "id": "breastfeeding-first-days",
       "topic": "Cho con bú những ngày đầu",
-      "words": ["sữa non", "cho con bú", "bú mẹ", "về sữa", "ít sữa", "gọi sữa", "nuôi con bằng sữa mẹ", "breastfeed*", "colostrum"],
+      "words": ["sữa non", "con bú", "bú mẹ", "về sữa", "ít sữa", "gọi sữa", "nuôi con bằng sữa mẹ", "breastfeed*", "colostrum"],
       "text": "Những ngày đầu, mẹ có sữa non, mỗi cữ chỉ khoảng một thìa cà phê nhưng đủ cho bé. Mẹ cho bé bú sớm và thường xuyên, ít nhất 8 đến 12 lần mỗi 24 giờ trong những tuần đầu. Sữa thường về nhiều hơn sau sinh 2 đến 4 ngày. Nếu bé bú khó, mẹ nhờ nữ hộ sinh hoặc y tá hướng dẫn nhé.",
       "source": {"org": "NHS", "title": "Breastfeeding: the first few days", "url": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/", "checked": "2026-12-17"}
     },
@@ -147,7 +147,7 @@
       "topic": "Cơ thể sau sinh",
       "words": ["sau sinh", "sàn chậu", "cơ sàn chậu", "cơ bụng", "bụng sau sinh", "tập sau sinh", "phục hồi sau sinh", "after birth", "postpartum", "pelvic floor"],
       "text": "Sau sinh, cơ bụng có thể tách ra một chút và thường trở lại bình thường trong khoảng 8 tuần. Mẹ nên tập cơ sàn chậu: siết rồi thả khoảng 10 lần, ít nhất 3 lần mỗi ngày. Lúc đầu mẹ tránh gập bụng và plank. Nếu bụng vẫn tách rõ sau 8 tuần, mẹ hỏi bác sĩ ở lần khám sau sinh.",
-      "source": {"org": "NHS", "title": "Your post-pregnancy body", "url": "https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/", "checked": "2026-12-17"}
+      "source": {"org": "NHS", "title": "Your post-pregnancy body", "url": "https://www.nhs.uk/baby/support-and-services/your-post-pregnancy-body/", "checked": "2026-12-17"}
     },
     {
       "id": "screening-scans",
@@ -168,21 +168,1029 @@
       "topic": "Đau lưng khi mang thai",
       "words": ["đau lưng khi mang thai", "đau lưng bầu", "back pain in pregnancy"],
       "text": "Đau lưng rất hay gặp khi mang thai vì các dây chằng mềm và giãn ra. Mẹ nên co gối, giữ lưng thẳng khi nhấc đồ, tránh mang vật nặng, đi giày đế bằng và nghỉ ngơi đủ; tập bò bốn chân rồi nâng hạ lưng thật chậm hoặc yoga bầu cũng giúp. Mẹ báo bệnh viện ngay nếu đau lưng kèm sốt, ra máu, tiểu buốt, đau dưới sườn, đau từng cơn ở 3 tháng giữa hoặc cuối, hoặc tê mất cảm giác ở chân.",
-      "source": {"org": "NHS", "title": "Back pain in pregnancy", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/back-pain/", "checked": "2026-12-21"}
+      "source": {"org": "NHS", "title": "Back pain in pregnancy", "url": "https://www.nhs.uk/pregnancy/common-symptoms/back-pain/", "checked": "2026-12-21"}
     },
     {
       "id": "swollen-feet",
       "topic": "Phù chân khi mang thai",
       "words": ["phù chân khi mang thai", "sưng chân khi mang thai", "sưng mắt cá", "swollen ankles", "swollen feet"],
       "text": "Chân, mắt cá và ngón tay hơi sưng là thường gặp, nhất là cuối ngày và những tháng cuối. Mẹ tránh đứng lâu, đi giày dép thoải mái, gác chân lên khi nghỉ và đi bộ đều; xoay và gập duỗi bàn chân cũng giúp. Mẹ liên hệ bệnh viện ngay nếu mặt, tay hoặc chân sưng đột ngột, đau đầu nhiều, nhìn mờ hay thấy chớp sáng, đau ngay dưới xương sườn, hoặc thấy rất mệt và buồn nôn.",
-      "source": {"org": "NHS", "title": "Swollen ankles, feet and fingers in pregnancy", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/swollen-ankles-feet-and-fingers/", "checked": "2026-12-21"}
+      "source": {"org": "NHS", "title": "Swollen ankles, feet and fingers in pregnancy", "url": "https://www.nhs.uk/pregnancy/common-symptoms/swollen-ankles-feet-and-fingers/", "checked": "2026-12-21"}
     },
     {
       "id": "baby-position",
       "topic": "Ngôi thai",
       "words": ["ngôi thai", "ngôi mông", "ngôi ngang", "thai ngôi mông", "xoay thai", "quay đầu", "breech"],
       "text": "Gần cuối thai kỳ, phần lớn các bé quay đầu xuống. Từ khoảng tuần 36, bác sĩ khám bụng để xem ngôi thai. Nếu bé vẫn nằm ngôi mông, bác sĩ sẽ bàn với mẹ các lựa chọn, ví dụ xoay thai ngoài do bác sĩ làm hoặc cách sinh phù hợp. Bé nằm ngang thường tự xoay trước khi sinh.",
-      "source": {"org": "NHS", "title": "What happens if your baby is breech?", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/what-happens/if-your-baby-is-breech/", "checked": "2026-12-21"}
+      "source": {"org": "NHS", "title": "What happens if your baby is breech?", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/if-your-baby-is-breech/", "checked": "2026-12-21"}
+    },
+    {
+      "id": "visits-first-trimester",
+      "topic": "Lịch khám thai 3 tháng đầu",
+      "words": ["khám thai 3 tháng đầu", "khám thai lần đầu", "lần khám thai đầu tiên", "first antenatal visit"],
+      "text": "Ba tháng đầu có hai mốc khám chính. Lần đầu ở khoảng tuần 5 – 8 để biết chắc có thai, số thai, thai đã vào tử cung chưa và tuổi thai; mẹ được đo huyết áp, tính BMI, thử máu và nước tiểu. Lần sau, trước 13 tuần 6 ngày, là lúc đo độ mờ da gáy và làm xét nghiệm sàng lọc. Mẹ nên kể với bác sĩ bệnh sử của mình và của gia đình.",
+      "source": {"org": "Thu Cúc", "title": "Khám thai 3 tháng đầu gồm những gì?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/kham-thai-3-thang-dau-gom-nhung-gi", "checked": "2026-12-28"}
+    },
+    {
+      "id": "visits-second-trimester",
+      "topic": "Lịch khám thai 3 tháng giữa",
+      "words": ["khám thai 3 tháng giữa", "second trimester visit"],
+      "text": "Ba tháng giữa thường có ba mốc khám: tuần 16 – 18, tuần 22 – 24 và tuần 26 – 28. Mẹ được đo cân nặng, huyết áp, thử nước tiểu và siêu âm; lần tuần 22 – 24 giúp nhìn rõ các cơ quan của bé, còn lần cuối có nghiệm pháp dung nạp đường. Giai đoạn này mẹ cũng có thể tiêm uốn ván. Nếu đau bụng nhiều, ra máu hoặc chóng mặt, mẹ đi khám ngay, không chờ lịch hẹn.",
+      "source": {"org": "Thu Cúc", "title": "Khám thai 3 tháng giữa và những lưu ý cho mẹ bầu", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/kham-thai-3-thang-giua-va-nhung-luu-y-cho-me-bau", "checked": "2026-12-28"}
+    },
+    {
+      "id": "visits-third-trimester",
+      "topic": "Lịch khám thai 3 tháng cuối",
+      "words": ["khám thai 3 tháng cuối", "third trimester visit"],
+      "text": "Từ tuần 30, mẹ thường khám 2 tuần một lần, rồi mỗi tuần một lần khi gần sinh. Mỗi lần khám, bác sĩ kiểm tra cân nặng, huyết áp, nước tiểu và siêu âm xem ngôi thai, bánh nhau, nước ối. Nếu có nhiều cơn gò, đau bụng dưới, ra máu hoặc bung nút nhầy, mẹ đi khám ngay, không chờ đến lịch hẹn.",
+      "source": {"org": "Thu Cúc", "title": "Khám thai 3 tháng cuối là khám những gì", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/kham-thai-3-thang-cuoi-la-kham-nhung-gi", "checked": "2026-12-28"}
+    },
+    {
+      "id": "visit-milestones",
+      "topic": "Các mốc khám thai quan trọng",
+      "words": ["mốc khám thai", "mốc quan trọng", "mốc siêu âm", "antenatal milestones"],
+      "text": "Các mốc đáng nhớ: sau trễ kinh 2 – 3 tuần để kiểm tra vị trí thai và tim thai; tuần 11 – 13 tuần 6 ngày đo độ mờ da gáy; tuần 20 – 24 siêu âm hình thái; tuần 24 – 28 tầm soát tiểu đường thai kỳ; tuần 29 – 32 siêu âm đánh giá lại; tuần 36 xem ngôi thai và xét nghiệm liên cầu nhóm B, sau đó khám hằng tuần đến lúc sinh.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Điểm danh các mốc khám thai quan trọng mẹ bầu nhất định phải biết", "url": "https://suckhoedoisong.vn/diem-danh-cac-moc-kham-thai-quan-trong-me-bau-nhat-dinh-phai-biet-169250906095529793.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "double-test",
+      "topic": "Xét nghiệm Double test",
+      "words": ["double test", "triple test", "xét nghiệm double"],
+      "text": "Double test lấy máu của mẹ, kết hợp với độ mờ da gáy và tuổi mẹ, tuổi thai để ước tính nguy cơ hội chứng Down, Edward và Patau ở bé. Thời điểm làm là từ 11 tuần 1 ngày đến 13 tuần 6 ngày. Đây là xét nghiệm sàng lọc, không tìm được mọi bất thường; nếu nguy cơ cao, bác sĩ sẽ tư vấn làm thêm xét nghiệm để biết chắc.",
+      "source": {"org": "Thu Cúc", "title": "Xét nghiệm Double Test - những điều cần biết", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/xet-nghiem-double-test-nhung-dieu-can-biet", "checked": "2026-12-28"}
+    },
+    {
+      "id": "nipt",
+      "topic": "Xét nghiệm NIPT",
+      "words": ["nipt", "xét nghiệm nipt", "dna thai", "adn thai", "cell-free dna"],
+      "text": "NIPT lấy máu ở tĩnh mạch của mẹ để phân tích các đoạn ADN tự do của bé, làm được từ khoảng tuần thứ 9. Xét nghiệm giúp sàng lọc nguy cơ bất thường nhiễm sắc thể và thường được tư vấn cho mẹ từ 35 tuổi trở lên hoặc gia đình có tiền sử bệnh di truyền. Kết quả thường có sau 7 – 10 ngày; bác sĩ sẽ giải thích và cho biết có cần kiểm tra thêm không.",
+      "source": {"org": "Thu Cúc", "title": "Xét nghiệm NIPT là gì? và những điều cần biết", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/1-xet-nghiem-nipt-la-gi-va-nhung-dieu-can-biet", "checked": "2026-12-28"}
+    },
+    {
+      "id": "first-trimester-anatomy",
+      "topic": "Siêu âm hình thái 3 tháng đầu",
+      "words": ["siêu âm hình thái 3 tháng đầu", "dị tật thai", "dị tật bẩm sinh", "birth defect*"],
+      "text": "Siêu âm hình thái đầu tiên làm từ 11 tuần đến 13 tuần 6 ngày. Bác sĩ đo khoảng sáng sau gáy, xem bước đầu vòm sọ, não, tim thai và xác định tuổi thai; đây cũng là lúc được tư vấn xét nghiệm sàng lọc. Mẹ vẫn cần siêu âm lại lúc 18 – 22 tuần, vì khi đó các cơ quan của bé mới được khảo sát đầy đủ.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Tầm soát trước sinh: Ba mốc siêu âm và sàng lọc Thalassemia", "url": "https://suckhoedoisong.vn/chu-dong-phat-hien-som-benh-tat-bam-sinh-de-bao-ve-suc-khoe-me-va-be-169261227232850793.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "down-syndrome",
+      "topic": "Hội chứng Down khi mang thai",
+      "words": ["hội chứng down", "bệnh down", "down syndrome", "nguy cơ down"],
+      "text": "Hội chứng Down là khi bé có thêm một nhiễm sắc thể số 21, gặp ở khoảng 1 trên 700 – 1.000 trẻ. Phần lớn xảy ra ngẫu nhiên, không phải do mẹ đã làm gì sai; nguy cơ cao hơn khi mẹ từ 35 tuổi. Mẹ có thể biết nguy cơ sớm qua NIPT và đo độ mờ da gáy ở tuần 11 – 13; nếu nguy cơ cao, bác sĩ mới bàn đến chọc ối để biết chắc.",
+      "source": {"org": "Thu Cúc", "title": "Mẹ bầu cần biết gì về hội chứng Down ở thai nhi?", "url": "https://benhvienthucuc.vn/song-khoe/xet-nghiem/me-bau-can-biet-gi-ve-hoi-chung-down-o-thai-nhi", "checked": "2026-12-28"}
+    },
+    {
+      "id": "vaccines-vietnam",
+      "topic": "Các vắc xin khuyến nghị khi mang thai ở Việt Nam",
+      "words": ["vắc xin khi mang thai", "vắc xin khuyến nghị", "vắc xin nào", "tiêm vắc xin gì", "tiêm phòng gì", "which vaccine*"],
+      "text": "Trong thai kỳ, mẹ có thể tiêm vắc xin 3 trong 1 bạch hầu – ho gà – uốn ván vào 3 tháng giữa hoặc 3 tháng cuối, và vắc xin cúm. Nếu tiêm uốn ván đơn, lần mang thai đầu thường có 2 mũi cách nhau 4 tuần, các lần sau nhắc lại 1 mũi. Kháng thể của mẹ truyền sang và che chở bé những tháng đầu. Mẹ mang sổ tiêm theo để bác sĩ chọn đúng mũi và đúng lúc.",
+      "source": {"org": "Thu Cúc", "title": "Lịch tiêm phòng cho bà bầu trong thai kỳ", "url": "https://benhvienthucuc.vn/song-khoe/vac-xin-tiem-chung/lich-tiem-phong-cho-ba-bau-trong-thai-ky", "checked": "2026-12-28"}
+    },
+    {
+      "id": "tdap",
+      "topic": "Vắc xin bạch hầu – uốn ván – ho gà (Tdap)",
+      "words": ["tdap", "bạch hầu", "vắc xin ho gà", "vắc xin uốn ván", "tiêm uốn ván", "whooping cough", "tiêm vắc xin ho gà", "tiêm vắc xin tdap", "vắc xin tdap"],
+      "text": "Vắc xin này phòng cùng lúc ba bệnh bạch hầu, ho gà và uốn ván. Ho gà đặc biệt nguy hiểm với trẻ dưới 1 tuổi, còn vi khuẩn uốn ván có thể vào cơ thể qua vết thương hở khi sinh. Tiêm trong thai kỳ giúp bảo vệ cả mẹ và bé. Thời điểm tiêm tùy tuổi thai và lịch sử tiêm chủng, nên mẹ hỏi bác sĩ khi khám.",
+      "source": {"org": "Thu Cúc", "title": "Tiêm bạch hầu ho gà uốn ván cho bà bầu cần lưu ý gì?", "url": "https://benhvienthucuc.vn/song-khoe/vac-xin-tiem-chung/tiem-bach-hau-ho-ga-uon-van-cho-ba-bau-can-luu-y-gi", "checked": "2026-12-28"}
+    },
+    {
+      "id": "live-vaccines",
+      "topic": "Vắc xin cần tiêm trước khi mang thai",
+      "words": ["tiêm trước khi mang thai", "vắc xin trước khi mang thai", "vắc xin sống", "vaccine* before pregnancy", "tiêm vắc xin nào trước khi mang thai", "cần tiêm gì trước khi mang thai"],
+      "text": "Trước khi mang thai, mẹ nên tiêm đủ vắc xin sởi – quai bị – rubella và thủy đậu, hoàn thành ít nhất 1 tháng trước khi có thai; ngoài ra là cúm và bạch hầu – ho gà – uốn ván. Rubella hay thủy đậu mắc trong 3 tháng đầu có thể gây dị tật cho bé, nên kiểm tra sổ tiêm sớm là một bước chuẩn bị quan trọng.",
+      "source": {"org": "Thu Cúc", "title": "Tổng hợp đầy đủ các vắc-xin cần tiêm trước khi mang thai", "url": "https://benhvienthucuc.vn/song-khoe/vac-xin-tiem-chung/tong-hop-day-du-cac-vac-xin-can-tiem-truoc-khi-mang-thai", "checked": "2026-12-28"}
+    },
+    {
+      "id": "rubella-mmr",
+      "topic": "Rubella và mũi tiêm MMR",
+      "words": ["rubella", "mmr", "quai bị", "measles", "german measles", "vắc xin mmr", "tiêm rubella", "tiêm ngừa rubella"],
+      "text": "Rubella mắc trong thai kỳ có thể gây dị tật cho bé, nên mẹ tiêm phòng trước khi mang thai. Sau tiêm, bài tư vấn của Thu Cúc khuyên chờ khoảng 3 tháng rồi hãy có thai. Nếu lỡ có thai sớm hơn, mẹ đừng quá lo: nguy cơ do vắc xin rất thấp; mẹ báo bác sĩ sản khoa để được theo dõi.",
+      "source": {"org": "Thu Cúc", "title": "Tiêm rubella sau 1 tháng có thai được không?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/tiem-rubella-sau-1-thang-co-thai-duoc-khong", "checked": "2026-12-28"}
+    },
+    {
+      "id": "preconception-folic",
+      "topic": "Bổ sung axit folic trước khi mang thai",
+      "words": ["axit folic trước khi mang thai", "acid folic trước khi mang thai", "trước khi mang thai bổ sung", "ống thần kinh", "neural tube"],
+      "text": "Thiếu axit folic có thể khiến mẹ thiếu máu và bé bị dị tật ống thần kinh. Bổ sung axit folic cả trước và trong khi mang thai giúp giảm khoảng một nửa các dị tật ống thần kinh. Folate có trong rau lá xanh, các loại đậu, hạt và cam. Mẹ hỏi bác sĩ về lượng cần bổ sung cho riêng mình.",
+      "source": {"org": "Thu Cúc", "title": "Bổ sung acid folic trong thời kỳ mang thai", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/bo-sung-acid-folic-trong-thoi-ky-mang-thai-theo-dung-huong-dan-cua-bo-y-te", "checked": "2026-12-28"}
+    },
+    {
+      "id": "preconception-diet",
+      "topic": "Dinh dưỡng trước khi mang thai",
+      "words": ["dinh dưỡng trước khi mang thai", "ăn gì trước khi mang thai", "chuẩn bị mang thai", "before getting pregnant"],
+      "text": "Vợ chồng nên chuẩn bị từ 3 – 6 tháng trước khi mang thai: khám sức khỏe, tiêm phòng còn thiếu, ăn đa dạng và đủ chất, bổ sung axit folic theo hướng dẫn. Đi khám sớm giúp phát hiện và điều trị những bệnh có thể ảnh hưởng tới thai kỳ.",
+      "source": {"org": "Thu Cúc", "title": "Những điều cần làm trước khi mang thai", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/nhung-dieu-can-lam-truoc-khi-mang-thai", "checked": "2026-12-28"}
+    },
+    {
+      "id": "iron-calcium-food",
+      "topic": "Thực phẩm giàu sắt và canxi",
+      "words": ["thực phẩm giàu sắt", "thực phẩm giàu canxi", "ăn gì bổ máu", "ăn gì nhiều canxi", "iron-rich", "calcium-rich"],
+      "text": "Canxi có nhiều trong sữa và các chế phẩm từ sữa, rau lá xanh đậm, hải sản và các loại đậu; vitamin D giúp cơ thể hấp thu canxi. Sò, hến và cải chíp vừa có canxi vừa có sắt. Mẹ ăn đổi món mỗi ngày và hỏi bác sĩ trước khi mua thêm viên bổ sung.",
+      "source": {"org": "Thu Cúc", "title": "Bà bầu nên chọn thực phẩm giàu canxi nào trong thai kỳ?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/thuc-an-chua-nhieu-canxi-cho-ba-bau", "checked": "2026-12-28"}
+    },
+    {
+      "id": "iron-with-calcium",
+      "topic": "Vì sao tách sắt và canxi",
+      "words": ["sắt và canxi", "canxi và sắt", "tách sắt", "iron and calcium", "uống sắt", "uống canxi"],
+      "text": "Sắt và canxi không nên bổ sung cùng lúc vì chúng cản trở tác dụng của nhau, nên được tách ra trong ngày. Sắt hấp thu tốt hơn khi mẹ ăn thực phẩm giàu vitamin C, và kém hơn khi uống cùng trà hay cà phê. Mẹ uống nhiều nước, ăn nhiều chất xơ để tránh táo bón, và hỏi bác sĩ lượng cùng cách chia giờ hợp với mình.",
+      "source": {"org": "Thu Cúc", "title": "Bà bầu uống sắt và canxi như thế nào cho đúng?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/ba-bau-uong-sat-va-canxi-nhu-the-nao-cho-dung", "checked": "2026-12-28"}
+    },
+    {
+      "id": "iron-role",
+      "topic": "Vai trò của sắt với mẹ bầu",
+      "words": ["vai trò của sắt", "thiếu sắt", "thiếu máu", "thiếu máu thiếu sắt", "iron deficiency"],
+      "text": "Khi mang thai, lượng máu của mẹ tăng khoảng một nửa nên nhu cầu sắt cao hơn hẳn. Thiếu sắt có thể khiến mẹ mệt mỏi, kém tập trung và làm tăng nguy cơ sinh non, bé nhẹ cân. Mẹ nên ăn thực phẩm giàu sắt mỗi ngày và xét nghiệm máu theo lịch khám; việc bổ sung thêm bao nhiêu do bác sĩ hướng dẫn.",
+      "source": {"org": "Viện Dinh dưỡng", "title": "Vai trò của Sắt với phụ nữ mang thai", "url": "https://viendinhduong.vn/vi/article/tin-tuc/vai-tro-cua-sat-voi-phu-nu-mang-thai-67e7e2fad932331be114a090", "checked": "2026-12-28"}
+    },
+    {
+      "id": "nutrition-advice-moh",
+      "topic": "Mười lời khuyên dinh dưỡng của Bộ Y tế",
+      "words": ["lời khuyên dinh dưỡng", "dinh dưỡng hợp lý", "chế độ ăn hợp lý", "nutrition advice"],
+      "text": "Bộ Y tế khuyên ăn đủ, cân đối và đa dạng mỗi ngày: nhiều rau, củ, quả nhiều màu; ưu tiên cá, thịt gia cầm và các loại hạt; ăn vừa phải thịt đỏ; uống đủ nước; bớt đồ chiên rán, mặn, ngọt. Phụ nữ có thai và cho con bú cần ăn uống hợp lý, bổ sung sắt và axit folic hoặc đa vi chất theo hướng dẫn của nhân viên y tế.",
+      "source": {"org": "Viện Dinh dưỡng", "title": "Mười lời khuyên dinh dưỡng", "url": "https://viendinhduong.vn/vi/proper-nutrition-and-health/muoi-loi-khuyen-dinh-duong", "checked": "2026-12-28"}
+    },
+    {
+      "id": "weight-by-trimester",
+      "topic": "Tăng cân theo từng giai đoạn thai kỳ",
+      "words": ["tăng cân theo từng giai đoạn", "tăng cân từng tháng", "tăng cân 3 tháng đầu", "tăng cân 3 tháng giữa", "tăng cân 3 tháng cuối"],
+      "text": "Mẹ không cần ăn gấp đôi cho hai người. Ba tháng đầu thường chỉ tăng khoảng 1,5 – 2,3 kg, có mẹ còn sụt cân vì ốm nghén; cả thai kỳ trung bình khoảng 9 – 12 kg. Mức phù hợp khác nhau ở mỗi người, nên mẹ hỏi bác sĩ mức của riêng mình khi khám, nhất là khi mẹ sụt cân nhiều.",
+      "source": {"org": "Thu Cúc", "title": "Mang thai 3 tháng đầu tăng bao nhiêu cân?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/mang-thai-3-thang-dau-tang-bao-nhieu-can", "checked": "2026-12-28"}
+    },
+    {
+      "id": "safe-workouts",
+      "topic": "Tập luyện an toàn khi mang thai",
+      "words": ["tập luyện an toàn", "bài tập nào", "bài tập an toàn", "tập bao nhiêu phút", "safe exercise*"],
+      "text": "Mẹ có thể vận động vừa sức khoảng 150 phút mỗi tuần, ví dụ 5 buổi 30 phút, hoặc chia nhỏ 10 – 15 phút. Đi bộ, bơi, yoga hay pilates cho bà bầu ít tác động lên khớp; vừa sức là khi mẹ vẫn nói chuyện được. Mẹ khởi động kỹ, uống đủ nước và ngừng ngay nếu hoa mắt, khó thở hoặc ra máu. Mẹ hỏi bác sĩ trước khi tập, nhất là khi thai kỳ có bất thường.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Lưu ý tập thể dục khi mang thai để đảm bảo an toàn, khỏe đẹp?", "url": "https://suckhoedoisong.vn/ba-bau-tap-the-duc-the-nao-de-khoe-dep-lai-an-toan-169231003160807038.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "dental-care",
+      "topic": "Chăm sóc răng miệng khi mang thai",
+      "words": ["răng miệng", "đánh răng", "nướu", "nha khoa", "nha sĩ", "teeth", "dental", "dentist", "gum*", "sâu răng"],
+      "text": "Nội tiết thay đổi và ăn nhiều bữa khiến mẹ bầu dễ sâu răng, viêm nướu hơn. Mẹ chải răng đều mỗi ngày, làm sạch răng sau khi ăn, có thể dùng chỉ nha khoa và nước muối sinh lý. Mẹ vẫn nên khám răng định kỳ và lấy cao răng được trong thai kỳ. Khi đi khám, mẹ nhớ báo mình đang mang thai.",
+      "source": {"org": "Thu Cúc", "title": "Chăm sóc răng miệng khi mang thai cần lưu ý gì?", "url": "https://benhvienthucuc.vn/song-khoe/rang-ham-mat/cham-soc-rang-mieng-khi-mang-thai", "checked": "2026-12-28"}
+    },
+    {
+      "id": "measure-bp",
+      "topic": "Cách đo huyết áp đúng tại nhà",
+      "words": ["đo huyết áp", "cách đo huyết áp", "máy đo huyết áp", "measure blood pressure"],
+      "text": "Trước khi đo, mẹ nghỉ ít nhất 5 phút ở nơi yên tĩnh. Mẹ ngồi tựa lưng, hai chân đặt trên sàn, không bắt chéo; đặt tay ngang mức tim, dùng bao quấn vừa cỡ và không nói chuyện khi đo. Nên đo vào các giờ cố định và ghi lại kết quả. Có gì khiến mẹ lo, mẹ gửi cho y tá hoặc bác sĩ, đừng tự đoán.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Theo dõi huyết áp trong thai kỳ cần lưu ý điều gì?", "url": "https://suckhoedoisong.vn/theo-doi-huyet-ap-trong-thai-ky-can-luu-y-dieu-gi-169260725072439217.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "preeclampsia",
+      "topic": "Tiền sản giật là gì",
+      "words": ["tiền sản giật", "sản giật", "pre-eclampsia", "preeclampsia"],
+      "text": "Tiền sản giật là biến chứng liên quan đến huyết áp tăng, thường được nghĩ đến từ sau tuần 20, nên mẹ được đo huyết áp ở mỗi lần khám. Nếu đau đầu dữ dội hoặc kéo dài, nhìn mờ, đau vùng trên rốn, phù nhiều ở mặt và tay, tiểu ít hoặc khó thở, mẹ cần đến bệnh viện ngay, không chờ đến lịch hẹn.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Theo dõi huyết áp trong thai kỳ cần lưu ý điều gì?", "url": "https://suckhoedoisong.vn/theo-doi-huyet-ap-trong-thai-ky-can-luu-y-dieu-gi-169260725072439217.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "prevent-gdm",
+      "topic": "Giảm nguy cơ tiểu đường thai kỳ",
+      "words": ["phòng tiểu đường thai kỳ", "phòng ngừa tiểu đường thai kỳ", "ngừa tiểu đường thai kỳ", "giảm nguy cơ tiểu đường thai kỳ", "prevent gestational diabetes"],
+      "text": "Nguy cơ cao hơn ở mẹ từng bị tiểu đường thai kỳ, từng sinh bé quá to, thừa cân, lớn tuổi, huyết áp cao hoặc có người thân bị tiểu đường. Nếu có một trong các điều này, mẹ báo bác sĩ sớm để được xét nghiệm đúng lúc. Ăn uống hợp lý và vận động đều giúp giữ đường huyết trong mức cho phép; khám thai đều giúp phát hiện sớm.",
+      "source": {"org": "Thu Cúc", "title": "Những điều cần biết về tiểu đường thai kỳ", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/nhung-dieu-can-biet-ve-tieu-duong-thai-ky", "checked": "2026-12-28"}
+    },
+    {
+      "id": "depression-pregnancy",
+      "topic": "Trầm cảm trong thai kỳ",
+      "words": ["trầm cảm khi mang thai", "trầm cảm trong thai kỳ", "thay đổi cảm xúc", "cảm xúc khi mang thai", "antenatal depression"],
+      "text": "Vui buồn thất thường là điều hay gặp khi mang thai. Nhưng nếu gần như cả ngày thấy buồn chán, mất hứng thú suốt hai tuần, thấy mình vô giá trị hoặc khó tập trung, mẹ nên nói với bác sĩ. Từng bị trầm cảm hoặc sống một mình làm nguy cơ cao hơn. Trầm cảm điều trị được. Nếu có ý nghĩ về cái chết hoặc làm hại mình, mẹ cần được giúp ngay.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Nhận biết sớm trầm cảm khi mang thai", "url": "https://suckhoedoisong.vn/nhan-biet-som-tram-cam-khi-mang-thai-de-ngua-nhung-tieu-cuc-co-the-xay-ra-169220421215648947.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "secondhand-smoke",
+      "topic": "Khói thuốc thụ động (secondhand smoke)",
+      "words": ["khói thuốc", "khói thuốc thụ động", "hút thuốc", "thuốc lá", "secondhand smoke", "smoking", "smoke"],
+      "text": "Dù mẹ không hút, hít khói thuốc của người khác vẫn đưa chất độc và nicotin vào cơ thể, làm giảm máu và oxy tới bé, dễ khiến bé nhẹ cân hoặc sinh non. Khói còn bám lâu trên quần áo và đồ đạc. Mẹ tránh chỗ có khói, nhờ người nhà không hút trong nhà, mở cửa cho thoáng và thay đồ khi áo đã ám khói.",
+      "source": {"org": "Thu Cúc", "title": "Tác hại của khói thuốc lá đối với bà bầu và cách phòng tránh", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/nhung-tac-hai-cua-khoi-thuoc-la-doi-voi-ba-bau-va-cach-phong-tranh", "checked": "2026-12-28"}
+    },
+    {
+      "id": "placental-abruption",
+      "topic": "Nhau bong non là gì",
+      "words": ["nhau bong non", "bong nhau", "bong nhau non", "placental abruption"],
+      "text": "Nhau bong non là khi bánh nhau tách khỏi tử cung trước lúc bé chào đời, nguy hiểm cho cả mẹ và bé. Dấu hiệu thường gặp là đau bụng liên tục, bụng cứng, ra máu (đôi khi máu tụ bên trong nên không thấy) và bé ít cử động. Gặp các dấu hiệu này, mẹ đến bệnh viện ngay. Huyết áp cao, tiền sản giật, va đập vào bụng và hút thuốc làm tăng nguy cơ.",
+      "source": {"org": "Thu Cúc", "title": "Nhau bong non là gì, dấu hiệu nhận biết và cách xử trí", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/nhau-bong-non-la-gi-dau-hieu-nhan-biet-va-cach-xu-tri", "checked": "2026-12-28"}
+    },
+    {
+      "id": "epidural",
+      "topic": "Gây tê ngoài màng cứng khi sinh",
+      "words": ["gây tê ngoài màng cứng", "gây tê khi sinh", "đẻ không đau", "epidural"],
+      "text": "Gây tê ngoài màng cứng là cách giảm đau khi sinh: bác sĩ đưa thuốc tê vào khoang ngoài màng cứng ở lưng, làm mất cảm giác đau từ vùng rốn trở xuống trong khi mẹ vẫn tỉnh. Mẹ có thể gặp tác dụng phụ tạm thời như hạ huyết áp, buồn nôn, đau đầu, đau lưng, run hoặc ngứa. Mẹ hỏi trước bác sĩ gây mê xem mình có làm được không.",
+      "source": {"org": "Thu Cúc", "title": "Gây tê ngoài màng cứng và 6 điều mẹ bầu cần biết", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/gay-te-ngoai-mang-cung-va-6-dieu-me-bau-can-biet", "checked": "2026-12-28"}
+    },
+    {
+      "id": "vaginal-or-caesarean",
+      "topic": "Sinh thường hay sinh mổ",
+      "words": ["sinh thường hay sinh mổ", "sinh thường hay mổ", "sinh thường và sinh mổ", "đẻ thường hay đẻ mổ", "vaginal birth"],
+      "text": "Sinh thường giúp mẹ hồi phục nhanh hơn. Sinh mổ là phẫu thuật, bác sĩ chỉ định khi sinh thường không an toàn, ví dụ do ngôi thai, bé quá to hoặc vị trí bánh nhau; mẹ cần thời gian hồi phục lâu hơn. Không cách nào tốt hơn cho tất cả mọi người, nên mẹ bàn với bác sĩ theo tình trạng của hai mẹ con.",
+      "source": {"org": "Thu Cúc", "title": "Tìm hiểu về sinh thường và sinh mổ", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/tim-hieu-ve-sinh-thuong-va-sinh-mo", "checked": "2026-12-28"}
+    },
+    {
+      "id": "labour-stages",
+      "topic": "Các giai đoạn chuyển dạ",
+      "words": ["giai đoạn chuyển dạ", "các giai đoạn chuyển dạ", "cổ tử cung mở", "mở mấy phân", "stages of labour", "stages of labor"],
+      "text": "Sinh thường có ba giai đoạn. Đầu tiên, cổ tử cung mỏng dần và mở đến 10 cm; ở lần sinh đầu có thể mất 8 – 12 giờ hoặc lâu hơn. Tiếp theo là rặn sinh, thường 30 phút đến 2 giờ. Cuối cùng là sổ nhau, khoảng 5 – 30 phút sau khi bé ra đời, và nhân viên y tế sẽ kiểm tra nhau đã ra hết chưa.",
+      "source": {"org": "Thu Cúc", "title": "Sinh thường gồm những giai đoạn nào?", "url": "https://benhvienthucuc.vn/hoi-dap-chuyen-gia/san-phu-khoa/sinh-thuong-gom-nhung-giai-doan-nao", "checked": "2026-12-28"}
+    },
+    {
+      "id": "true-or-false-labour",
+      "topic": "Phân biệt chuyển dạ thật và giả",
+      "words": ["chuyển dạ thật", "chuyển dạ giả", "chuyển dạ thật và giả", "cơn gò giả", "cơn gò sinh lý", "braxton hicks", "false labour", "false labor"],
+      "text": "Cơn gò sinh lý (Braxton Hicks) đến ngẫu nhiên, không đau nhiều và tự hết khi mẹ nghỉ ngơi. Cơn gò chuyển dạ thật mạnh dần và ngày càng gần nhau, có thể kèm bung nút nhầy hoặc dịch hồng nhạt. Khi vỡ ối, mẹ nhập viện ngay. Nếu nghỉ mà cơn gò không hết, hoặc còn nghi ngờ, mẹ gọi bác sĩ hoặc đi khám.",
+      "source": {"org": "Thu Cúc", "title": "Những điều mẹ cần biết về cơn gò chuyển dạ", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/nhung-dieu-me-can-biet-ve-con-go-chuyen-da", "checked": "2026-12-28"}
+    },
+    {
+      "id": "birth-papers",
+      "topic": "Giấy tờ khi nhập viện sinh",
+      "words": ["giấy tờ", "giấy tờ đi sinh", "hồ sơ đi sinh", "giấy tờ nhập viện", "nhập viện sinh"],
+      "text": "Khi đi sinh, mẹ mang căn cước công dân, thẻ bảo hiểm y tế còn hạn, giấy chuyển viện nếu có, sổ khám thai cùng toàn bộ phiếu siêu âm, xét nghiệm từ đầu thai kỳ, và giấy đăng ký dịch vụ sinh nếu đã đặt. Mỗi bệnh viện có thể yêu cầu thêm giấy tờ khác, nên mẹ hỏi trước nơi mình định sinh và để sẵn trong giỏ đồ.",
+      "source": {"org": "Thu Cúc", "title": "Bà bầu đi đẻ cần chuẩn bị những gì để nhập viện suôn sẻ?", "url": "https://benhvienthucuc.vn/hoi-dap-chuyen-gia/san-phu-khoa/ba-bau-di-de-can-chuan-bi-nhung-gi-de-nhap-vien-suon-se", "checked": "2026-12-28"}
+    },
+    {
+      "id": "assisted-birth",
+      "topic": "Sinh giúp bằng giác hút hoặc kẹp (forceps)",
+      "words": ["sinh giúp", "sanh giúp", "giác hút", "forceps", "vacuum", "assisted birth"],
+      "text": "Sinh giúp là khi bác sĩ dùng giác hút hoặc kẹp (forceps) hỗ trợ đưa bé ra qua đường âm đạo ở giai đoạn rặn, ví dụ khi mẹ rặn lâu mà bé chưa ra, hoặc mẹ có bệnh hay vết mổ cũ nên không nên rặn quá sức. Bác sĩ quyết định theo tình trạng của hai mẹ con lúc đó.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Sinh giúp", "url": "https://suckhoedoisong.vn/sinh-giup-16952948.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "caesarean-recovery",
+      "topic": "Phục hồi sau sinh mổ",
+      "words": ["phục hồi sau sinh mổ", "sau sinh mổ", "sau mổ lấy thai", "sau khi sinh mổ", "hồi phục sau mổ", "after a caesarean", "after c-section"],
+      "text": "Sau mổ, mẹ co duỗi chân và nghiêng người tại giường trước, rồi từ ngày thứ 2 có thể ngồi dậy, đi lại nhẹ nhàng trong phòng. Đi lại sớm giúp ruột hoạt động và giảm nguy cơ cục máu đông. Mẹ giữ vết mổ khô sạch, cho bé bú sớm, và cứ báo bác sĩ khi đau, vì có cách giảm đau không ảnh hưởng đến sữa mẹ.",
+      "source": {"org": "Thu Cúc", "title": "Chăm sóc mẹ sau sinh mổ giúp sản phụ nhanh hồi phục hơn", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/cham-soc-me-sau-sinh-mo", "checked": "2026-12-28"}
+    },
+    {
+      "id": "feeding-positions",
+      "topic": "Tư thế cho con bú",
+      "words": ["tư thế cho con bú", "tư thế bú", "ngậm bắt vú", "khớp ngậm", "bé ngậm vú", "breastfeeding position*", "latch"],
+      "text": "Mẹ có thể ngồi, nằm nghiêng hoặc bế bé dưới cánh tay. Dù tư thế nào cũng nhớ bốn điểm: đầu và thân bé thẳng hàng; bụng bé áp sát bụng mẹ; mặt bé quay vào vú, mũi đối diện núm vú; mẹ đỡ cả đầu, vai và mông bé. Bé ngậm đúng khi miệng mở rộng, cằm chạm vú, môi dưới hướng ra ngoài và mẹ không đau.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Kỹ thuật cho trẻ bú đúng: Hướng dẫn đầy đủ giúp mẹ nuôi con khỏe mạnh", "url": "https://suckhoedoisong.vn/ky-thuat-cho-tre-bu-dung-huong-dan-day-du-giup-me-nuoi-con-khoe-manh-169250807131106881.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "anaesthesia-milk",
+      "topic": "Gây tê, gây mê và sữa mẹ",
+      "words": ["gây tê có ảnh hưởng đến sữa", "gây mê có ảnh hưởng đến sữa", "gây mê", "gây tê và sữa mẹ", "gây tê, gây mê", "anaesthesia", "anesthesia"],
+      "text": "Theo hướng dẫn mới, sau gây mê mẹ có thể cho bú lại ngay khi đã tỉnh táo, và phần lớn trường hợp không cần vắt sữa bỏ đi. Một số loại thuốc mạnh vẫn cần thận trọng vì có thể làm bé buồn ngủ bất thường, nhất là bé dưới sáu tuần tuổi. Vì vậy mẹ báo trước với bác sĩ là mình đang cho con bú.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Thuốc gây mê, thuốc giảm đau không opiod ít ảnh hưởng tới sữa mẹ", "url": "https://suckhoedoisong.vn/thuoc-gay-me-thuoc-giam-dau-khong-opiod-it-anh-huong-toi-sua-me-169180017.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "milk-storage",
+      "topic": "Bảo quản sữa mẹ",
+      "words": ["bảo quản sữa mẹ", "bảo quản sữa", "trữ sữa", "trữ đông sữa", "rã đông sữa", "store breast milk", "milk storage"],
+      "text": "Sữa vắt ra để ở phòng trên 26°C chỉ nên dùng trong 2 giờ, phòng dưới 26°C tối đa 6 giờ, ngăn mát dưới 4°C tới 2 ngày. Mẹ chia túi 60 – 120 ml, không đổ đầy và ghi ngày vắt. Sữa đông thì chuyển xuống ngăn mát từ hôm trước rồi ngâm nước ấm; không dùng lò vi sóng, không trữ lại sữa bé uống thừa. Sữa có mùi chua, vón cục là đã hỏng.",
+      "source": {"org": "Thu Cúc", "title": "Giải đáp - Sữa mẹ vắt ra để được bao lâu", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/sua-me-vat-ra-de-duoc-bao-lau-me-da-biet", "checked": "2026-12-28"}
+    },
+    {
+      "id": "expressing-milk",
+      "topic": "Vắt sữa mẹ",
+      "words": ["vắt sữa", "vắt sữa mẹ", "vắt sữa bằng tay", "cách vắt sữa", "express milk", "expressing milk"],
+      "text": "Vắt sữa giúp ích khi mẹ đi làm, bé chưa bú trực tiếp được hoặc ngực căng tức. Mẹ rửa tay bằng xà phòng, dùng bình hoặc túi đã tiệt trùng, ngồi nơi yên tĩnh. Ôm bé da kề da và xoa nhẹ bầu ngực giúp sữa xuống dễ hơn. Mẹ vắt nhẹ nhàng; nếu đau thì dừng lại và hỏi nhân viên y tế về cách vắt.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Cách vắt và bảo quản sữa mẹ – bí quyết để nuôi con khỏe mạnh", "url": "https://suckhoedoisong.vn/cach-vat-va-bao-quan-sua-me-bi-quyet-de-nuoi-con-khoe-manh-169250812110647608.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "breastfeeding-duration",
+      "topic": "Cho con bú đến khi nào",
+      "words": ["cho con bú đến khi nào", "cho con bú bao lâu", "bú mẹ hoàn toàn", "bú đến mấy tháng", "how long to breastfeed", "exclusive breastfeeding"],
+      "text": "Bộ Y tế khuyến khích cho bé bú trong giờ đầu sau sinh, bú mẹ hoàn toàn trong 6 tháng đầu, rồi tiếp tục bú mẹ cùng với ăn bổ sung đến 24 tháng hoặc lâu hơn. Nếu hoàn cảnh khiến mẹ không làm được như vậy, mẹ đừng tự trách; hãy hỏi y tá hoặc bác sĩ để tìm cách phù hợp.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Tuần lễ Thế giới Nuôi con bằng sữa mẹ 2025: Lan tỏa thông điệp yêu thương từ dòng sữa mẹ", "url": "https://suckhoedoisong.vn/tuan-le-the-gioi-nuoi-con-bang-sua-me-2025-lan-toa-thong-diep-yeu-thuong-tu-dong-sua-me-169250710092937303.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "breastfeeding-mother-benefits",
+      "topic": "Lợi ích của việc cho bú với người mẹ",
+      "words": ["lợi ích của việc cho bú", "cho con bú có lợi gì", "lợi ích cho con bú", "benefit* of breastfeeding"],
+      "text": "Cho con bú cũng tốt cho mẹ. Hormone oxytocin tiết ra khi bé bú giúp tử cung co lại như trước và giảm nguy cơ chảy máu sau sinh. Về lâu dài, mẹ cho con bú có nguy cơ ung thư vú, ung thư buồng trứng và loãng xương thấp hơn. Đây cũng là khoảng thời gian gắn kết của hai mẹ con.",
+      "source": {"org": "Thu Cúc", "title": "Một số điều cần biết về việc nuôi con bằng sữa mẹ", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/nhung-dieu-can-biet-ve-viec-nuoi-con-bang-sua-me", "checked": "2026-12-28"}
+    },
+    {
+      "id": "milk-bank",
+      "topic": "Ngân hàng sữa mẹ",
+      "words": ["ngân hàng sữa mẹ", "hiến sữa", "xin sữa", "sữa hiến tặng", "milk bank", "donor milk"],
+      "text": "Ngân hàng sữa mẹ nhận sữa từ những bà mẹ đủ điều kiện sức khỏe hiến tặng, thanh trùng và xét nghiệm sữa cả trước lẫn sau thanh trùng, rồi dành cho bé cần mà chưa có sữa của mẹ mình, nhất là bé sinh non, nhẹ cân. Muốn hiến hoặc cần xin sữa, mẹ hỏi nhân viên y tế nơi bé đang nằm viện.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Ngân hàng sữa mẹ đầu tiên tại Hà Nội: Mang lại cơ hội sống cho trẻ sơ sinh sinh non, nhẹ cân", "url": "https://suckhoedoisong.vn/ngan-hang-sua-me-dau-tien-tai-ha-noi-mang-lai-co-hoi-song-cho-tre-so-sinh-benh-nang-169220322074646494.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "solid-foods",
+      "topic": "Khi nào cho bé ăn dặm",
+      "words": ["ăn dặm", "ăn bổ sung", "bé ăn dặm", "solid food*", "weaning"],
+      "text": "Thường khi bé đủ 6 tháng (180 ngày) thì bắt đầu ăn dặm, và tuyệt đối không trước 4 tháng vì hệ tiêu hóa còn non. Bé sinh non thì tính bù số tuần sinh sớm. Mẹ cho bé tập từ lỏng đến đặc, từ ít đến nhiều, từ một nhóm đến đủ bốn nhóm thực phẩm và quan sát bé tiêu hóa. Lúc đầu bé chưa chịu ăn là chuyện thường, mẹ cứ kiên nhẫn.",
+      "source": {"org": "Thu Cúc", "title": "Khi nào nên cho trẻ ăn dặm và ăn như thế nào cho đúng?", "url": "https://benhvienthucuc.vn/song-khoe/benh-tre-em/cho-tre-an-dam", "checked": "2026-12-28"}
+    },
+    {
+      "id": "newborn-heel-test",
+      "topic": "Xét nghiệm gót chân sàng lọc sơ sinh",
+      "words": ["sàng lọc sơ sinh", "gót chân", "lấy máu gót chân", "xét nghiệm gót chân", "newborn screening", "heel prick"],
+      "text": "Nhân viên y tế lấy vài giọt máu ở gót chân bé, thường khi bé 2 – 7 ngày tuổi, để tìm sớm một số bệnh di truyền, chuyển hóa và nội tiết như thiếu men G6PD hay suy giáp bẩm sinh. Các bệnh này không nhìn thấy được lúc mới sinh; phát hiện sớm thì điều trị kịp thời, bé có cơ hội phát triển bình thường.",
+      "source": {"org": "Thu Cúc", "title": "Xét nghiệm lấy máu gót chân - Vì một khởi đầu khỏe mạnh", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/xet-nghiem-lay-mau-got-chan-vi-mot-khoi-dau-khoe-manh-cho-con-yeu", "checked": "2026-12-28"}
+    },
+    {
+      "id": "newborn-jaundice",
+      "topic": "Vàng da ở trẻ sơ sinh",
+      "words": ["vàng da", "vàng da sơ sinh", "bé vàng da", "jaundice"],
+      "text": "Vàng da sinh lý thường xuất hiện ngày thứ 2 – 3 và phần lớn tự hết sau vài tuần. Mẹ xem màu da bé ở nơi sáng: ấn nhẹ lên trán hoặc mũi rồi thả ra xem có vàng không. Cần đưa bé đi khám nếu vàng trong 24 giờ đầu, vàng đậm ở mắt, bụng, tay hoặc chân, bé khó đánh thức, bỏ bú, hoặc vàng da kéo dài hơn 3 tuần.",
+      "source": {"org": "Thu Cúc", "title": "Trẻ sơ sinh bị vàng da: Mẹ cần biết những gì?", "url": "https://benhvienthucuc.vn/song-khoe/benh-tre-em/tre-so-sinh-bi-vang-da-me-can-biet-nhung-gi", "checked": "2026-12-28"}
+    },
+    {
+      "id": "cord-care",
+      "topic": "Chăm sóc rốn cho bé",
+      "words": ["rốn", "chăm sóc rốn", "rốn của bé", "rụng rốn", "cuống rốn", "umbilical cord care", "belly button"],
+      "text": "Cuống rốn thường rụng sau 1 – 4 tuần. Mẹ rửa tay trước khi chạm vào, giữ rốn sạch và khô, quấn tã bên dưới rốn, và không tự rắc hay bôi gì lên. Cần đưa bé đi khám ngay nếu rốn rỉ nước vàng, có mùi hôi, có mủ, chảy máu nhiều, da quanh rốn sưng đỏ, hoặc quá 3 tuần rốn chưa rụng.",
+      "source": {"org": "Thu Cúc", "title": "Hướng dẫn cách chăm sóc rốn cho trẻ sơ sinh đúng cách", "url": "https://benhvienthucuc.vn/song-khoe/benh-tre-em/cham-soc-ron-cho-tre-so-sinh", "checked": "2026-12-28"}
+    },
+    {
+      "id": "newborn-sleep",
+      "topic": "Giấc ngủ của trẻ sơ sinh",
+      "words": ["bé ngủ", "trẻ ngủ", "giấc ngủ của bé", "giấc ngủ của trẻ", "trẻ sơ sinh ngủ", "giấc ngủ của trẻ sơ sinh", "newborn sleep", "baby sleep"],
+      "text": "Trẻ sơ sinh thường ngủ tổng cộng khoảng 14 – 17 giờ mỗi ngày, vài tuần đầu có thể tới 16 – 18 giờ, chia thành nhiều giấc ngắn vì cứ 2 – 3 giờ bé lại dậy bú. Những tuần đầu bé chưa phân biệt ngày và đêm. Bé ngủ nhiều mà bú tốt là dấu hiệu bình thường; nếu bé khó đánh thức hoặc bỏ bú, mẹ đưa bé đi khám.",
+      "source": {"org": "Thu Cúc", "title": "Trẻ sơ sinh ngủ bao nhiêu tiếng 1 ngày là đủ", "url": "https://benhvienthucuc.vn/hoi-dap-chuyen-gia/nhi-khoa/tre-so-sinh-ngu-bao-nhieu-tieng-1-ngay-la-du", "checked": "2026-12-28"}
+    },
+    {
+      "id": "skin-to-skin-first-hour",
+      "topic": "Da kề da trong giờ đầu",
+      "words": ["giờ đầu sau sinh", "một giờ đầu", "da kề da trong giờ đầu", "first hour after birth"],
+      "text": "Theo Vụ Sức khỏe Bà mẹ và Trẻ em, Bộ Y tế, bé nên được da kề da với mẹ trong 90 phút đầu và bú mẹ trong vòng 1 giờ đầu sau sinh. Nhờ vậy bé được giữ ấm và nhận sữa non, sữa về sớm hơn, còn tử cung của mẹ co hồi tốt, bớt chảy máu. Hai mẹ con nên ở lại cơ sở y tế ít nhất 24 giờ sau sinh.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Những lưu ý khi chăm sóc bà mẹ sau sinh", "url": "https://suckhoedoisong.vn/nhung-luu-y-khi-cham-soc-ba-me-sau-sinh-16923091710020456.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "newborn-hot-weather",
+      "topic": "Chăm trẻ sơ sinh ngày nóng",
+      "words": ["tắm cho bé", "tắm bé", "tắm trẻ sơ sinh", "điều hòa", "trời nóng cho bé", "chăm trẻ sơ sinh ngày nóng", "air conditioning", "bath* baby"],
+      "text": "Bé nằm điều hòa được nếu để đúng cách: giữ nhiệt độ phòng khoảng 27 – 28°C, không để gió thổi thẳng vào bé, giữ phòng đủ ẩm và thông thoáng, đắp chăn mỏng ngang bụng khi bé ngủ. Mẹ tránh cho bé ra vào liên tục giữa chỗ nóng và chỗ lạnh.",
+      "source": {"org": "Thu Cúc", "title": "Trẻ sơ sinh có nên nằm điều hòa không?", "url": "https://benhvienthucuc.vn/song-khoe/benh-tre-em/tre-so-sinh-co-nen-nam-dieu-hoa-khong", "checked": "2026-12-28"}
+    },
+    {
+      "id": "postpartum-customs",
+      "topic": "Ăn uống, tắm gội sau sinh",
+      "words": ["ở cữ", "kiêng cữ", "kiêng tắm", "tắm gội sau sinh", "tắm sau sinh", "gội đầu sau sinh", "ăn gì sau sinh", "ăn uống sau sinh", "ăn uống, tắm gội sau sinh", "confinement"],
+      "text": "Mẹ không cần kiêng tắm hay đánh răng: kiêng quá mức dễ gây nhiễm trùng. Mẹ tắm nhanh bằng nước ấm, nơi kín gió rồi lau khô, sau 3 – 4 ngày nếu sinh thường và 5 – 7 ngày nếu sinh mổ. Mẹ ăn đa dạng đủ bốn nhóm chất, uống đủ nước. Nằm yên quá lâu dễ sinh cục máu đông, nên mẹ đi lại nhẹ nhàng sớm khi sức khỏe cho phép.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Những sai lầm khi 'ở cữ' mẹ hiện đại cần tránh", "url": "https://suckhoedoisong.vn/nhung-sai-lam-khi-o-cu-me-hien-dai-can-tranh-169251107110613457.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "postpartum-calcium",
+      "topic": "Canxi sau sinh",
+      "words": ["canxi sau sinh", "canxi khi cho con bú", "calcium after birth"],
+      "text": "Khi cho con bú, mẹ cần đủ canxi cho xương của mình và cho bé. Cách an toàn, dễ làm nhất là qua thức ăn: sữa, sữa chua, phô mai; các loại đậu, hạt mè, hạnh nhân; rau xanh đậm; tôm, cua, cá. Nếu muốn uống thêm viên canxi, mẹ hỏi bác sĩ để biết lượng phù hợp.",
+      "source": {"org": "Thu Cúc", "title": "Thực phẩm giàu canxi cho bà mẹ cho con bú", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/thuc-pham-giau-canxi-cho-ba-me-cho-con-bu", "checked": "2026-12-28"}
+    },
+    {
+      "id": "postpartum-piles",
+      "topic": "Bệnh trĩ sau sinh",
+      "words": ["bệnh trĩ sau sinh", "trĩ sau sinh", "bị trĩ", "bệnh trĩ", "haemorrhoid*", "hemorrhoid*", "piles"],
+      "text": "Mẹ bầu dễ bị trĩ, nhất là 3 tháng cuối, và phần lớn trường hợp nhẹ tự hết sau sinh. Mẹ ăn nhiều chất xơ, uống nhiều nước, đi vệ sinh ngay khi có nhu cầu và không ngồi lâu trong nhà vệ sinh. Tránh đứng hoặc ngồi quá lâu, nằm nghiêng bên trái và tập Kegel cũng giúp ích. Nếu chảy máu hoặc đau nhiều, mẹ đi khám, đừng tự mua thuốc.",
+      "source": {"org": "Thu Cúc", "title": "Giải tỏa nỗi lo bị trĩ khi mang thai", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/giai-toa-noi-lo-bi-tri-khi-mang-thai", "checked": "2026-12-28"}
+    },
+    {
+      "id": "sex-after-birth",
+      "topic": "Quan hệ vợ chồng sau sinh",
+      "words": ["quan hệ sau sinh", "quan hệ vợ chồng sau sinh", "sinh hoạt vợ chồng sau sinh", "sex after birth"],
+      "text": "Thường nên chờ 4 – 6 tuần sau sinh và đến khi mẹ thật sự thấy sẵn sàng, vì cơ quan sinh sản cần thời gian hồi phục và sản dịch còn ra dễ gây viêm nhiễm. Mẹ nên khám lại sau sinh 4 – 6 tuần để hỏi bác sĩ. Nếu chưa muốn, mẹ cứ nói với chồng, đừng gượng ép. Mẹ giữ vệ sinh vùng kín, không thụt rửa sâu.",
+      "source": {"org": "Thu Cúc", "title": "Phụ nữ sau sinh bao lâu thì quan hệ được?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/phu-nu-sau-sinh-bao-lau-thi-quan-he-duoc", "checked": "2026-12-28"}
+    },
+    {
+      "id": "postpartum-shape",
+      "topic": "Giảm cân khi đang cho con bú",
+      "words": ["giảm cân sau sinh", "giảm cân khi cho con bú", "giảm cân khi đang cho con bú", "lấy lại vóc dáng", "vóc dáng", "weight after birth"],
+      "text": "Mẹ không cần ăn cho hai người, nhưng cũng đừng nhịn ăn: cho con bú đã tiêu hao khá nhiều năng lượng mỗi ngày. Mẹ bớt món chiên xào nhiều dầu mỡ, ăn nhiều rau xanh và trái cây, chia thành nhiều bữa nhỏ. Mới sinh xong chưa nên tập ngay; khi cơ thể hồi phục, mẹ bắt đầu nhẹ, như đẩy xe cho bé đi dạo, rồi tăng dần.",
+      "source": {"org": "Thu Cúc", "title": "Giảm cân nhanh sau sinh mà vẫn nhiều sữa", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/giam-can-nhanh-sau-sinh-ma-van-nhieu-sua", "checked": "2026-12-28"}
+    },
+    {
+      "id": "chickenpox",
+      "topic": "Thủy đậu và thai kỳ",
+      "words": ["thủy đậu", "thuỷ đậu", "trái rạ", "phỏng rạ", "chickenpox", "varicella"],
+      "text": "Khoảng 90% phụ nữ đã có miễn dịch với thủy đậu do từng mắc hoặc đã tiêm phòng. Với mẹ chưa có miễn dịch, bệnh dễ nặng hơn và có thể ảnh hưởng tới bé, nên vắc xin cần được tiêm trước khi mang thai. Nếu chưa từng mắc mà tiếp xúc với người bệnh, mẹ gọi cho bác sĩ sớm; xét nghiệm máu cho biết mẹ có miễn dịch hay chưa.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Thủy đậu khi mang thai có sao không? Biến chứng gì?", "url": "https://suckhoedoisong.vn/benh-thuy-dau-khi-mang-thai-nguy-hiem-the-nao-169211105011743186.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "syphilis",
+      "topic": "Xét nghiệm giang mai khi mang thai",
+      "words": ["giang mai", "xét nghiệm giang mai", "syphilis"],
+      "text": "Mẹ mắc giang mai có thể truyền bệnh cho bé qua nhau thai, dễ gây sinh non hoặc thai lưu. Vì vậy WHO khuyến cáo xét nghiệm sớm trong thai kỳ. Phát hiện sớm và điều trị đầy đủ giúp giảm rõ nguy cơ cho bé. Nếu kết quả bất thường, mẹ làm theo chỉ định của bác sĩ, không tự mua thuốc; bạn đời cũng cần được tư vấn và xét nghiệm.",
+      "source": {"org": "Báo Sức khỏe & Đời sống (Bộ Y tế)", "title": "Giang mai bẩm sinh: Ngăn lây truyền từ mẹ sang con ngay từ thai kỳ", "url": "https://suckhoedoisong.vn/giang-mai-bam-sinh-ngan-lay-truyen-tu-me-sang-con-ngay-tu-thai-ky-169261024190009181.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "fetal-mri",
+      "topic": "Chụp cộng hưởng từ (MRI) thai",
+      "words": ["mri", "cộng hưởng từ", "chụp cộng hưởng từ", "chụp mri"],
+      "text": "Chụp cộng hưởng từ (MRI) không dùng tia X. Bác sĩ thường chỉ định vào 3 tháng giữa hoặc 3 tháng cuối, khi cần xem kỹ hơn một bất thường của bé hoặc bệnh của mẹ; không phải thai kỳ nào cũng cần. Mẹ báo bệnh sử của mình, tháo hết đồ kim loại trước khi chụp và nằm yên trong lúc chụp.",
+      "source": {"org": "Thu Cúc", "title": "Chụp cộng hưởng từ có ảnh hưởng đến thai nhi hay không?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/chup-cong-huong-tu-co-anh-huong-den-thai-nhi-hay-khong", "checked": "2026-12-28"}
+    },
+    {
+      "id": "doppler",
+      "topic": "Siêu âm Doppler thai",
+      "words": ["doppler", "siêu âm màu", "siêu âm doppler"],
+      "text": "Siêu âm Doppler dùng sóng âm để xem dòng máu ở tử cung, dây rốn và não của bé. Nhờ đó bác sĩ đánh giá bánh nhau có nuôi bé tốt không và có thêm cơ sở để sàng lọc nguy cơ tiền sản giật, nhất là khi bé chậm tăng trưởng. Kỹ thuật này không đau, không có tia bức xạ; mẹ làm khi bác sĩ chỉ định và nhớ mang hồ sơ khám thai.",
+      "source": {"org": "Thu Cúc", "title": "Siêu âm Doppler thai để làm gì? Mẹ cần lưu ý những gì?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/sieu-am-doppler-thai-de-lam-gi-khi-nao-can-thuc-hien", "checked": "2026-12-28"}
+    },
+    {
+      "id": "rh-negative",
+      "topic": "Mẹ có nhóm máu Rh âm",
+      "words": ["rh âm", "rhd âm", "nhóm máu", "nhóm máu hiếm", "rh negative", "blood type"],
+      "text": "Xét nghiệm máu khi khám thai cho biết nhóm máu và yếu tố Rh của mẹ. Khi mẹ có Rh âm mà bé có Rh dương, cơ thể mẹ có thể tạo kháng thể chống lại hồng cầu của bé. Vì vậy mẹ Rh âm cần được bác sĩ theo dõi và tư vấn tiêm globulin miễn dịch Rh để ngăn việc này. Mẹ nhớ báo nhóm máu của mình ở mọi nơi khám và nơi sinh.",
+      "source": {"org": "Thu Cúc", "title": "Siêu âm thai 12 tuần quan trọng thế nào trong thai kỳ?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/sieu-am-thai-12-tuan-quan-trong-the-nao-trong-thai-ky", "checked": "2026-12-28"}
+    },
+    {
+      "id": "urine-test",
+      "topic": "Xét nghiệm nước tiểu khi khám thai",
+      "words": ["nước tiểu", "xét nghiệm nước tiểu", "thử nước tiểu", "urine test"],
+      "text": "Ở mỗi lần khám thai, mẹ thường được lấy nước tiểu để xem đạm, đường và dấu hiệu nhiễm trùng. Nhờ đó bác sĩ phát hiện sớm nhiễm trùng đường tiểu, tiểu đường thai kỳ hoặc tiền sản giật. Dù các lần trước đều bình thường, mẹ vẫn nên làm lại ở những lần khám sau.",
+      "source": {"org": "Thu Cúc", "title": "Vì sao cần xét nghiệm nước tiểu khi mang thai?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/vi-sao-can-xet-nghiem-nuoc-tieu-khi-mang-thai", "checked": "2026-12-28"}
+    },
+    {
+      "id": "vaginal-discharge",
+      "topic": "Khí hư khi mang thai",
+      "words": ["khí hư", "huyết trắng", "dịch âm đạo", "vệ sinh vùng kín", "vaginal discharge"],
+      "text": "Khi mang thai, nội tiết thay đổi nên khí hư thường ra nhiều hơn, đây là điều bình thường và còn giúp ngăn vi khuẩn. Mẹ nên đi khám nếu khí hư có màu lạ, mùi hôi, kèm ngứa hoặc đau. Cuối thai kỳ, dịch nhầy có vệt hồng hoặc đỏ có thể là dấu hiệu sắp chuyển dạ, mẹ liên hệ nơi mình định sinh.",
+      "source": {"org": "Thu Cúc", "title": "Ra khí hư khi mang thai có sao không?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/ra-khi-hu-khi-mang-thai-co-sao-khong", "checked": "2026-12-28"}
+    },
+    {
+      "id": "maternity-leave",
+      "topic": "Chế độ nghỉ thai sản",
+      "words": ["nghỉ thai sản", "chế độ thai sản", "nghỉ sinh", "nghỉ đẻ", "chồng nghỉ", "chồng được nghỉ", "maternity leave", "paternity leave"],
+      "text": "Theo Luật Bảo hiểm xã hội 2024, mẹ được nghỉ trước và sau sinh 6 tháng, trong đó trước sinh không quá 2 tháng; sinh đôi trở lên thêm 1 tháng cho mỗi con từ con thứ hai. Quy định mới còn cho nghỉ 7 tháng khi sinh con thứ hai nếu đủ điều kiện. Chồng đóng bảo hiểm được nghỉ 5 ngày làm việc, nhiều hơn khi vợ sinh mổ hoặc sinh đôi. Mẹ hỏi phòng nhân sự để biết trường hợp của mình.",
+      "source": {"org": "Cổng Thông tin điện tử Chính phủ", "title": "Quy định về chế độ thai sản", "url": "https://xaydungchinhsach.chinhphu.vn/quy-dinh-ve-che-do-thai-san-119261118144558374.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "antenatal-leave",
+      "topic": "Nghỉ làm để đi khám thai",
+      "words": ["nghỉ làm để đi khám thai", "nghỉ khám thai", "nghỉ để khám thai", "nghỉ làm đi khám thai", "time off for antenatal"],
+      "text": "Lao động nữ đóng bảo hiểm xã hội bắt buộc được nghỉ việc hưởng chế độ thai sản để đi khám thai tối đa 5 lần, mỗi lần không quá 2 ngày. Thời gian này tính theo ngày làm việc, không kể lễ, Tết và ngày nghỉ hằng tuần. Mẹ giữ lại giấy tờ của mỗi lần khám và hỏi phòng nhân sự cách nộp.",
+      "source": {"org": "Cổng Thông tin điện tử Chính phủ", "title": "Quy định thời gian nghỉ việc hưởng chế độ thai sản khi khám thai, sảy thai, phá thai", "url": "https://xaydungchinhsach.chinhphu.vn/quy-dinh-thoi-gian-nghi-viec-huong-che-do-thai-san-khi-kham-thai-say-thai-pha-thai-119240729163326409.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "maternity-benefit-conditions",
+      "topic": "Điều kiện hưởng chế độ thai sản",
+      "words": ["điều kiện hưởng chế độ thai sản", "điều kiện hưởng thai sản", "hưởng thai sản", "trợ cấp thai sản", "tiền thai sản", "maternity benefit*"],
+      "text": "Thông thường, mẹ cần đóng bảo hiểm xã hội bắt buộc từ đủ 6 tháng trong 12 tháng liền trước khi sinh. Trường hợp phải nghỉ việc dưỡng thai theo chỉ định hoặc điều trị vô sinh có quy định riêng, dễ hơn. Cách tính mốc 12 tháng tùy vào ngày sinh trong tháng, nên mẹ hỏi phòng nhân sự hoặc cơ quan bảo hiểm xã hội để chắc chắn.",
+      "source": {"org": "Cổng Thông tin điện tử Chính phủ", "title": "Hướng dẫn xác định điều kiện hưởng chế độ thai sản", "url": "https://xaydungchinhsach.chinhphu.vn/huong-dan-xac-dinh-dieu-kien-huong-che-do-thai-san-119250705101837626.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "trimester-1",
+      "topic": "3 tháng đầu thai kỳ",
+      "words": ["3 tháng đầu", "ba tháng đầu", "tam cá nguyệt thứ nhất", "tam cá nguyệt đầu", "first trimester"],
+      "text": "Ba tháng đầu tính từ ngày đầu của kỳ kinh cuối đến hết tuần 12. Mẹ có thể thấy mệt, buồn nôn, thèm hoặc sợ một số món; mỗi thai kỳ mỗi khác. Tim bé bắt đầu đập trong giai đoạn này. Mẹ sẽ được xét nghiệm máu, nước tiểu, siêu âm và tư vấn về sàng lọc. Nếu ra máu hoặc đau bụng, mẹ đi khám ngay.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "First trimester", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/pregnancy-stages/first-trimester", "checked": "2026-12-28"}
+    },
+    {
+      "id": "trimester-2",
+      "topic": "3 tháng giữa thai kỳ",
+      "words": ["3 tháng giữa", "ba tháng giữa", "tam cá nguyệt thứ hai", "second trimester"],
+      "text": "Đây thường là giai đoạn dễ chịu nhất: bớt nghén, có thêm năng lượng. Bụng lớn dần, da căng nên có thể có vết rạn. Khoảng tuần 19, có khi sớm hơn nếu không phải con đầu, mẹ bắt đầu cảm nhận bé cử động. Mẹ không cần ăn cho hai người, chỉ thêm một ít rau, ngũ cốc nguyên hạt và đạm; đi bộ, bơi hay yoga đều phù hợp.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Second trimester", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/pregnancy-stages/second-trimester", "checked": "2026-12-28"}
+    },
+    {
+      "id": "trimester-3",
+      "topic": "3 tháng cuối thai kỳ",
+      "words": ["3 tháng cuối", "ba tháng cuối", "tam cá nguyệt thứ ba", "tam cá nguyệt cuối", "third trimester"],
+      "text": "Bé lớn nhanh nên mẹ dễ mệt, khó ngủ, ợ nóng. Khoảng tuần 36, đầu bé có thể bắt đầu xuống thấp trong khung chậu để sẵn sàng. Bé sinh từ tuần 37 đến 42 được xem là đủ tháng. Cảm giác vừa háo hức vừa lo rất bình thường, nhưng nếu lo âu kéo dài, mẹ hãy nói với bác sĩ hoặc y tá.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Third trimester", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/pregnancy-stages/third-trimester", "checked": "2026-12-28"}
+    },
+    {
+      "id": "due-date",
+      "topic": "Cách tính ngày dự sinh",
+      "words": ["ngày dự sinh", "dự sinh", "tính tuổi thai", "tuổi thai", "due date"],
+      "text": "Ngày dự sinh thường tính là 40 tuần kể từ ngày đầu của kỳ kinh cuối, hoặc dựa vào siêu âm đo kích thước bé. Đây chỉ là ước tính: khoảng 5 trong 100 bé sinh đúng ngày, phần lớn sinh trong khoảng tuần 37 – 42. Nếu kinh nguyệt không đều, siêu âm sớm sẽ giúp tính chính xác hơn.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Working out your due date", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/antenatal-care-and-tests/working-out-your-due-date", "checked": "2026-12-28"}
+    },
+    {
+      "id": "blood-tests",
+      "topic": "Xét nghiệm máu khi mang thai",
+      "words": ["xét nghiệm máu", "thử máu", "blood test*"],
+      "text": "Xét nghiệm máu khi mang thai giúp biết nhóm máu, phát hiện thiếu sắt và kiểm tra một số bệnh lây truyền. Phần lớn được làm sớm trong thai kỳ, một số nhắc lại về sau. Mẹ có quyền được giải thích vì sao cần làm, lợi ích và bước tiếp theo nếu kết quả bất thường, nên cứ thoải mái hỏi bác sĩ.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Blood tests during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/antenatal-care-and-tests/blood-tests-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "antenatal-class",
+      "topic": "Lớp học tiền sản",
+      "words": ["lớp học tiền sản", "lớp tiền sản", "học tiền sản", "antenatal class", "prenatal class"],
+      "text": "Lớp tiền sản giúp mẹ và người đồng hành chuẩn bị cho chuyển dạ, sinh nở, cho con bú và chăm bé. Mẹ được đặt câu hỏi, gặp các gia đình khác và có khi được thăm phòng sinh nên đỡ bỡ ngỡ. Nên đăng ký để học vào khoảng tuần 28, vì lớp hay kín chỗ. Mẹ hỏi nơi khám thai xem có lớp nào phù hợp.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Antenatal classes", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/antenatal-care-and-tests/antenatal-classes", "checked": "2026-12-28"}
+    },
+    {
+      "id": "constipation",
+      "topic": "Táo bón khi mang thai",
+      "words": ["táo bón", "constipation", "khó đi tiêu", "táo bón sau sinh"],
+      "text": "Có tới 2 trong 5 mẹ bầu bị táo bón, do nội tiết làm ruột chậm lại, do ăn ít chất xơ hoặc do viên bổ sung. Mẹ ăn thêm rau, trái cây, ngũ cốc nguyên hạt, uống đủ nước, vận động nhẹ và đi vệ sinh ngay khi có nhu cầu. Nếu táo bón nặng hoặc không đỡ, mẹ hỏi bác sĩ, đừng tự mua thuốc nhuận tràng.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Constipation during pregnancy - causes, symptoms and treatment", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/health-conditions-and-complications/constipation-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "leg-cramps",
+      "topic": "Chuột rút khi mang thai",
+      "words": ["chuột rút", "vọp bẻ", "leg cramp*"],
+      "text": "Khoảng 3 trong 10 mẹ bầu bị chuột rút, thường ở bắp chân và vào ban đêm. Khi bị, mẹ kéo mũi bàn chân về phía ống chân, xoa bắp chân, đi lại vài bước hoặc chườm ấm. Để phòng, mẹ duỗi cơ chân trước khi ngủ và uống đủ nước. Nếu một bên chân đỏ, nóng hoặc to lên, mẹ đi khám ngay vì có thể là cục máu đông.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Leg cramps during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/health-conditions-and-complications/leg-cramps-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "varicose-veins",
+      "topic": "Giãn tĩnh mạch khi mang thai",
+      "words": ["giãn tĩnh mạch", "suy giãn tĩnh mạch", "varicose"],
+      "text": "Có tới 4 trong 10 mẹ bầu bị giãn tĩnh mạch, thường ở chân. Mẹ tránh đứng lâu, gác chân cao khi nghỉ, tập xoay cổ chân và có thể mang vớ ép phù hợp. Phần lớn sẽ đỡ khi bé được 3 – 4 tháng tuổi. Nếu một bên chân nóng, đỏ hoặc to hẳn lên, mẹ đi khám ngay.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Varicose veins", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/body-changes-and-anatomy/varicose-veins", "checked": "2026-12-28"}
+    },
+    {
+      "id": "urine-leak",
+      "topic": "Són tiểu khi mang thai",
+      "words": ["són tiểu", "tiểu són", "không giữ được nước tiểu", "incontinence", "leaking urine"],
+      "text": "Són tiểu khi cười, hắt hơi hay tập thể dục khá thường gặp vì cơ sàn chậu yếu đi trong thai kỳ. Tập cơ sàn chậu đều đặn giúp cải thiện. Mẹ đừng ngại nói với bác sĩ, vì nhân viên y tế rất quen với vấn đề này. Nếu nước chảy ra ồ ạt hoặc rỉ rả liên tục, mẹ đi kiểm tra ngay vì có thể là nước ối.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Bladder and bowel incontinence during pregnancy - causes and treatment", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/health-conditions-and-complications/incontinence-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "frequent-urination",
+      "topic": "Đi tiểu nhiều khi mang thai",
+      "words": ["đi tiểu nhiều", "tiểu nhiều", "tiểu đêm", "đi vệ sinh nhiều", "frequent urination"],
+      "text": "Đầu thai kỳ mẹ đi tiểu nhiều hơn, giữa thai kỳ có thể đỡ, rồi gần sinh lại nhiều lên vì đầu bé xuống thấp đè vào bàng quang. Mẹ vẫn cần uống đủ nước, không nên nhịn uống để bớt đi tiểu. Nếu thấy rát khi đi tiểu, nước tiểu đổi mùi hoặc đổi màu, mẹ liên hệ bác sĩ.",
+      "source": {"org": "MedlinePlus", "title": "Common symptoms during pregnancy", "url": "https://medlineplus.gov/ency/patientinstructions/000583.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "sleep-position",
+      "topic": "Nằm nghiêng khi ngủ và gối kê cho mẹ bầu",
+      "words": ["gối bà bầu", "gối kê", "ngủ nghiêng", "nằm nghiêng bên trái", "tư thế nằm ngủ", "sleep on side", "sleeping position", "nằm nghiêng khi ngủ"],
+      "text": "Càng về cuối thai kỳ, nằm nghiêng và co nhẹ đầu gối thường dễ chịu nhất; nhiều bác sĩ khuyên nghiêng trái để máu lưu thông tốt, mỏi thì mẹ đổi bên. Kê gối dưới bụng, giữa hai chân hoặc sau lưng cũng đỡ. Mẹ bớt trà, cà phê, nước ngọt, tắm ấm hoặc uống sữa ấm trước khi ngủ.",
+      "source": {"org": "MedlinePlus", "title": "Problems sleeping during pregnancy", "url": "https://medlineplus.gov/ency/patientinstructions/000559.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "skin-changes",
+      "topic": "Nám và sạm da khi mang thai",
+      "words": ["sạm da", "nám da", "đường sọc bụng", "mụn khi mang thai", "melasma", "linea nigra", "acne", "nám da sau sinh", "bị nám da", "nám má"],
+      "text": "Nội tiết thay đổi có thể làm da sạm, nám ở má, mũi, trán, xuất hiện đường sẫm dọc bụng hoặc mụn. Mẹ dùng kem chống nắng và đội mũ rộng vành mỗi khi ra ngoài, kể cả ngày nhiều mây, để nám không nặng thêm. Phần lớn sẽ mờ dần sau sinh; nếu không, mẹ hỏi bác sĩ da liễu.",
+      "source": {"org": "ACOG", "title": "Skin Conditions During Pregnancy", "url": "https://www.acog.org/womens-health/faqs/skin-conditions-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "nails-hair-after",
+      "topic": "Tóc và móng khi mang thai",
+      "words": ["móng tay", "rụng tóc", "tóc rụng", "hair loss", "nails", "rụng tóc sau sinh", "tóc và móng"],
+      "text": "Khi mang thai, tóc và móng thường mọc nhanh và chắc hơn. Sau sinh, đa số mẹ rụng bớt tóc, móng có thể dễ gãy; theo thời gian tóc và móng sẽ trở lại như trước. Đây là thay đổi do nội tiết nên mẹ đừng quá lo.",
+      "source": {"org": "MedlinePlus", "title": "Skin and hair changes during pregnancy", "url": "https://medlineplus.gov/ency/patientinstructions/000611.htm", "checked": "2026-12-28"}
+    },
+    {
+      "id": "hair-dye",
+      "topic": "Nhuộm tóc khi mang thai",
+      "words": ["nhuộm tóc", "uốn tóc", "làm tóc", "tẩy lông", "wax lông", "hair dye", "dye my hair"],
+      "text": "Mẹ có thể nhuộm tóc khi mang thai; các cách tẩy lông như kem, wax hay laser cũng được xem là an toàn. Mẹ nên làm ở nơi thoáng khí. Nếu vẫn băn khoăn, mẹ có thể đợi qua 3 tháng đầu cho yên tâm.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Hair care during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/hair-care-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "cosmetics",
+      "topic": "Mỹ phẩm khi mang thai",
+      "words": ["mỹ phẩm", "kem dưỡng da", "son môi", "trang điểm", "cosmetic*", "makeup"],
+      "text": "Mẹ đọc kỹ thông tin an toàn trên nhãn và dùng mỹ phẩm đúng hướng dẫn. Cơ quan FDA của Mỹ cho biết ở nước này phần lớn mỹ phẩm không phải xin duyệt trước khi bán, nên việc đọc nhãn càng quan trọng. Nếu băn khoăn về một sản phẩm hay thành phần khi đang mang thai, mẹ mang nhãn đến hỏi bác sĩ.",
+      "source": {"org": "FDA", "title": "Cosmetics & Pregnancy", "url": "https://www.fda.gov/cosmetics/resources-consumers-cosmetics/cosmetics-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "beauty-procedures",
+      "topic": "Làm đẹp, thẩm mỹ khi mang thai",
+      "words": ["thẩm mỹ", "làm đẹp", "spa", "laser", "botox", "filler", "phun môi", "phun xăm", "cosmetic procedure*"],
+      "text": "Nhiều thủ thuật thẩm mỹ chưa có đủ nghiên cứu để biết có an toàn cho mẹ bầu và mẹ cho con bú hay không. Trước khi làm, mẹ tự hỏi mình có thật sự cần ngay lúc này không; việc nào hoãn được thì nên hoãn đến sau sinh. Nhiều sản phẩm bôi ngoài da thông thường vẫn dùng được.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Cosmetic procedures and beauty treatments during pregnancy and breastfeeding", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/cosmetic-procedures-during-pregnancy-and-breastfeeding", "checked": "2026-12-28"}
+    },
+    {
+      "id": "massage",
+      "topic": "Massage khi mang thai",
+      "words": ["massage", "xoa bóp", "mát xa", "bấm huyệt"],
+      "text": "Massage nhẹ nhàng có thể giúp mẹ bớt căng thẳng và ngủ ngon hơn. Mẹ hỏi bác sĩ trước và chọn người được đào tạo về massage cho bà bầu. Khi massage, mẹ không nằm sấp hay nằm ngửa, tránh vùng bụng và một số điểm bấm huyệt, và chỉ xoa thật nhẹ ở chân.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Pregnancy massage", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/pregnancy-massage", "checked": "2026-12-28"}
+    },
+    {
+      "id": "sex-in-pregnancy",
+      "topic": "Quan hệ vợ chồng khi mang thai",
+      "words": ["quan hệ vợ chồng", "quan hệ khi mang thai", "gần gũi vợ chồng", "sinh hoạt vợ chồng", "sex during pregnancy", "have sex"],
+      "text": "Nếu bác sĩ không dặn kiêng, quan hệ khi mang thai là an toàn và không làm hại bé, vì bé được tử cung và nút nhầy ở cổ tử cung bảo vệ. Nhu cầu có thể thay đổi theo từng giai đoạn, và không muốn cũng hoàn toàn bình thường. Hai vợ chồng chọn tư thế thoải mái. Nếu ra máu, đau hoặc vỡ ối, mẹ dừng lại và đi khám.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Sex during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/sex-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "working",
+      "topic": "Đi làm khi mang thai",
+      "words": ["đi làm", "đi làm khi mang thai", "công việc", "nơi làm việc", "môi trường làm việc", "working during pregnancy", "work* while pregnant"],
+      "text": "Phần lớn mẹ bầu vẫn đi làm được, trừ khi bác sĩ dặn khác. Mẹ nên báo sớm cho nơi làm việc để điều chỉnh nếu công việc phải khuân nặng, đứng lâu hoặc tiếp xúc hóa chất, nguồn lây bệnh. Trong ngày, mẹ nghỉ giải lao đều, đổi tư thế và nghỉ ngơi đủ khi về nhà.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Working during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/working-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "hot-weather",
+      "topic": "Mang thai khi trời nóng",
+      "words": ["trời nóng", "nắng nóng", "mùa hè", "nóng bức", "xông hơi", "tắm nước nóng", "hot weather", "heat", "sauna"],
+      "text": "Mang thai làm thân nhiệt cao hơn nên mẹ dễ mệt khi trời nóng, và cần tránh để cơ thể quá nóng, nhất là 3 tháng đầu. Mẹ uống nước từng ngụm đều trong ngày, tránh nắng gắt, mặc đồ rộng thoáng, ngồi phòng mát hoặc dùng quạt, tắm nước mát. Nếu vã mồ hôi nhiều, rất khát, mệt lả, mẹ nằm nghỉ chỗ mát; không đỡ thì đi khám.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Dealing with hot weather during pregnancy and breastfeeding", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/dealing-with-hot-weather-during-pregnancy-and-breastfeeding", "checked": "2026-12-28"}
+    },
+    {
+      "id": "herbal-tea",
+      "topic": "Trà thảo mộc khi mang thai",
+      "words": ["trà thảo mộc", "trà hoa cúc", "trà gừng", "trà thảo dược", "nước lá", "thảo mộc", "thảo dược", "herbal tea*"],
+      "text": "Trà thảo mộc không chứa caffeine, nhưng tự nhiên không có nghĩa là an toàn: thành phần có thể qua nhau thai hoặc vào sữa mẹ, và nhiều loại chưa được nghiên cứu kỹ. Trước khi uống thường xuyên một loại trà hay nước lá, mẹ hỏi bác sĩ hoặc dược sĩ, nhất là khi đang điều trị bệnh.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Herbal teas during pregnancy and breastfeeding", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/herbal-teas-during-pregnancy-and-breastfeeding", "checked": "2026-12-28"}
+    },
+    {
+      "id": "cravings",
+      "topic": "Thèm ăn khi mang thai",
+      "words": ["thèm ăn", "thèm ngọt", "thèm chua", "thèm đồ ngọt", "ăn vặt", "craving*"],
+      "text": "Có tới 9 trong 10 mẹ bầu từng thèm một món nào đó, nhiều nhất là ở 3 tháng giữa. Mẹ vẫn có thể ăn một ít cho vui, đồng thời ăn đủ bữa để không bị đói bất chợt và chọn món no lâu, ít đường. Nếu thèm thứ không phải thức ăn như đất, phấn, mẹ nói với bác sĩ.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Food cravings during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/food-cravings-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "household-chemicals",
+      "topic": "Hóa chất trong nhà khi mang thai",
+      "words": ["hóa chất", "hoá chất", "chất tẩy rửa", "nước lau nhà", "sơn nhà", "sơn móng tay", "thuốc xịt côn trùng", "cleaning product*", "paint"],
+      "text": "Tiếp xúc một lần với hóa chất gia dụng thường ít gây hại; điều cần tránh là tiếp xúc nhiều và kéo dài. Mẹ đọc kỹ nhãn, mở cửa cho thoáng, mang găng tay, rửa tay sau đó và nhờ người khác làm việc phải dùng hóa chất mạnh. Việc sửa hoặc sơn nhà nên để sau khi sinh.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Toxic household products to avoid during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/toxic-household-products-to-avoid-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "reproductive-hazards",
+      "topic": "Yếu tố độc hại ảnh hưởng thai kỳ",
+      "words": ["độc hại", "thuốc trừ sâu", "kim loại nặng", "hazard*", "pesticide*", "nhiễm chì"],
+      "text": "Một số chất như chì, thủy ngân, thuốc trừ sâu hay tia bức xạ có thể ảnh hưởng tới khả năng sinh sản và sự phát triển của bé; mức độ tùy vào lượng và thời gian tiếp xúc. Mẹ và chồng nên rửa tay kỹ, cẩn thận với hóa chất trong nhà và tuân thủ bảo hộ ở nơi làm việc. Làm nghề có nguy cơ, mẹ báo bác sĩ sớm.",
+      "source": {"org": "MedlinePlus", "title": "Reproductive Hazards", "url": "https://medlineplus.gov/reproductivehazards.html", "checked": "2026-12-28"}
+    },
+    {
+      "id": "xray",
+      "topic": "Chụp X-quang và tia bức xạ khi mang thai",
+      "words": ["x-quang", "x quang", "chụp x quang", "tia x", "bức xạ", "chụp ct", "x-ray", "radiation"],
+      "text": "Trước khi chụp chiếu, mẹ luôn báo là mình đang hoặc có thể đang mang thai. Ảnh hưởng của tia tùy vào lượng tia, vùng chụp và tuổi thai; bác sĩ sẽ cân nhắc xem có thật sự cần không. Siêu âm và cộng hưởng từ không dùng loại tia này nên có khi được chọn thay thế. Nếu lỡ chụp khi chưa biết có thai, mẹ hỏi bác sĩ, đừng tự hoảng.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Radiation exposure during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/radiation-exposure-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "older-mother",
+      "topic": "Mang thai sau 35 tuổi",
+      "words": ["sau 35 tuổi", "trên 35 tuổi", "35 tuổi", "lớn tuổi", "40 tuổi", "after 35", "over 35"],
+      "text": "Nhiều mẹ trên 35 tuổi vẫn có thai kỳ khỏe mạnh. Tuy vậy, khả năng thụ thai giảm dần theo tuổi, và nguy cơ bất thường nhiễm sắc thể, huyết áp cao tăng lên. Mẹ nên khám trước khi mang thai, khám thai đều và hỏi về các xét nghiệm sàng lọc. Nếu đã cố gắng 6 tháng mà chưa có thai, hai vợ chồng nên đi khám.",
+      "source": {"org": "ACOG", "title": "Having a Baby After Age 35: How Aging Affects Fertility and Pregnancy", "url": "https://www.acog.org/womens-health/faqs/having-a-baby-after-age-35-how-aging-affects-fertility-and-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "bonding",
+      "topic": "Trò chuyện với bé trong bụng",
+      "words": ["trò chuyện với bé", "nói chuyện với bé", "nói chuyện với con", "thai giáo", "cho bé nghe nhạc", "đọc sách cho bé", "gắn kết với bé", "bond* with"],
+      "text": "Mẹ có thể gắn kết với bé từ trong bụng: vuốt ve bụng, trò chuyện, hát, mở nhạc nhẹ, chạm lại khi bé đạp hoặc viết nhật ký cho con. Bố và người thân cũng nên nói chuyện để bé quen giọng. Mẹ nghỉ ngơi và chia sẻ khi căng thẳng cũng là một cách chăm bé.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Bonding with your baby during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/bonding-with-your-baby-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "pregnancy-myths",
+      "topic": "Lời đồn thường gặp khi mang thai",
+      "words": ["lời đồn", "quan niệm", "mẹo dân gian", "kiêng gì theo dân gian", "myth*", "nuôi mèo khi mang thai có phải bỏ"],
+      "text": "Mẹ bầu hay nhận nhiều lời khuyên, không phải lời nào cũng đúng. Mẹ không cần ăn cho hai người. Kiêng đậu phộng hay sữa không giúp bé tránh dị ứng, trừ khi chính mẹ dị ứng. Nhà nuôi mèo thì không phải cho mèo đi, chỉ cần nhờ người khác dọn khay cát. Nghe điều gì lạ, mẹ hỏi lại bác sĩ hoặc y tá.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Common myths about pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/common-myths-about-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "amniotic-fluid",
+      "topic": "Nước ối là gì",
+      "words": ["nước ối", "túi ối", "chỉ số ối", "amniotic fluid"],
+      "text": "Nước ối là chất lỏng bao quanh bé, giúp bé cử động, giữ ấm, che chở khỏi va chạm và giúp phổi, tiêu hóa, cơ phát triển. Ban đầu nước ối do cơ thể mẹ tạo ra, về sau phần lớn là nước tiểu của bé. Bác sĩ đo lượng nước ối khi siêu âm. Nếu nghi rỉ ối, mẹ đến bệnh viện ngay.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Amniotic fluid", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/body-changes-and-anatomy/amniotic-fluid", "checked": "2026-12-28"}
+    },
+    {
+      "id": "placenta",
+      "topic": "Nhau thai là gì",
+      "words": ["nhau thai", "bánh nhau", "rau thai", "placenta"],
+      "text": "Nhau thai là cơ quan hình thành khi mẹ mang thai, đưa oxy và chất dinh dưỡng đến bé rồi được sổ ra sau khi sinh. Nhiều chất như cồn hay nicotine cũng đi qua nhau thai tới bé, vì thế mẹ cần tránh. Khám thai và siêu âm giúp kiểm tra vị trí và hoạt động của nhau. Ra máu nhiều hoặc đau nhiều, mẹ đi cấp cứu.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "About the placenta – role and complications", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/body-changes-and-anatomy/about-the-placenta", "checked": "2026-12-28"}
+    },
+    {
+      "id": "placenta-praevia",
+      "topic": "Nhau tiền đạo, nhau bám thấp",
+      "words": ["nhau tiền đạo", "rau tiền đạo", "nhau bám thấp", "nhau bám", "low-lying placenta", "placenta praevia", "placenta previa"],
+      "text": "Nhau tiền đạo là khi nhau bám sát hoặc che cổ tử cung. Nếu siêu âm tuần 18 – 20 thấy nhau bám thấp, mẹ đừng vội lo vì nhiều trường hợp nhau sẽ lên cao trước khi sinh; bác sĩ sẽ hẹn siêu âm lại. Nếu nhau vẫn che cổ tử cung, sinh mổ thường an toàn hơn. Khi ra máu, dù ít, mẹ đến bệnh viện ngay.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Placenta praevia", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/health-conditions-and-complications/placenta-praevia", "checked": "2026-12-28"}
+    },
+    {
+      "id": "toxoplasmosis",
+      "topic": "Nuôi mèo và bệnh toxoplasma",
+      "words": ["nuôi mèo", "toxoplasma", "toxoplasmosis", "cat litter", "cats", "con mèo", "phân mèo"],
+      "text": "Toxoplasma là ký sinh trùng có trong phân mèo, đất và thịt chưa chín; nếu mẹ mới nhiễm khi mang thai, bé có thể bị ảnh hưởng. Mẹ không cần bỏ mèo: nhờ người khác dọn khay cát hoặc mang găng tay, rửa tay sau khi làm vườn, nấu chín kỹ thịt, rửa sạch rau quả và uống nước sạch.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Toxoplasmosis", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/health-conditions-and-complications/toxoplasmosis", "checked": "2026-12-28"}
+    },
+    {
+      "id": "cmv",
+      "topic": "Virus CMV khi mang thai",
+      "words": ["cmv", "cytomegalovirus"],
+      "text": "CMV là virus phổ biến, thường không gây biểu hiện gì ở mẹ nhưng có thể ảnh hưởng tới thính lực, thị lực và sự phát triển của một số bé. Virus lây qua nước bọt, nước tiểu, nhất là của trẻ nhỏ. Mẹ rửa tay kỹ sau khi thay tã, lau mũi cho trẻ, không dùng chung thìa, cốc, và hôn lên trán thay vì lên miệng trẻ.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Cytomegalovirus (CMV) during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/pregnancy/health-conditions-and-complications/cytomegalovirus-cmv-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "birth-plan",
+      "topic": "Kế hoạch sinh",
+      "words": ["kế hoạch sinh", "mong muốn khi sinh", "birth plan", "birth preference*"],
+      "text": "Mẹ có thể nói hoặc viết ra điều mình mong muốn khi sinh: ai ở cạnh, cách giảm đau, tư thế sinh, da kề da. Không bắt buộc phải có kế hoạch, và mẹ được đổi ý bất cứ lúc nào, kể cả khi đang chuyển dạ. Mẹ trao đổi trước với bác sĩ hoặc nữ hộ sinh, vì tình trạng của hai mẹ con có thể cần thay đổi kế hoạch.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Birth choices and making a birth plan", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/preparing-for-birth/making-a-birth-plan", "checked": "2026-12-28"}
+    },
+    {
+      "id": "fear-of-birth",
+      "topic": "Nỗi sợ sinh nở",
+      "words": ["sợ sinh", "sợ đẻ", "sợ đi đẻ", "nỗi sợ sinh nở", "nỗi sợ", "fear of childbirth", "afraid of birth", "sợ khi sinh"],
+      "text": "Thấy sợ trước khi sinh là cảm xúc rất bình thường. Mẹ có thể đỡ lo hơn khi hiểu chuyện gì sẽ diễn ra, học lớp tiền sản, tập thở, thăm phòng sinh trước và nói chuyện với người mình tin. Nếu nỗi sợ lớn đến mức ảnh hưởng cuộc sống, mẹ hãy nói với bác sĩ để được hỗ trợ sớm.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Fear of childbirth", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/preparing-for-birth/fear-of-childbirth", "checked": "2026-12-28"}
+    },
+    {
+      "id": "birth-partner",
+      "topic": "Người đồng hành khi sinh",
+      "words": ["người đồng hành", "người đi cùng khi sinh", "chồng vào phòng sinh", "chồng giúp gì", "bố giúp gì", "birth partner", "support partner"],
+      "text": "Có người thân ở cạnh suốt cuộc sinh giúp mẹ yên tâm hơn và giảm khả năng phải can thiệp. Đó có thể là chồng, mẹ, chị em hay bạn thân. Người đồng hành có thể động viên, nhắc mẹ thở, xoa lưng, giúp đổi tư thế và nói thay mẹ với nhân viên y tế. Mẹ hỏi trước bệnh viện về quy định người nhà vào phòng sinh.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "The role of a birth support partner", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/preparing-for-birth/being-a-birth-support-partner", "checked": "2026-12-28"}
+    },
+    {
+      "id": "birth-positions",
+      "topic": "Tư thế khi chuyển dạ và sinh",
+      "words": ["tư thế sinh", "tư thế khi sinh", "tư thế khi chuyển dạ", "bóng sinh", "tư thế rặn", "birth position*", "birth ball"],
+      "text": "Không có tư thế nào tốt nhất cho mọi người. Đi lại, đứng, quỳ, ngồi trên bóng hoặc đổi tư thế giúp mẹ dễ chịu hơn khi chuyển dạ. Nằm ngửa lâu thường không tốt vì có thể làm giảm máu tới bé. Khi cần theo dõi tim thai liên tục hoặc đã gây tê, mẹ có thể bị hạn chế tư thế; nhân viên y tế sẽ giúp mẹ.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Positions for labour and birth", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/labour/positions-for-labour-and-birth", "checked": "2026-12-28"}
+    },
+    {
+      "id": "overdue",
+      "topic": "Quá ngày dự sinh",
+      "words": ["quá ngày dự sinh", "quá ngày sinh", "quá ngày", "thai quá ngày", "thai già tháng", "overdue"],
+      "text": "Quá ngày dự sinh vài hôm là chuyện hay gặp; thai được xem là quá ngày khi sang tuần 42. Lúc đó mẹ sẽ được kiểm tra thường xuyên hơn, như theo dõi tim thai và siêu âm. Bác sĩ sẽ bàn với mẹ nên chờ thêm hay khởi phát chuyển dạ. Trong lúc chờ, nếu bé cử động khác thường, mẹ đến bệnh viện ngay, không đợi lịch hẹn.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Overdue", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/labour/overdue", "checked": "2026-12-28"}
+    },
+    {
+      "id": "induction",
+      "topic": "Khởi phát chuyển dạ",
+      "words": ["khởi phát chuyển dạ", "giục sinh", "kích sinh", "kích đẻ", "induced labour", "inducing labour", "induction"],
+      "text": "Khởi phát chuyển dạ là giúp cuộc sinh bắt đầu bằng biện pháp y tế, thường khi thai quá ngày, ối vỡ mà chưa chuyển dạ hoặc mẹ, bé có vấn đề sức khỏe. Bác sĩ sẽ giải thích lý do, lợi ích và rủi ro để mẹ cùng quyết định. Mẹ không nên tự áp dụng mẹo giục sinh ở nhà.",
+      "source": {"org": "NHS", "title": "Inducing labour", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/inducing-labour/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "planned-caesarean",
+      "topic": "Sinh mổ chủ động",
+      "words": ["sinh mổ chủ động", "mổ chủ động", "mổ bắt con", "chuẩn bị sinh mổ", "planned caesarean", "elective caesarean", "c-section"],
+      "text": "Sinh mổ chủ động là ca mổ được lên lịch trước khi chuyển dạ, ví dụ khi bé ngôi mông hoặc nhau che cổ tử cung. Đây là phẫu thuật lớn nên bác sĩ sẽ giải thích lợi ích, rủi ro và mẹ ký giấy đồng ý. Mẹ nên sắp xếp trước người phụ việc nhà và chăm bé trong những tuần đầu.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Planned or elective caesarean", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/caesarean/planned-or-elective-caesarean", "checked": "2026-12-28"}
+    },
+    {
+      "id": "vbac",
+      "topic": "Sinh thường sau lần sinh mổ",
+      "words": ["sinh thường sau sinh mổ", "sinh thường sau lần sinh mổ", "sinh thường sau mổ", "đẻ thường sau mổ", "lần trước sinh mổ", "vbac"],
+      "text": "Nhiều mẹ từng sinh mổ vẫn có thể sinh thường ở lần sau, với lợi ích là hồi phục nhanh hơn. Khoảng 1 trong 4 trường hợp vẫn phải chuyển sang mổ, và có một nguy cơ nhỏ là vết sẹo ở tử cung bị rách, nên cần sinh tại bệnh viện. Mẹ mang hồ sơ lần mổ trước đến để bác sĩ tư vấn có phù hợp hay không.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Vaginal birth after caesarean (VBAC)", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/caesarean/vaginal-birth-after-caesarean-vbac", "checked": "2026-12-28"}
+    },
+    {
+      "id": "episiotomy",
+      "topic": "Rạch và khâu tầng sinh môn",
+      "words": ["tầng sinh môn", "khâu tầng sinh môn", "rạch tầng sinh môn", "vết khâu", "episiotomy", "stitches"],
+      "text": "Có khi bác sĩ rạch nhỏ ở tầng sinh môn để bé ra dễ hơn; việc này không làm cho mọi mẹ. Vết khâu dùng chỉ tự tiêu và thường lành trong khoảng 1 tháng. Mẹ giữ vết khâu sạch, khô, để thoáng vài phút mỗi ngày. Nếu vết khâu ngày càng khó chịu, đỏ hoặc có mùi, mẹ đi khám vì có thể bị nhiễm trùng.",
+      "source": {"org": "NHS", "title": "Episiotomy and perineal tears", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/episiotomy-and-perineal-tears/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "just-after-birth",
+      "topic": "Ngay sau khi bé chào đời",
+      "words": ["ngay sau khi sinh", "ngay sau sinh", "cắt dây rốn", "chất gây", "straight after birth", "ngay sau khi bé chào đời"],
+      "text": "Ngay khi chào đời, bé được đặt lên ngực mẹ, lau khô và ủ ấm. Trên da bé có thể còn chất gây màu trắng, đó là lớp bảo vệ da từ trong bụng. Có bé cần hút dịch ở mũi miệng hoặc hỗ trợ thở một lát rồi được trả lại cho mẹ. Mẹ sẽ được khâu nếu có vết rách lớn; vết nhỏ thường tự lành.",
+      "source": {"org": "NHS", "title": "What happens straight after the birth?", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/what-happens-straight-after/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "apgar",
+      "topic": "Điểm Apgar của bé",
+      "words": ["apgar", "điểm apgar"],
+      "text": "Điểm Apgar là cách đánh giá nhanh sức khỏe của bé ở phút thứ 1 và phút thứ 5 sau sinh, có khi thêm phút thứ 10. Bé được chấm theo nhịp tim, nhịp thở, trương lực cơ, phản xạ và màu da, tổng tối đa 10 điểm. Điểm này giúp biết bé có cần hỗ trợ ngay hay không, chứ không nói lên bé thông minh hay khỏe mạnh về sau.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Apgar score", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/after-birth/apgar-score", "checked": "2026-12-28"}
+    },
+    {
+      "id": "vitamin-k",
+      "topic": "Vitamin K cho trẻ sơ sinh",
+      "words": ["vitamin k", "tiêm vitamin k"],
+      "text": "Vitamin K giúp máu đông. Trẻ sơ sinh nhận rất ít vitamin K khi còn trong bụng và qua sữa mẹ, nên được đề nghị tiêm ngay sau sinh để phòng chảy máu do thiếu chất này, một tình trạng hiếm nhưng nặng. Mẹ có thể hỏi trước bác sĩ về mũi tiêm này khi khám thai.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Vitamin K at birth", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/after-birth/vitamin-k-at-birth", "checked": "2026-12-28"}
+    },
+    {
+      "id": "hearing-test",
+      "topic": "Đo thính lực cho trẻ sơ sinh",
+      "words": ["thính lực", "đo thính lực", "kiểm tra thính giác", "sàng lọc thính lực", "hearing test", "hearing screening"],
+      "text": "Đo thính lực là kiểm tra nhanh, không gây khó chịu, bé có thể ngủ hoặc bú trong lúc đo, thường làm trước khi hai mẹ con ra viện. Phát hiện sớm vấn đề nghe giúp bé được hỗ trợ để phát triển lời nói. Nếu lần đầu chưa đạt, bé sẽ được hẹn đo lại, chưa hẳn là bé nghe kém.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Newborn hearing screening test", "url": "https://www.pregnancybirthbaby.org.au/babies/health-and-wellbeing/newborn-hearing-screening-test", "checked": "2026-12-28"}
+    },
+    {
+      "id": "kangaroo-care",
+      "topic": "Da kề da kiểu Kangaroo",
+      "words": ["da kề da", "kangaroo", "ấp kangaroo", "skin-to-skin", "skin to skin"],
+      "text": "Mẹ hoặc bố ôm bé chỉ mặc tã, áp sát ngực trần của mình rồi phủ chăn hoặc áo bên ngoài để giữ ấm; đầu bé nghiêng một bên, tay đỡ đầu và mông bé. Cách này giúp hai bên gắn kết, hỗ trợ bú mẹ và rất có ích cho bé nằm phòng chăm sóc đặc biệt. Có thể làm ở viện hoặc ở nhà.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "What is kangaroo care?", "url": "https://www.pregnancybirthbaby.org.au/labour-and-birth/after-birth/what-is-kangaroo-care", "checked": "2026-12-28"}
+    },
+    {
+      "id": "special-care",
+      "topic": "Khi bé cần chăm sóc đặc biệt",
+      "words": ["chăm sóc đặc biệt", "nằm lồng ấp", "lồng ấp", "phòng dưỡng nhi", "neonatal care", "incubator"],
+      "text": "Bé có thể cần chăm sóc đặc biệt khi sinh sớm, rất nhỏ hoặc cần theo dõi thêm. Máy móc quanh bé dễ làm mẹ lo, mẹ cứ hỏi điều dưỡng từng thiết bị dùng để làm gì. Khi bé ổn định, mẹ được bế và da kề da; nhớ rửa tay sạch trước khi chạm vào bé. Mẹ có thể vắt sữa để bé được nuôi bằng sữa mẹ.",
+      "source": {"org": "NHS", "title": "Special care: ill or premature babies", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/special-care-ill-or-premature-babies/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "preterm",
+      "topic": "Sinh non là gì",
+      "words": ["sinh non", "đẻ non", "trẻ sinh non", "thiếu tháng", "preterm", "premature"],
+      "text": "Sinh non là khi bé chào đời trước 37 tuần; trên thế giới cứ khoảng 10 bé thì có 1 bé sinh non. Nhiều trường hợp không rõ nguyên nhân, cũng có khi bác sĩ phải cho sinh sớm vì sức khỏe hai mẹ con. Bé càng gần đủ tháng càng ít gặp vấn đề. Nếu có cơn co đều, rỉ ối hoặc ra máu trước 37 tuần, mẹ đến bệnh viện ngay.",
+      "source": {"org": "WHO", "title": "Preterm birth", "url": "https://www.who.int/news-room/fact-sheets/detail/preterm-birth", "checked": "2026-12-28"}
+    },
+    {
+      "id": "twins",
+      "topic": "Mang song thai",
+      "words": ["song thai", "đa thai", "sinh đôi", "thai đôi", "sinh ba", "twins", "multiple pregnancy"],
+      "text": "Mẹ mang song thai có thể nghén nhiều hơn, tăng cân nhanh hơn và được khám, siêu âm dày hơn, vì hơn một nửa số cặp sinh đôi chào đời trước 37 tuần. Siêu âm sớm giúp biết hai bé có chung bánh nhau không để theo dõi phù hợp. Vận động nhẹ như đi bộ, bơi vẫn tốt nếu bác sĩ cho phép.",
+      "source": {"org": "ACOG", "title": "Multiple Pregnancy", "url": "https://www.acog.org/womens-health/faqs/multiple-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "fetal-growth",
+      "topic": "Sự phát triển của thai nhi",
+      "words": ["sự phát triển của thai nhi", "thai nhi phát triển", "bé phát triển thế nào", "sự phát triển của bé", "fetal development", "fetal growth"],
+      "text": "Thai kỳ kéo dài khoảng 40 tuần kể từ ngày đầu của kỳ kinh cuối. Đến gần hết tuần 13, các cơ quan chính của bé hình thành; từ tuần 14 đến 27, bé lớn nhanh; từ tuần 28, bé tăng cân và các cơ quan hoàn thiện để sẵn sàng ra ngoài. Mỗi bé lớn theo nhịp riêng, bác sĩ theo dõi qua các lần khám và siêu âm.",
+      "source": {"org": "ACOG", "title": "How Your Fetus Grows During Pregnancy", "url": "https://www.acog.org/womens-health/faqs/how-your-fetus-grows-during-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "small-baby",
+      "topic": "Khi bé nhỏ hơn tuổi thai",
+      "words": ["bé nhỏ hơn tuổi thai", "thai nhỏ", "bé nhỏ", "thai chậm lớn", "thai chậm tăng trưởng", "nhẹ cân", "small baby", "growth restriction", "nhỏ hơn tuổi thai"],
+      "text": "Bé được xem là nhỏ khi cân nặng ước tính trên siêu âm thuộc nhóm 10% thấp nhất. Nhiều bé chỉ nhỏ người và hoàn toàn khỏe mạnh; một số bé nhỏ vì bánh nhau hoạt động chưa tốt hoặc lý do khác. Mẹ sẽ được theo dõi sát và siêu âm thêm. Mẹ khám đúng hẹn và báo ngay nếu bé cử động ít đi.",
+      "source": {"org": "RCOG", "title": "Having a small baby", "url": "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/having-a-small-baby/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "flying",
+      "topic": "Đi máy bay khi mang thai",
+      "words": ["đi máy bay khi mang thai", "đi máy bay", "bay khi mang thai", "chuyến bay", "giấy của bác sĩ để bay", "air travel", "máy bay", "flight", "flying"],
+      "text": "Thai kỳ bình thường thì đi máy bay không gây hại cho mẹ và bé. Thời điểm an toàn là trước 37 tuần với thai một bé, trước 32 tuần với song thai. Chuyến bay dài, mẹ uống nước đều, đi lại, chọn ghế cạnh lối đi. Sau tuần 28, hãng bay có thể yêu cầu giấy của bác sĩ, nên mẹ hỏi hãng trước khi đặt vé.",
+      "source": {"org": "RCOG", "title": "Air travel and pregnancy", "url": "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/air-travel-and-pregnancy/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "gbs",
+      "topic": "Liên cầu khuẩn nhóm B (GBS)",
+      "words": ["liên cầu", "liên cầu khuẩn", "liên cầu khuẩn nhóm b", "liên cầu nhóm b", "gbs", "strep b", "streptococcus"],
+      "text": "Liên cầu nhóm B là vi khuẩn nhiều người mang mà không có biểu hiện gì và không phải bệnh lây qua đường tình dục. Phần lớn bé của mẹ mang vi khuẩn này sinh ra khỏe mạnh, nhưng một số ít có thể bị bệnh nặng. Nếu xét nghiệm dương tính, mẹ sẽ được điều trị dự phòng lúc chuyển dạ để bảo vệ bé, nên mẹ nhớ báo khi nhập viện.",
+      "source": {"org": "RCOG", "title": "Group B Streptococcus (GBS) in pregnancy and newborn babies", "url": "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/group-b-streptococcus-gbs-in-pregnancy-and-newborn-babies/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "thyroid",
+      "topic": "Tuyến giáp và thai kỳ",
+      "words": ["tuyến giáp", "suy giáp", "cường giáp", "i ốt", "i-ốt", "iốt", "thyroid", "iodine"],
+      "text": "Bệnh tuyến giáp khá thường gặp ở phụ nữ. Khi được điều trị tốt, phần lớn mẹ có thai kỳ bình thường và sinh bé khỏe mạnh; nếu bỏ điều trị, thai kỳ có thể gặp biến chứng. Mẹ có bệnh tuyến giáp nên báo bác sĩ ngay khi có kế hoạch hoặc vừa biết có thai. Cơ thể cần đủ i-ốt, nhưng dùng quá nhiều cũng có hại.",
+      "source": {"org": "RCOG", "title": "Thyroid problems in pregnancy", "url": "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/thyroid-problems-in-pregnancy/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "thalassaemia",
+      "topic": "Tầm soát bệnh tan máu bẩm sinh",
+      "words": ["thalassemia", "thalassaemia", "tan máu bẩm sinh", "bệnh tan máu", "người mang gen"],
+      "text": "Thalassemia (tan máu bẩm sinh) là bệnh di truyền làm máu chở oxy kém. Người mang gen thường khỏe mạnh nên không biết; nếu cả bố và mẹ đều mang gen, bé có thể mắc bệnh. Xét nghiệm máu nên làm sớm, tốt nhất trước tuần 10. Nếu mẹ mang gen, bố bé cũng cần được xét nghiệm.",
+      "source": {"org": "NHS", "title": "Screening for sickle cell and thalassaemia", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/screening-for-sickle-cell-and-thalassaemia/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "infection-screening",
+      "topic": "Xét nghiệm HIV và bệnh lây từ mẹ sang con",
+      "words": ["hiv", "hbsag", "lây từ mẹ sang con", "bệnh lây từ mẹ sang con", "hepatitis b"],
+      "text": "Đầu thai kỳ, mẹ được đề nghị xét nghiệm máu tìm HIV, giang mai và virus HBV vì các bệnh này có thể truyền sang bé khi mang thai hoặc lúc sinh. Làm càng sớm càng tốt, lý tưởng là trước tuần 10, vì điều trị sớm giảm nhiều nguy cơ cho bé. Nếu chồng có một trong các bệnh này, mẹ báo bác sĩ sớm.",
+      "source": {"org": "NHS", "title": "Screening for hepatitis B, HIV and syphilis", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/screening-for-hepatitis-b-hiv-and-syphilis/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "prenatal-tests",
+      "topic": "Sàng lọc khác chẩn đoán thế nào",
+      "words": ["sàng lọc trước sinh", "chẩn đoán trước sinh", "sàng lọc và chẩn đoán", "sàng lọc khác chẩn đoán", "chọc ối", "prenatal test*"],
+      "text": "Xét nghiệm sàng lọc cho biết nguy cơ cao hay thấp; xét nghiệm chẩn đoán mới xác định bé có vấn đề hay không. Vì vậy kết quả sàng lọc bất thường không có nghĩa là bé bị bệnh, mà là cần tìm hiểu thêm. Làm hay không là lựa chọn của mẹ; bác sĩ sẽ giải thích lợi ích và rủi ro của từng xét nghiệm.",
+      "source": {"org": "MedlinePlus", "title": "Prenatal Testing", "url": "https://medlineplus.gov/prenataltesting.html", "checked": "2026-12-28"}
+    },
+    {
+      "id": "medicines",
+      "topic": "Medicines in pregnancy (dùng thuốc khi mang thai)",
+      "words": ["medicines in pregnancy", "medicines", "medicine safe", "dùng thuốc khi mang thai", "kê đơn", "đơn của bác sĩ"],
+      "text": "Trước khi dùng bất kỳ loại thuốc, vi chất hay thảo dược nào, mẹ hỏi bác sĩ hoặc dược sĩ và nói rõ mình đang mang thai. Mẹ cũng không tự ý ngừng thứ bác sĩ đã kê, vì ngừng đột ngột có thể có hại cho mẹ hoặc bé. Đi khám ở đâu, kể cả nha khoa, mẹ đều nên báo là đang có thai.",
+      "source": {"org": "NHS", "title": "Medicines in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/medicines/", "checked": "2026-12-28"}
+    },
+    {
+      "id": "listeria",
+      "topic": "Listeria và an toàn thực phẩm",
+      "words": ["listeria", "an toàn thực phẩm", "thịt nguội", "xúc xích", "phô mai mềm", "đồ ăn sẵn", "vệ sinh thực phẩm", "food safety", "deli meat"],
+      "text": "Listeria là vi khuẩn trong thực phẩm, hiếm gặp nhưng nguy hiểm với mẹ bầu, và vẫn sống được trong tủ lạnh. Mẹ nên tránh sữa và phô mai làm từ sữa chưa tiệt trùng, thịt nguội, xúc xích ăn liền, cá xông khói lạnh. Nấu chín kỹ sẽ diệt được vi khuẩn. Mẹ cũng nên xem hạn dùng và nhiệt độ bảo quản trên nhãn.",
+      "source": {"org": "WHO", "title": "Listeriosis", "url": "https://www.who.int/news-room/fact-sheets/detail/listeriosis", "checked": "2026-12-28"}
+    },
+    {
+      "id": "low-mercury-fish",
+      "topic": "Chọn cá ít thủy ngân",
+      "words": ["cá ít thủy ngân", "cá nào ít thủy ngân", "ăn bao nhiêu cá", "ăn cá mấy bữa", "low mercury", "which fish"],
+      "text": "Cá cho mẹ đạm, omega-3, sắt và vitamin D, tốt cho não của bé. Mẹ bầu và mẹ cho con bú nên ăn 2 – 3 bữa cá mỗi tuần, đổi nhiều loại và ưu tiên loại ít thủy ngân. Cá săn mồi lớn, sống lâu thường nhiều thủy ngân hơn nên cần tránh. Mẹ luôn ăn cá đã nấu chín.",
+      "source": {"org": "FDA", "title": "Advice about Eating Fish", "url": "https://www.fda.gov/food/consumers/advice-about-eating-fish", "checked": "2026-12-28"}
+    },
+    {
+      "id": "mercury",
+      "topic": "Thủy ngân và thai kỳ",
+      "words": ["thủy ngân", "thuỷ ngân", "nhiệt kế thủy ngân", "mercury"],
+      "text": "Thủy ngân có thể ảnh hưởng tới hệ thần kinh của bé từ trong bụng mẹ. Phần lớn chúng ta tiếp xúc qua cá và hải sản có chứa thủy ngân; cá lớn ăn nhiều cá nhỏ thì tích tụ nhiều hơn. Chất bảo quản có gốc thủy ngân trong một số vắc xin là loại khác và không gây hại. Ở nhà, mẹ nên chuyển sang nhiệt kế điện tử.",
+      "source": {"org": "WHO", "title": "Mercury and health", "url": "https://www.who.int/news-room/fact-sheets/detail/mercury-and-health", "checked": "2026-12-28"}
+    },
+    {
+      "id": "zika",
+      "topic": "Phòng muỗi và virus Zika",
+      "words": ["zika", "muỗi đốt", "chống muỗi", "sốt xuất huyết", "mosquito*", "phòng muỗi"],
+      "text": "Zika lây chủ yếu qua muỗi đốt ban ngày và có thể khiến bé bị đầu nhỏ hoặc sinh non; hiện chưa có vắc xin. Mẹ mặc áo dài tay màu sáng, dùng lưới chắn và nằm màn cả khi ngủ ngày, bôi kem chống muỗi theo đúng hướng dẫn trên nhãn, dọn sạch chỗ nước đọng quanh nhà.",
+      "source": {"org": "WHO", "title": "Zika virus", "url": "https://www.who.int/news-room/fact-sheets/detail/zika-virus", "checked": "2026-12-28"}
+    },
+    {
+      "id": "healthy-diet-who",
+      "topic": "Nguyên tắc ăn uống lành mạnh của WHO",
+      "words": ["ăn ít muối", "ăn mặn", "ăn nhiều đường", "bao nhiêu rau", "healthy eating", "salt", "nguyên tắc ăn uống", "nguyên tắc ăn uống lành mạnh"],
+      "text": "WHO khuyên ăn đủ, cân bằng, vừa phải và đa dạng. Người lớn nên ăn ít nhất 400 g rau và trái cây mỗi ngày, ưu tiên thực phẩm tươi, ít chế biến, bớt muối, đường và chất béo xấu. Trái cây nguyên miếng tốt hơn nước ép vì nước ép nhiều đường. Thực phẩm cũng cần sạch và an toàn.",
+      "source": {"org": "WHO", "title": "Healthy diet", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet", "checked": "2026-12-28"}
+    },
+    {
+      "id": "engorgement",
+      "topic": "Căng sữa",
+      "words": ["căng sữa", "cương sữa", "tức sữa", "engorge*", "căng sữa sau sinh"],
+      "text": "Sữa thường về nhiều sau sinh 2 – 3 ngày nên bầu vú dễ căng cứng. Cách tốt nhất là cho bé bú theo nhu cầu, cả ngày lẫn đêm. Nếu vú quá căng làm bé khó ngậm, mẹ vắt bỏ một ít cho mềm rồi cho bú; không cần vắt kiệt vì sữa sẽ về nhiều thêm. Nếu không đỡ, hoặc mẹ sốt và vú nóng đỏ, mẹ đi khám.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Breast engorgement", "url": "https://www.pregnancybirthbaby.org.au/womens-health/postnatal-health/breast-engorgement", "checked": "2026-12-28"}
+    },
+    {
+      "id": "sore-nipples",
+      "topic": "Nứt cổ gà (nứt đầu ti)",
+      "words": ["nứt cổ gà", "nứt đầu ti", "nứt núm vú", "đầu ti", "núm vú", "cracked nipple*", "sore nipple*", "nứt cổ gà khi cho con bú"],
+      "text": "Đầu ti nhạy cảm những ngày đầu cho bú là bình thường. Nếu bị nứt, nguyên nhân hay gặp nhất là bé ngậm chưa sâu. Mẹ chỉnh lại để miệng bé mở rộng, ngậm cả quầng vú, và thoa một ít sữa mẹ lên đầu ti sau cữ bú. Nếu không đỡ, mẹ nhờ người tư vấn sữa mẹ xem trực tiếp, hoặc đi khám.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Sore, cracked or bleeding nipples", "url": "https://www.pregnancybirthbaby.org.au/womens-health/postnatal-health/sore-cracked-or-bleeding-nipples", "checked": "2026-12-28"}
+    },
+    {
+      "id": "milk-supply",
+      "topic": "Làm sao để có nhiều sữa",
+      "words": ["nhiều sữa", "tăng sữa", "kích sữa", "lợi sữa", "ăn gì nhiều sữa", "milk supply", "increase milk", "tăng sữa cho con bú", "có nhiều sữa cho con bú"],
+      "text": "Sữa được tạo theo nhu cầu: bé bú hoặc mẹ vắt càng nhiều thì sữa về càng nhiều. Mẹ cho bú sớm sau sinh, bú khi bé đòi thay vì theo giờ cố định, xem bé ngậm đúng chưa và ôm da kề da. Bỏ cữ mà không vắt hoặc cho uống thêm sữa công thức nhiều có thể làm sữa giảm. Nếu bé tăng cân chậm, mẹ hỏi bác sĩ.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "How to increase breastmilk supply", "url": "https://www.pregnancybirthbaby.org.au/babies/feeding-and-nutrition/increasing-your-breast-milk-supply", "checked": "2026-12-28"}
+    },
+    {
+      "id": "formula",
+      "topic": "Pha sữa công thức",
+      "words": ["sữa công thức", "pha sữa", "sữa bột", "bú bình", "formula", "bottle feeding"],
+      "text": "Khi mẹ không thể hoặc chọn không cho bú, sữa công thức là lựa chọn thay thế an toàn trong năm đầu. Mẹ rửa tay, dùng bình đã tiệt trùng, pha với nước đun sôi để nguội đúng tỉ lệ trên hộp, gạt muỗng cho phẳng, không pha đặc hay loãng hơn. Để bé quyết định lượng uống theo dấu hiệu đói, no. Trẻ dưới 12 tháng không dùng sữa bò tươi làm sữa chính.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Feeding your baby with formula", "url": "https://www.pregnancybirthbaby.org.au/babies/feeding-and-nutrition/feeding-your-baby-with-formula", "checked": "2026-12-28"}
+    },
+    {
+      "id": "pump-cleaning",
+      "topic": "Vệ sinh máy hút sữa",
+      "words": ["máy hút sữa", "rửa máy hút sữa", "vệ sinh máy hút sữa", "hút sữa", "breast pump*"],
+      "text": "Sau mỗi lần hút, mẹ tráng ngay các bộ phận chạm vào sữa bằng nước mát, rồi rửa bằng nước ấm với nước rửa chén, tráng sạch và để khô tự nhiên. Ống dẫn chỉ cần rửa khi bị dính sữa, và phải khô hẳn trước khi gắn lại. Mẹ xem sách hướng dẫn của máy để biết bộ phận nào tháo rửa được.",
+      "source": {"org": "FDA", "title": "Cleaning a Breast Pump", "url": "https://www.fda.gov/medical-devices/breast-pumps/cleaning-breast-pump", "checked": "2026-12-28"}
+    },
+    {
+      "id": "infant-feeding-who",
+      "topic": "Khuyến nghị nuôi trẻ nhỏ của WHO",
+      "words": ["khuyến nghị của who", "who khuyến nghị", "nuôi trẻ nhỏ", "dinh dưỡng cho trẻ nhỏ", "infant feeding", "theo khuyến nghị của who"],
+      "text": "WHO và UNICEF khuyến nghị cho bé bú trong 1 giờ đầu sau sinh, bú mẹ hoàn toàn 6 tháng đầu, tức là không cho thêm nước hay thức ăn khác, sau đó ăn bổ sung đủ chất, an toàn và tiếp tục bú mẹ đến 2 tuổi hoặc lâu hơn. Từ 6 tháng, bữa ăn của bé cần đa dạng nhiều nhóm thực phẩm.",
+      "source": {"org": "WHO", "title": "Infant and young child feeding", "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding", "checked": "2026-12-28"}
+    },
+    {
+      "id": "burping",
+      "topic": "Vỗ ợ hơi cho bé",
+      "words": ["vỗ ợ hơi", "ợ hơi", "vỗ ợ", "burp*", "wind in babies"],
+      "text": "Bé nuốt không khí khi bú hoặc khóc nên có thể cần ợ hơi. Mẹ thử một trong ba cách: bế bé tựa vai; cho bé ngồi trên đùi, hơi ngả về trước, tay đỡ ngực và đầu; hoặc đặt bé nằm sấp trên đùi, rồi xoa hoặc vỗ nhẹ lưng. Bé trớ ra một chút sữa là bình thường, mẹ để sẵn khăn.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Burping and wind in babies", "url": "https://www.pregnancybirthbaby.org.au/babies/daily-care/burping-and-wind-in-babies", "checked": "2026-12-28"}
+    },
+    {
+      "id": "nappy-rash",
+      "topic": "Hăm tã",
+      "words": ["hăm tã", "thay tã", "thay bỉm", "bỉm", "nappy rash", "diaper rash"],
+      "text": "Hăm tã là da vùng quấn tã bị đỏ vì ẩm và cọ xát. Mẹ thay tã thường xuyên, ít nhất 6 lần mỗi ngày và ngay sau khi bé đi nặng; lau bằng bông thấm nước, để da khô thoáng rồi thoa kem chống hăm. Nếu vài ngày không đỡ, da nổi bóng nước, chảy dịch hoặc bé sốt, mẹ đưa bé đi khám.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Nappy rash - causes, treatment and prevention", "url": "https://www.pregnancybirthbaby.org.au/babies/health-and-wellbeing/nappy-rash", "checked": "2026-12-28"}
+    },
+    {
+      "id": "safe-sleep",
+      "topic": "Cho bé ngủ an toàn",
+      "words": ["ngủ an toàn", "cho bé ngủ an toàn", "bé nằm ngửa", "ngủ chung với bé", "ngủ chung giường", "nôi cũi", "bé nằm sấp", "safe sleep"],
+      "text": "Mẹ luôn đặt bé nằm ngửa khi ngủ, trên nệm phẳng và chắc, không để gối, chăn dày, thú bông quanh bé, và giữ mặt, đầu bé thoáng. Trong 6 – 12 tháng đầu, bé nên ngủ cùng phòng với bố mẹ nhưng ở nôi, cũi riêng. Giữ nhà không khói thuốc và cho bú mẹ cũng giúp bé ngủ an toàn hơn.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Safe sleep for babies", "url": "https://www.pregnancybirthbaby.org.au/babies/sleep-and-settling/safe-sleep-for-babies", "checked": "2026-12-28"}
+    },
+    {
+      "id": "postpartum-recovery",
+      "topic": "Cơ thể mẹ những tuần đầu sau sinh",
+      "words": ["sản dịch", "những tuần đầu sau sinh", "hồi phục sau sinh", "nghỉ ngơi sau sinh", "lochia", "recover* from birth", "sản dịch sau sinh"],
+      "text": "Sản dịch lúc đầu nhiều và đỏ tươi, sau đó nhạt và ít dần rồi hết trong vài tuần. Mẹ có thể thấy bụng co nhẹ, nhất là khi cho bú. Hãy ngủ khi bé ngủ, hạn chế khách và nhận sự giúp đỡ việc nhà. Nếu máu ra nhiều trở lại, có cục lớn, mẹ sốt hoặc buồn kéo dài hơn 2 tuần, mẹ đi khám ngay.",
+      "source": {"org": "Office on Women's Health (Mỹ)", "title": "Recovering from birth", "url": "https://womenshealth.gov/pregnancy/childbirth-and-beyond/recovering-birth", "checked": "2026-12-28"}
+    },
+    {
+      "id": "baby-blues",
+      "topic": "Buồn thoáng qua sau sinh (baby blues)",
+      "words": ["baby blues", "buồn sau sinh", "hay khóc sau sinh", "buồn thoáng qua sau sinh"],
+      "text": "Khoảng 4 trong 5 mẹ thấy dễ khóc, cáu gắt hoặc buồn vào ngày thứ 3 – 5 sau sinh, do nội tiết thay đổi và thiếu ngủ. Cảm giác này thường tự qua sau ít ngày. Mẹ nghỉ ngơi, nhờ người thân phụ và kể ra điều mình thấy. Nếu kéo dài quá 2 tuần hoặc nặng dần, đó có thể là trầm cảm sau sinh và mẹ nên gặp bác sĩ.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Baby blues", "url": "https://www.pregnancybirthbaby.org.au/womens-health/mental-health/baby-blues", "checked": "2026-12-28"}
+    },
+    {
+      "id": "six-week-check",
+      "topic": "Khám lại sau sinh 6 tuần",
+      "words": ["khám sau sinh", "khám lại sau sinh", "khám hậu sản", "sau sinh 6 tuần", "6 tuần sau sinh", "postnatal check"],
+      "text": "Khoảng tuần 4 – 6 sau sinh, mẹ nên đi khám hậu sản, sớm hơn nếu thấy điều gì bất thường. Mẹ được khám tổng quát, khám vú, vùng chậu, tầm soát ung thư cổ tử cung, và theo dõi huyết áp, đường huyết nếu từng bị tiền sản giật hoặc tiểu đường thai kỳ. Bác sĩ cũng hỏi chuyện đi tiểu, đi tiêu, xem vết thương đã lành chưa và hướng dẫn tập cơ sàn chậu.",
+      "source": {"org": "Bộ Y tế", "title": "Tại sao phải khám sàn chậu sau sinh", "url": "https://mch.moh.gov.vn/pho-bien-kien-thuc/tai-sao-phai-kham-san-chau-sau-sinh.html", "checked": "2026-12-28"}
+    },
+    {
+      "id": "periods-return",
+      "topic": "Khi nào có kinh lại sau sinh",
+      "words": ["có kinh lại", "kinh nguyệt sau sinh", "kinh nguyệt", "có kinh sau sinh", "period* after"],
+      "text": "Nếu bé bú bình, kinh nguyệt có thể trở lại sau 4 – 6 tuần; nếu bú mẹ hoàn toàn, có thể mất vài tháng. Mẹ vẫn có thể rụng trứng trước khi thấy kinh, nên vẫn có khả năng có thai. Trước lần khám 6 tuần, mẹ dùng băng vệ sinh, chưa dùng tampon. Nếu máu ra nhiều lên trong 6 tuần đầu, mẹ đi khám ngay.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Periods after pregnancy", "url": "https://www.pregnancybirthbaby.org.au/womens-health/postnatal-health/periods-after-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "exercise-after-birth",
+      "topic": "Tập luyện trở lại sau sinh",
+      "words": ["tập thể dục sau sinh", "tập luyện sau sinh", "tập luyện trở lại sau sinh", "tập gym sau sinh", "yoga sau sinh", "exercise after birth"],
+      "text": "Vận động lại giúp mẹ có sức, vui hơn và khỏe cơ sàn chậu. Mẹ bắt đầu bằng đi bộ và bài tập sàn chậu, rồi tăng dần; nên đợi 4 – 6 tháng mới quay lại cường độ như trước khi mang thai. Sinh mổ hoặc sinh khó thì mẹ hỏi bác sĩ trước. Nếu thấy khó chịu hoặc ra máu nhiều hơn, mẹ dừng lại.",
+      "source": {"org": "Pregnancy, Birth and Baby (Úc)", "title": "Safe return to exercise after pregnancy - pelvic floor, benefits", "url": "https://www.pregnancybirthbaby.org.au/womens-health/wellbeing-and-lifestyle/safe-return-to-exercise-after-pregnancy", "checked": "2026-12-28"}
+    },
+    {
+      "id": "contraception",
+      "topic": "Các biện pháp tránh thai",
+      "words": ["tránh thai", "biện pháp tránh thai", "đặt vòng", "kế hoạch hóa gia đình", "kế hoạch hoá gia đình", "bao cao su", "que cấy", "contracepti*", "birth control"],
+      "text": "Có nhiều cách tránh thai: vòng và que cấy hiệu quả cao, dùng lâu dài; tiêm, miếng dán, vòng âm đạo cần dùng đều; bao cao su còn giúp phòng bệnh lây qua đường tình dục. Mẹ đang cho con bú nên hỏi bác sĩ để chọn loại hợp với mình và thời điểm bắt đầu.",
+      "source": {"org": "WHO", "title": "Family planning/contraception methods", "url": "https://www.who.int/news-room/fact-sheets/detail/family-planning-contraception", "checked": "2026-12-28"}
+    },
+    {
+      "id": "preconception-check",
+      "topic": "Khám sức khỏe trước khi mang thai",
+      "words": ["khám trước khi mang thai", "khám tiền sản", "khám sức khỏe trước khi mang thai", "kế hoạch mang thai", "muốn có con", "preconception"],
+      "text": "Hai vợ chồng nên chuẩn bị ít nhất 3 tháng trước khi mang thai: đi khám, bổ sung axit folic theo hướng dẫn, bỏ hút thuốc và tránh rượu bia, giữ cân nặng hợp lý, tiêm ngừa đủ, và cho bác sĩ biết các bệnh cũng như thuốc đang dùng. Thai kỳ không có kế hoạch dễ gặp sinh non và bé nhẹ cân hơn.",
+      "source": {"org": "Office on Women's Health (Mỹ)", "title": "Preconception health", "url": "https://womenshealth.gov/pregnancy/you-get-pregnant/preconception-health", "checked": "2026-12-28"}
     }
   ]
 }

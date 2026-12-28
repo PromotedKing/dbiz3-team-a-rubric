@@ -32,15 +32,32 @@ A question is classified **before** any model is called (`classify.py`, FR-006).
 
 For a general question the app looks up the **knowledge base** (`app/mb360/bot/knowledge.json`, FR-016):
 
-- 26 entries in Vietnamese, each paraphrased from one public page of a medical body. Today the pages are NHS pages (UK National Health Service), read on 17 and 21/12/2026; the URL and the date are in each entry. CDC was also read for folic acid.
+- 170 entries in Vietnamese, each paraphrased from one public page, 167 different pages in all (D-224, proposed). They were read between 17 and 28/12/2026; the URL and the date are in each entry.
+
+  | From | Organisation | Pages |
+  |---|---|---|
+  | Vietnam (63) | Thu Cuc (benhvienthucuc.vn) | 42 |
+  | | Báo Sức khỏe & Đời sống, the Ministry of Health's newspaper | 15 |
+  | | Government portal (maternity leave only) | 3 |
+  | | National Institute of Nutrition | 2 |
+  | | Ministry of Health, mother-and-child site | 1 |
+  | International (104) | Pregnancy, Birth and Baby (Australian government service) | 48 |
+  | | NHS (UK) | 31 |
+  | | WHO | 7 |
+  | | MedlinePlus (US National Library of Medicine) | 5 |
+  | | RCOG (UK), ACOG (US) | 4 each |
+  | | FDA (US) | 3 |
+  | | Office on Women's Health (US) | 2 |
+
 - Topics covered:
   - diet and foods to avoid, fish, caffeine, alcohol, folic acid and vitamins, weight gain;
   - exercise, sleep and tiredness, morning sickness, heartburn, stretch marks, travel, mental health;
   - baby's movements, signs of labour, hospital bag, antenatal visits, vaccinations;
-  - the first days of breastfeeding, the body after birth.
+  - the first days of breastfeeding, the body after birth;
+  - added on 28/12/2026: visits by trimester in Vietnam, screening tests, vaccines, chronic and infectious conditions, everyday life (work, travel, beauty, household chemicals), birth, breast milk, newborn care, recovery, contraception, maternity leave.
 - With a key, the entry is sent with the question as a reference, and the prompt says: follow it, do not contradict it, add no number it does not give. Without a key, the entry **is** the answer.
-- Under the answer, S-034 shows "Tham khảo: NHS – <page title> ↗". If no entry matches, no source is shown: the answer then comes only from the model's general training. That training is broad, but no one has checked it for this app.
-- Pages that could not be read were left out rather than written from memory: WHO (403), ACOG (402), and the NHS pages on constipation and leg cramps (404). The 7 older sample answers (`LocalAnswers.TOPICS`) have no source and are used only when no entry matches.
+- Under the answer, S-034 shows "Tham khảo: <organisation> – <page title> ↗". If no entry matches, no source is shown: the answer then comes only from the model's general training. That training is broad, but no one has checked it for this app.
+- Pages that could not be read were left out rather than written from memory. On 28/12/2026 these sites refused or did not answer: CDC, HSE (Ireland), NIH Office of Dietary Supplements, March of Dimes, the Vietnamese centres for disease control, and Health Canada; several older addresses on moh.gov.vn no longer open. Pages of other Vietnamese hospitals are not used (Sang, 28/12/2026): in Vietnam the sources are Thu Cuc and the Ministry of Health, with the Nutrition Institute and the Government portal. The 7 older sample answers (`LocalAnswers.TOPICS`) have no source and are used only when no entry matches.
 
 What the model receives, and nothing else (BR-001, E-3):
 - the question;
@@ -53,7 +70,10 @@ It never receives her record, readings, visits, reports, name or identifiers.
 ## 3. What it does not know, and how it stops
 
 - **No diagnosis, no dose, no personal reading of results.** The classifier keeps these questions away from the model (BR-002). The output check (`guard.py`) holds any answer that still gives a dose, reads like a diagnosis, or suggests a watch-list food without "avoid". In that case the mother sees "I can't give a safe answer to this question here" instead (§10 Q16).
-- **No hospital-specific knowledge yet.** Thu Cuc's own protocols, prices and schedules are not in the knowledge base. NHS advice can differ from Vietnamese practice. For example, the vaccine schedule and the number of antenatal visits differ, so the entries leave those details to "ask your doctor".
+- **Public articles, not the hospital's protocols.** The Thu Cuc entries come from articles on its public website. Its internal protocols, prices and schedules are not in the knowledge base.
+- **Some of those articles are weak on some points.** Sentences that contradict themselves or go against WHO or Ministry of Health advice were not used, for example foods to avoid after a caesarean, "no breastfeeding in the first hours after a caesarean", or "completely safe". Two numbers still differ from other sources and need a doctor's decision: the wait after a rubella vaccine (the Thu Cuc pages say 1 month or 3 months) and how long expressed milk keeps (the Thu Cuc page gives shorter times).
+- **Sources from abroad.** Advice from abroad can differ from Vietnamese practice, so visits, vaccines and maternity leave follow Vietnamese pages (D-224), and the rest leaves local details to "ask your doctor". Maternity-leave rules change with the law and need checking again.
+- **More sources do not widen what it may answer.** Her own symptom or health question still goes to a nurse (BR-002), also when an entry exists on that topic, for example smoking or a sore nipple.
 - **No memory across conversations.** The model gets only the current conversation (FR-003).
 - **The word lists and the knowledge base are team drafts.** No doctor of the hospital has reviewed them (Pending SME, §10 Q2, Q12, Q22). The app says so in the help guide.
 
@@ -92,7 +112,7 @@ Questions at the edge:
 ## 6. How the knowledge base grows (review items 17, 18)
 
 1. Pick a topic mothers ask about. The chatbot's AI_RESPONSE_LOG shows the general questions without an entry.
-2. Read one page of a recognised medical body. Prefer the Vietnamese Ministry of Health or Thu Cuc's own material once provided, then WHO, NHS, CDC.
+2. Read one page of a recognised medical body. Prefer the Vietnamese Ministry of Health or Thu Cuc's own material once provided, then the public obstetric hospitals, then WHO, NHS and the other bodies in §2.
 3. Write a Vietnamese paraphrase:
    - under 450 characters;
    - no dose, no medicine;
@@ -100,4 +120,4 @@ Questions at the edge:
 4. Fill in `source` (organisation, page title, URL) and the date the page was read.
 5. Run the tests, and have the SME review the entry before it counts as approved (§10 Q22).
 
-The target is breadth with a source for every line, not hundreds of unchecked articles. A knowledge library the mother browses (F-145 – F-148) stays out of scope (spec-BOT §1).
+The target is breadth with a source for every line, not a number of articles: 144 of the 170 entries were added on 28/12/2026 and no doctor has reviewed any of them. A knowledge library the mother browses (F-145 – F-148) stays out of scope (spec-BOT §1).
