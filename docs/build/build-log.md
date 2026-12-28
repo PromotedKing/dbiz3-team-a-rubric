@@ -1,5 +1,14 @@
 # Build Log
 
+## 29/12/2026 — Documents brought up to PR 142 (Sang, with Claude Code)
+
+- **Asked by Sang**: "update repo tương ứng với PR mới nhất".
+- **Compared**: the documents against `main` at `fb5b303` (PRs 135 – 142, D-222 – D-225).
+- **Changed**: test report (results, tests of D-222 – D-225, the hosted chatbot check, defects, what is not tested), chatbot model card §5, AI use log and team sheet (PRs 135 – 142), spec versions in the data model header, the two videos of PR 139 in the README.
+- **Nothing to change** in the function list, screen list, screen specs, UI labels, architecture, PRD and AGENTS.md: D-224 and D-225 add no FR, screen or label.
+- **Hosted chatbot asked again** with the live model, 19 questions, "Connect to nurse" not pressed: 17 as intended, among them every danger sign, every nurse question and 2 of 3 on opening hours (no hours made up). Left: one coffee question is still held, "Khoa sản … cuối tuần" gets the off-topic reply, and the model adds a figure its source entry does not have (weeks for Tdap, cups of coffee).
+- **Checks**: 1988 passed, 1 xfailed; seed, data model, repository check and 18 of 18 snapshots OK. No code, spec, schema or seed change.
+
 ## 29/12/2026 — Faults found by asking the hosted chatbot 119 questions (D-225 proposed, Sang, with Claude Code)
 
 - **Asked by Sang**: "kiểm tra đủ mọi loại câu hỏi cho chatbot", then a yes to fixing the six faults reported.

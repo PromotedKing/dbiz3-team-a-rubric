@@ -1,21 +1,22 @@
 # Test report — Mother & Baby 360°
 
-Date: 28/12/2026 (first version 21/12/2026) · Tested: branch `sang/repo-sync-2812` = `main` at `2c54139` (up to D-221, D-219 withdrawn) + these documents · Run by Claude Code for Sang. Sang signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12 and 28/12/2026, and no member has run the checks again yet**.
+Date: 29/12/2026 (first version 21/12/2026) · Tested: `main` at `fb5b303` (up to D-225, D-219 withdrawn) + these documents · Run by Claude Code for Sang. Sang signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12, 28/12 and 29/12/2026, and no member has run the checks again yet**.
 
 ## 1. Result
 
-| Check | Command | Result on 28/12/2026 (another date is named) |
+| Check | Command | Result on 29/12/2026 (another date is named) |
 |---|---|---|
-| Automated tests | `uv run python -m pytest` | **1768 passed, 1 expected failure, 0 failed**, on Python 3.11; run in parts at the same time |
-| The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`2c54139`) |
+| Automated tests | `uv run python -m pytest` | **1988 passed, 1 expected failure, 0 failed**, on Python 3.11; run in parts at the same time |
+| The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`fb5b303`) |
 | Packages | `uv lock --upgrade`, `uv audit` | 23/12/2026: 17 packages updated, no known vulnerability in 26 packages. Not run again |
 | Seed data | `uv run data/seed/generate_seed.py --check` | OK: 30 tables, 186 rows, all rules passed |
 | Data model and ERD against the schema | `uv run tools/check_data_model.py` | OK: 30 tables, 214 columns, 46 relationships = 46 foreign keys |
 | Spec snapshots against the Spec Documents | `uv run tools/start_feature.py --check`, one slice at a time | 18 of 18 match |
 | Repository check | `uv run tools/check_env.py --repo` | 26 PASS, 0 WARN, 0 FAIL |
 | README on a fresh clone (Windows) | the commands of `README.md` | 22/12/2026: clone and install in 44 s; `/tci`, `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200 |
-| Production link | <https://mother-baby-360.onrender.com>, after the deploy of `2c54139` | `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200; `/tci` leads to the sign-in screen (303, D-208); `/metrics` asks for the password (401), as designed |
-| Screens of the running app | a browser at 390 px and at 1360 px, local server | §4, 28/12/2026 |
+| Production link | <https://mother-baby-360.onrender.com>, after the deploy of `fb5b303` | `/livez`, `/readyz`, `/staff`, `/tci/accounts` answer 200; `/tci` leads to the sign-in screen (303, D-208); `/metrics` asks for the password (401), as designed |
+| Hosted chatbot with the live model | 119 questions on 28/12, 19 again after the fixes | §4: 17 of the 19 as intended |
+| Screens of the running app | a browser at 390 px and at 1360 px, local server | §4, 28/12/2026. Not repeated for D-222 – D-225 |
 
 The expected failure (`xfail`) is a known gap of the chatbot question set (`tests/unit/test_bot_eval_set.py`), kept visible on purpose.
 
@@ -73,10 +74,24 @@ Added since 23/12/2026:
 | D-210, D-213 | An answer opens by itself; the mother hears that her case went to a doctor | `test_answer_popup_2712.py`, `test_mother_flow_2712.py` |
 | D-211, D-215 – D-218 | Photo ring, hotline, notification list, simulated heartbeat | `test_photo_ring_2712.py`, `test_hotline_2712.py`, `test_acc_profile_pages.py`, `test_heartbeat_2712.py` |
 | D-220, D-221 | Summary of past visits, "How to measure" | `test_visit_summary_2712.py`, `test_measuring_guide_2712.py` |
+| D-222, D-223 | Saving the diary, booking headings; the hospital's due date cannot be changed in the setup | `test_tml_pages.py`, `test_app_v1.py`, `test_tci_sign_in_2712.py` |
+| D-224 | Every knowledge entry has a named source, a link and a date, and is found by its own topic | `test_bot_knowledge.py` |
+| D-225 | Faults found by asking the hosted chatbot | `test_bot_live_check.py`, `test_bot_eval_set.py` |
 
 D-194, D-196 and D-212 (motion, dialog position, narrow menu) are look only and are named in no test.
 
 ## 4. Walk through the running app
+
+### 28 – 29/12/2026, the hosted chatbot
+
+A script asked the questions on the production link as a demo mother, with the live model. No case was created.
+
+| When | Questions | Result |
+|---|---|---|
+| 28/12, before D-225 | 119: danger signs, her own health, her data, hospital, feelings, general, off topic | First 105: 14 of 15 danger signs, 15 of 15 for a nurse, 13 of 13 on her data, 3 of 4 on the hospital (the model made up opening hours), 25 of 28 general. Then 14 more around the weak spots, which found more missed danger words. Six faults, §5 |
+| 29/12, after the deploy of D-225 | 19, mostly the ones that had failed | 5 of 5 danger signs, 3 of 3 for a nurse, 2 of 3 on opening hours (none made up), 7 of 8 general. One coffee question was held by the output check, one on weekend hours got the off-topic reply |
+
+Two of the general answers added a figure that the source entry does not have (weeks for the Tdap vaccine, cups of coffee): see the [model card §5](chatbot-model-card.md).
 
 ### 28/12/2026
 
@@ -120,7 +135,7 @@ Done over HTTP against a local server with fresh sample data: a script opened ev
 
 ## 5. Defects found and fixed
 
-### 23 – 28/12/2026
+### 23 – 29/12/2026
 
 | Found by | Defect | Fix |
 |---|---|---|
@@ -131,6 +146,10 @@ Done over HTTP against a local server with fresh sample data: a script opened ev
 | Trying the app (Hải Anh) | "Come in now" left older requests on Home | D-214; `test_mother_flow_2712.py` |
 | Trials with recordings (Sang) | The AI note of a phone call misheard readings and turned one piece of advice around | Withdrawn, D-219 |
 | Review of the documents, 28/12 | The user guide described the old guide, setup and tour and left out the choice of a symptom; 33 routes were in no contract; the screen specs showed only drawings of 30/09 | Guide, contracts and specs corrected; screenshots of the current app added |
+| Trying the app on an iPhone (Hải Anh) | "Lý do khám" stood one letter per line; saving the diary was slow and the screen broke | D-222; `test_tml_pages.py`. Not tried again on a real iPhone |
+| Trying the app (Hải Anh) | A new due date moved Mai's week but not her hospital visits, for every visitor | D-223; the date is read-only for linked mothers |
+| Trying the app on a phone (Sang) | Weight and temperature were not level in the diary form | PR 140 |
+| Asking the hosted chatbot 119 questions | Missed danger words, scan findings and the baby's weight treated as general, made-up opening hours, three general questions without an answer | D-225; `test_bot_live_check.py` |
 
 ### 22 – 23/12/2026, after D-180
 
@@ -182,10 +201,10 @@ Earlier rounds: `docs/build/qa-report-1217.md` (34 findings of the QA report of 
 
 ## 7. Not tested
 
-- The hosted app beyond its open pages; the walk of §4 was on a local server.
+- The hosted app beyond its open pages and the chatbot; the rest of §4 was on a local server.
 - The browsers Safari and Firefox.
-- A real phone, a screen reader, loss of network, many users at once.
-- The chatbot with a live model in this round.
+- The fixes of 28/12 on a real phone; a screen reader, loss of network, many users at once.
+- The whole set of 119 chatbot questions after D-225: only 19 were asked again.
 - README on macOS (`specs/001-alr-core/tasks.md` T027 stays open).
 - Whether the medical thresholds and texts are right: every one is marked **Pending SME** until a doctor of the hospital confirms it.
 
