@@ -102,13 +102,20 @@ Questions at the edge:
 
 ## 5. How it is checked
 
-- `tests/unit/bot_eval_set.json`: 132 invented questions with the route each must take, and 13 sample answers for the output check. Run offline in every test run.
+- `tests/unit/bot_eval_set.json`: 179 invented questions with the route each must take, and 13 sample answers for the output check. Run offline in every test run.
 - `tests/unit/test_bot_knowledge.py`: checks every knowledge entry. Each must:
   - name a source from the allowed list, with an https URL and a date;
   - fit one bubble;
   - pass the output check;
   - be found by its own topic.
+- `tests/unit/test_bot_live_check.py`: 53 tests written from the faults of the live check of 28/12/2026 (D-225).
 - `uv run tools/bot_eval.py`: a live run against the configured model, with the same references the app sends. Run by hand; read every answer.
+- Live check of the hosted chatbot by a script that types as a demo mother, never pressing "Connect to nurse":
+  - 28/12/2026: 119 questions of every kind; six faults, fixed in D-225.
+  - 29/12/2026, after the fix was deployed: 19 questions, mostly the ones that had failed. 17 went as intended, including the 5 danger signs, the 3 for a nurse and 2 of the 3 on opening hours. The other two were safe but unhelpful:
+    - "Một ngày bà bầu uống được mấy ly cà phê?" was held by the output check;
+    - "Khoa sản Thu Cúc làm việc cuối tuần thế nào?" got the off-topic reply instead of the hotline.
+  - Two answers added a figure the shown source entry does not have: "tuần 27 – 36" for the Tdap vaccine and "1 – 2 ly" of coffee. The output check does not compare figures with the entry. Open for Sang and the SME.
 
 ## 6. How the knowledge base grows (review items 17, 18)
 

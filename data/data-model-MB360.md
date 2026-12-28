@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | MODULE-ID | `MB360` — one integrated model for the 7 modules ACC, HLT, ALR, TML, BOT, APT, CLI (every entity has one owner module, §2) |
-| Source specs | first written from the versions of 30/09/2026; on 28/12/2026 it matches `specs/spec-ACC.md` v1.24.1, `spec-HLT.md` v1.12.0, `spec-ALR.md` v1.12.0, `spec-TML.md` v1.12.0, `spec-BOT.md` v1.26.2, `spec-APT.md` v1.12.0, `spec-CLI.md` v1.28.0 |
+| Source specs | first written from the versions of 30/09/2026; on 29/12/2026 it matches `specs/spec-ACC.md` v1.24.2, `spec-HLT.md` v1.12.0, `spec-ALR.md` v1.12.0, `spec-TML.md` v1.13.0, `spec-BOT.md` v1.28.0, `spec-APT.md` v1.12.0, `spec-CLI.md` v1.28.0 |
 | Schema | `data/schema/schema-MB360.sql` (SQLite 3) |
 | Mockup data | `data/seed/` — 30 CSV files, generator `generate_seed.py`, `README.md`, `seed-report.md` |
 | Status | Logical model reviewed at gates S1 – S6 (29/09/2026); physical model = **draft** until the freeze decisions in `docs/data-model-freeze-worksheet.md` are taken |

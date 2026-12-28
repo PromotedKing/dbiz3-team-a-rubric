@@ -27,7 +27,7 @@ Written from the commits, the pull requests and `docs/build/build-log.md`, which
 ### How much of the work used AI
 
 - **Almost all of it.** Claude Code, Claude (Cowork) and Codex drafted the documents, the code and the tests; the members gave the requests, chose between options, looked at the screens and decided what went in.
-- Up to `ee1784b` (23/12/2026) the history has 226 commits without merges; 147 carry the line `Co-Authored-By: Claude`. Up to `2c54139` (28/12/2026) it is 288 commits and 202 with the line. The work of Tâm with Codex has no such line in the commits; it is named in the build log. A commit without the line may therefore still contain AI work.
+- Up to `ee1784b` (23/12/2026) the history has 226 commits without merges; 147 carry the line `Co-Authored-By: Claude`. Up to `2c54139` (28/12/2026) it is 288 commits and 202 with the line; up to `fb5b303` (29/12/2026), 297 and 210. The work of Tâm with Codex has no such line in the commits; it is named in the build log. A commit without the line may therefore still contain AI work.
 - The app itself calls a model in one place only: the chatbot (Groq or Gemini, `docs/build/chatbot-model-card.md`). It never receives the medical record.
 
 ### Key prompts
@@ -79,6 +79,12 @@ Written from the commits, the pull requests and `docs/build/build-log.md`, which
 | 27/12: call transcription corrections | 132 | Claude Code | Changes to call transcription hints and display of doubtful words and danger signs (D-219) | Tested on a simulated recording; the call-note feature was subsequently withdrawn in PR 134 | Team confirmation reported by user; no review recorded on GitHub |
 | 28/12: documents brought up to the current app and web | 135 | Claude Code | Updated the guide, screenshots, screen specs, architecture documents, lists and AI log to the app at `2c54139` | Compared routes, decisions, demo data and local screenshots; corrected the report form and onboarding descriptions | Team confirmation reported by user |
 | 28/12: call notes taken out | 134 | Claude Code | D-219 withdrawn; spec-CLI v1.28.0 | Sang decided to withdraw it after his trials with recordings. The summary of past visits (D-220) stays | Team confirmation reported by user |
+| 28/12: confirmations in this log | 136 | not recorded | Text of this log | See the note at the top of this log | Tâm (author); no review recorded on GitHub |
+| 28/12: two faults on an iPhone, the hospital's due date | 137, 138 | Claude Code | D-222, D-223; spec-TML v1.13.0, spec-ACC v1.24.2 | Found by trying the app: broken headings, slow saving, a due date that did not match the visits. Not tried again on a real iPhone | Hải Anh (author); no review recorded on GitHub |
+| 28/12: introduction and 2-minute demo | 139 | Claude Code | Two videos in `docs/demo/` | Not recorded | Hải Anh (author); no review recorded on GitHub |
+| 28/12: diary form | 140 | Claude Code | Weight and temperature level on a phone | Sang found it on a phone and sent the screenshots | Sang; no review recorded on GitHub |
+| 28/12: sources of the chatbot | 141 | Claude Code | D-224; 170 entries on 167 pages; spec-BOT v1.27.0 | The first version used other Vietnamese hospitals; Sang asked for Thu Cuc and the Ministry of Health, so 59 entries were rewritten. **No doctor has reviewed the entries** | Sang; no review recorded on GitHub |
+| 28 – 29/12: check of the hosted chatbot | 142 | Claude Code | 119 questions, D-225, 53 tests; spec-BOT v1.28.0 | Missed danger words, made-up opening hours and held coffee answers. Asked again after the deploy: 17 of 19 as intended | Sang chose to fix all six; no review recorded on GitHub |
 
 GitHub shows an approving review on 15 of the first 20 pull requests (4 – 6, 8 – 12, 14 – 20) and on 43. Most later ones were merged without a recorded review: they were looked at in chat or on the running app, which GitHub does not show.
 
