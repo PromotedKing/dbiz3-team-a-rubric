@@ -2999,3 +2999,11 @@ From the note and the two reference pictures in the v1.0.0 review: `cli/dashboar
 - **Code**: `tci_booking.html` (headings of named groups), `app.js` (photos scaled on the phone, the diary sent while the form stays, errors shown in place), `diary_form.html`, `tml/routes.py` (answers with the next address when asked for JSON), `tci.css`, one label.
 - **Docs**: D-222; spec-TML v1.13.0 and its snapshots (plans and tasks not rerun: a change to built screens). No schema, seed or threshold change.
 - **Tests**: one new test; whole suite on Python 3.11: 1769 passed, 1 xfailed. In Edge at 390 and 320 px: the booking form of all three sample mothers; a diary entry with three photos of 4.8 MB on a simulated 4 Mbit/s upload saved in 2.7 s; a refused entry, no connection, six photos and a double tap. The two faults were not seen again on a real iPhone: no Safari was available.
+
+## 28/12/2026 — Hải Anh — Claude Code (Opus 5.6): the hospital's due date is locked in the setup (D-223 proposed)
+
+- **Asked**: a new due date for Mai changed only a part of the app; many people will try the three mothers.
+- **Found**: the week and the diary followed, the hospital's visits (measured, dated) did not and must not; and the change reached every visitor using Mai. BR-003 was applied on S-011 but not in the setup.
+- **Code**: `acc/setup.py` (`linked_edd`; `save` keeps the hospital's date and its source), `acc/routes.py`, `setup.html`, `tci.css`, labels.
+- **Docs**: D-223; spec-ACC v1.24.2 and its snapshots (plans and tasks not rerun), screen spec S-007, user guide. No schema, seed or threshold change.
+- **Tests**: a new test for the three mothers, one test follows the new date format; whole suite on Python 3.11: 1772 passed, 1 xfailed. Tried in Edge at 390 and 320 px. An Nhiên is still shared: one visitor's new date is seen by the others.

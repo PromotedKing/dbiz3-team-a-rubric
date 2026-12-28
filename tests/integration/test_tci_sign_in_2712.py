@@ -77,3 +77,20 @@ def test_a_new_test_account(client, db):
 
 def test_only_the_listed_accounts_can_be_chosen(client):
     assert client.post("/tci/login", data={"account": "tci-000126"}).status_code == 404
+
+
+@pytest.mark.parametrize("ref, linked", [("tci-000200", True), ("tci-000123", True), ("tci-000133", False)])
+def test_a_linked_mother_keeps_the_due_date_of_the_hospital(start, ref, linked):
+    """28/12/2026 (Hải Anh, D-223 proposed; BR-003): her visits belong to that date, and other people use the same mother."""
+    server, client = start()
+    conn, other = server.conn, "2027-07-01"
+    uid = conn.execute("SELECT user_id FROM USER_ACCOUNT WHERE tci_account_ref = ?", (ref,)).fetchone()[0]
+    ident = tile(tci_home(client, ref))
+    client.post("/tci/consent", data=ident | {"action": "agree", "agree": "on"})
+    page = client.get(f"/m/{uid}/setup").text
+    assert ('role="tablist"' in page) is not linked and ("/tci/accounts?new=1" in page) is linked
+    for asked in ({"preview": "LMP"}, {"preview": "week", "date_type": "EDD", "date": other}):
+        assert ('role="tablist"' in client.post(f"/m/{uid}/setup", data=asked).text) is not linked
+    client.post(f"/m/{uid}/setup", data={"date_type": "EDD", "date": other, "height_cm": "158"})
+    row = conn.execute("SELECT edd, edd_source, height_cm FROM PREGNANCY_PROFILE WHERE user_id = ?", (uid,)).fetchone()
+    assert tuple(row) == ((tci_feed.hospital_edd(conn, uid), "Hospital record", 158.0) if linked else (other, "Self-entered", 158.0))

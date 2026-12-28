@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from mb360 import clock, persona, tci_feed
+from mb360 import clock, persona, tci_feed, ui
 from mb360.acc import entry, notices
 from mb360.bot import classify, llm
 from tests.integration.helpers import vi
@@ -38,7 +38,7 @@ def test_first_opening_goes_consent_guide_setup_home(app_client, db):
     done = app_client.get(f"/m/{persona.USER}/guide/done")
     assert done.headers["location"] == f"/m/{persona.USER}/setup"
     setup = app_client.get(done.headers["location"]).text
-    assert tci_feed.hospital_edd(db, persona.USER) in setup and vi("Week {n} + {d} days", n=24, d=4) in setup
+    assert ui.dmy(tci_feed.hospital_edd(db, persona.USER)) in setup and vi("Week {n} + {d} days", n=24, d=4) in setup
     first = db.execute("SELECT MIN(visit_date) FROM VISIT WHERE user_id=?", (persona.USER,)).fetchone()[0]
     assert f'name="first_visit_date" value="{first}"' in setup
     edited = (datetime.fromisoformat(first) + timedelta(days=1)).date().isoformat()

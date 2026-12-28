@@ -1509,6 +1509,8 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | Onboarding 22/12 (proposed D-180) | to find your own record | để tìm đúng hồ sơ của mẹ |
 | Onboarding 22/12 (proposed D-180) | to show your blood pressure, fetal heart rate and ultrasound images | để hiện huyết áp, tim thai và ảnh siêu âm |
 | Onboarding 22/12 (proposed D-180, D-187) | From your record at Thu Cuc. Check that it is right. | Theo hồ sơ khám ở Thu Cúc, mẹ xem lại nhé. |
+| Pregnancy setup, linked record (proposed D-223) | Your week is worked out from your record at Thu Cuc. | Tuần thai được tính theo hồ sơ khám của mẹ ở Thu Cúc. |
+| Pregnancy setup, linked record (proposed D-223) | Trying the demo with another date? | Muốn thử ngày khác? |
 | Onboarding 22/12 (proposed D-180) | Add height and weight | Thêm chiều cao, cân nặng |
 | Onboarding guide 23/12 (proposed D-186) | Grow with your baby, week by week | Cùng con lớn từng tuần |
 | Onboarding guide 23/12 (proposed D-186) | See your week and ultrasound images, and write a diary for your baby. | Xem tuần thai, ảnh siêu âm và viết nhật ký cho con. |

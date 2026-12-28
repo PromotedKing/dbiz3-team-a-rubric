@@ -8,25 +8,26 @@
 {% block main %}
 <form class="fw" method="post" action="/m/{{ user.user_id }}/setup" id="setup">
   <div class="body">
-    <div class="setup-intro"><h2>{{ _("Hello, {name}!", name=user.full_name.split()[-1]) }}</h2><p>{{ _("Tell Mother & Baby 360 your pregnancy date so it can work out your week.") }}</p></div>
+    <div class="setup-intro"><h2>{{ _("Hello, {name}!", name=user.full_name.split()[-1]) }}</h2><p>{{ _("Your week is worked out from your record at Thu Cuc.") if ways.locked else _("Tell Mother & Baby 360 your pregnancy date so it can work out your week.") }}</p></div>
     {#- D-187 (proposed): both ways to give the date side by side; without script each tab is a submit button -#}
     <section class="setup-group">
     <button hidden></button>{#- Enter in a field saves; the tabs only change the kind of date -#}
     <button hidden id="recount" name="preview" value="week"></button>
     <input type="hidden" name="date_type" value="{{ ways.active }}">
     {{ err("date_type") }}
-    <div class="ways" role="tablist" aria-label="{{ _('Pregnancy setup') }}">
+    {% if not ways.locked %}<div class="ways" role="tablist" aria-label="{{ _('Pregnancy setup') }}">
       {% for w in ways.list %}{% set on = w.type == ways.active %}<button name="preview" value="{{ w.type }}" id="tab-{{ w.type }}" role="tab" aria-controls="way-{{ w.type }}" aria-selected="{{ 'true' if on else 'false' }}" tabindex="{{ 0 if on else -1 }}">{{ _("Due date") if w.type == "EDD" else _("Last period") }}</button>
       {% endfor %}
-    </div>
+    </div>{% endif %}
     {% for w in ways.list %}{% set on = w.type == ways.active %}
-    <div class="way" id="way-{{ w.type }}" role="tabpanel" aria-labelledby="tab-{{ w.type }}"{% if not on %} hidden{% endif %}>
+    <div class="way" id="way-{{ w.type }}" {% if not ways.locked %} role="tabpanel" aria-labelledby="tab-{{ w.type }}"{% endif %}{% if not on %} hidden{% endif %}>
       <div class="fld">
-        <label for="date-{{ w.type }}">{{ _("Due date *") if w.type == "EDD" else _("First day of last period *") }}</label>
-        <input id="date-{{ w.type }}" class="inp{% if on and errors.get('date') %} er{% endif %}" type="date" name="date" value="{{ w.date }}"{% if not on %} disabled{% endif %}>
+        <label for="date-{{ w.type }}">{{ _("Due date") if ways.locked else _("Due date *") if w.type == "EDD" else _("First day of last period *") }}</label>
+        {% if ways.locked %}<input id="date-{{ w.type }}" class="inp ro" value="{{ w.card.edd | dmy if w.card else w.date }}" readonly>{% else %}<input id="date-{{ w.type }}" class="inp{% if on and errors.get('date') %} er{% endif %}" type="date" name="date" value="{{ w.date }}"{% if not on %} disabled{% endif %}>{% endif %}
       </div>
       <div class="answer" aria-live="polite">
         {% if on and errors.get("date") %}{{ err("date") }}
+        {% elif ways.locked %}<p class="t-cap">{{ _("Locked because the hospital record is linked") }}</p>
         {% elif w.from_hospital %}<p class="t-cap" data-from-hospital>{{ _("From your record at Thu Cuc. Check that it is right.") }}</p>
         {% else %}<p class="t-cap">{{ _("The due date your doctor set after an ultrasound (if any).") if w.type == "EDD" else _("The first day of bleeding of your most recent period.") }}</p>{% endif %}
         <div class="okbox setup-week{% if not w.card %} none{% endif %}">
@@ -40,6 +41,7 @@
       </div>
     </div>
     {% endfor %}
+    {% if ways.locked and showcase() %}<p class="t-cap setup-try">{{ _("Trying the demo with another date?") }} <a class="lnk" href="/tci/accounts?new=1">{{ _("Create a test account") }} ›</a></p>{% endif %}
     </section>
     <details class="setup-group"{% if form.get('height_cm') or form.get('weight_kg') or errors.get('height_cm') or errors.get('weight_kg') or errors.get('first_visit_date') %} open{% endif %}>
     <summary><span>{{ _("Add height and weight") }} <span class="opt">{{ _("(optional)") }}</span></span>{{ icon.chev() }}</summary>
