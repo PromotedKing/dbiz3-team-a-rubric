@@ -29,7 +29,7 @@ Popup in which the mother writes a diary entry for the week: content, mood (opti
 
 Screenshot of the app with sample data.
 
-- "Today's metrics" are part of the diary (D-136, proposed); "How to measure" stands beside weight, temperature and heart rate (D-221, proposed).
+- "Today's metrics" are part of the diary (D-136, proposed); "How to measure" stands under the labels "Weight" and "Temperature", so that the two inputs are level on every phone, and beside "Heart rate" (D-221, proposed).
 - A fever offers "Send to a nurse" (D-176, proposed); it is not in the image.
 
 The image above it is the earlier drawing; Ánh and Chi to review this one.
