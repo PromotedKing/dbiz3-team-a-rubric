@@ -9,8 +9,8 @@ from mb360.bot import chat, classify, guard, knowledge, llm
 from tests.acc_helpers import NOW
 
 ENTRIES = knowledge.entries()
-VIETNAM = {"Bộ Y tế", "Thu Cúc", "Bệnh viện Từ Dũ", "Bệnh viện Hùng Vương", "Bệnh viện Phụ Sản Hà Nội", "Viện Dinh dưỡng",
-           "Cổng Thông tin điện tử Chính phủ"}                # the last one only for maternity leave (D-224)
+VIETNAM = {"Bộ Y tế", "Báo Sức khỏe & Đời sống (Bộ Y tế)", "Thu Cúc", "Viện Dinh dưỡng",      # no other hospital (D-224)
+           "Cổng Thông tin điện tử Chính phủ"}                # only for maternity leave (D-224)
 WORLD = {"NHS", "CDC", "WHO", "RCOG", "ACOG", "FDA", "MedlinePlus", "Office on Women's Health (Mỹ)",
          "Pregnancy, Birth and Baby (Úc)"}
 SOURCES = VIETNAM | WORLD                                     # widen only with a named, public medical source

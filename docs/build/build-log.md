@@ -1,5 +1,16 @@
 # Build Log
 
+## 28/12/2026 — The chatbot's Vietnamese sources are now Thu Cuc and the Ministry of Health (D-224 amended, Sang, with Claude Code)
+
+- **Asked by Sang**: "sử dụng nguồn từ trang thu cúc và bộ y tế". The 58 entries based on Tu Du, Hung Vuong and Hanoi obstetric hospitals no longer use them.
+- **Read first**: about 85 pages of benhvienthucuc.vn, mch.moh.gov.vn and suckhoedoisong.vn (the Ministry of Health's newspaper). Both sites that had not opened in the morning now open; the model card is corrected.
+- **Result**: 59 entries rewritten from what their new page says (the 58, plus the six-week check, now from the Ministry's site). Still 170 entries, on 167 pages: 63 Vietnamese (42 Thu Cuc, 15 newspaper, 1 Ministry site, 2 Nutrition Institute, 3 Government portal), 104 international. Entry ids, topics and words did not change, so the same questions find the same entries.
+- **Checks on the text**: every number in a rewritten entry was looked up on its page by a script, and doubtful sentences were compared by eye; claims the page did not make were taken out.
+- **Not used**: weak or contradictory sentences of some Thu Cuc articles. They are listed in `chatbot-model-card.md` §3, with two numbers a doctor has to decide.
+- **Chain**: spec-BOT v1.27.0 (BR-008, Q22) → its snapshot in slice 008 → model card, decisions. No schema, seed, threshold or `keywords.json` change.
+- **Left to people**: a doctor reviews every entry (BOT §10 Q22); Chi reviews the pull request.
+- **Tests**: `test_bot_knowledge.py` now refuses any other Vietnamese hospital as a source. Whole suite: 1935 passed, 1 xfailed.
+
 ## 28/12/2026 — The chatbot's knowledge base: 168 source pages (D-224 proposed, Sang, with Claude Code)
 
 - **Asked by Sang**: "Về nguồn thông tin cho chatbot, hãy cập nhật thêm các nguồn từ việt nam đến quốc tế, phải có ít nhất 100 nguồn để chatbot tham khảo".
