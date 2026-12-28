@@ -503,6 +503,7 @@ Text the screens need that the wireframes do not show (form labels, messages, de
 | TML messages (D-79) | Please write something about today. | Mẹ hãy viết vài dòng về hôm nay. |
 | TML messages (D-79) | Choose one of the moods. | Hãy chọn một tâm trạng. |
 | TML messages (D-79) | At most {n} photos. | Tối đa {n} ảnh. |
+| TML messages (D-222, proposed) | Not saved yet. Check your connection, then save again. | Chưa lưu được. Mẹ kiểm tra mạng rồi bấm lưu lại nhé. |
 | TML messages (D-79) | Photos must be JPG or PNG. | Ảnh phải là JPG hoặc PNG. |
 | TML messages (D-79) | Each photo must be 10 MB or smaller. | Mỗi ảnh tối đa 10 MB. |
 | BOT screens (D-79) | The chatbot provides general reference information only and does not replace your doctor's advice. | Chatbot chỉ cung cấp thông tin tham khảo chung, không thay thế lời khuyên của bác sĩ. |

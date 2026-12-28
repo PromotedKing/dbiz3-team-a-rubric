@@ -12,17 +12,18 @@
   <div class="bk-doc" data-fixed-specialty><i aria-hidden="true">{{ icon.tab_icon("profile") }}</i>
     <span aria-hidden="true"><b data-doctor>Bác sĩ sản khoa bất kỳ</b><small>{{ specialty }} · {{ facility }}</small></span><em aria-hidden="true">Đổi ›</em>
     <select id="doctor" name="doctor" aria-label="Bác sĩ sản khoa"><option value="">Bác sĩ sản khoa bất kỳ</option>{% for doctor in doctors %}<option value="{{ doctor.staff_id }}"{% if form.get("doctor") == doctor.staff_id %} selected{% endif %}>BS. {{ doctor.full_name | display_name }}</option>{% endfor %}</select></div>{{ err("doctor") }}
-  <fieldset class="bk-part"><legend>Lý do khám</legend>
+  {#- a heading, not a legend: Safari gives a legend in a grid one letter of width -#}
+  <div class="bk-part" role="radiogroup" aria-labelledby="bk-why"><p class="bk-h" id="bk-why">Lý do khám</p>
     {% for key, label, hint in (("doctor", "Bác sĩ hẹn", asked), ("routine", "Khám định kỳ", routine), ("other", "Lý do khác", "")) %}
     <label class="why"><input type="radio" name="why" value="{{ key }}" required{% if why == key %} checked{% endif %}><span>{{ label }}</span>{% if hint %}<small>{{ hint }}</small>{% endif %}</label>
     {% endfor %}
-    <textarea class="inp" id="reason" name="reason" maxlength="200" aria-label="Lý do khác" placeholder="Mẹ ghi ngắn gọn lý do">{{ form.get("reason", "") }}</textarea>{{ err("reason") }}</fieldset>
+    <textarea class="inp" id="reason" name="reason" maxlength="200" aria-label="Lý do khác" placeholder="Mẹ ghi ngắn gọn lý do">{{ form.get("reason", "") }}</textarea>{{ err("reason") }}</div>
   <div class="bk-part"><label for="day">Ngày khám</label><input class="inp" type="date" id="day" name="day" min="{{ today }}" max="{{ picker.last_day }}" value="{{ form.get('day', '') }}" required>{{ err("day") }}</div>
   {#- D-189 (proposed): frames of two or three hours instead of 27 single times; the value sent is the earliest free slot -#}
-  <fieldset class="bk-part"><legend>Khung giờ <small data-slot-count></small></legend>
+  <div class="bk-part" role="radiogroup" aria-labelledby="bk-time"><p class="bk-h" id="bk-time">Khung giờ <small data-slot-count></small></p>
     <div class="frames">
     {% for f in picker.frames %}<label class="frame"><input type="radio" name="time" value="{{ f.times[0] }}" data-times="{{ f.times | join(' ') }}" required{% if form.get("time") in f.times %} checked{% endif %}><span>{{ f.label }}</span></label>{% endfor %}
-    </div>{{ err("time") }}</fieldset>
+    </div>{{ err("time") }}</div>
   <div class="bk-sum"><p><span>Giờ khám</span><b data-sum aria-live="polite">Chọn khung giờ</b></p><p><span>Phí khám dự kiến</span><b>{{ "{:,}".format(fee).replace(",", ".") }} đ</b></p></div>
   <script type="application/json" id="slot-taken">{{ {"days": picker.days, "taken": picker.taken, "now": picker.now, "asked": form.get("time", "")} | tojson }}</script>
   <div class="bk-go"><a class="btn o" href="/tci" data-booking-back>Quay lại</a><button class="btn">Đặt lịch</button></div>

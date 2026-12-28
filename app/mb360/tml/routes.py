@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from .. import ui
@@ -125,9 +125,10 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                 diary.save(conn, user_id, text, mood, photos, now)
         except (diary.DiaryError, self_tracked.EntryError) as e:
             return form_page(request, user, {"text": text, "mood": mood or "", **metrics}, e.errors, 422)
-        if has_metrics:
-            return RedirectResponse(f"/m/{user_id}/diary/saved", status_code=303)
-        return RedirectResponse(f"/m/{user_id}/timeline?saved=1", status_code=303)
+        to = f"/m/{user_id}/diary/saved" if has_metrics else f"/m/{user_id}/timeline?saved=1"
+        if request.headers.get("accept") == "application/json":      # app.js stays on the form until it is saved (D-222)
+            return JSONResponse({"to": to})
+        return RedirectResponse(to, status_code=303)
 
     @app.get("/m/{user_id}/diary/saved", response_class=HTMLResponse)
     def diary_saved(request: Request, user_id: str):
