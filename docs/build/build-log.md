@@ -1,5 +1,17 @@
 # Build Log
 
+## 28/12/2026 — The chatbot's knowledge base: 168 source pages (D-224 proposed, Sang, with Claude Code)
+
+- **Asked by Sang**: "Về nguồn thông tin cho chatbot, hãy cập nhật thêm các nguồn từ việt nam đến quốc tế, phải có ít nhất 100 nguồn để chatbot tham khảo".
+- **Read first**: about 180 public pages. Each new entry is a short Vietnamese paraphrase of one page; uncertain sentences were compared with the page again, and those it did not support were corrected or taken out.
+- **Result**: 170 entries (26 before) on 168 pages: 63 Vietnamese, 105 international. Counts by organisation, and the sites that refused: `chatbot-model-card.md` §2.
+- **Old entries**: 9 NHS addresses had moved and now point to the current page. Flying left "travel" for its own entry, and "cho con bú" became "con bú", so that the more specific entries are found.
+- **`keywords.json`**: 21 words added to the pregnancy topics only ("tiền sản" alone was too wide: an existing test of D-149 caught it). The danger, symptom and medicine lists are as they were.
+- **Known limits**: some topics are reached only in part, because the question goes to a nurse first ("hút thuốc", "đau", "thuốc") or to the talk mode ("nghỉ thai sản", "sợ đẻ"). The weekly card keeps its old entries.
+- **Chain**: spec-BOT v1.27.0 → its snapshot in slice 008 → model card, decisions, README. No schema, seed or threshold change.
+- **Left to people**: a doctor reviews every entry (BOT §10 Q22); Chi reviews the pull request.
+- **Tests**: new checks in `test_bot_knowledge.py` (at least 100 pages, from Vietnam and abroad; general questions find their entry; her own problem goes to a nurse), and every entry goes through the output check. Whole suite: 1935 passed, 1 xfailed.
+
 ## 28/12/2026 — Weight and temperature are level in the diary form (Sang, with Claude Code)
 
 - **Asked by Sang**, with two phone screenshots of S-051: "Sửa phần điền nhiệt độ khớp với cân nặng trên điện thoại".

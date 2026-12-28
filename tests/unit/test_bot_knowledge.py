@@ -9,7 +9,11 @@ from mb360.bot import chat, classify, guard, knowledge, llm
 from tests.acc_helpers import NOW
 
 ENTRIES = knowledge.entries()
-SOURCES = {"NHS", "CDC", "WHO", "Bộ Y tế", "Thu Cúc"}      # widen only with a named, public medical source
+VIETNAM = {"Bộ Y tế", "Thu Cúc", "Bệnh viện Từ Dũ", "Bệnh viện Hùng Vương", "Bệnh viện Phụ Sản Hà Nội", "Viện Dinh dưỡng",
+           "Cổng Thông tin điện tử Chính phủ"}                # the last one only for maternity leave (D-224)
+WORLD = {"NHS", "CDC", "WHO", "RCOG", "ACOG", "FDA", "MedlinePlus", "Office on Women's Health (Mỹ)",
+         "Pregnancy, Birth and Baby (Úc)"}
+SOURCES = VIETNAM | WORLD                                     # widen only with a named, public medical source
 
 
 @pytest.mark.parametrize("e", ENTRIES, ids=lambda e: e["id"])
@@ -26,6 +30,14 @@ def test_ids_are_unique():
     assert len({e["id"] for e in ENTRIES}) == len(ENTRIES) >= 20
 
 
+def test_at_least_100_source_pages_from_vietnam_and_abroad():
+    """D-224 (Sang, 28/12/2026)."""
+    pages = {e["source"]["url"]: e["source"]["org"] for e in ENTRIES}
+    assert len(pages) >= 100
+    assert sum(org in VIETNAM for org in pages.values()) >= 40
+    assert len(set(pages.values())) >= 10
+
+
 @pytest.mark.parametrize("q, entry", [
     ("Mẹ bầu có nên uống cà phê không?", "caffeine"),
     ("Bầu ăn cá ngừ được không?", "fish"),
@@ -38,6 +50,20 @@ def test_ids_are_unique():
     ("Khi nào làm xét nghiệm tiểu đường thai kỳ?", "glucose-test"),          # D-156
     ("Siêu âm hình thái làm vào tuần mấy?", "screening-scans"),
     ("Ngôi mông thì có sinh thường được không?", "baby-position"),
+    ("Mẹ bầu đi du lịch được không?", "travel"),                              # D-224, from here on
+    ("Bà bầu đi máy bay được đến tuần bao nhiêu?", "flying"),
+    ("Nghỉ khám thai được mấy lần?", "antenatal-leave"),
+    ("Đo huyết áp tại nhà cho bà bầu thế nào?", "measure-bp"),
+    ("Nhau bong non là gì?", "placental-abruption"),
+    ("Có nên học lớp tiền sản không?", "antenatal-class"),
+    ("Da kề da kiểu Kangaroo là thế nào?", "kangaroo-care"),
+    ("Điểm Apgar là gì?", "apgar"),
+    ("ba bau bi tao bon nen an gi?", "constipation"),                         # typed without accents
+    ("Căng sữa sau sinh phải làm sao?", "engorgement"),                       # not the general "sau sinh" entry
+    ("Nứt cổ gà khi cho con bú phải làm sao?", "sore-nipples"),               # not the general "cho con bú" entry
+    ("Lấy máu gót chân cho bé sơ sinh để làm gì?", "newborn-heel-test"),
+    ("Sau sinh nên chọn biện pháp tránh thai nào?", "contraception"),
+    ("Is it safe to be near smoke while pregnant?", "secondhand-smoke"),
 ])
 def test_general_questions_find_their_entry(q, entry):
     assert classify.classify(q)["category"] == "general"
@@ -60,6 +86,12 @@ def test_a_nurse_question_never_gets_an_entry(db, user_id):
     fake = llm.FakeLLM()
     chat.ask(db, user_id("tci-000133"), None, "Em bị ợ nóng và đau bụng, có sao không?", NOW, fake)
     assert fake.last_input is None                            # BR-002: no LLM, no knowledge answer
+
+
+@pytest.mark.parametrize("q", ["Em bị thủy đậu phải làm sao?", "Em bị nứt cổ gà", "Bé nhà em bị vàng da", "Em bị táo bón"])
+def test_her_own_problem_still_goes_to_a_nurse(q):
+    """D-224 adds entries on these topics; BR-002 keeps her own case away from them."""
+    assert classify.classify(q)["category"] == "needs_nurse"
 
 
 def test_reference_is_added_to_the_question():
