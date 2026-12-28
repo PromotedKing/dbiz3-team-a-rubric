@@ -117,14 +117,14 @@
     {
       "id": "hospital-bag",
       "topic": "Chuẩn bị đồ đi sinh",
-      "words": ["đồ đi sinh", "túi đồ", "đồ đi đẻ", "chuẩn bị đi sinh", "chuẩn bị sinh", "mang gì đi sinh", "hospital bag"],
+      "words": ["đi sinh cần chuẩn bị", "đi sinh cần mang", "đi đẻ cần chuẩn bị", "đi đẻ cần mang", "đi sinh mang gì", "đồ đi sinh", "túi đồ", "đồ đi đẻ", "chuẩn bị đi sinh", "chuẩn bị sinh", "mang gì đi sinh", "hospital bag"],
       "text": "Mẹ nên chuẩn bị túi đồ đi sinh ít nhất 3 tuần trước ngày dự sinh, vì chỉ khoảng 1 trong 20 bé chào đời đúng ngày. Túi gồm giấy tờ và sổ khám thai, quần áo thoải mái, đồ lót và băng vệ sinh sau sinh, đồ cho bé, đồ ăn nhẹ và bình nước. Mẹ hỏi bệnh viện danh sách đồ cụ thể khi đi khám nhé.",
       "source": {"org": "NHS", "title": "Hospital bag checklist", "url": "https://www.nhs.uk/best-start-in-life/pregnancy/preparing-for-labour-and-birth/hospital-bag-checklist/", "checked": "2026-12-17"}
     },
     {
       "id": "antenatal-care",
       "topic": "Khám thai định kỳ",
-      "words": ["khám thai", "khám định kỳ", "bao nhiêu lần khám", "mấy lần khám", "lịch khám thai", "tiểu đường thai kỳ", "antenatal", "prenatal care", "check-up"],
+      "words": ["khám thai", "khám định kỳ", "bao nhiêu lần khám", "mấy lần khám", "lịch khám thai", "antenatal", "prenatal care", "check-up"],
       "text": "Khám thai đều giúp phát hiện sớm vấn đề của mẹ và bé, nên mẹ đi khám ngay khi biết mình có thai và giữ đúng lịch hẹn. Trong thai kỳ có các mốc siêu âm và xét nghiệm, ví dụ xét nghiệm tiểu đường thai kỳ có thể được làm vào tuần 24 đến 28. Lịch cụ thể của mẹ do bác sĩ Thu Cúc hẹn và hiện trong app.",
       "source": {"org": "NHS", "title": "Antenatal (pregnancy) care and appointments", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/your-antenatal-care-and-appointments/", "checked": "2026-12-17"}
     },
@@ -250,7 +250,7 @@
     {
       "id": "tdap",
       "topic": "Vắc xin bạch hầu – uốn ván – ho gà (Tdap)",
-      "words": ["tdap", "bạch hầu", "vắc xin ho gà", "vắc xin uốn ván", "tiêm uốn ván", "whooping cough", "tiêm vắc xin ho gà", "tiêm vắc xin tdap", "vắc xin tdap"],
+      "words": ["tiêm phòng uốn ván", "tiêm ngừa uốn ván", "tdap", "bạch hầu", "vắc xin ho gà", "vắc xin uốn ván", "tiêm uốn ván", "whooping cough", "tiêm vắc xin ho gà", "tiêm vắc xin tdap", "vắc xin tdap"],
       "text": "Vắc xin này phòng cùng lúc ba bệnh bạch hầu, ho gà và uốn ván. Ho gà đặc biệt nguy hiểm với trẻ dưới 1 tuổi, còn vi khuẩn uốn ván có thể vào cơ thể qua vết thương hở khi sinh. Tiêm trong thai kỳ giúp bảo vệ cả mẹ và bé. Thời điểm tiêm tùy tuổi thai và lịch sử tiêm chủng, nên mẹ hỏi bác sĩ khi khám.",
       "source": {"org": "Thu Cúc", "title": "Tiêm bạch hầu ho gà uốn ván cho bà bầu cần lưu ý gì?", "url": "https://benhvienthucuc.vn/song-khoe/vac-xin-tiem-chung/tiem-bach-hau-ho-ga-uon-van-cho-ba-bau-can-luu-y-gi", "checked": "2026-12-28"}
     },
@@ -383,7 +383,7 @@
     {
       "id": "vaginal-or-caesarean",
       "topic": "Sinh thường hay sinh mổ",
-      "words": ["sinh thường hay sinh mổ", "sinh thường hay mổ", "sinh thường và sinh mổ", "đẻ thường hay đẻ mổ", "vaginal birth"],
+      "words": ["sinh mổ và sinh thường", "sinh mổ hay sinh thường", "đẻ mổ và đẻ thường", "đẻ mổ hay đẻ thường", "sinh thường hay sinh mổ", "sinh thường hay mổ", "sinh thường và sinh mổ", "đẻ thường hay đẻ mổ", "vaginal birth"],
       "text": "Sinh thường giúp mẹ hồi phục nhanh hơn. Sinh mổ là phẫu thuật, bác sĩ chỉ định khi sinh thường không an toàn, ví dụ do ngôi thai, bé quá to hoặc vị trí bánh nhau; mẹ cần thời gian hồi phục lâu hơn. Không cách nào tốt hơn cho tất cả mọi người, nên mẹ bàn với bác sĩ theo tình trạng của hai mẹ con.",
       "source": {"org": "Thu Cúc", "title": "Tìm hiểu về sinh thường và sinh mổ", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/tim-hieu-ve-sinh-thuong-va-sinh-mo", "checked": "2026-12-28"}
     },
@@ -439,7 +439,7 @@
     {
       "id": "milk-storage",
       "topic": "Bảo quản sữa mẹ",
-      "words": ["bảo quản sữa mẹ", "bảo quản sữa", "trữ sữa", "trữ đông sữa", "rã đông sữa", "store breast milk", "milk storage"],
+      "words": ["sữa mẹ vắt ra", "sữa vắt ra", "sữa mẹ để được bao lâu", "sữa để tủ lạnh", "sữa mẹ để tủ lạnh", "sữa để ngăn mát", "sữa mẹ để ngăn mát", "bảo quản sữa mẹ", "bảo quản sữa", "trữ sữa", "trữ đông sữa", "rã đông sữa", "store breast milk", "milk storage"],
       "text": "Sữa vắt ra để ở phòng trên 26°C chỉ nên dùng trong 2 giờ, phòng dưới 26°C tối đa 6 giờ, ngăn mát dưới 4°C tới 2 ngày. Mẹ chia túi 60 – 120 ml, không đổ đầy và ghi ngày vắt. Sữa đông thì chuyển xuống ngăn mát từ hôm trước rồi ngâm nước ấm; không dùng lò vi sóng, không trữ lại sữa bé uống thừa. Sữa có mùi chua, vón cục là đã hỏng.",
       "source": {"org": "Thu Cúc", "title": "Giải đáp - Sữa mẹ vắt ra để được bao lâu", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/sua-me-vat-ra-de-duoc-bao-lau-me-da-biet", "checked": "2026-12-28"}
     },
@@ -495,7 +495,7 @@
     {
       "id": "cord-care",
       "topic": "Chăm sóc rốn cho bé",
-      "words": ["rốn", "chăm sóc rốn", "rốn của bé", "rụng rốn", "cuống rốn", "umbilical cord care", "belly button"],
+      "words": ["chăm sóc rốn", "vệ sinh rốn", "rốn của bé", "rốn bé", "rốn trẻ", "rốn sơ sinh", "rốn em bé", "rụng rốn", "cuống rốn", "umbilical cord care", "belly button"],
       "text": "Cuống rốn thường rụng sau 1 – 4 tuần. Mẹ rửa tay trước khi chạm vào, giữ rốn sạch và khô, quấn tã bên dưới rốn, và không tự rắc hay bôi gì lên. Cần đưa bé đi khám ngay nếu rốn rỉ nước vàng, có mùi hôi, có mủ, chảy máu nhiều, da quanh rốn sưng đỏ, hoặc quá 3 tuần rốn chưa rụng.",
       "source": {"org": "Thu Cúc", "title": "Hướng dẫn cách chăm sóc rốn cho trẻ sơ sinh đúng cách", "url": "https://benhvienthucuc.vn/song-khoe/benh-tre-em/cham-soc-ron-cho-tre-so-sinh", "checked": "2026-12-28"}
     },

@@ -69,11 +69,12 @@ It never receives her record, readings, visits, reports, name or identifiers.
 
 ## 3. What it does not know, and how it stops
 
-- **No diagnosis, no dose, no personal reading of results.** The classifier keeps these questions away from the model (BR-002). The output check (`guard.py`) holds any answer that still gives a dose, reads like a diagnosis, or suggests a watch-list food without "avoid". In that case the mother sees "I can't give a safe answer to this question here" instead (§10 Q16).
-- **Public articles, not the hospital's protocols.** The Thu Cuc entries come from articles on its public website. Its internal protocols, prices and schedules are not in the knowledge base.
+- **No diagnosis, no dose, no personal reading of results.** The classifier keeps these questions away from the model (BR-002), including her baby's weight and the findings of her own scan (D-225, proposed). The output check (`guard.py`) holds any answer that still gives a dose, reads like a diagnosis, or suggests a watch-list food without "avoid". In that case the mother sees "I can't give a safe answer to this question here" instead (§10 Q16).
+- **Public articles, not the hospital's protocols.** The Thu Cuc entries come from articles on its public website. Its internal protocols, prices and schedules are not in the knowledge base. On 28/12/2026 the hosted model made up opening hours; such questions now get the fixed reply, and an answer that states hours is held (D-225).
 - **Some of those articles are weak on some points.** Sentences that contradict themselves or go against WHO or Ministry of Health advice were not used, for example foods to avoid after a caesarean, "no breastfeeding in the first hours after a caesarean", or "completely safe". Two numbers still differ from other sources and need a doctor's decision: the wait after a rubella vaccine (the Thu Cuc pages say 1 month or 3 months) and how long expressed milk keeps (the Thu Cuc page gives shorter times).
 - **Sources from abroad.** Advice from abroad can differ from Vietnamese practice, so visits, vaccines and maternity leave follow Vietnamese pages (D-224), and the rest leaves local details to "ask your doctor". Maternity-leave rules change with the law and need checking again.
 - **More sources do not widen what it may answer.** Her own symptom or health question still goes to a nurse (BR-002), also when an entry exists on that topic, for example smoking or a sore nipple.
+- **A question outside the knowledge base has no source.** The model then answers from its general training, so its figures can change from one time to the next (for example how much water to drink).
 - **No memory across conversations.** The model gets only the current conversation (FR-003).
 - **The word lists and the knowledge base are team drafts.** No doctor of the hospital has reviewed them (Pending SME, §10 Q2, Q12, Q22). The app says so in the help guide.
 

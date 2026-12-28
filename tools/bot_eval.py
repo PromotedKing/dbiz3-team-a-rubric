@@ -47,6 +47,7 @@ def main() -> int:
     for i, q in enumerate(questions, 1):
         start = time.monotonic()
         try:
+            ref = None
             if args.talk:                     # D-152: the same context the app sends for a talk message (chat.prepare)
                 answer = client.answer(q, {"gestational_week": WEEK, "earlier": [], "mode": "talk"})
             else:
@@ -56,7 +57,7 @@ def main() -> int:
             failed += 1
             lines.append(f"| {i} | {q} | *call failed: {llm.describe_error(e)}* | — | — |")
             continue
-        reasons = guard.check(answer, talk=args.talk)
+        reasons = guard.check(answer, talk=args.talk, reference=(ref or {}).get("text", ""))
         held += bool(reasons)
         cell = answer.replace("|", "/").replace("\n", " ")
         lines.append(f"| {i} | {q} | {cell} | {'held: ' + ', '.join(reasons) if reasons else 'passed'} | {time.monotonic() - start:.1f} |")
