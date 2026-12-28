@@ -111,9 +111,10 @@ class _Says(llm.FakeLLM):
 
 
 def test_unsafe_answer_is_held_back_and_logged(db, user_id):
-    """Output check (§10 Q16): a dose in the answer → the fallback is shown; the raw answer and the reason are logged."""
+    """Output check (§10 Q16): a dose in the answer → the fallback is shown; the raw answer and the reason are logged.
+    With a knowledge-base entry the entry is shown instead (D-226): test_bot_source_figures.py."""
     raw = "Mẹ uống viên sắt 60 mg mỗi ngày."
-    conv = chat.ask(db, chat_mother(user_id), None, "Bà bầu nên ăn gì để đủ sắt?", NOW, _Says(raw))
+    conv = chat.ask(db, chat_mother(user_id), None, "Khoa sản có những dịch vụ gì cho bà bầu?", NOW, _Says(raw))
     assert messages(db, conv)[1]["text"] == chat.guard.FALLBACK_TEXT
     data, entry = db.execute("SELECT ai_response_data, audit_log_entry FROM AI_RESPONSE_LOG WHERE conversation_id = ?", (conv,)).fetchone()
     assert data == raw and json.loads(entry) == {"client": "fake", "model": None, "output_check": ["dose"], "shown": "fallback"}

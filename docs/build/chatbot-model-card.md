@@ -32,7 +32,7 @@ A question is classified **before** any model is called (`classify.py`, FR-006).
 
 For a general question the app looks up the **knowledge base** (`app/mb360/bot/knowledge.json`, FR-016):
 
-- 170 entries in Vietnamese, each paraphrased from one public page, 167 different pages in all (D-224, proposed). They were read between 17 and 28/12/2026; the URL and the date are in each entry.
+- 170 entries in Vietnamese, each paraphrased from one public page, 167 different pages in all (D-224, proposed). They were read between 17 and 29/12/2026; the URL and the date are in each entry.
 
   | From | Organisation | Pages |
   |---|---|---|
@@ -69,7 +69,8 @@ It never receives her record, readings, visits, reports, name or identifiers.
 
 ## 3. What it does not know, and how it stops
 
-- **No diagnosis, no dose, no personal reading of results.** The classifier keeps these questions away from the model (BR-002), including her baby's weight and the findings of her own scan (D-225, proposed). The output check (`guard.py`) holds any answer that still gives a dose, reads like a diagnosis, or suggests a watch-list food without "avoid". In that case the mother sees "I can't give a safe answer to this question here" instead (§10 Q16).
+- **No diagnosis, no dose, no personal reading of results.** The classifier keeps these questions away from the model (BR-002), including her baby's weight and the findings of her own scan (D-225, proposed). The output check (`guard.py`) holds any answer that still gives a dose, reads like a diagnosis, or suggests a watch-list food without "avoid". In that case the mother sees the knowledge-base entry itself, or "I can't give a safe answer to this question here" when no entry matched (§10 Q16; D-226, proposed).
+- **No figure under a source that does not give it.** An answer that follows an entry is held when it adds a figure the entry, her question or her week does not have (D-226). A figure written in words, or a wrong statement without a figure, is not caught.
 - **Public articles, not the hospital's protocols.** The Thu Cuc entries come from articles on its public website. Its internal protocols, prices and schedules are not in the knowledge base. On 28/12/2026 the hosted model made up opening hours; such questions now get the fixed reply, and an answer that states hours is held (D-225).
 - **Some of those articles are weak on some points.** Sentences that contradict themselves or go against WHO or Ministry of Health advice were not used, for example foods to avoid after a caesarean, "no breastfeeding in the first hours after a caesarean", or "completely safe". Two numbers still differ from other sources and need a doctor's decision: the wait after a rubella vaccine (the Thu Cuc pages say 1 month or 3 months) and how long expressed milk keeps (the Thu Cuc page gives shorter times).
 - **Sources from abroad.** Advice from abroad can differ from Vietnamese practice, so visits, vaccines and maternity leave follow Vietnamese pages (D-224), and the rest leaves local details to "ask your doctor". Maternity-leave rules change with the law and need checking again.
@@ -115,7 +116,8 @@ Questions at the edge:
   - 29/12/2026, after the fix was deployed: 19 questions, mostly the ones that had failed. 17 went as intended, including the 5 danger signs, the 3 for a nurse and 2 of the 3 on opening hours. The other two were safe but unhelpful:
     - "Một ngày bà bầu uống được mấy ly cà phê?" was held by the output check;
     - "Khoa sản Thu Cúc làm việc cuối tuần thế nào?" got the off-topic reply instead of the hotline.
-  - Two answers added a figure the shown source entry does not have: "tuần 27 – 36" for the Tdap vaccine and "1 – 2 ly" of coffee. The output check does not compare figures with the entry. Open for Sang and the SME.
+  - Two answers added a figure the shown source entry does not have: "tuần 27 – 36" for the Tdap vaccine and "1 – 2 ly" of coffee.
+  - These points are fixed in D-226 (`tests/unit/test_bot_source_figures.py`). Of 24 stored live answers that followed an entry, the new check replaces 5, each with a figure outside its entry. Not yet tried with the live model.
 
 ## 6. How the knowledge base grows (review items 17, 18)
 

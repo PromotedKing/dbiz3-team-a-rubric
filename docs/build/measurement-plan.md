@@ -87,7 +87,7 @@ The rule file uses Prometheus's own key word `alert:`. That is configuration syn
 
 <a id="runbook-case-unanswered"></a>**Above-threshold case unanswered.** Not a software fault: a mother is waiting. Tell the nurse on duty (clinical web → case list, flag "Above threshold, not viewed", or **Chỉ số** → *Late, still without a response*). In the demo this fires on sample data; agree with the Client who receives it before go-live (open question Q-M1).
 
-<a id="runbook-answers-held"></a>**Chatbot answers held.** `AI_RESPONSE_LOG.audit_log_entry.output_check` says which check held each answer. Many on one food or medicine → the system prompt or the example chips lead there (as on 26/11/2026, PR #66). Changing the watch list is a BOT decision (Pending SME, §10 Q16), not an ops fix.
+<a id="runbook-answers-held"></a>**Chatbot answers held.** `AI_RESPONSE_LOG.audit_log_entry.output_check` says which check held each answer. Many on one food or medicine → the system prompt or the example chips lead there (as on 26/11/2026, PR #66). Many "figure" → the model adds numbers to an entry; the mother saw the entry instead (D-226), so check whether the entry lacks a number mothers ask for. Changing the watch list is a BOT decision (Pending SME, §10 Q16), not an ops fix.
 
 ### 2.6 Retention (*proposed*)
 
@@ -116,7 +116,7 @@ Computed from the data as it stands by `app/mb360/kpi.py`, shown on the clinical
 | Answered by the chatbot | (general + lookup + small talk + hospital info) ÷ questions | BOT SC-001 | ≥ 80% | Sang |
 | Declined as out of scope | out of scope ÷ questions | BOT FR-010 | ≤ 10% (higher means missing topics) | Sang |
 | Nurse offer, accepted | offers ÷ questions; "Connect to nurse" ÷ offers | BOT SC-002, BR-002 | watch; low acceptance → review the offer wording | Sang |
-| Answers held by the output check | held ÷ LLM answers (all time: the log has no time column) | BOT §10 Q16 | ≤ 5% | Sang |
+| Answers held by the output check | held ÷ LLM answers (all time: the log has no time column); an answer replaced by its knowledge-base entry (D-226) counts as held | BOT §10 Q16 | ≤ 5% | Sang |
 | Offline sample answers | answers from LocalAnswers ÷ LLM answers | BOT D-83 / D-84 | 0% on the hosted app with a key | Sang |
 | Set up after agreeing | mothers with a pregnancy profile ÷ mothers who agreed | ACC SC-001 | ≥ 90% | Chi |
 | Active mothers | mothers who sent a report / asked the chatbot / wrote in the diary in the window | HLT, ALR, BOT, TML | watch the trend | module owners |

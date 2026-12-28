@@ -402,6 +402,11 @@
       "tạm biệt", "bye", "goodbye", "see you"
     ]
   },
+  "hospital_days_off": {
+    "note": "D-226 (proposed): the hospital and a day off in one question is about its schedule, whatever the word order; same fixed reply as hospital_info (D-95).",
+    "place": ["thu cúc", "bệnh viện", "phòng khám", "khoa sản", "hospital", "clinic"],
+    "day": ["cuối tuần", "chủ nhật", "thứ bảy", "thứ 7", "ngày lễ", "nghỉ lễ", "ngày tết", "nghỉ tết", "weekend", "saturday", "sunday", "public holiday"]
+  },
   "hospital_info": [
     "giá khám", "chi phí", "bảng giá", "giá dịch vụ", "gói thai sản", "gói khám", "gói sinh", "gói đẻ", "viện phí", "đặt cọc", "địa chỉ", "chi nhánh", "thu cúc ở đâu", "bệnh viện ở đâu", "phòng khám ở đâu", "đường đi", "giờ làm việc", "giờ mở cửa", "mấy giờ mở cửa", "làm việc mấy giờ",
     "mở cửa mấy giờ", "mở cửa lúc nào", "mở cửa đến", "mở cửa khi nào", "đóng cửa mấy giờ", "đóng cửa lúc nào", "có mở cửa", "làm việc đến mấy giờ", "làm việc từ mấy giờ",

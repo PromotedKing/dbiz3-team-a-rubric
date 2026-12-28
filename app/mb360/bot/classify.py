@@ -254,7 +254,9 @@ def classify(text: str, history: list[str] | None = None) -> dict:
         return {"category": "small_talk", "danger": False, "reply": "fetal_sex"}
     if mood:                                         # FR-013 (D-117 proposed): the companion answers
         return {"category": "talk", "danger": False, "mood": mood}
-    if has_any(text, k.get("hospital_info", [])):    # prices, packages, address, hours: not in the app, never guessed (D-95)
+    days = k.get("hospital_days_off", {})            # "khoa sản … cuối tuần": the hospital and a day off (D-226)
+    if (has_any(text, k.get("hospital_info", []))    # prices, packages, address, hours: not in the app, never guessed (D-95)
+            or has_any(text, days.get("place", [])) and has_any(text, days.get("day", []))):
         return {"category": "hospital_info", "danger": False}
     if has_any(text, k.get("small_talk", {}).get("help_about_bot", [])):   # "bạn giúp được gì cho mẹ bầu?" (D-111)
         return {"category": "small_talk", "danger": False, "reply": "help"}

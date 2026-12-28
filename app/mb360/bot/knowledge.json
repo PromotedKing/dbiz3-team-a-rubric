@@ -27,8 +27,8 @@
       "id": "caffeine",
       "topic": "Cà phê, trà và caffeine",
       "words": ["cà phê", "cafe", "caffeine", "cafein", "trà", "trà sữa", "nước tăng lực", "coca", "coffee", "tea", "energy drink"],
-      "text": "Mẹ có thể dùng một ít caffeine nhưng nên hạn chế: NHS khuyên không quá 200 miligam mỗi ngày. Caffeine có trong cà phê, trà, trà sữa, nước ngọt có ga, nước tăng lực và sô cô la. Trà thảo mộc cũng chỉ nên uống vài cốc mỗi ngày. Mẹ hỏi bác sĩ nếu muốn biết lượng phù hợp với mình.",
-      "source": {"org": "NHS", "title": "Foods to avoid in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/", "checked": "2026-12-17"}
+      "text": "Mẹ có thể dùng một ít caffeine nhưng nên hạn chế: NHS khuyên không quá 200 miligam mỗi ngày. Một cốc cà phê hòa tan có khoảng 100 miligam, cà phê pha phin hoặc mua ở quán có thể nhiều hơn, một cốc trà khoảng 75 miligam. Nước ngọt có ga, nước tăng lực và sô cô la cũng có caffeine. Trà thảo mộc không nên quá 4 cốc mỗi ngày. Mẹ hỏi bác sĩ nếu muốn biết lượng phù hợp với mình.",
+      "source": {"org": "NHS", "title": "Foods to avoid in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/", "checked": "2026-12-29"}
     },
     {
       "id": "alcohol",
@@ -544,7 +544,7 @@
     {
       "id": "sex-after-birth",
       "topic": "Quan hệ vợ chồng sau sinh",
-      "words": ["quan hệ sau sinh", "quan hệ vợ chồng sau sinh", "sinh hoạt vợ chồng sau sinh", "sex after birth"],
+      "words": ["quan hệ sau sinh", "quan hệ vợ chồng sau sinh", "sinh hoạt vợ chồng sau sinh", "sau sinh bao lâu thì quan hệ", "sau sinh bao lâu thì được quan hệ", "sau sinh bao lâu được quan hệ", "sex after birth"],
       "text": "Thường nên chờ 4 – 6 tuần sau sinh và đến khi mẹ thật sự thấy sẵn sàng, vì cơ quan sinh sản cần thời gian hồi phục và sản dịch còn ra dễ gây viêm nhiễm. Mẹ nên khám lại sau sinh 4 – 6 tuần để hỏi bác sĩ. Nếu chưa muốn, mẹ cứ nói với chồng, đừng gượng ép. Mẹ giữ vệ sinh vùng kín, không thụt rửa sâu.",
       "source": {"org": "Thu Cúc", "title": "Phụ nữ sau sinh bao lâu thì quan hệ được?", "url": "https://benhvienthucuc.vn/song-khoe/san-khoa/phu-nu-sau-sinh-bao-lau-thi-quan-he-duoc", "checked": "2026-12-28"}
     },

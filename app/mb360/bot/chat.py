@@ -261,11 +261,12 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
             _message(conn, conversation_id, "Chatbot", DECLINE_TEXT_WARM, at)     # FR-010, D-116
         else:
             ref = knowledge.by_id(kind.get("source")) or {}
-            held = guard.check(answer, talk=kind["category"] == "talk", reference=ref.get("text", ""))   # output check (§10 Q16; D-117 for talk)
-            fallback = TALK_FALLBACK if kind["category"] == "talk" else guard.FALLBACK_TEXT
-            _message(conn, conversation_id, "Chatbot", fallback if held else fit(answer), at)
+            asked = " ".join([text, str(week or ""), *(t["question"] for t in q["context"]["earlier"])])
+            held = guard.check(answer, talk=kind["category"] == "talk", reference=ref.get("text", ""), asked=asked)   # output check (§10 Q16; D-117 for talk)
+            fallback = ref.get("text") or (TALK_FALLBACK if kind["category"] == "talk" else guard.FALLBACK_TEXT)   # D-226: the entry itself
+            _message(conn, conversation_id, "Chatbot", fit(fallback if held else answer), at)
             entry = {"client": getattr(client, "name", "unknown"), "model": getattr(client, "model", None),
-                     "output_check": held or "passed", "shown": "fallback" if held else "answer"}
+                     "output_check": held or "passed", "shown": "answer" if not held else "reference" if ref else "fallback"}
             conn.execute("INSERT INTO AI_RESPONSE_LOG (log_id, conversation_id, ai_response_data, audit_log_entry) VALUES (?, ?, ?, ?)",
                          (str(uuid.uuid4()), conversation_id, answer, json.dumps(entry)))
         conn.execute("UPDATE CONVERSATION SET current_session_data = ? WHERE conversation_id = ?",
