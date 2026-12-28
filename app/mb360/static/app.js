@@ -509,7 +509,26 @@
     var photos = document.querySelector("[data-photos]");
     if (photos) {
       var list = document.querySelector("[data-photo-list]"), add = list.querySelector(".add");
-      var picked = [], MAX = Number(photos.dataset.max);
+      var picked = [], MAX = Number(photos.dataset.max), shrinking = Promise.resolve();
+      /* D-222 (proposed): a phone photo is several MB and took most of the saving time; 1600 px is enough for the screen and the
+         album. A photo that cannot be drawn, or would not get smaller, is sent as it is. */
+      var shrink = function (file) {
+        return new Promise(function (done) {
+          var img = new Image(), url = URL.createObjectURL(file);
+          var end = function (small) { URL.revokeObjectURL(url); done(small && small.size < file.size ? new File([small], "photo.jpg", { type: "image/jpeg" }) : file); };
+          img.onerror = function () { end(); };
+          img.onload = function () {
+            try {
+              var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas"), g = c.getContext("2d");
+              c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+              g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+              g.drawImage(img, 0, 0, c.width, c.height);
+              c.toBlob(end, "image/jpeg", .82);
+            } catch (e) { end(); }
+          };
+          img.src = url;
+        });
+      };
       /* The browser replaces the selection each time the picker opens: keep the earlier photos and add the new ones */
       var show = function () {
         var files = new DataTransfer();
@@ -534,8 +553,49 @@
       photos.addEventListener("change", function () {
         var all = picked.concat(Array.prototype.slice.call(photos.files));
         if (all.length > MAX) toast(photos.dataset.limit);
+        var fresh = all.slice(picked.length, MAX);
         picked = all.slice(0, MAX);
         show();
+        fresh.forEach(function (file) {                       /* one after the other: a phone has little memory */
+          shrinking = shrinking.then(function () { return shrink(file); }).then(function (small) {
+            var at = picked.indexOf(file);                    /* -1: she took it out again meanwhile */
+            if (at >= 0 && small !== file) { picked[at] = small; show(); }
+          });
+        });
+      });
+
+      /* D-222 (proposed): the diary is sent while the page stays open. As an ordinary form the browser was already leaving during
+         the upload, and Safari stopped drawing the screen. Not saved: everything she wrote and chose is still there. */
+      var diary = photos.form;
+      diary.addEventListener("submit", function (e) {
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        if (document.activeElement) document.activeElement.blur();
+        diary.querySelectorAll(".err").forEach(function (x) { x.remove(); }); diary.querySelectorAll(".er").forEach(function (x) { x.classList.remove("er"); });
+        var stay = function () {
+          store(SENT, "");
+          leavingUntil = 0; clearTimeout(waitTimer);
+          document.querySelectorAll(".nav-wait").forEach(function (b) { b.remove(); });
+          delete diary.dataset.sent;
+          diary.querySelectorAll(".busy").forEach(function (b) { b.classList.remove("busy"); });
+        };
+        shrinking.then(function () {
+          return fetch(diary.action, { method: "POST", body: new FormData(diary), headers: { Accept: "application/json" } });
+        }).then(function (r) {
+          if (r.redirected && new URL(r.url).pathname === location.pathname) throw r;      /* a restarted server opened her session again: she saves once more */
+          if (r.redirected) { location.href = r.url; return; }
+          if (r.ok) return r.json().then(function (saved) { location.href = saved.to; });
+          if (r.status !== 422) throw r;
+          return r.text().then(function (html) {
+            var theirs = new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-diary] .fld"), mine = diary.querySelectorAll(".fld");
+            stay();
+            theirs.forEach(function (box, n) {
+              box.querySelectorAll(".err").forEach(function (x) { if (x.closest(".fld") === box) mine[n].appendChild(x).setAttribute("role", "alert"); });
+              mine[n].querySelectorAll(":scope > .unit .inp").forEach(function (i) { i.classList.toggle("er", !!mine[n].querySelector(".err")); });
+            });
+            diary.querySelector(".err").scrollIntoView({ block: "center" });
+          });
+        }).catch(function () { stay(); toast(diary.dataset.failed); });
       });
     }
 
@@ -602,11 +662,11 @@
 
     /* D-163, revised 22/12/2026: an unread reminder or other notice pops in each time Home opens, then slides away;
        once read it no longer comes (the server stops sending it). Once per session was too rare to be seen. */
-    var toast = document.querySelector("[data-notice-toast]");
-    if (toast) {
+    var notice = document.querySelector("[data-notice-toast]");
+    if (notice) {
       /* Into the app frame: fixed to the window, it sat off-centre beside the one-column app on a computer */
-      (document.querySelector(".scr") || document.body).appendChild(toast);
-      var later = function () { setTimeout(function () { toast.remove(); }, 6500); };
+      (document.querySelector(".scr") || document.body).appendChild(notice);
+      var later = function () { setTimeout(function () { notice.remove(); }, 6500); };
       if (document.querySelector(".tour")) document.addEventListener("mb360-tour-end", later, { once: true }); else later();
     }
 

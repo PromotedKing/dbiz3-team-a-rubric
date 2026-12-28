@@ -65,6 +65,16 @@ def test_save_diary_entry(client, user_id, media):
     assert len(list(media.rglob("*.png"))) == 1
 
 
+def test_the_page_learns_where_to_go_without_leaving(client, user_id):
+    """D-222 (proposed): app.js sends the diary while the form stays on the screen; without it the form still redirects."""
+    lan = user_id("tci-000123")
+    ask = {"accept": "application/json"}
+    assert client.post(f"/m/{lan}/diary", data={"text": "Bé đạp"}, headers=ask).json() == {"to": f"/m/{lan}/timeline?saved=1"}
+    assert client.post(f"/m/{lan}/diary", data={"weight": "57"}, headers=ask).json() == {"to": f"/m/{lan}/diary/saved"}
+    assert client.post(f"/m/{lan}/diary", data={"text": ""}, headers=ask).status_code == 422
+    assert "data-diary data-failed=" in client.get(f"/m/{lan}/diary/new").text
+
+
 def test_empty_content_is_refused(client, user_id):
     r = client.post(f"/m/{user_id('tci-000123')}/diary", data={"text": "", "mood": ""})
     assert r.status_code == 422 and 'data-error-for="text"' in r.text

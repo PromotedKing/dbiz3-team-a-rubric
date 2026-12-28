@@ -7,7 +7,7 @@
 {% set white = true %}
 {% macro err(field) %}{% if errors.get(field) %}<p class="err" data-error-for="{{ field }}">⚠ {{ errors[field] | t }}</p>{% endif %}{% endmacro %}
 {% block main %}
-<form class="fw" method="post" action="/m/{{ user.user_id }}/diary" enctype="multipart/form-data">
+<form class="fw" method="post" action="/m/{{ user.user_id }}/diary" enctype="multipart/form-data" data-diary data-failed="{{ _('Not saved yet. Check your connection, then save again.') }}">
   <div class="body diary-page">
     <div class="diary-date">
       {% if progress is not none %}
