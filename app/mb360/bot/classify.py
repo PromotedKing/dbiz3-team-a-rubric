@@ -198,21 +198,28 @@ _BLOOD_PRESSURE = re.compile(r"(?<![\d/])\d{3}\s*/\s*\d{2,3}(?![\d/])")
 _NUMBER = re.compile(r"([^\W\d_]*)\s*(?<![\w.,])\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+)?\s*([^\W\d_]*)")
 
 
+_BODY = re.compile(r"\d\s*(?:kg|kgs|ký|kí|cân|g|gr|gam|gram|grams|cm|lbs?|pounds?)(?!\w)")
+
+
 def own_reading(text: str, k: dict | None = None) -> bool:
     """BR-002 (D-178, proposed): the message tells a measured value of the mother or her baby ("huyết áp em 170/110").
-    No limit is read here: whatever the value, a nurse answers. When it is not clear whose value it is, it counts as hers."""
+    No limit is read here: whatever the value, a nurse answers. When it is not clear whose value it is, it counts as hers.
+    D-225 (proposed): so does her or her baby's weight or length, and a finding of her own scan ("nước ối của em ít")."""
     o = (k or _lists()).get("own_readings")
     if not o:
         return False
     text = (text or "").lower()
     found = bool(_BLOOD_PRESSURE.search(text)) or has_any(text, o["metrics"]) and any(
         before not in o["before_not_reading"] and after not in o["units_not_reading"] for before, after in _NUMBER.findall(text))
-    return found and (has_any(text, o["own"]) or not has_any(text, o["general"]))
+    return (found and (has_any(text, o["own"]) or not has_any(text, o["general"]))
+            or bool(_BODY.search(text)) and has_any(text, o["body"]) and has_any(text, o["own"])
+            or has_any(text, o["findings"]) and has_any(text, o["finding_own"]))
 
 
 def classify(text: str, history: list[str] | None = None) -> dict:
     """`history`: the mother's earlier messages of the last hours, read for the danger clusters (D-117)."""
     k = _lists()
+    text = (text or "").replace("’", "'")              # a phone keyboard types can’t, the lists say can't (D-225)
     if help_command(text, k):                        # D-111: "/help" and the like, before anything else
         return {"category": "small_talk", "danger": False, "reply": "help"}
     text = expand_short_no(text, k)                  # "ko" → "không" (D-112)

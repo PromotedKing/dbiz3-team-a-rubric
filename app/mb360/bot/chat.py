@@ -260,7 +260,8 @@ def save(conn: sqlite3.Connection, q: dict, answer: str | None, client) -> str:
         elif kind["category"] == "out_of_scope":
             _message(conn, conversation_id, "Chatbot", DECLINE_TEXT_WARM, at)     # FR-010, D-116
         else:
-            held = guard.check(answer, talk=kind["category"] == "talk")           # output check (§10 Q16; D-117 for talk)
+            ref = knowledge.by_id(kind.get("source")) or {}
+            held = guard.check(answer, talk=kind["category"] == "talk", reference=ref.get("text", ""))   # output check (§10 Q16; D-117 for talk)
             fallback = TALK_FALLBACK if kind["category"] == "talk" else guard.FALLBACK_TEXT
             _message(conn, conversation_id, "Chatbot", fallback if held else fit(answer), at)
             entry = {"client": getattr(client, "name", "unknown"), "model": getattr(client, "model", None),

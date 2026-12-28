@@ -1,5 +1,18 @@
 # Build Log
 
+## 29/12/2026 — Faults found by asking the hosted chatbot 119 questions (D-225 proposed, Sang, with Claude Code)
+
+- **Asked by Sang**: "kiểm tra đủ mọi loại câu hỏi cho chatbot", then a yes to fixing the six faults reported.
+- **How it was found**: 119 questions of every kind (danger signs, her own health, data lookups, small talk, hospital information, off topic, talk, general, follow-ups, limits) were sent to the hosted app with the real Groq model. "Connect to nurse" was not pressed, so no case was opened.
+- **Safety faults**: water leaking "ở vùng kín" and a baby gone "im re" were declined as off topic; "My baby stopped moving" was answered without the 115 button; "I can't feel the baby" got the price reply, because "fee*" matched "feel"; the model made up the opening hours, and called 1.2 kg at 30 weeks normal.
+- **Content faults**: all four coffee questions were held, most likely because "200 mg" read as a medicine dose (the entry says "200 miligam"); questions on milk storage, the hospital bag, twins' maternity leave and tetanus missed their entry; "sa dây rốn" got newborn cord care.
+- **Changed**: word lists and entry words; `own_reading` also reads weight, length and scan findings; the output check holds stated opening hours and accepts a figure its own source gives; one line in the prompt. No entry text, schema, seed or threshold changed.
+- **Compared before and after** on 2,154 questions (tests, entry words, the hosted run): only the intended ones changed route.
+- **Chain**: spec-BOT v1.28.0 (FR-006, FR-010, FR-011, Q2, Q12, Q16) → its snapshot in slice 008 → decisions, model card, README.
+- **Left as they are**: smoking and vitamin A still go to a nurse first; an English question can get a Vietnamese answer; a talk answer once said "Connect" in English.
+- **Left to people**: a doctor reviews the added danger words; Chi reviews the pull request. The fixes have not been tried with the real model yet.
+- **Tests**: `test_bot_live_check.py` written first (40 of 53 failed), then the fix. Whole suite: 1988 passed, 1 xfailed.
+
 ## 28/12/2026 — The chatbot's Vietnamese sources are now Thu Cuc and the Ministry of Health (D-224 amended, Sang, with Claude Code)
 
 - **Asked by Sang**: "sử dụng nguồn từ trang thu cúc và bộ y tế". The 58 entries based on Tu Du, Hung Vuong and Hanoi obstetric hospitals no longer use them.
