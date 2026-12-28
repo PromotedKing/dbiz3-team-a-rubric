@@ -85,6 +85,8 @@ Written from the commits, the pull requests and `docs/build/build-log.md`, which
 | 28/12: diary form | 140 | Claude Code | Weight and temperature level on a phone | Sang found it on a phone and sent the screenshots | Sang; no review recorded on GitHub |
 | 28/12: sources of the chatbot | 141 | Claude Code | D-224; 170 entries on 167 pages; spec-BOT v1.27.0 | The first version used other Vietnamese hospitals; Sang asked for Thu Cuc and the Ministry of Health, so 59 entries were rewritten. **No doctor has reviewed the entries** | Sang; no review recorded on GitHub |
 | 28 – 29/12: check of the hosted chatbot | 142 | Claude Code | 119 questions, D-225, 53 tests; spec-BOT v1.28.0 | Missed danger words, made-up opening hours and held coffee answers. Asked again after the deploy: 17 of 19 as intended | Sang chose to fix all six; no review recorded on GitHub |
+| 29/12: documents up to PR 142 | 143 | Claude Code | Test report, model card, this log, team sheet, spec versions | Comparing the live answers with their entries showed figures the entries do not have | Sang; no review recorded on GitHub |
+| 29/12: three points left on the chatbot | branch `sang/chatbot-source-figures` | Claude Code | D-226, new tests; spec-BOT v1.29.0 | Sang asked for the three fixes. The model kept adding figures although the prompt forbids it, so the app now checks them. Not yet tried with the live model | Sang |
 
 GitHub shows an approving review on 15 of the first 20 pull requests (4 – 6, 8 – 12, 14 – 20) and on 43. Most later ones were merged without a recorded review: they were looked at in chat or on the running app, which GitHub does not show.
 

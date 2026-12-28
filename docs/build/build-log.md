@@ -1,5 +1,18 @@
 # Build Log
 
+## 29/12/2026 — Three points left on the chatbot (D-226 proposed, Sang, with Claude Code)
+
+- **Asked by Sang**: "sửa thêm 3 điểm chatbot mà bạn nói".
+- **Figures outside the source**: the model wrote "tuần 27 – 36" (Tdap) and "1 – 2 ly" (coffee) above a source whose entry has neither, although the prompt forbids it. The output check now compares the figures of an answer with its entry, her questions and her week.
+- **Held answers**: when an entry matched, the mother sees that entry with its source instead of "I can't give a safe answer". The caffeine entry gives the amount per cup, read again on the NHS page.
+- **Weekend hours**: the hospital and a day off in one question get the fixed reply, in any word order.
+- **Found on the way**: "sau sinh bao lâu thì quan hệ lại" matched the entry on belly muscles; it now finds its own.
+- **Compared before and after**: no route changed in 2,154 questions. Of 24 stored live answers with an entry, 5 are now replaced, each with a figure its entry does not have.
+- **Limits**: a figure written in words, or a wrong statement without a figure, is not caught. The share of held answers will rise, because a replaced answer counts as held.
+- **Chain**: spec-BOT v1.29.0 (FR-010, FR-016, Q16) → its snapshot in slice 008 → screen spec S-034, decisions, model card, measurement plan. No schema, seed or threshold change.
+- **Left to people**: Chi reviews; a doctor reviews the entries (BOT §10 Q22). Not yet tried with the live model.
+- **Tests**: `test_bot_source_figures.py` written first (19 of 26 failed), then the fix. One older test changed on purpose: with an entry, a held answer shows the entry. Whole suite: 2016 passed, 1 xfailed.
+
 ## 29/12/2026 — Documents brought up to PR 142 (Sang, with Claude Code)
 
 - **Asked by Sang**: "update repo tương ứng với PR mới nhất".

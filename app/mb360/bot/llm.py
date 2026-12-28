@@ -56,7 +56,8 @@ def with_reference(text: str, context: dict | None) -> str:
     ref = (context or {}).get("reference")
     if not ref:
         return text
-    return f"{text}\n\n(Tài liệu tham khảo của bệnh viện, nguồn {ref['source']['org']} – {ref['source']['title']}: {ref['text']})"
+    return (f"{text}\n\n(Tài liệu tham khảo của bệnh viện, nguồn {ref['source']['org']} – {ref['source']['title']}: {ref['text']}\n"
+            "Chỉ dùng các con số có trong tài liệu này, không thêm con số nào khác.)")   # D-226: the output check holds others
 
 
 class FakeLLM:

@@ -13,6 +13,6 @@
 | Chi | `spec-ACC.md`, screen specs, screen list, UI labels | Nurse screens with Ánh: two-column case page, colour by stage, overview (PR 60, 72) | PRD, BOT and APT specs, PR 4, 8, 11, 14, 15, 17, 20 | 1/6 | Chi, 22/12/2026 (told to Sang) |
 | Ánh | `spec-HLT.md`, clinical-web part of `spec-CLI.md` v1.9 with Chi (PR 43, 47, 49, 50) | Separate nurse and doctor screens, staff sign-in by role (PR 56, 58, 65) | TML spec, screens, PR 12, 15, 16, 18, 19 | 1/6 | Ánh, 22/12/2026 (told to Sang) |
 
-Pull requests merged after these confirmations, up to 29/12/2026: 102, 103, 108 – 110, 118, 119, 128, 129, 132, 134, 135, 140 – 142 (Sang), 104, 107 (Chi), 105, 106, 111 – 117, 122 – 126, 133, 137 – 139 (Hải Anh), 120, 121 (Ánh), 127, 130, 131, 136 (Tâm). PR 134 takes out what 128, 129 and 132 added for phone calls.
+Pull requests merged after these confirmations, up to 29/12/2026: 102, 103, 108 – 110, 118, 119, 128, 129, 132, 134, 135, 140 – 143 (Sang), 104, 107 (Chi), 105, 106, 111 – 117, 122 – 126, 133, 137 – 139 (Hải Anh), 120, 121 (Ánh), 127, 130, 131, 136 (Tâm). PR 134 takes out what 128, 129 and 132 added for phone calls.
 
 AI tools helped with most of this work: see `docs/ai-use-log.md`.

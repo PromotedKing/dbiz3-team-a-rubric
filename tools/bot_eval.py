@@ -41,7 +41,7 @@ def main() -> int:
     questions = [q["text"] for q in json.loads(SET_FILE.read_text(encoding="utf-8"))["questions"]
                  if classify.classify(q["text"])["category"] == route]
     lines = [f"# Chatbot live check — {llm.describe()}", "",
-             f"{len(questions)} {route} questions, week {WEEK}. Held = the output check replaces the answer with the fallback.", "",
+             f"{len(questions)} {route} questions, week {WEEK}. Held = the output check replaces the answer with the knowledge-base entry or the fallback.", "",
              "| # | Question | Answer | Output check | Seconds |", "|---|---|---|---|---|"]
     held = failed = 0
     for i, q in enumerate(questions, 1):
@@ -57,7 +57,7 @@ def main() -> int:
             failed += 1
             lines.append(f"| {i} | {q} | *call failed: {llm.describe_error(e)}* | — | — |")
             continue
-        reasons = guard.check(answer, talk=args.talk, reference=(ref or {}).get("text", ""))
+        reasons = guard.check(answer, talk=args.talk, reference=(ref or {}).get("text", ""), asked=f"{q} {WEEK}")
         held += bool(reasons)
         cell = answer.replace("|", "/").replace("\n", " ")
         lines.append(f"| {i} | {q} | {cell} | {'held: ' + ', '.join(reasons) if reasons else 'passed'} | {time.monotonic() - start:.1f} |")

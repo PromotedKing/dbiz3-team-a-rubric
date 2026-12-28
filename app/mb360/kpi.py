@@ -117,7 +117,7 @@ def chatbot(conn: sqlite3.Connection, now: datetime, days: int = 30, until: str 
     offered = sum(1 for r in rows if r["is_risk"])
     connect = sum(1 for r in rows if r["handoff_choice"] == "Connect to nurse")
     logs = [json.loads(r[0]) if r[0] else {} for r in conn.execute("SELECT audit_log_entry FROM AI_RESPONSE_LOG")]
-    held = sum(1 for e in logs if e.get("shown") == "fallback")
+    held = sum(1 for e in logs if e.get("shown") in ("fallback", "reference"))
     local = sum(1 for e in logs if e.get("client") in ("local", "fake"))
     questions = len(rows)
     return {

@@ -89,7 +89,7 @@ def register(app: FastAPI, conn: sqlite3.Connection) -> None:
                             "case": case_of(last_q["row"]) if kind == "handoff" and last_q else None,
                             "link": lookup.link(user_id, last_q["parsed"]) if kind == "lookup" else None,
                             "danger_topic": kind == "answer" and last_q is not None and classify.danger_topic(last_q["row"]["text"]),
-                            # FR-016 (D-119 proposed): the source the answer follows; none for an answer held by the output check
+                            # FR-016 (D-119 proposed): the source the answer follows, or the entry shown instead of a held answer (D-226)
                             "source": (knowledge.by_id(last_q["parsed"].get("source")) or {}).get("source")
                                       if kind == "answer" and last_q and m["text"] != guard.FALLBACK_TEXT else None})
         return out

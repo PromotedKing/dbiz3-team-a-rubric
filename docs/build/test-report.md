@@ -1,12 +1,12 @@
 # Test report — Mother & Baby 360°
 
-Date: 29/12/2026 (first version 21/12/2026) · Tested: `main` at `fb5b303` (up to D-225, D-219 withdrawn) + these documents · Run by Claude Code for Sang. Sang signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12, 28/12 and 29/12/2026, and no member has run the checks again yet**.
+Date: 29/12/2026 (first version 21/12/2026) · Tested: `main` at `8bdf9b2` + branch `sang/chatbot-source-figures` (up to D-226, D-219 withdrawn) · Run by Claude Code for Sang. Sang signed the results of 22/12/2026 (§8); **nobody has signed those of 23/12, 28/12 and 29/12/2026, and no member has run the checks again yet**.
 
 ## 1. Result
 
 | Check | Command | Result on 29/12/2026 (another date is named) |
 |---|---|---|
-| Automated tests | `uv run python -m pytest` | **1988 passed, 1 expected failure, 0 failed**, on Python 3.11; run in parts at the same time |
+| Automated tests | `uv run python -m pytest` | **2016 passed, 1 expected failure, 0 failed**, on Python 3.11; run in parts at the same time |
 | The same tests on GitHub | workflow "tests", runs on every push | Success on `main` (`fb5b303`) |
 | Packages | `uv lock --upgrade`, `uv audit` | 23/12/2026: 17 packages updated, no known vulnerability in 26 packages. Not run again |
 | Seed data | `uv run data/seed/generate_seed.py --check` | OK: 30 tables, 186 rows, all rules passed |
@@ -77,6 +77,7 @@ Added since 23/12/2026:
 | D-222, D-223 | Saving the diary, booking headings; the hospital's due date cannot be changed in the setup | `test_tml_pages.py`, `test_app_v1.py`, `test_tci_sign_in_2712.py` |
 | D-224 | Every knowledge entry has a named source, a link and a date, and is found by its own topic | `test_bot_knowledge.py` |
 | D-225 | Faults found by asking the hosted chatbot | `test_bot_live_check.py`, `test_bot_eval_set.py` |
+| D-226 | Figures outside the source, the entry shown instead of a held answer, the hospital on a day off | `test_bot_source_figures.py`, `test_bot_knowledge_pages.py` |
 
 D-194, D-196 and D-212 (motion, dialog position, narrow menu) are look only and are named in no test.
 
@@ -150,6 +151,7 @@ Done over HTTP against a local server with fresh sample data: a script opened ev
 | Trying the app (Hải Anh) | A new due date moved Mai's week but not her hospital visits, for every visitor | D-223; the date is read-only for linked mothers |
 | Trying the app on a phone (Sang) | Weight and temperature were not level in the diary form | PR 140 |
 | Asking the hosted chatbot 119 questions | Missed danger words, scan findings and the baby's weight treated as general, made-up opening hours, three general questions without an answer | D-225; `test_bot_live_check.py` |
+| Asking 19 questions again after the deploy | Figures the source does not give, one coffee question still held, weekend hours declined | D-226; `test_bot_source_figures.py`. Not yet tried with the live model |
 
 ### 22 – 23/12/2026, after D-180
 
